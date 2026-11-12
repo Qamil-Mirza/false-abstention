@@ -575,3 +575,28 @@ the user has made the decision.
   - Executor pane, 2026-11-11: "Go on the cleanup list, no push, D1–D9 yes".
   - The codex briefing: "The codex briefing can be archived" (to c6).
   - Record change: the user, Executor pane, 2026-11-11: "Go" (on D-87 and the pointer fixes, as presented by the Advisor).
+
+## D-88 (2026-11-12) — Self-doubt work runs under a paper contract: each experiment names the contract line it fills before running and says continue, narrow or stop after; no calendar gates
+
+- **What.** `research/PAPER_CONTRACT.md` and `research/RELATED_WORK.md` (PR #39, d6eeaf8) govern the self-doubt work.
+  - Every new EXPERIMENTS.md entry uses the §58 template: it names the contract line it fills, the result that would
+    change the plan and the alternative it rules out (before), and whether the significance table changed and a
+    continue / narrow / stop decision (after).
+  - Evidence rules E1–E9 apply: a causal test beside the three baselines for any mechanism claim; numbers and
+    references checked by `selfdoubt.check_numbers` and `selfdoubt.check_refs`; reviews read code, logs and data and
+    answer pass/fail; the user reads 10 raw outputs per headline number.
+  - `CLAUDE.md` at the repo root carries the short form, so every session loads it.
+  - The weekly cloud literature scan (trig_01CuU4qTtRJWfsviaetp34a3) now watches self-doubt and proposes ledger rows.
+- **No calendar gates.** The user dropped dated gates ("Pivoting could happen at any time"). The significance
+  question is asked after every result instead. The only fixed date is external: choose ARR (2027-01-04), ICML
+  (2027-01-22) or the workshop route by early January.
+- **Why.** The false-abstention line (§33–§57) ran about a month before anyone asked whether it mattered (D-86). A
+  literature review of AI research harnesses (`reports/AI research harness papers.md`, local) found that agent-run
+  research fails at judgement rather than coding, and that checks the agent cannot argue past are what help.
+- **Not decided here.** The central question and research questions (draft `research/RESEARCH_QUESTIONS.md`, which
+  replaces the three proposed on 2026-11-11 after an independent review) are not yet adopted.
+- **Sources.**
+  - The user, 2026-11-12: "yes go with option 1" (no calendar gates), "commit and push, open the PR" (PR #39), "now let's
+    make sure we're using this for the self-doubt research".
+  - Record change: the user, Advisor pane, 2026-11-12: "Go" (on D-88, §58, the OPEN_QUESTIONS SD-Q3 fix, the
+    EXPERIMENTS template, the REPRODUCE and PROPOSAL pointers, CLAUDE.md and the two research drafts).

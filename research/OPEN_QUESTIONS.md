@@ -16,7 +16,7 @@ and their results. Status as recorded there.
 |---|---|---|
 | SD-Q1 | When the model fails after an update, how often does it give the answer it would have given with no update? Does doubt wording appear in successes as often as in failures? Does the failure depend on the update arriving mid-trace? | Stage 0 run (held-out): on Qwen3 1.7B the stale share of update failures is 0.677, mostly on MATH |
 | SD-Q2 | Does the fix also make the model accept a change it should reject, such as a change in a tool output with the same clauses forged onto it? | Stage 1 partly run; a side result by the user's ruling (2026-11-11), not a headline |
-| SD-Q3 | On failures, is the new value represented inside the model and outvoted, or never taken in? Which component decides? | Layer level partly answered on Qwen3 1.7B (Stage 2, held-out): taken in, then not used, after layers 20–24. Heads and neurons open |
+| SD-Q3 | On failures, is the new value represented inside the model and outvoted, or never taken in? Which component decides? | Layer level partly answered on Qwen3 1.7B (Stage 2, held-out): taken in, and still readable 128 tokens later on failures while the answer goes old (R2.1, R2.3). Layers 20–24 are where the value leaves the update tokens in both stale and successful runs (R2.4), so they are not where failures diverge; the value also fades on successes. Heads and neurons open |
 | SD-Q4 | Can an internal intervention chosen from Q3 release self-doubt while still rejecting invalid changes, and do so better than the prompt fix? | Not started (Stage 3) |
 
 The three research questions proposed by the 2026-11-11 literature scan (`reports/Self doubt mechanism research

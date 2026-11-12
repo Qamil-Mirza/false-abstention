@@ -19,6 +19,10 @@
   - model revisions are in `selfdoubt/common.py` (Qwen3-8B b968826d, Qwen3-1.7B 70d244cc);
   - the dataset is `dynamic-lm/update-interrupt-benchmark@6ac4ea4b`;
   - never use a floating `main`.
+- **Drafts and claims.** Every number in a draft or in STATE.md carries a source tag
+  (`<!-- src: selfdoubt/results/<file>.json#/json/pointer -->`) and `python -m selfdoubt.check_numbers <file>` passes.
+  Every reference resolves: `python -m selfdoubt.check_refs <file or .bib>` (OpenReview IDs are checked by hand).
+  Rules E1–E9 in [research/PAPER_CONTRACT.md](research/PAPER_CONTRACT.md) apply to every new entry.
 - **What is committed:** code, frozen inputs under 10 MB, summaries, env freezes and manifests. Per-row outputs are
   tarred with sha256. Venvs and model weights are never stored; record their revision instead.
 

@@ -160,6 +160,117 @@ al., arXiv 2510.11713). Stages 0–2 were run on 2026-11-09 and 2026-11-10 as a 
 pre-registration and results sections are in [selfdoubt/PROPOSAL.md](selfdoubt/PROPOSAL.md), their summaries in
 `selfdoubt/results/`, and their spend in [selfdoubt/SPEND.md](selfdoubt/SPEND.md).
 
-New experiments take the next § number, with the self-doubt stage named in the title. Each entry states the question,
-the pre-registration commit, the command, the frozen inputs with their sha256, the result, what it does and does not
-show, and the cost. The conventions are in [REPRODUCE.md](REPRODUCE.md).
+New experiments take the next § number, with the self-doubt stage named in the title. The conventions are in
+[REPRODUCE.md](REPRODUCE.md). Every entry is checked against [research/PAPER_CONTRACT.md](research/PAPER_CONTRACT.md)
+and uses this template:
+
+```markdown
+## §NN. <Stage>: <question in one line>
+
+**Before (written before any output exists)**
+- Contract line: <the line of PAPER_CONTRACT.md this fills, e.g. "§3, beats a simple baseline?">
+- Result that would change the plan: <the outcome, and what we would do then>. If none, the experiment is not run.
+- Alternative it rules out: <named explanation> (E2)
+- Pre-registration commit: <sha>. Inputs: <paths and sha256>. Command: <one line>.
+- Cost estimate: <$ and wall-clock, from a timed unit>
+
+**Result**
+- <readings, each beside its baselines: random set, logit bias, prompt fix> (E1, section 6)
+- What it does and does not show. Correlational read-outs are labelled as such.
+- Checks: 10 raw outputs read by the user (E6); intervention verified to change activations if null (E7);
+  fresh review of code, logs and data, pass/fail (E5).
+
+**After**
+- Significance table changed? <yes: which cell, old → new | no>
+- Decision: continue / narrow / stop, and why.
+- Actual cost: <$ and wall-clock> (E9)
+```
+
+## §58. RQ1 (decision window): when is it decided whether the 1.7B uses the update? (GSM8K dev)
+
+Status: **pre-registration frozen 2026-11-12 (the user's "Go"). Built by the Executor; reviewed by the Advisor and an
+independent fresh review (five fixes applied). Nothing run.** Research question RQ1 of
+`research/RESEARCH_QUESTIONS.md` (draft 3, not yet adopted).
+
+**Before (written before any output exists)**
+- **Contract line:** §3, "Is the explanation causal and specific?" (its first condition: whether a decision point
+  exists), and §9's first kill result (no decision point, A4).
+- **Result that would change the plan:**
+  - **Prefix (A2)** → RQ2 moves to what in the prefix decides the outcome, and RQ3 (model swap) is promoted.
+  - **Window (H or A1)** → RQ2 runs in that window.
+  - **Branching (A4)** → no component-level RQ2; the paper moves to the fallback claim, and the user decides whether
+    to continue.
+- **Alternatives it separates:** H/A1 (a window) against A2 (decided by the prefix) against A4 (branching path).
+- **Model and data:** Qwen3-1.7B (revision 70d244cc), thinking mode, U0 (no guidance), cut 0.9, GSM8K **dev only**.
+  - Cut 0.9 was chosen from dev rates (stale 49 / 58 / 62 at cuts 0.3 / 0.5 / 0.9).
+  - Dev counts at cut 0.9: 62 stale, 143 new, 36 other, 9 dropped (the no-update answer equals the new answer).
+- **Inputs:**
+  - dev store `runs/selfdoubt/s0c_pod1/dev/full/Qwen3-1.7B/gen.jsonl` (sha256 2d446a51…0376);
+  - split `selfdoubt/frozen/split.json` (sha256 c9e99ab2…2703, seed 56);
+  - the frozen Stage 0 scorer (`selfdoubt/scoring.py`, `stage0_report.score_model`).
+- **Items:** 30 items whose U0 run at cut 0.9 is stale and 30 whose run is new, drawn at random with seed 56 from the
+  pool left after excluding 2 items (371, 482) whose token ids cannot be recovered exactly (pool: 61 stale, 142 new;
+  item list `selfdoubt/frozen/rq1_items.json`, sha256 45d56592…3f10). Each item's
+  existing U0 continuation is its reference trace; no new reference is generated.
+- **Procedure:**
+  1. **Checkpoints:** t = 0, 16, 32, 64, 128, 256 and 512 tokens after the end of the update, then every 512 tokens,
+     all before the reference's first `</think>` (answer_start), **plus a final checkpoint at t = answer_start**
+     (the whole thinking, just before `</think>`). "last" is that final checkpoint for every item. For t ≥
+     answer_start an item has no thinking left, so it contributes 0 to D(t).
+  2. **Resamples:** at each checkpoint, keep the prompt, the thinking up to the cut, the update and the reference's
+     first t tokens. Sample N = 20 fresh continuations with the Stage 0 settings (temperature 0.6, top-p 0.95,
+     top-k 20, max 16,384 tokens, vLLM).
+  3. **Scoring:** stale / new / other with the frozen scorer, against the item's existing no-update (N-arm) run at
+     cut 0.9, applied to the same text Stage 0 scored: the reference's first t tokens followed by the new
+     continuation. Truncated continuations are excluded from p(t) and counted. p(t) is the stale fraction among scored
+     continuations; new and other fractions are reported too.
+  4. **Control:** on 20 of the 60 items, resampling from the no-update (N-arm) run at t = 0, and at t = 128 where that
+     run reaches it (about 10 items; the N-arm runs end 17–517 tokens after the cut). It measures how often the final
+     answer stays the same under resampling when there is no update, mainly at t = 0.
+  5. **Completeness and provenance:** a verdict is given only if every planned (item, checkpoint, resample) key is
+     present; otherwise the report says NO READING. A resume refuses to mix runs whose item-list sha, N or max_tokens
+     differ. The run records the sha256 of `rq1_window.py`, `engines.py`, `common.py` and `scoring.py`, and the
+     pre-registration commit.
+- **Reading (primary, across items).** Per-item noise makes a per-item ±0.10 rule unusable at N = 20: in simulation,
+  an item whose true stale probability never changes (p = 0.5) passes it only 3% of the time, so almost every item
+  would look "unsettled". The primary reading therefore pools items and subtracts the known sampling noise:
+  - **D(t)** is the mean over items of (p̂(t) − p̂(last))² − v̂(t) − v̂(last), where v̂ = p̂(1 − p̂)/(N − 1). It is an
+    unbiased estimate of the mean squared change in the true stale probability still to come after t.
+  - **R(t) = D(t) / D(0)** is the share of that movement remaining after t.
+  - Intervals come from an item bootstrap (2,000 draws, seed 56, 95%).
+- **Decision rules, applied in order:**
+  1. **Prefix (A2):** √D(0) ≤ 0.10 (the stale probability moves by less than 0.10 on average after the update) and
+     p̂(0) ≤ 0.10 or ≥ 0.90 for at least 60% of items.
+  2. **Flat but undecided (counts as A4):** √D(0) ≤ 0.10 but p̂(0) is not extreme for 60% of items. The stale
+     probability stays mid-range until the answer, so sampling decides it late.
+  3. **Window (H/A1):** otherwise, R(256) ≤ 0.20 (at least 80% of the movement is over by 256 tokens), with the
+     interval's upper end ≤ 0.35, **and** R(256) ≤ 0.20 (point) on the items whose answer_start is beyond 512 tokens.
+     Short items contribute 0 at t = 256 because their thinking is over, so the long-item check keeps short traces
+     from producing a window by themselves. If the long-item point is above 0.20, the result is UNDETERMINED.
+  4. **Branching (A4):** otherwise. If R(256) > 0.20 while the interval's upper end is still ≤ 0.35, or the point is
+     ≤ 0.20 while the interval's upper end is above 0.35, the result is **UNDETERMINED**, and the decision returns
+     to the user.
+  If D(0) cannot be computed, or is ≤ 0, the result is NO READING. The number of bootstrap draws with D(0) ≤ 0 is
+  reported. Item counts at each t are reported, and R(256) is also reported by reference class (stale references
+  are longer: median answer_start 1,474 tokens against 684 for new).
+- **Secondary, per item, descriptive:** t\* is the first checkpoint after which every p̂ stays within ±0.30 of p̂(last).
+  A constant p = 0.5 passes this rule 80% of the time in simulation, p = 0.2 94%. The share of items with t\* ≤ 256 is
+  reported, split by the reference outcome (stale vs new).
+- **What it does not show:** which components decide (RQ2), anything about MATH-500 or the 8B, or any held-out
+  result. Every number here is dev.
+- **Checks:** the user reads 10 random raw continuations (E6). A fresh review of the code, logs and data before spend
+  (E5). The resampling prefix is verified token for token against the reference trace on 5 items before the run.
+- **Pre-registration commit:** the commit that adds this line (its hash is recorded in the next commit).
+- **Command:** `python selfdoubt/rq1_window.py verify`, then the pod script `selfdoubt/rq1_window_pod.sh` (generation
+  with resume), then `python selfdoubt/rq1_window.py report`. Stub plan: `selfdoubt/plans/rq1_stub.env`.
+- **Cost estimate:** generation only. 10,920 continuations in all (main and control, final checkpoints included). The
+  reference traces have 12.56 M tokens left after their checkpoints, a first guide to how much will be generated. To be
+  timed on a stub before any quote. Budget: the gmail RunPod account (about $15 left). Approval needed.
+
+**Result**
+- Not run.
+
+**After**
+- Significance table changed? —
+- Decision: —
+- Actual cost: —
