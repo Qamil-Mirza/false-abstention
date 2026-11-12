@@ -260,7 +260,7 @@ independent fresh review (five fixes applied). Nothing run.** Research question 
   result. Every number here is dev.
 - **Checks:** the user reads 10 random raw continuations (E6). A fresh review of the code, logs and data before spend
   (E5). The resampling prefix is verified token for token against the reference trace on 5 items before the run.
-- **Pre-registration commit:** the commit that adds this line (its hash is recorded in the next commit).
+- **Pre-registration commit:** 86abbc2.
 - **Command:** `python selfdoubt/rq1_window.py verify`, then the pod script `selfdoubt/rq1_window_pod.sh` (generation
   with resume), then `python selfdoubt/rq1_window.py report`. Stub plan: `selfdoubt/plans/rq1_stub.env`.
 - **Cost estimate:** generation only. 10,920 continuations in all (main and control, final checkpoints included). The
