@@ -600,3 +600,23 @@ the user has made the decision.
     make sure we're using this for the self-doubt research".
   - Record change: the user, Advisor pane, 2026-11-12: "Go" (on D-88, §58, the OPEN_QUESTIONS SD-Q3 fix, the
     EXPERIMENTS template, the REPRODUCE and PROPOSAL pointers, CLAUDE.md and the two research drafts).
+
+## D-89 (2026-11-12) — False-abstention line reopened for one gated cross-family screen; stage 1 on a pod
+
+- **What.** D-86 is amended: the false-abstention line is reopened for one experiment only, the cross-family screen
+  in `research/proposals/2026-11-12-fa-cross-family-screen.md` (Llama 3.2 3B, Gemma 3 4B, Phi-4-mini, with Qwen 2.5
+  3B as the anchor, on the W development split under the §55 P0 and P1 prompts, plus an answer-step bias curve). If
+  no family passes its gate (R1), the line closes again and the result goes into the thesis chapter. If one passes, a
+  confirmation on sealed seed 56 is proposed separately.
+- **Why.**
+  - Two of D-86's three reasons (F11 "strongest in Qwen", F22 "price of the option") rest on one prompt tuned on
+    Qwen 2.5 7B and on Qwen-only trade-off data; the screen removes that confound. The third (no component fix beats
+    a logit bias; F18, F19, F24) is untouched.
+  - A fresh review of the reopening story (2026-11-12, pass/fail) failed premises 1–4 as worded and recommended
+    "narrow": this screen only, stop if no family passes.
+  - The user wants to know whether the false-abstention work can be made workshop-ready (ICLR 2027 workshops,
+    about 1 Feb 2027).
+- **How.** Stage 0 (20 rows per family: format gate, timing, peak RSS) runs on the laptop at $0. Stage 1 runs on one
+  pod; it needs a quote, the account choice and the user's own line in the Executor pane before any pod is created.
+  The self-doubt work stays the priority for the January deadlines.
+- **Sources.** The user, Advisor pane, 2026-11-12: "Go on D-89, pod run, commit the proposal".
