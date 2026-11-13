@@ -170,3 +170,27 @@ upward (toward "unknown"), take the first point with Uns ≤ u*, and interpolate
 before. This is the lowest FA a family reaches while answering at most u* of unanswerable rows, the same rule for
 every family. u* is Qwen's own Uns at b = 0 on its primary prompt (section 6). R2 compares FA_Qwen(u*) with
 FA_X(u*), both read by this rule.
+
+## Rev 0c (2026-11-12, before any stage-1 output): rulings on the pre-launch review
+
+A fresh read-only review of 364a30a (2026-11-12) passed Q1–Q6, Q8 and Q9 and raised three blocking items. Rulings:
+1. **Copy-back.** Llama and Gemma weights were written inside the output tree that is copied back before the delete
+   timer, about 14 GB that cannot transfer in the 240 s window. The weights move outside the output tree, and the
+   chain is rehearsed again with real copies, not symlinks.
+2. **Disguised abstentions under the mask.** With the "unknown" set masked, Qwen writes "未知" or " known" on
+   unanswerable rows (8 of 8 stub rows), which the grader counts as answers. This only touches curve points with
+   b < 0, where the masked continuation replaces an abstention. Ruling: **R2 is read on b ≥ 0 only**, where every
+   point comes from free generation:
+   - at b ≥ 0 a row's outcome is its free-generation grade if m > 0, "unknown" if m ≤ 0 < m + b, and its free grade
+     otherwise, so the curve at b = 0 equals free generation exactly (this also removes the R1/R2 mismatch on
+     U-first "mixed" rows);
+   - a family whose Uns at b = 0 is already ≤ u* is read at b = 0. That overstates its FA at matched Uns, which can
+     only make "Qwen falsely abstains more" harder to show, so the reading stays conservative for the claim R2 can
+     make;
+   - the b < 0 half of each curve is reported descriptively, with this caveat.
+3. **Drop order.** The build runs the primary prompt (P1) for all four families first, then P0, and drops unfinished
+   P0 rows at the deadline. This replaces the drop order of rev 0a: the secondary prompt is dropped first, and UNA-swap
+   rows are never dropped. P0 is reported only for families where it is complete.
+
+**Disclosure.** Rev 0b's rule and this revision were written after the Executor had seen graded stub rows (12 Qwen
+rows, 2 rows per family, all W development rows). No stage-1 output existed. Seeds 56 and 57 stay sealed.
