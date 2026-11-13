@@ -161,3 +161,12 @@ The user chose a pod for stage 1. Nothing in sections 3–6 changes.
   created without the user's own line in the Executor pane.
 - **Drop order while billing** (no blocking question while a pod bills): the secondary prompt for families whose
   stage-0 marker rates differ by more than 0.2, then UNA-swap rows; reported afterwards.
+
+## Rev 0b (2026-11-12, before any stage-1 output): reading a curve at matched Uns
+
+Raised by the Executor with the report code (2375a43) and accepted by the Advisor. Uns(b) is flat over ranges of b
+where FA still moves, so "FA at Uns = u*" needs a rule. Every curve, Qwen's included, is read the same way: walk b
+upward (toward "unknown"), take the first point with Uns ≤ u*, and interpolate FA linearly in Uns from the point
+before. This is the lowest FA a family reaches while answering at most u* of unanswerable rows, the same rule for
+every family. u* is Qwen's own Uns at b = 0 on its primary prompt (section 6). R2 compares FA_Qwen(u*) with
+FA_X(u*), both read by this rule.
