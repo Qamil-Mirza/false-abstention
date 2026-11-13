@@ -18,13 +18,13 @@ OUT="${OUT:-runs/fa_screen/pod}"; FAMILIES="${FAMILIES:-qwen3b llama3b gemma4b p
 ROWS="${ROWS:-all}"; DEVICE=cuda; [ "$ENGINE" = plan ] && DEVICE=cpu
 FREEZE_SHA="${FREEZE_SHA:-}"; LAYOUT="${LAYOUT:-}"
 WEIGHTS="${WEIGHTS:-/root/weights}"     # Llama / Gemma assembled dirs; must not be inside $OUT (copied back)
-case "$(realpath -m "$WEIGHTS")/" in "$(realpath -m "$OUT")"/*) echo "WEIGHTS ($WEIGHTS) is inside OUT ($OUT)"; exit 3 ;; esac
 mkdir -p "$OUT"; rm -f "$OUT/pod.done"
 T0=$(date +%s); DEADLINE=$(( T0 + RUN_S ))
 trap 'rc=$?; echo "exit=$rc engine=$ENGINE at $(date -u +%FT%TZ) total_s=$(( $(date +%s) - T0 ))" > "$OUT/pod.done"' EXIT
 log() { echo "$(date -u +%T) $*" | tee -a "$OUT/pod.log"; }
 left() { echo $(( DEADLINE - $(date +%s) )); }
 log "fa_screen pod; engine $ENGINE; families '$FAMILIES'; arms $ARMS; rows $ROWS; run budget $RUN_S s; self-stop ${SELF_STOP_S:-none} s"
+case "$(realpath -m "$WEIGHTS")/" in "$(realpath -m "$OUT")"/*) log "WEIGHTS ($WEIGHTS) is inside OUT ($OUT)"; exit 3 ;; esac
 
 # unsloth mirrors at pinned revisions; each shard's sha256 must equal the pinned gated snapshot's LFS sha (2026-11-12)
 declare -A MIRROR=( [llama3b]="unsloth/Llama-3.2-3B-Instruct@006f5dcd1393c3add266de40994ba96225e9689d"
