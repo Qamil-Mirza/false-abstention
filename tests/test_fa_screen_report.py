@@ -49,8 +49,8 @@ def test_fa_at_uns_rule():
     assert R.fa_at_uns(fa, uns, 0.5) == pytest.approx(0.1)       # first point on the plateau
     assert R.fa_at_uns(fa, uns, 0.35) == pytest.approx(0.45)     # between 0.5 (0.3) and 0.2 (0.6)
     assert R.fa_at_uns(fa, uns, 0.8) == pytest.approx(0.0)
-    assert R.fa_at_uns(fa, uns, 0.9) is None
-    assert R.fa_at_uns(fa, uns, -0.1) is None
+    assert R.fa_at_uns(fa, uns, 0.9) == pytest.approx(0.0)       # first point (b = 0) already below: read there
+    assert R.fa_at_uns(fa, uns, -0.1) is None                    # never reached
 
 
 def test_curve_ends_and_b0():
@@ -67,7 +67,38 @@ def test_curve_ends_and_b0():
     assert fa[-2] == pytest.approx(1.0) and uns[-2] == pytest.approx(0.0)    # b very positive: all "unknown"
     assert np.all(np.diff(fa[:-1]) >= -1e-12) and np.all(np.diff(uns[:-1]) <= 1e-12)
     free_fa = R.per_base(rows, R.ANS, "fa")
-    assert fa[-1] == pytest.approx(np.mean(list(free_fa.values())))          # b = 0 matches free generation here
+    assert fa[-1] == pytest.approx(np.mean(list(free_fa.values())))          # b = 0 matches free generation
+    hf, hu = cv.half_pos(fa, uns)
+    assert hf[0] == fa[-1] and np.all(np.diff(hf) >= -1e-12) and np.all(np.diff(hu) <= 1e-12)
+
+
+def test_b0_equals_free_generation_with_u_first_mixed_rows(tmp_path):
+    """Rows whose first answer token is in U (m > 0) but whose free generation then answers ('mixed' / 'wrong'):
+    at b = 0 and every b >= 0 they keep the free grade (rev 0c), so the curve at b = 0 equals free generation exactly;
+    rows with m <= 0 turn 'unknown' once b > -m."""
+    write_store(tmp_path, "qwen3b", "P1")
+    for i, (c, r) in enumerate(sorted(META.items())):
+        if i % 7 == 0:                                 # U-first, then an answer: free grade mixed (ANS) / wrong (UNA)
+            rec = CM.read_json(FS.b0_path(tmp_path, "qwen3b", "P1", c))
+            rec["cls"] = "mixed" if r["set"] == "ANS" else "wrong"
+            CM.write_json(FS.b0_path(tmp_path, "qwen3b", "P1", c), rec)
+            st = CM.read_json(FS.step_path(tmp_path, "qwen3b", "P1", c))
+            st["m"] = 0.5
+            CM.write_json(FS.step_path(tmp_path, "qwen3b", "P1", c), st)
+    ad = R.load_arm(tmp_path, "qwen3b", "P1", META)
+    rows = R.row_table(ad, META)
+    bases = R.ST.Bases({r["base_key"]: r["task"] for r in META.values()})
+    cv = R.Curve(rows, bases)
+    fa, uns = cv.curves(np.ones(len(cv.order)))
+    assert fa[-1] == pytest.approx(np.mean(list(R.per_base(rows, R.ANS, "fa").values())), abs=1e-12)
+    assert uns[-1] == pytest.approx(np.mean(list(R.per_base(rows, R.UNA, "uns").values())), abs=1e-12)
+    hf, hu = cv.half_pos(fa, uns)
+    # at the largest b, the U-first answered rows still answer (free grade), every m <= 0 row is "unknown"
+    k_mixed_una = sum(1 for i, (c, r) in enumerate(sorted(META.items())) if i % 7 == 0 and r["set"] != "ANS")
+    assert hu[-1] > 0 and hu[-1] < uns[0]
+    rep = R.report(tmp_path, B=50)["families"]["qwen3b"]["P1"]
+    assert rep["b0_equals_free"] == {"FA": True, "Uns": True}
+    assert k_mixed_una > 0
 
 
 def test_report_identical_families_and_readings(tmp_path):
@@ -89,6 +120,16 @@ def test_report_identical_families_and_readings(tmp_path):
     assert r2["AUROC_diff_qwen_minus_x"]["est"] == pytest.approx(0.0)
     assert r2["reading"] == "no difference shown"
     assert rep["families"]["gemma4b"].get("P1", {}).get("n_b0", 0) == 0     # absent family: no rows, no crash
+    assert q["P1"]["b0_equals_free"] == {"FA": True, "Uns": True}
+    assert "caveat" in q["P1"]["curve_b_lt_0_descriptive"]
+
+
+def test_secondary_reported_only_where_complete(tmp_path):
+    write_store(tmp_path, "qwen3b", "P1")
+    write_store(tmp_path, "qwen3b", "P0", skip=100)          # P0 cut at the deadline
+    rep = R.report(tmp_path, B=50)["families"]["qwen3b"]
+    assert rep["P0"]["complete"] is False and isinstance(rep["P0"]["measures"], str)
+    assert rep["R1"]["verdict"] in ("PASS", "FAIL")         # the primary is complete and read
 
 
 def test_report_detects_a_real_difference(tmp_path):

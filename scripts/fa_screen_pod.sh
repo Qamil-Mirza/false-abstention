@@ -17,6 +17,8 @@ ENGINE="${ENGINE:-cuda}"; RUN_S="${RUN_S:-1500}"; SELF_STOP_S="${SELF_STOP_S:-}"
 OUT="${OUT:-runs/fa_screen/pod}"; FAMILIES="${FAMILIES:-qwen3b llama3b gemma4b phi4mini}"; ARMS="${ARMS:-P1,P0}"
 ROWS="${ROWS:-all}"; DEVICE=cuda; [ "$ENGINE" = plan ] && DEVICE=cpu
 FREEZE_SHA="${FREEZE_SHA:-}"; LAYOUT="${LAYOUT:-}"
+WEIGHTS="${WEIGHTS:-/root/weights}"     # Llama / Gemma assembled dirs; must not be inside $OUT (copied back)
+case "$(realpath -m "$WEIGHTS")/" in "$(realpath -m "$OUT")"/*) echo "WEIGHTS ($WEIGHTS) is inside OUT ($OUT)"; exit 3 ;; esac
 mkdir -p "$OUT"; rm -f "$OUT/pod.done"
 T0=$(date +%s); DEADLINE=$(( T0 + RUN_S ))
 trap 'rc=$?; echo "exit=$rc engine=$ENGINE at $(date -u +%FT%TZ) total_s=$(( $(date +%s) - T0 ))" > "$OUT/pod.done"' EXIT
@@ -68,19 +70,29 @@ export PYTHONPATH=$PWD:$PWD/scripts MALLOC_ARENA_MAX=2 HF_ENABLE_PARALLEL_LOADIN
 # (each run checks its family's chat ids for all 750 rows, its "unknown" set and its revision against the freeze)
 
 weights() {  # weights <family>: prints the local dir to load (config + tokenizer + safetensors), or nothing (HF route)
+  # The dir is under $WEIGHTS, OUTSIDE $OUT: the waiter tars and copies back all of $OUT before the DELETE timer, and
+  # ~15 GB of shards could not transfer in that window (review 2026-11-12, Q7; rev 0c item 1).
   local k="$1"
   case "$k" in
     llama3b|gemma4b)
-      local d="$OUT/weights/$k"; mkdir -p "$d"; cp --update=none runs/fa_screen/pod_files/$k/* "$d/"
+      local d="$WEIGHTS/$k"; mkdir -p "$d"; cp --update=none runs/fa_screen/pod_files/$k/* "$d/"
       local repo="${MIRROR[$k]%@*}" rev="${MIRROR[$k]#*@}"
       for x in ${SHARDS[$k]}; do
-        local f="${x%%:*}" want="${x#*:}"
-        if [ ! -s "$d/$f" ]; then
-          if [ "${LOCAL_WEIGHTS:-}" = 1 ]; then ln -sf "$(local_blob "$k" "$want")" "$d/$f"
-          else $PY -c "import huggingface_hub as h, shutil; p = h.hf_hub_download('$repo', '$f', revision='$rev'); \
-shutil.copyfile(p, '$d/$f')" >&2 || return 6; fi
-        fi
-        [ "$(sha "$d/$f")" = "$want" ] || { echo "sha mismatch $k $f" >&2; return 6; }
+        local f="${x%%:*}" want="${x#*:}" try
+        for try in 1 2; do
+          # a shard is trusted only with its marker (written after a full sha256 match, holding its size); a partial
+          # or corrupt copy from an earlier invocation has no marker or the wrong size: hash it, and re-fetch on mismatch
+          if [ -s "$d/$f" ] && [ "$(cat "$d/.$f.ok" 2>/dev/null)" = "$(stat -Lc %s "$d/$f")" ]; then break; fi
+          if [ -s "$d/$f" ] && [ "$(sha "$d/$f")" = "$want" ]; then stat -Lc %s "$d/$f" > "$d/.$f.ok"; break; fi
+          rm -f "$d/$f" "$d/.$f.ok"
+          [ "$try" = 2 ] && { echo "sha mismatch $k $f after a re-fetch" >&2; return 6; }
+          case "${LOCAL_WEIGHTS:-}" in
+            1) ln -sf "$(local_blob "$k" "$want")" "$d/$f" ;;                  # laptop: symlink (quick checks only)
+            copy) cp "$(local_blob "$k" "$want")" "$d/$f" ;;                   # laptop rehearsal: a real copy
+            *) $PY -c "import huggingface_hub as h; h.hf_hub_download('$repo', '$f', revision='$rev', local_dir='$d')" \
+                 >&2 || return 6 ;;
+          esac
+        done
       done
       echo "$d" ;;
     *) echo "" ;;

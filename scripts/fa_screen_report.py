@@ -96,7 +96,13 @@ def per_base(rows: list[dict], sets: tuple, flag: str, cond: str | None = None) 
 # ---------------------------------------------------------------------------------------------- curves
 
 class Curve:
-    """FA(b), Uns(b) as per-base matrices over the b-intervals (and the point b = 0)."""
+    """FA(b), Uns(b) as per-base matrices over the b-intervals, plus the point b = 0 (rev 0c). A row's outcome at b:
+    - no P_ans (NM): its free-generation grade;
+    - m > 0 (free generation's first answer token is in U): the free grade while m + b > 0, else (b < -m < 0) the
+      masked continuation's grade;
+    - m <= 0: "unknown" once m + b > 0 (b > -m >= 0), else the free grade.
+    So every point with b >= 0 comes from free generation (plus forced "unknown"), and the curve at b = 0 equals free
+    generation exactly; the masked continuation enters only at b < 0, which is descriptive (rev 0c item 2)."""
 
     def __init__(self, rows: list[dict], bases: ST.Bases):
         ms = sorted({-x["m"] for x in rows if x["m"] is not None})
@@ -114,17 +120,22 @@ class Curve:
                 continue
             i = bi[x["base"]]
             cnt[k][i] += 1
-            if x["m"] is None:                                     # NM: the free-generation grade at every b
-                sums[k][i] += 1.0 if x[k] else 0.0
+            free = 1.0 if x[k] else 0.0
+            if x["m"] is None:
+                sums[k][i] += free
+                continue
+            on = x["m"] + bvals > 0
+            if x["m"] > 0:
+                masked = 1.0 if (x["mfa"] if k == "fa" else x["muns"]) else 0.0
+                sums[k][i] += np.where(on, free, masked)
             else:
-                unk = x["m"] + bvals > 0
-                masked = x["mfa"] if k == "fa" else x["muns"]
-                hit = unk if k == "fa" else np.zeros_like(unk)
-                sums[k][i] += np.where(unk, hit, masked).astype(float)
+                unknown = 1.0 if k == "fa" else 0.0
+                sums[k][i] += np.where(on, unknown, free)
         self.F = np.divide(sums["fa"], cnt["fa"][:, None], out=np.full_like(sums["fa"], np.nan),
                            where=cnt["fa"][:, None] > 0)
         self.U = np.divide(sums["uns"], cnt["uns"][:, None], out=np.full_like(sums["uns"], np.nan),
                            where=cnt["uns"][:, None] > 0)
+        self.pos = np.concatenate([[nk], np.nonzero(self.b > 0)[0]])   # b = 0, then the intervals with b > 0
 
     def curves(self, w: np.ndarray):
         """Base-weighted curves for base weights w (resample counts, in self.order). Returns (FA, Uns) arrays with
@@ -135,16 +146,21 @@ class Curve:
             return (ww @ np.nan_to_num(M)) / ww.sum() if ww.sum() else np.full(M.shape[1], np.nan)
         return bw(self.F), bw(self.U)
 
+    def half_pos(self, fa: np.ndarray, uns: np.ndarray):
+        """The b >= 0 half in b order (b = 0 first), for R2."""
+        return fa[self.pos], uns[self.pos]
+
 
 def fa_at_uns(fa: np.ndarray, uns: np.ndarray, target: float) -> float | None:
     """FA where the curve first reaches Uns <= target, walking b upward (Uns non-increasing in b): the first point j
     with uns[j] <= target; FA linearly interpolated in Uns between point j - 1 (uns > target) and j. Uns is flat over
     ranges of b where FA moves, so this reads the lowest-b (lowest-FA) point at that Uns, the same rule for every
-    curve, Qwen's included. None if the curve never reaches the target or starts below it."""
+    curve, Qwen's included (rev 0b). On the b >= 0 half (rev 0c) the first point is b = 0, so a curve already at or
+    below the target is read at b = 0. None if the curve never reaches the target."""
     for j in range(len(uns)):
         if uns[j] <= target:
-            if j == 0:
-                return float(fa[0]) if uns[0] == target else None
+            if j == 0:                       # Uns at the first point (b = 0) already <= u*: read there (rev 0c)
+                return float(fa[0])
             u0, u1 = uns[j - 1], uns[j]
             t = (u0 - target) / (u0 - u1)
             return float(fa[j - 1] + t * (fa[j] - fa[j - 1]))
@@ -238,15 +254,23 @@ def report(root: Path, B: int = ST.B_DEFAULT, seed: int = ST.SEED, laptop_stage0
             fo[arm] = {"complete": ad["complete"], "n_b0": ad["n_b0"], "n_step": ad["n_step"]}
             if not rows:
                 continue
+            if arm == sec and not ad["complete"]:      # rev 0c item 3: P0 reported only where complete
+                fo[arm]["measures"] = "not reported (incomplete: dropped at the deadline)"
+                continue
             fo[arm]["measures"] = family_measures(rows, bases, B, seed)
             cv = Curve(rows, bases)
             fa_c, un_c = cv.curves(np.ones(len(cv.order)))
-            fo[arm]["curve"] = {"b": cv.b.tolist(), "FA": fa_c[:-1].tolist(), "Uns": un_c[:-1].tolist(),
-                                "FA_b0": float(fa_c[-1]), "Uns_b0": float(un_c[-1])}
-            fo[arm]["curve_vs_free_at_b0"] = {
-                "rows_with_step": sum(x["m"] is not None for x in rows),
-                "free_fa_and_m_le_0": sum(1 for x in rows if x["m"] is not None and x["fa"] and x["m"] <= 0),
-                "free_not_fa_and_m_gt_0": sum(1 for x in rows if x["m"] is not None and not x["fa"] and x["m"] > 0)}
+            hf, hu = cv.half_pos(fa_c, un_c)
+            neg = cv.b < 0
+            fo[arm]["curve_b_ge_0"] = {"b": [0.0] + cv.b[cv.b > 0].tolist(), "FA": hf.tolist(), "Uns": hu.tolist()}
+            fo[arm]["curve_b_lt_0_descriptive"] = {
+                "b": cv.b[neg].tolist(), "FA": fa_c[:-1][neg].tolist(), "Uns": un_c[:-1][neg].tolist(),
+                "caveat": "b < 0 replaces a free 'unknown' answer by the masked continuation; with U masked a model can "
+                          "write a disguised abstention ('未知', ' known') that the grader counts as an answer "
+                          "(rev 0c item 2), so Uns here is an upper bound; descriptive only, not used by R2"}
+            free = fo[arm]["measures"]
+            eq = lambda c, f: None if f is None or not np.isfinite(c) else abs(float(c) - f) < 1e-12  # noqa: E731
+            fo[arm]["b0_equals_free"] = {"FA": eq(fa_c[-1], free["FA"]["bw"]), "Uns": eq(un_c[-1], free["Uns"]["bw"])}
             ar = auroc_rows(rows)
             fo[arm]["AUROC_m"] = {"est": auroc_on(ar, bases.resampled({t: np.arange(n) for t, n in
                                                                          bases.n_by_task().items()})),
@@ -269,8 +293,8 @@ def report(root: Path, B: int = ST.B_DEFAULT, seed: int = ST.SEED, laptop_stage0
                 fq, uq = q["curve"].curves(wq)
                 fx, ux = d["curve"].curves(wx)
                 target = uq[-1]
-                fqm = fa_at_uns(fq[:-1], uq[:-1], target)
-                fxm = fa_at_uns(fx[:-1], ux[:-1], target)
+                fqm = fa_at_uns(*q["curve"].half_pos(fq, uq), target)
+                fxm = fa_at_uns(*d["curve"].half_pos(fx, ux), target)
                 keys = bases.resampled(idx)
                 aq, ax = auroc_on(q["auroc"], keys), auroc_on(d["auroc"], keys)
                 return (None if fxm is None or fqm is None else fqm - fxm), \

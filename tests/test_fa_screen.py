@@ -42,6 +42,8 @@ def test_unknown_set_and_chat_ids_match_the_freeze(key):
     assert all(tok.decode([i]).strip().lower() == "unknown" for i in u["ids"])
     # the §43 refusal ids (first ids of " unknown" / " Unknown" after "Answer:") are in U
     assert set(S.FAMILIES[key]["cfg"].refusal_ids) <= set(u["ids"])
+    for arm in S.ARMS:                                   # all 750 rows: the frozen chat-id sha
+        assert S.sha_json([S.chat_ids(tok, key, r["prompt"]) for r in S.w_rows(arm)]) == fz["chat_ids_sha256"][arm]
     rows = S.w_rows("P1")[:5]
     ids = [S.chat_ids(tok, key, r["prompt"]) for r in rows]
     if tok.bos_token_id is not None and S.FAMILIES[key]["cfg"].bos_in_chat:
@@ -85,7 +87,7 @@ def test_answer_step_margin_and_mask_on_the_dummy(dummy_engine):
         rest = lg.clone()
         rest[U] = float("-inf")
         assert r["m"] == pytest.approx(float(mu - rest.max()), abs=2e-3)
-        assert r["top_in_U"] == (r["m"] > 0)
+        assert r["top_id"] == int(lg.argmax())          # the batched top id is the unbatched forward's argmax
         assert not r["masked_ids"] or r["masked_ids"][0] not in set(U)
         assert len(r["masked_ids"]) <= 4
 
