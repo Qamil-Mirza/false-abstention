@@ -190,7 +190,10 @@ def family_engine(key: str, device: str = "cpu", threads: int = 16, weights: Pat
                 torch.backends.cudnn.allow_tf32 = False
                 torch.set_default_device(device)
             self.torch, self.threads = torch, threads
-            snap = snapshot(key, local_only=os.environ.get("FA_ALLOW_DOWNLOAD") != "1")
+            if weights is not None and (Path(weights) / "tokenizer.json").exists():
+                snap = Path(weights)             # pod: the pinned snapshot's files + byte-identical mirror shards
+            else:
+                snap = snapshot(key, local_only=os.environ.get("FA_ALLOW_DOWNLOAD") != "1")
             if weights is not None:
                 wpath = Path(weights)
             elif device == "cpu" and fam["route"] == "fp32_copy":
@@ -209,8 +212,12 @@ def family_engine(key: str, device: str = "cpu", threads: int = 16, weights: Pat
                 mod = getattr(mod, part)
             self.layers = mod
             self.n_layers, self.hidden = len(self.layers), cfg.hidden
-            gen_eos = getattr(self.net.generation_config, "eos_token_id", None)
-            self.stop_ids = F.stop_ids(self.tok, cfg, gen_eos)
+            if key == "qwen3b":                  # the §51 engine's set {<|im_end|>, eos}, so the anchor matches §55
+                self.stop_ids = F.stop_ids(self.tok, cfg)
+                assert self.stop_ids == {self.tok.convert_tokens_to_ids("<|im_end|>"), self.tok.eos_token_id}
+            else:                                # §43: the generation config's eos ids must all be stop ids
+                gen_eos = getattr(self.net.generation_config, "eos_token_id", None)
+                self.stop_ids = F.stop_ids(self.tok, cfg, gen_eos)
             self.edits = None
             self.name = (f"hf-{transformers.__version__}-torch-{torch.__version__}-{device}-float32"
                          + (f"-t{threads}" if device == "cpu" else "-notf32"))
@@ -562,6 +569,10 @@ def main(argv=None):
                  "fa_screen_sha256": sha_file(Path(__file__)), "device": a.device, "threads": a.threads})
     meta.setdefault("invocations", []).append(time.strftime("%Y-%m-%dT%H:%M:%S"))
     CM.write_json(meta_p, meta)
+    for arm in arms:                                   # the device's tokenizer + template give the frozen chat ids
+        got = sha_json([e.chat_ids(r["prompt"]) for r in w_rows(arm)])
+        if got != fz["families"][key]["chat_ids_sha256"][arm]:
+            raise SystemExit(f"{key} {arm}: chat ids differ from the freeze ({got[:12]})")
     tc = None if a.cmd == "stage0" else CM.t_cities()
     rc = 0
     try:
