@@ -620,3 +620,24 @@ the user has made the decision.
   pod; it needs a quote, the account choice and the user's own line in the Executor pane before any pod is created.
   The self-doubt work stays the priority for the January deadlines.
 - **Sources.** The user, Advisor pane, 2026-11-12: "Go on D-89, pod run, commit the proposal".
+
+## D-90 (2026-11-16) — The false-abstention cross-family screen closes as pre-registered: R1 fails for all three families
+
+- **What.** EXPERIMENTS §59 closes. Under the gate fixed in proposal §6 (FA ≥ 0.10 with lower bound ≥ 0.05, NtR ≥
+  0.50, ≥ 30 note-then-refuse rows, Uns ≤ 0.20; primary prompt P1, b = 0), Llama 3.2 3B, Gemma 3 4B and Phi-4-mini
+  all FAIL; Qwen 2.5 3B (the anchor) passes. The proposal's rule is "R1 fails for all three: stop". No confirmation on
+  seed 56 is proposed; seeds 56 and 57 stay sealed.
+- **R2 (matched comparison).** At Qwen's Uns at b = 0 (u\* = 0.033), FA Qwen − family: Llama +0.067 [−0.049,
+  +0.187], Gemma −0.180 [−0.393, +0.149], Phi +0.278 [−0.122, +0.404]; all "no difference shown". So the screen does
+  not support "not a prompt artefact" (that reading needed R2 to show Qwen worse).
+- **Wording for any summary:** "Under our prompts, Qwen 2.5 3B was the only one of four families to falsely abstain at
+  a rate that passed the gate; the others rarely did (FA ≤ 0.03). At Qwen's level of caution no difference was shown,
+  but the intervals are wide." (Corrected from "the only one … to falsely abstain" after the results review: Llama's
+  FA 0.029 [0.013, 0.047] excludes 0.)
+- **Scope.** Development only (W, seed 55). The pre-launch build review (E5, rev 0c) was done; no fresh results review
+  and no raw-output read (E6) were done; the screen stopped at its gate. A fresh review of the numbers in this record
+  against report.json was done before commit.
+- **Numbering.** D-89 on this branch (fa-cross-family) is the screen's reopening; on self-doubt-mechanism D-89 is the
+  §58 RQ1 record. D-90 is free on this branch; renumber at merge if needed.
+- **Sources.** The user, Executor pane, 2026-11-16: "Go: record D-90 (FA cross-family screen close-out), the F25
+  finding and the Berkeley SPEND row"; `runs/fa_screen/pod/report.json` (sha a13dc43e…); EXPERIMENTS §59.

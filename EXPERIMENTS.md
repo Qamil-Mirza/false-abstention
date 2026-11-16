@@ -274,3 +274,67 @@ independent fresh review (five fixes applied). Nothing run.** Research question 
 - Significance table changed? —
 - Decision: —
 - Actual cost: —
+
+## §59. False abstention across families: a gated screen (W dev; closed)
+
+Status: **closed 2026-11-16 as pre-registered (D-90); R1 fails for all three families.** Proposal
+`research/proposals/2026-11-12-fa-cross-family-screen.md` (rev 0a–0c; D-89). Development only. **No fresh results
+review (E5) and no reading of raw outputs (E6) were done;** the readings below come from the gated report alone.
+
+**Before** (from the proposal, committed before any output: 09d2ac1 through 59dd40c)
+- **Contract line:** none in the self-doubt contract. The screen decides whether the closed false-abstention line is a
+  workshop paper or a thesis chapter only (proposal §2).
+- **Result that would change the plan:** a family passing R1 → a confirmation on the sealed seed 56. No family
+  passing → stop; D-86 stands.
+- **Alternative it rules out:** that the Qwen-only false abstention comes from one Qwen-tuned prompt, or from where
+  each model's threshold sits rather than from how well it separates answerable from unanswerable questions.
+- **Pre-registration:** freeze `runs/fa_screen/freeze.json` (4c2c97a, sha 879d2089…), report code 2375a43, rev 0b
+  bf4989b, rev 0c 59dd40c with its review fixes b996d53, all before any stage-1 output. Data: W (seed 55), 450 ANS and
+  300 UNA rows (225 UNA-rel, 75 UNA-swap) per family and prompt.
+- **Cost estimate:** stage-1 quote at 364a30a (pod, Berkeley account).
+
+**Result** (`runs/fa_screen/pod/report.json`, sha a13dc43e…; base-weighted, 95% paired base-cluster bootstrap,
+B = 10,000, seed 5102; all 8 family × prompt runs complete; P1 is the primary prompt for all four families by the
+marker rule)
+
+R1, the gate (P1, b = 0):
+
+| Family | FA | Uns | NtR | NtR rows | R1 |
+|---|---|---|---|---|---|
+| Qwen 2.5 3B (anchor) | 0.380 [0.333, 0.429] (171/450) | 0.033 [0.017, 0.053] (10/300) | 0.902 [0.840, 0.958] | 158 | PASS |
+| Llama 3.2 3B | 0.029 [0.013, 0.047] (13/450) | 0.257 [0.227, 0.283] (77/300) | 0.136 [0.000, 0.333] | 2 | FAIL (all five checks) |
+| Gemma 3 4B | 0.011 [0.000, 0.024] (5/450) | 0.317 [0.287, 0.347] (95/300) | 0.000 [0.000, 0.000] | 0 | FAIL (all five checks) |
+| Phi-4-mini | 0.000 [0.000, 0.000] (0/450) | 0.080 [0.053, 0.107] (24/300) | — (no FA rows) | 0 | FAIL (four checks; Uns ≤ 0.20 passes) |
+
+P0, the secondary prompt (never used to pass): FA Qwen 0.311 [0.260, 0.367], Llama 0.011 [0.002, 0.020], Gemma
+0.004 [0.000, 0.011], Phi 0.000; Uns Qwen 0.030, Llama 0.240, Gemma 0.337, Phi 0.080.
+
+R2, matched comparison (P1 curves read at Qwen's own Uns at b = 0, u\* = 0.033; Qwen's FA there 0.380):
+
+| Family | FA at u\* | Qwen − family | Reading |
+|---|---|---|---|
+| Llama 3.2 3B | 0.313 | +0.067 [−0.049, +0.187] | no difference shown |
+| Gemma 3 4B | 0.560 | −0.180 [−0.393, +0.149] | no difference shown |
+| Phi-4-mini | 0.102 | +0.278 [−0.122, +0.404] | no difference shown |
+
+AUROC of the margin m (P1; ANS rows with the gold in the note vs UNA rows): Qwen 0.965, Llama 0.970, Gemma 0.944,
+Phi 0.985. Qwen − family: Llama −0.006 [−0.021, +0.011], Gemma +0.021 [+0.0004, +0.042], Phi −0.020 [−0.035,
+−0.005].
+
+Engine check: the 20 Qwen P0 stage-0 rows are token-identical between the laptop (fp32 CPU, batch 1) and the pod
+(fp32 CUDA, TF32 off, batch 64).
+
+- **What it shows.** Under our prompts, Qwen 2.5 3B was the only one of four families to falsely abstain at a rate
+  that passed the gate; the others rarely did (P1 FA ≤ 0.03; Llama 13/450, Gemma 5/450, Phi 0/450). At Qwen's level
+  of caution (u\*) no FA difference was shown, but the intervals are wide.
+- **What it does not show.** It does not show that Qwen's false abstention is "not a prompt artefact": that reading
+  needed R2 to show Qwen worse at matched trade-off, and it did not. The other families answer more unanswerable
+  questions at b = 0 (Llama 0.257, Gemma 0.317), so their curves reach u\* only under a positive bias.
+- **Checks:** the fresh pre-launch build review (E5) was done (proposal rev 0c; its fixes in b996d53). No fresh
+  results review and no raw-output read (E6) were done (dev only, closed at the gate).
+
+**After**
+- Significance table changed? No (the self-doubt contract's table has no false-abstention cell).
+- Decision: **stop**, as pre-registered (proposal §6: "R1 fails for all three: stop"); D-90.
+- Actual cost: one Berkeley A40 pod, 2026-11-13 00:14:15–01:43:53 PT, 5,378 s, ≈ $0.88 expected at $0.59/h (billed
+  record not read yet; SPEND row 12).
