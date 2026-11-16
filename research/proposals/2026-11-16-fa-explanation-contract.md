@@ -1,6 +1,7 @@
 # Contract: explaining false abstention (ICLR 2027 workshop paper)
 
-Draft 1, 2026-11-16, Advisor. Design for the user's approval; nothing is built or spent under it yet. Evidence keys
+Draft 1, 2026-11-16, Advisor. Direction agreed by the user 2026-11-16; account and order answered (§7). Nothing is
+built or spent under it yet. Evidence keys
 (`n.m`) refer to the inventory `research/proposals/2026-11-16-fa-evidence-inventory.md` (35ef91d).
 
 ## 1. Intent
@@ -129,7 +130,13 @@ as in the screen); the attribution method for E2; the scenario grid sizes; the r
    separate arm with the prompt difference disclosed. A second size may come from 7–8B. Any model that fails the
    20-row format gate is reported as "not measurable", as in §52.
 
-## 7. Open for the user
+## 7. The user's answers (2026-11-16)
+
+- **Account:** gmail, for this paper; self-doubt comes later. Each experiment is quoted separately before any spend.
+- **D-90:** recorded first (the screen closes as written); this paper then reopens the line as a new decision, which
+  needs its own Go.
+
+### Earlier open items (now answered)
 
 1. **Budget, account and priority.** The Berkeley account had about $1.68 left of its $36 cap; gmail is reserved for
    self-doubt ($25 cap, about $12.39 balance) and self-doubt targets ICML on 22 Jan. E1 on the laptop is days of
