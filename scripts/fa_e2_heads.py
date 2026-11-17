@@ -445,6 +445,61 @@ def ranking(base, B: int = B_BOOT, seed: int = SEED_BOOT) -> dict:
             "dla_note": "descriptive: the DLA table selects nothing (plan, Definitions)"}
 
 
+# ---------------------------------------------------------------------------------------------- Task 3: seed 57, B1
+
+B1_GRID = (1, 2, 3, 4, 6, 8, 10, 12)
+
+
+def rows57() -> list[dict]:
+    """Seed 57 (E2's held-out split): runs/fa_e1/rows57.jsonl, built by fa_e1_cases.build_heldout(57, [rows56]);
+    sha checked against its sha file. Prompts only until the freeze."""
+    import fa_e1_cases as EC
+    return sorted(EC.read_split(57), key=lambda r: r["case_id"])
+
+
+def key_overlap_s57(r57: list[dict]) -> dict:
+    """DE / TU / RC effective-key overlap of seed 57 with W and N (as E1's key_overlap); written to
+    runs/fa_e2/key_overlap_s57.json."""
+    import json
+    import fa_e1_cases as EC
+    c54 = {r["case_id"]: r for r in EC._jsonl(EC.CASES54)}
+    w = [c54[x["case_id"]] for x in EC._jsonl(EC.ROWS_W)]
+    n = EC._jsonl(EC.CASES53)
+    out = {}
+    for task in ("DE", "TU", "RC"):
+        mine = EC._keys(r57, task)
+        out[task] = {nm: {"keys_rows57": len(mine), "keys_shared": len(mine & EC._keys(src, task)),
+                          "share": round(len(mine & EC._keys(src, task)) / len(mine), 4)}
+                     for nm, src in (("W", w), ("N", n))}
+    out["note"] = "DE / TU keys come from elig[k] independently of the seed: held out = unseen prompts, not facts"
+    (OUT).mkdir(parents=True, exist_ok=True)
+    (OUT / "key_overlap_s57.json").write_text(json.dumps(out, indent=1) + "\n")
+    return out
+
+
+def b1_match(grid: list[float], rel: list[float], target: float, others: dict[str, list[float]]) -> dict:
+    """The B1 bar (descriptive): walking b upward from b = 0 (grid[0] = 0, the base), the first consecutive pair whose
+    FA release brackets `target`; b and every curve in `others` (TA release, damage, ...) interpolated linearly in b
+    there. A target outside the curve's release range -> "outside grid" (no extrapolation). Non-monotone curves are
+    flagged."""
+    rel = list(map(float, rel))
+    mono = all(b >= a for a, b in zip(rel, rel[1:]))
+    if not (min(rel) <= target <= max(rel)):
+        return {"status": "outside grid", "monotone": mono, "range": [min(rel), max(rel)]}
+    for i in range(len(rel) - 1):
+        a, b = rel[i], rel[i + 1]
+        if min(a, b) <= target <= max(a, b):
+            t = 0.0 if a == b else (target - a) / (b - a)
+            at = {k: float(v[i] + t * (v[i + 1] - v[i])) for k, v in others.items()}
+            return {"status": "matched", "b": float(grid[i] + t * (grid[i + 1] - grid[i])), "monotone": mono,
+                    "bracket": [grid[i], grid[i + 1]], **at}
+    return {"status": "outside grid", "monotone": mono}
+
+
+def b1_arms(U: list[int]) -> list[dict]:
+    return [{"name": f"B1_{b}", "bias": {"ids": list(U), "value": -float(b)}} for b in B1_GRID]
+
+
 def main(argv=None):
     import argparse
     import json

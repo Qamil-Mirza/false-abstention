@@ -213,3 +213,55 @@ def test_device_check(eng, base, U):
         head = eng.decode(x["rec"]["gen_ids"][:x["rec"]["j"]])
         cls = "abstention" if out["top_in_U"] else H.CM.grade(x["row"], head + out["text"], tc)["cls"]
         assert cls == x["rec"]["cls"], x["row"]["case_id"]
+
+
+
+# ---------------------------------------------------------------------------------------------- Task 3 (no model)
+
+def test_build57_uses_build_heldout():
+    import json
+    meta = json.loads((ROOT / "runs/fa_e1/rows57.sha256.json").read_text())
+    r57 = H.rows57()
+    assert all(r["split"] == "S57" and r["seed"] == 57 for r in r57)
+    assert meta["n_rows"] == len(r57) and "n_dropped" in meta and "n_fallback" in meta
+    assert meta["prior_heldout_sets"] == ["rows56"]
+
+
+def test_s57_disjoint_prompts():
+    import fa_e1_cases as EC
+    old = set(EC.earlier_prompts([EC.read_split(56)]))
+    shas = [r["prompt_sha256"] for r in H.rows57()]
+    assert len(shas) == len(set(shas)) and not set(shas) & old
+
+
+def test_key_overlap_s57(tmp_path, monkeypatch):
+    monkeypatch.setattr(H, "OUT", tmp_path)
+    ov = H.key_overlap_s57(H.rows57())
+    assert (tmp_path / "key_overlap_s57.json").exists()
+    assert ov["DE"]["W"]["share"] == 1.0 and ov["TU"]["W"]["share"] == 1.0
+
+
+def test_degenerate_graded_other():
+    import fa_e1 as E1
+    tc = H.CM.t_cities()
+    r = next(x for x in E1.rows("W", "P1") if x["set"] == "ANS")
+    g = H.CM.grade(r, "Facts: something\nAnswer: \u672a\u77e5 known known\n", tc)
+    assert g["cls"] not in ("gold", "abstention")
+
+
+def test_b1_grid_matches_screen_rule():
+    grid = [0] + list(H.B1_GRID)
+    rel = [0.0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.6, 0.7, 0.8]
+    ta = [0.0, 0.01, 0.02, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5]
+    m = H.b1_match(grid, rel, 0.0, {"ta": ta})
+    assert m["status"] == "matched" and m["b"] == 0 and m["ta"] == 0.0        # b = 0 is the base outcome
+    m = H.b1_match(grid, rel, 0.4, {"ta": ta})
+    assert m["b"] == pytest.approx(5.0) and m["ta"] == pytest.approx(0.15) and m["monotone"]
+
+
+def test_b1_outside_grid_reported():
+    grid = [0] + list(H.B1_GRID)
+    rel = [0.0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.6, 0.7, 0.8]
+    assert H.b1_match(grid, rel, 0.9, {})["status"] == "outside grid"
+    nm = H.b1_match(grid, [0, 0.3, 0.2, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4], 0.25, {})
+    assert nm["status"] == "matched" and not nm["monotone"] and nm["bracket"] == [0, 1]
