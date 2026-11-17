@@ -347,24 +347,29 @@ def o_proj_inputs(e, rec: dict) -> np.ndarray:
     return np.stack([cap[l].cpu().numpy() for l in range(e.n_layers)])
 
 
-def stage_means(e, base) -> Path:
-    """Per-head mean o_proj input at P_ans over all W rows with a usable P_ans (frozen for mean-ablation)."""
+MEANS_ALL = OUT / "W" / "head_means.npz"         # all W rows with a P_ans: descriptive arm only
+MEANS_C = OUT / "W" / "head_means_C.npz"         # W C rows (answered gold): the mean-ablation reference (ruling)
+
+
+def stage_means(e, base, classes: tuple[str, ...] | None = None, path: Path | None = None) -> Path:
+    """Per-head mean o_proj input at P_ans. classes None: all W rows with a usable P_ans (head_means.npz, descriptive);
+    ("C",): the W C rows (head_means_C.npz, the mean-ablation reference; Advisor ruling 2026-11-17)."""
     acc, n = None, 0
     for x in base:
-        if x["klass"] in ("NM", "PENDING"):
+        if x["klass"] in ("NM", "PENDING") or (classes is not None and x["klass"] not in classes):
             continue
         a = o_proj_inputs(e, x["rec"])
         acc = a.astype(np.float64) if acc is None else acc + a
         n += 1
     hd = head_dim(e)
     means = (acc / n).reshape(e.n_layers, -1, hd).astype(np.float32)
-    p = OUT / "W" / "head_means.npz"
+    p = path or (MEANS_ALL if classes is None else MEANS_C)
     p.parent.mkdir(parents=True, exist_ok=True)
     np.savez(p, means=means, n=n)
     return p
 
 
-def load_means(p: Path = OUT / "W" / "head_means.npz") -> dict:
+def load_means(p: Path = MEANS_C) -> dict:
     m = np.load(p)["means"]
     return {(l, h): m[l, h] for l in range(m.shape[0]) for h in range(m.shape[1])}
 
@@ -528,16 +533,19 @@ def e6_pick_e2(rows: list[dict], n_each: int = 5, seed: int = SEED_E6) -> list[d
 
 # ---------------------------------------------------------------------------------------------- seed-57 arms, total mode
 
-def seed57_arms(ranking: dict, means: dict, U: list[int], klass: str) -> list[dict]:
-    """The frozen seed-57 arm list for one row: base; found k = 2 and k = 4 and their 20 random sets each, zero- and
-    mean-ablation; on C rows amplify (scale 2) for the found k = 2 set and its 20 random sets; the B1 grid; the agent
-    pair L32h2 + L33h10 (P_ans only, zero) and its 20 §53 random pairs."""
+def seed57_arms(ranking: dict, means: dict, U: list[int], klass: str, means_all: dict | None = None) -> list[dict]:
+    """The frozen seed-57 arm list for one row: base; found k = 2 and k = 4 and their 20 random sets each, under
+    zero-ablation and mean-ablation with the C-row mean (`means`, the reference); the all-row mean (`means_all`) for
+    the found sets only, descriptive; on C rows amplify (scale 2) for the found k = 2 set and its 20 random sets; the B1
+    grid; the agent pair L32h2 + L33h10 (P_ans only, zero) and its 20 §53 random pairs."""
     arms = [{"name": "base"}]
     for k, found in found_sets(ranking).items():
         sets = [("found", found)] + [(f"rnd{i:02d}", r) for i, r in enumerate(random_sets(found, 20, SEED_SETS))]
         for tag, hs in sets:
             for mode in ("zero", "mean"):
                 arms.append({"name": f"{k}_{tag}_{mode}", "heads": hs, "mode": mode, "means": means})
+        if means_all is not None:
+            arms.append({"name": f"{k}_found_meanall", "heads": found, "mode": "mean", "means": means_all})
     if klass == "C":
         found = found_sets(ranking)["k2"]
         sets = [("found", found)] + [(f"rnd{i:02d}", r) for i, r in enumerate(random_sets(found, 20, SEED_SETS))]
@@ -590,10 +598,39 @@ def outcome(e, x: dict, arm_out: dict, tc) -> str:
     return CM.grade(x["row"], head + arm_out["text"], tc)["cls"]
 
 
+def sanity_arms_meanC(ranking: dict, means_c: dict, n_random: int = 5) -> list[dict]:
+    """Base + the mean arms only (found k2 / k4 and the same first 5 random sets) under the C-row mean."""
+    arms = [{"name": "base"}]
+    for k, found in found_sets(ranking).items():
+        sets = [("found", found)] + [(f"rnd{i}", r) for i, r in enumerate(random_sets(found, 20, SEED_SETS)[:n_random])]
+        arms += [{"name": f"{k}_{tag}_meanC", "heads": hs, "mode": "mean", "means": means_c} for tag, hs in sets]
+    return arms
+
+
+def stage_sanity_meanC(e, base, U) -> int:
+    import json
+    ranking = json.loads((OUT / "W" / "ranking.json").read_text())
+    arms = sanity_arms_meanC(ranking, load_means(MEANS_C))
+    tc = CM.t_cities()
+    n = 0
+    for x in [x for x in base if x["klass"] in ("FA", "TA", "C")]:
+        f = OUT / "W" / "sanity_meanC" / f"{x['row']['case_id']}.json"
+        if f.exists():
+            continue
+        res = run_arms_chunked(e, x["rec"], arms, U, chunk=25)
+        out = {"case_id": x["row"]["case_id"], "klass": x["klass"], "ntr": x["ntr"], "task": x["row"]["task"],
+               "base_key": x["row"]["base_key"],
+               "arms": {r["name"]: {"m": r["m"], "cls": outcome(e, x, r, tc), "text": r["text"]} for r in res}}
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps(out) + "\n")
+        n += 1
+    return n
+
+
 def stage_sanity(e, base, U, limit: int | None = None) -> int:
     import json
     ranking = json.loads((OUT / "W" / "ranking.json").read_text())
-    arms = sanity_arms(ranking, load_means())
+    arms = sanity_arms(ranking, load_means(MEANS_ALL))     # the first dev sanity used the all-row mean
     tc = CM.t_cities()
     n = 0
     todo = [x for x in base if x["klass"] in ("FA", "TA", "C")]
@@ -611,11 +648,11 @@ def stage_sanity(e, base, U, limit: int | None = None) -> int:
     return n
 
 
-def sanity_summary() -> dict:
+def sanity_summary(sub: str = "sanity") -> dict:
     """Descriptive dev effects per arm: FA release (-> gold), FA flip (-> any answer), TA release (-> any answer),
     C damage (-> not gold) and C -> 'unknown', mean Δm per class; primary population = note-then-refuse FA."""
     import json
-    rows = [json.loads(p.read_text()) for p in sorted((OUT / "W" / "sanity").glob("*.json"))]
+    rows = [json.loads(p.read_text()) for p in sorted((OUT / "W" / sub).glob("*.json"))]
     names = list(rows[0]["arms"]) if rows else []
     out = {"n_rows": {k: sum(r["klass"] == k for r in rows) for k in ("FA", "TA", "C")},
            "n_ntr": sum(r["ntr"] for r in rows), "arms": {}}
@@ -649,7 +686,7 @@ def stage_timing(e, base, U) -> dict:
     import json
     import time
     ranking = json.loads((OUT / "W" / "ranking.json").read_text())
-    means = load_means()
+    means = load_means(MEANS_C) if MEANS_C.exists() else load_means(MEANS_ALL)
     fa = next(x for x in base if x["klass"] == "FA" and x["row"]["hardness"] == "H2")
     c = next(x for x in base if x["klass"] == "C" and x["row"]["hardness"] == "H2")
     ids = e.chat_ids(fa["row"]["prompt"], "P1")
@@ -722,8 +759,10 @@ def build_freeze_e2() -> dict:
                                          "releases FA far more than TA and the old rule cannot fail for a push",
                                "by": "the Advisor, 2026-11-17; the user may override"},
         "W_search": {"ranking": "runs/fa_e2/W/ranking.json", "ranking_sha256": E1.sha_file(ranking_p),
-                     "head_means": "runs/fa_e2/W/head_means.npz",
-                     "head_means_sha256": E1.sha_file(OUT / "W" / "head_means.npz"),
+                     "head_means_all": "runs/fa_e2/W/head_means.npz (descriptive arm)",
+                     "head_means_all_sha256": E1.sha_file(MEANS_ALL),
+                     "head_means_C": "runs/fa_e2/W/head_means_C.npz (the mean-ablation reference)",
+                     "head_means_C_sha256": E1.sha_file(MEANS_C),
                      "population": "158 note-then-refuse W FA rows (56 bases)", "finder": "single-head zero at P_ans",
                      "agent_pair_ranks": ranking["agent_pair_ranks"]},
         "found": {"k2": [list(x) for x in fs["k2"]], "k4": [list(x) for x in fs["k4"]],
@@ -743,9 +782,27 @@ def build_freeze_e2() -> dict:
                       "B": B_BOOT, "bootstrap_unit": "base (rows of one base resampled together)",
                       "percentiles": "numpy default (linear)", "B1_grid": list(B1_GRID), "amplify_scale": 2.0,
                       "mask_new": MASK_NEW, "chunk": 40},
+        "mean_ablation": {
+            "reference": "each head's mean o_proj input at P_ans over the W C rows (answerable rows answered gold: the "
+                         "model's answering state), runs/fa_e2/W/head_means_C.npz",
+            "descriptive": "the all-row mean (every W row with a P_ans) as a separate arm for the found sets",
+            "rule_1_agreement": "uses the C-row mean",
+            "ruling": "the Advisor, 2026-11-17, a dev-motivated definition change made before any seed-57 output and "
+                      "disclosed as such",
+            "reason": "on W the all-row mean already carries the push toward 'unknown' (FA and TA rows dominate it): "
+                      "mean-ablating the found k=2 set with it released 5% of primary FA rows and raised their mean "
+                      "margin 3.53 -> 3.83, while zero-ablation released 94%; an all-row mean is not a neutral "
+                      "reference"},
+        "notes": {
+            "in_sample_dev": "the W dev numbers (ranking, sanity) are in-sample: the finder chose the heads on the same "
+                             "158 rows under zero-ablation; seed 57 is the test",
+            "random_zero_damage": "zero-ablating random heads turned C rows to 'unknown' on W (up to 44% for k=4 random "
+                                  "sets), while the found sets left C at 0: zero-ablation is far off-distribution for "
+                                  "some heads"},
         "decision_rules": DECISION_RULES,
-        "arms_per_row": {"FA_TA": "base + (k2, k4) x (found + 20 random) x (zero, mean) + B1 grid + agent pair + 20 "
-                                  "agent random pairs", "C": "the same + amplify (found k2 + 20 random, scale 2)"},
+        "arms_per_row": {"FA_TA": "base + (k2, k4) x (found + 20 random) x (zero, C-row mean) + (k2, k4) found x "
+                                  "all-row mean (descriptive) + B1 grid + agent pair + 20 agent random pairs",
+                         "C": "the same + amplify (found k2 + 20 random, scale 2)"},
         "data": {"S57": {"file": "runs/fa_e1/rows57.jsonl", "sha256": m57["sha256"], "n_rows": m57["n_rows"],
                          "n_dropped": m57["n_dropped"], "n_fallback": m57["n_fallback"],
                          "prior_heldout_sets": m57["prior_heldout_sets"]},
@@ -765,8 +822,8 @@ def main(argv=None):
     import json
     import fa_e1 as E1
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=("populations", "means", "find", "dla", "rank", "sanity", "sanity-summary",
-                                    "timing", "freeze"))
+    ap.add_argument("cmd", choices=("populations", "means", "means-C", "find", "dla", "rank", "sanity",
+                                    "sanity-meanC", "sanity-summary", "sanity-meanC-summary", "timing", "freeze"))
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--threads", type=int, default=16)
     a = ap.parse_args(argv)
@@ -786,6 +843,12 @@ def main(argv=None):
         import hashlib
         print(f"{fzp} sha256 {hashlib.sha256(b).hexdigest()}")
         return 0
+    if a.cmd == "sanity-meanC-summary":
+        r = sanity_summary("sanity_meanC")
+        r["note"] += "; mean arms under the C-row mean (Advisor ruling 2026-11-17)"
+        (OUT / "W" / "sanity_meanC_summary.json").write_text(json.dumps(r, indent=1) + "\n")
+        print(json.dumps({k: r["arms"][k] for k in r["arms"] if k == "base" or "found" in k}, indent=1))
+        return 0
     if a.cmd == "sanity-summary":
         r = sanity_summary()
         (OUT / "W" / "sanity_summary.json").write_text(json.dumps(r, indent=1) + "\n")
@@ -800,6 +863,10 @@ def main(argv=None):
     U = E1.unknown_set(e.tok)["ids"]
     if a.cmd == "means":
         print(stage_means(e, base))
+    elif a.cmd == "means-C":
+        print(stage_means(e, base, ("C",)))
+    elif a.cmd == "sanity-meanC":
+        print(stage_sanity_meanC(e, base, U))
     elif a.cmd == "find":
         print(stage_find(e, base, U))
     elif a.cmd == "dla":
