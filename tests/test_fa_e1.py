@@ -158,6 +158,20 @@ def test_llama_base_has_bos(toks):
     assert q == list(toks["qwen3b_base"](SHORT, add_special_tokens=False).input_ids)
 
 
+def test_p1fs_instruct_equals_base_input(toks):
+    """Ruling (a): instruct P1fs is plain text, so qwen3b / llama3b P1fs ids equal their bases' P1fs ids."""
+    for inst, base in (("qwen3b", "qwen3b_base"), ("llama3b", "llama3b_base")):
+        for r in E.rows("W", "P1fs")[:5]:
+            a = E.chat_ids(toks[inst], inst, r["prompt"], "P1fs")
+            b = E.chat_ids(toks[base], base, r["prompt"], "P1fs")
+            assert a == b, (inst, r["case_id"])
+            assert toks[inst].decode(a, skip_special_tokens=True) == r["prompt"]
+        p1 = E.rows("W", "P1")[0]["prompt"]
+        assert E.chat_ids(toks[inst], inst, p1, "P1") != E.chat_ids(toks[inst], inst, p1, "P1fs")
+    assert E.chat_path("gemma4b", "P1") == "template" and E.chat_path("qwen3b", "P1fs") == "plain"
+    assert E.chat_path("llama3b", "P1fs") == "plain_bos"
+
+
 def test_template_kwargs_pinned(toks, monkeypatch):
     """Two renders with the system clock on different days give identical ids for every registry model."""
     import transformers.utils.chat_template_utils as CT
@@ -228,7 +242,7 @@ class FakeEngine:
     def __init__(self):
         self.torch = None
 
-    def chat_ids(self, prompt):
+    def chat_ids(self, prompt, arm="P1"):
         return [100, 101, len(prompt) % 7 + 102]
 
     def decode(self, ids):

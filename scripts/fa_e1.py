@@ -247,29 +247,42 @@ def pinned_clock():
         CT.datetime = old
 
 
-def chat_ids(tok, key: str, prompt: str) -> list[int]:
+def chat_path(key: str, arm: str = "P1") -> str:
+    """The input path of (model, arm). P1fs is plain text for every model (Advisor ruling (a), 2026-11-16: an
+    instruct model inside its template answers without a note, and plain text makes instruct and base inputs
+    byte-identical); BOS prepended where the family's chat text carries one (Llama), as for Llama base."""
+    reg = REGISTRY[key]
+    if arm == "P1fs" or reg["kind"] == "base":
+        return "plain_bos" if (reg["chat"] == "plain_bos" or reg["cfg"].bos_in_chat) else "plain"
+    return reg["chat"]
+
+
+def chat_ids(tok, key: str, prompt: str, arm: str = "P1") -> list[int]:
     """The model's input ids for one prompt. qwen_wrap: the §51 wrap (memctl.analysis.jacobian.wrap_chat), so qwen3b
     gives §55's / the screen's ids. template: the family template with its pinned kwargs, encoded without added
-    special tokens. plain / plain_bos: no template, the prompt as text, Llama base's BOS prepended. All renders under
-    the pinned clock."""
+    special tokens. plain / plain_bos: no template, the prompt as text (Llama's BOS prepended): every base, and every
+    model on P1fs. All renders under the pinned clock."""
     reg = REGISTRY[key]
     cfg = reg["cfg"]
+    path = chat_path(key, arm)
     with pinned_clock():
-        if reg["chat"] == "qwen_wrap":
+        if path == "qwen_wrap":
             from memctl.analysis.jacobian import wrap_chat
             ids = list(tok(wrap_chat(tok, prompt), add_special_tokens=False).input_ids)
-        elif reg["chat"] == "template":
+        elif path == "template":
             ids = F.encode(tok, F.chat_text(tok, cfg, prompt))
-        elif reg["chat"] == "plain":
+        elif path == "plain":
             ids = F.encode(tok, prompt)
-        elif reg["chat"] == "plain_bos":
+        elif path == "plain_bos":
             ids = [tok.bos_token_id] + F.encode(tok, prompt)
         else:
-            raise ValueError(reg["chat"])
-    if reg["bos_rule"] == "family" and reg["chat"] in ("qwen_wrap", "template", "plain"):
-        F.check_bos(tok, cfg, ids)
-    elif reg["chat"] == "plain_bos":
+            raise ValueError(path)
+    if path == "plain_bos":
         assert ids.count(tok.bos_token_id) == 1 and ids[0] == tok.bos_token_id
+    elif path == "plain":
+        assert tok.bos_token_id is None or tok.bos_token_id not in ids[:1] or reg["bos_rule"] == "separator"
+    elif reg["bos_rule"] == "family":
+        F.check_bos(tok, cfg, ids)
     return ids
 
 
@@ -417,8 +430,8 @@ def engine(key: str, device: str = "cpu", threads: int = 16, weights: Path | Non
                          + (f"-t{threads}" if device == "cpu" else "-notf32"))
             self._offset, self._step_no, self._hooks = 0, None, []
 
-        def chat_ids(self, prompt: str) -> list[int]:
-            return chat_ids(self.tok, key, prompt)
+        def chat_ids(self, prompt: str, arm: str = "P1") -> list[int]:
+            return chat_ids(self.tok, key, prompt, arm)
 
         def fingerprint(self) -> dict:
             return {"engine": self.name, "model": key, "model_id": cfg.model_id, "revision": reg["revision"],
@@ -455,7 +468,7 @@ def run_free(e, key: str, arm: str, rows: list[dict], root: Path, layout: int, t
         if deadline and time.time() > deadline:
             raise Deadline()
         ch = todo[i:i + layout]
-        ids = [e.chat_ids(r["prompt"]) for r in ch]
+        ids = [e.chat_ids(r["prompt"], arm) for r in ch]
         t0 = time.time()
         with stop_rule(arm) as rule:
             gs = e.generate_batched(ids, mode="total", max_new=MAXNEW)
@@ -603,7 +616,7 @@ def max_prompt_tokens(key: str, arm: str) -> int:
         rs = rows(split, arm)
         lens = sorted(((len(r["prompt"]), i) for i, r in enumerate(rs)), reverse=True)[:40]   # the longest texts
         for _, i in lens:
-            n = max(n, len(chat_ids(tok, key, rs[i]["prompt"])))
+            n = max(n, len(chat_ids(tok, key, rs[i]["prompt"], arm)))
     return n
 
 
