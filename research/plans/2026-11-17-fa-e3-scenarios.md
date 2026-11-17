@@ -238,3 +238,5 @@ quote shows E3's dev arms as **their own measured line** (from the stub), so the
   been read.
 - [ ] **Step 4:** `fa_e3_report.py --freeze runs/fa_e3/freeze.json --split S58`; fresh results review; E6 by the
   frozen rule; commit `results/fa_e3/`. Record files only on the user's Go.
+
+**Deviation (Advisor, 2026-11-17, after the Executor found seeds 57–59 unbuildable under the unchanged generator):** for seeds ≥ 57, a draw with no valid option takes attempt 0 deterministically, and `build_heldout` then drops exact-prompt repeats of any earlier case row or held-out set. Seeds 55–56 are unchanged. Guard: each split keeps ≥ 90% of the W-subset rows and every base keeps ≥ 1 ANS and ≥ 1 UNA row, else the build fails. Fallback and drop counts are recorded per seed and disclosed in the paper.

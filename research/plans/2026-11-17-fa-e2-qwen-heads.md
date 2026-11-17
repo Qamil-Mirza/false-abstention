@@ -225,3 +225,5 @@ arm's P_ans step and, if needed, its 16-token continuation; as `exp57_stage3`).
 - [ ] **Step 5:** fresh results review (recomputes rules 1 and 2 from the per-row files); E6: the user reads 10 raw
   outputs (5 FA released under the found set, 5 TA released), picked by the seeded rule in the freeze.
 - [ ] **Step 6:** commit `results/fa_e2/` (report and summaries). Record files only on the user's Go.
+
+**Deviation (Advisor, 2026-11-17, after the Executor found seeds 57–59 unbuildable under the unchanged generator):** for seeds ≥ 57, a draw with no valid option takes attempt 0 deterministically, and `build_heldout` then drops exact-prompt repeats of any earlier case row or held-out set. Seeds 55–56 are unchanged. Guard: each split keeps ≥ 90% of the W-subset rows and every base keeps ≥ 1 ANS and ≥ 1 UNA row, else the build fails. Fallback and drop counts are recorded per seed and disclosed in the paper.
