@@ -7,7 +7,9 @@
 # the account that created the pod, so it is the same account by construction.)
 KEY_VAR="${KEY_VAR:-RUNPOD_API_KEY}"
 ENV_FILE="${ENV_FILE:-/home/qamil-mirza/Code/llm-memctl/.env}"
-API="${RUNPOD_REST:-https://rest.runpod.io/v1}"
+# REST v2 since 2026-11-17 (rest.runpod.io stopped resolving); RUNPOD_REST=https://rest.runpod.io/v1 still works:
+# every parser accepts both the v1 and the v2 shapes.
+API="${RUNPOD_REST:-https://api.runpod.io/v2}"
 GQL="${RUNPOD_GQL:-https://api.runpod.io/graphql}"
 
 # rp_write_hdr <path>: write "Authorization: Bearer <key>" (mode 600) from $KEY_VAR in $ENV_FILE.
@@ -40,6 +42,9 @@ except Exception as e:
     print(f"ABORT: account query failed for {var} ({type(e).__name__})"); sys.exit(3)
 try:
     pods = json.loads(os.environ["RP_PODS"])
+    if isinstance(pods, dict) and "pods" in pods:   # v2 envelope
+        assert not (pods.get("pagination") or {}).get("hasNextPage"), "more than one page of pods"
+        pods = pods["pods"]
     assert isinstance(pods, list)
 except Exception as e:
     print(f"ABORT: pod list failed for {var} ({type(e).__name__})"); sys.exit(3)
@@ -48,7 +53,7 @@ print(f"account ({var}): {email}, balance ${bal:.4f}; cap ${cap:.3f}"
       + (f" + sibling ${extra:.3f}" if extra else "") + f"; pods {len(pods)}")
 for p in pods:
     tag = " (allowed sibling)" if p.get("id") in allow else ""
-    print(f"  pod {p.get('id')} name={p.get('name')} status={p.get('desiredStatus')} $/h={p.get('costPerHr')}{tag}")
+    print(f"  pod {p.get('id')} name={p.get('name')} status={p.get('status') or p.get('desiredStatus')} $/h={p.get('cost') or p.get('costPerHr')}{tag}")
 bad = []
 if email != want: bad.append(f"email is {email}, expected {want}")
 if bal < need: bad.append(f"balance ${bal:.4f} below cap ${need:.3f}")
