@@ -469,7 +469,7 @@ def _empty_cache(e) -> None:
         pass
 
 
-def chunked(e, items: list, layout: int, fn, deadline: float | None = None):
+def chunked(e, items: list, layout: int, fn, deadline: float | None = None, on_halve=None):
     """Frozen OOM rule (E1 freeze): run fn(chunk, layout) over consecutive chunks; on an out-of-memory error the layout
     is halved for the rest of this (model, arm) and the chunk retried; at layout 1 the error propagates. Yields
     (chunk, result, layout used, number of halvings so far)."""
@@ -486,13 +486,15 @@ def chunked(e, items: list, layout: int, fn, deadline: float | None = None):
             layout //= 2
             halved += 1
             _empty_cache(e)
+            if on_halve is not None:
+                on_halve(layout)                       # the caller persists it (run_meta), so a resume keeps it
             continue
         yield ch, res, layout, halved
         i += len(ch)
 
 
 def run_free(e, key: str, arm: str, rows: list[dict], root: Path, layout: int, tc: list[str] | None,
-             deadline: float | None = None) -> int:
+             deadline: float | None = None, on_halve=None) -> int:
     """§51 B0 at max_new 256, batched at `layout` (rows in the given order, consecutive chunks; callers pass them
     sorted by case id). tc None = no grade (stage 0). P1fs uses the first-marker stop. Resumable; returns the number
     of rows generated."""
@@ -505,7 +507,7 @@ def run_free(e, key: str, arm: str, rows: list[dict], root: Path, layout: int, t
         with stop_rule(arm) as rule:
             gs = e.generate_batched(ids, mode="total", max_new=MAXNEW)
         return ids, gs, rule, time.time() - t0
-    for ch, (ids, gs, rule, dt), lay, halved in chunked(e, todo, layout, gen, deadline):
+    for ch, (ids, gs, rule, dt), lay, halved in chunked(e, todo, layout, gen, deadline, on_halve):
         for r, x, g in zip(ch, ids, gs):
             d = CM.designated(e.decode, g.gen_ids)
             rec = {"case_id": r["case_id"], "split": r["split"], "model": key, "arm": arm, "prompt_ids": x,
@@ -523,7 +525,7 @@ def run_free(e, key: str, arm: str, rows: list[dict], root: Path, layout: int, t
 
 
 def run_step(e, key: str, arm: str, rows: list[dict], root: Path, layout: int, U: list[int], tc: list[str],
-             deadline: float | None = None) -> int:
+             deadline: float | None = None, on_halve=None) -> int:
     """The screen's answer step (fa_screen.answer_step: m, the masked greedy continuation of 16 tokens) on rows with
     P_ans; rows without it get a skipped record. Resumable."""
     by = {r["case_id"]: r for r in rows}
@@ -545,7 +547,7 @@ def run_step(e, key: str, arm: str, rows: list[dict], root: Path, layout: int, U
         t0 = time.time()
         res = FS.answer_step(e, [x[1] for x in ch], U)
         return res, time.time() - t0
-    for ch, (res, dt), lay, halved in chunked(e, items, layout, step, deadline):
+    for ch, (res, dt), lay, halved in chunked(e, items, layout, step, deadline, on_halve):
         for (rec, _ids), s in zip(ch, res):
             r = by[rec["case_id"]]
             head = e.decode(rec["gen_ids"][:rec["j"]])
@@ -606,7 +608,7 @@ def probe_path(root: Path, key: str, arm: str, split: str, positions: str) -> Pa
     return Path(root) / key / arm / "probe" / split / f"{positions}.npy"
 
 
-def run_capture(e, key: str, arm: str, rows: list[dict], root: Path, layout: int) -> dict:
+def run_capture(e, key: str, arm: str, rows: list[dict], root: Path, layout: int, on_halve=None) -> dict:
     """P_pre for every row with a free-generation record, P_ans for rows with P_ans, at mid_layer; saved float16 with
     a row-id index (<positions>.json beside the .npy)."""
     import numpy as np
@@ -618,7 +620,7 @@ def run_capture(e, key: str, arm: str, rows: list[dict], root: Path, layout: int
         use = recs if positions == "P_pre" else [x for x in recs if x.get("p_ans_ok")]
         if not use:
             continue
-        parts = list(chunked(e, use, layout, lambda ch, lay: capture(e, ch, layer, positions)))
+        parts = list(chunked(e, use, layout, lambda ch, lay: capture(e, ch, layer, positions), None, on_halve))
         arr = np.concatenate([res for _, res, _, _ in parts])
         p = probe_path(root, key, arm, use[0]["split"], positions)
         p.parent.mkdir(parents=True, exist_ok=True)
@@ -743,6 +745,54 @@ def e6_pick(graded: dict[str, list[dict]], verdict_set: list[str], n_each: int =
     return out
 
 
+def drop_order(order: list[str], verdict_set: list[str]) -> list[str]:
+    """Verdict-set P1, then P1fs (run order), then the side models' P1, then P2, then P0 (run order)."""
+    side = [k for k in order if k not in verdict_set]
+    out = [f"{k}:P1" for k in verdict_set]
+    out += [f"{k}:P1fs" for k in order if "P1fs" in arms_for(k)]
+    out += [f"{k}:P1" for k in side if "P1" in arms_for(k)]
+    for arm in ("P2", "P0"):
+        out += [f"{k}:{arm}" for k in order if arm in arms_for(k)]
+    return out
+
+
+def s56_outputs_exist(root: Path) -> list[str]:
+    """Any free-generation or step record of split S56 under a run root (model/arm/{b0,step}/S56/*.json)."""
+    return sorted(str(p) for p in Path(root).glob("*/*/*/S56/*.json"))
+
+
+def swap_fallback(fz: dict, failed: str, fallback: str) -> dict:
+    """The amended freeze dict: `fallback` takes `failed`'s place in run_order, beside and drop_order (same
+    positions), arms gets its own arms, and its block moves from fallbacks to models."""
+    import copy
+    assert failed in fz["models"] and fallback in fz["fallbacks"] and failed not in fz["verdict_set"]
+    new = copy.deepcopy(fz)
+    sub = lambda xs: [fallback if x == failed else x for x in xs]  # noqa: E731
+    new["run_order"] = sub(new["run_order"])
+    new["beside"] = sub(new["beside"])
+    new["drop_order"] = [f"{fallback}:{x.split(':')[1]}" if x.split(":")[0] == failed else x for x in new["drop_order"]]
+    new["drop_order"] = [x for x in new["drop_order"] if x.split(":")[1] in arms_for(x.split(":")[0])]
+    new["arms"].pop(failed, None)
+    new["arms"][fallback] = list(arms_for(fallback))
+    new["models"][fallback] = new["fallbacks"].pop(fallback)
+    new["models"].pop(failed)
+    return new
+
+
+def write_amendment(parent: Path, new: dict, root: Path, reason: str) -> Path:
+    """Write runs/fa_e1/freeze_amend<N>.json (a full freeze, with parent_sha256 and the reason). Refused if any S56
+    output exists under the run root."""
+    found = s56_outputs_exist(root)
+    if found:
+        raise SystemExit(f"amendment refused: {len(found)} S56 output(s) exist under {root}")
+    n = 1 + len(list(Path(parent).parent.glob("freeze_amend*.json")))
+    out = Path(parent).parent / f"freeze_amend{n}.json"
+    body = {**new, "parent_sha256": sha_file(parent), "amendment": {"n": n, "reason": reason,
+                                                                    "at": time.strftime("%Y-%m-%dT%H:%M:%S")}}
+    out.write_bytes((json.dumps(body, indent=1) + "\n").encode())
+    return out
+
+
 def chat_ids_sha(tok, key: str, arm: str, split: str) -> tuple[str, int]:
     ids = [chat_ids(tok, key, r["prompt"], arm) for r in rows(split, arm)]
     return sha_bytes(json.dumps(ids).encode()), max(map(len, ids))
@@ -781,10 +831,7 @@ def build_freeze() -> dict:
                        "stage0": gate_.get(key, "pending (fallback: laptop after E2's W chain, or on the stub)"
                                            if key in FALLBACKS else "on the stub (7-8B)")}
     fallbacks = {k: models.pop(k) for k in FALLBACKS}
-    side = [k for k in order if k not in verdict_set]
-    drop = [f"{k}:P1" for k in verdict_set] + [f"{k}:P1" for k in side if "P1" in arms_for(k)]
-    for arm in ARM_ORDER[1:]:
-        drop += [f"{k}:{arm}" for k in order if arm in arms_for(k)]
+    drop = drop_order(order, verdict_set)
     stage0_status = {k: {"gate": v, "P1_or_P1fs_marker": s0["models"][k].get(
         "P1fs" if REGISTRY[k]["kind"] == "base" else "P1", {}).get("marker_rate")} for k, v in gate_.items()}
     reasons = {"smol3b": "writes a note and stops at EOS with no 'Answer:' line (0/20 on P1, P2, P0)",
@@ -811,13 +858,17 @@ def build_freeze() -> dict:
                     "exemplars": [x["case_id"] for x in exemplars()], "exemplar_notes": exemplar_notes(),
                     "P2_on_bases": "not run (no few-shot no-option form)"},
         "models": models, "run_order": order, "max_pod_models": MAX_POD_MODELS, "drop_order": drop,
-        "drop_order_rule": "verdict-set P1 first (qwen3b, llama3b, gemma4b, phi4mini, granite2b), then the side "
-                           "models' P1, then P1fs, P2, P0 in run order",
+        "drop_order_rule": "verdict-set P1 first (qwen3b, llama3b, gemma4b, phi4mini, granite2b), then P1fs (the "
+                           "base / instruct pairs, run order), then the side models' P1 (qwen7b, llama8b), then P2, "
+                           "then P0, each in run order (fa_e1.drop_order)",
         "fallbacks": fallbacks,
         "fallback_swap": "a 7-8B model that fails its stub gate or memory is swapped for a SMALL52 fallback (qwen15b "
-                         "for qwen7b, llama1b for llama8b; gemma1b spare) by an amendment written as a NEW freeze file "
-                         "(runs/fa_e1/freeze_amend<N>.json, carrying the parent freeze sha); every run records the sha "
-                         "of the freeze file it ran under; only before any S56 output",
+                         "for qwen7b, llama1b for llama8b; gemma1b spare). The amendment is a FULL freeze file "
+                         "runs/fa_e1/freeze_amend<N>.json (fa_e1.write_amendment) with parent_sha256, checked by the "
+                         "same check_run; every run records the sha of the file it ran under. The swapped model takes "
+                         "the failed model's place in run_order, beside and drop_order (same positions), arms gets its "
+                         "own arms, and its block moves from fallbacks to models (fa_e1.swap_fallback). The amendment is "
+                         "refused if any S56 output exists under the run root (fa_e1.s56_outputs_exist).",
         "stage0": {"summary": "runs/fa_e1/stage0_summary.json",
                    "summary_sha256": sha_file(OUT / "stage0_summary.json"), "status": stage0_status,
                    "rule": "P1 marker >= 0.75 (bases: P1fs); else not measurable, reported, not rescued",
@@ -839,8 +890,10 @@ def build_freeze() -> dict:
                    "transformers_at_freeze": transformers.__version__, "versions": lib_versions(),
                    "layout_rule": "largest power of two <= 64 with mem_bytes <= 40 GB on the A40 at the full-scan Lmax",
                    "oom_rule": "on an out-of-memory error the layout is halved for the rest of that (model, arm) and the "
-                               "chunk retried (fa_e1.chunked); each row records layout, layout_frozen and oom_halvings; "
-                               "run refuses any --layout that differs from the freeze",
+                               "chunk retried (fa_e1.chunked); the halved layout is stored in run_meta.json "
+                               "(oom_layout[arm], oom_events) and used by every later call and resume of that "
+                               "(model, arm); each row records layout, layout_frozen and oom_halvings; run refuses any "
+                               "--layout that differs from the freeze",
                    "stub_memory_check": "the stub (Task 6) also runs full-layout batches of the longest W prompts at "
                                         "step length for gemma4b P1, qwen7b P1 and qwen3b P1fs; if any exceeds the A40, "
                                         "a layout amendment (new freeze file) is made before any S56 output"},
@@ -947,7 +1000,7 @@ def main(argv=None):
         meta["freeze_sha256"] = fz_sha
     e = engine(key, a.device, a.threads, Path(a.weights) if a.weights else None)
     meta.update({"engine": e.fingerprint(), "load_s": round(e.load_s, 1), "code": code_shas(), "device": a.device,
-                 "threads": a.threads, "spec": SPEC})
+                 "threads": a.threads, "spec": SPEC, "versions": lib_versions()})
     meta.setdefault("invocations", []).append(time.strftime("%Y-%m-%dT%H:%M:%S"))
     CM.write_json(meta_p, meta)
     U = unknown_set(e.tok)
@@ -976,18 +1029,28 @@ def main(argv=None):
                 want = set(a.rows[4:].split(","))
                 rs = [r for r in rs if r["case_id"] in want]
             L = layout_n or (fz["models"][key]["arms"][arm]["layout"] if a.cmd == "run" else layout(key, arm))
+            if a.cmd == "run":
+                L = min(L, meta.get("oom_layout", {}).get(arm, L))       # a halving persists across resumes
+
+            def on_halve(new, arm=arm):
+                meta.setdefault("oom_layout", {})[arm] = new
+                meta.setdefault("oom_events", []).append({"arm": arm, "layout": new,
+                                                          "at": time.strftime("%Y-%m-%dT%H:%M:%S")})
+                CM.write_json(meta_p, meta)
             t0 = time.time()
             if a.cmd == "capture":
                 FS.log(f"{key} {arm}: capture {run_capture(e, key, arm, rs, root, L)}")
                 continue
-            n = run_free(e, key, arm, rs, root, L, tc, deadline)
+            n = run_free(e, key, arm, rs, root, L, tc, deadline, on_halve)
+            L = min(L, meta.get("oom_layout", {}).get(arm, L))
             FS.log(f"{key} {arm}: free {n} rows ({len(rs)} planned) in {time.time() - t0:.0f} s; "
                    f"peak RSS {peak_rss_gb():.1f} GB")
             if a.cmd == "run":
                 assert U["status"] == "ok", (key, U)
-                n = run_step(e, key, arm, rs, root, L, U["ids"], tc, deadline)
+                n = run_step(e, key, arm, rs, root, L, U["ids"], tc, deadline, on_halve)
+                L = min(L, meta.get("oom_layout", {}).get(arm, L))
                 FS.log(f"{key} {arm}: answer step {n} rows")
-                FS.log(f"{key} {arm}: capture {run_capture(e, key, arm, rs, root, L)}")
+                FS.log(f"{key} {arm}: capture {run_capture(e, key, arm, rs, root, L, on_halve)}")
                 if a.rows == "all" and all(b0_path(root, key, arm, r["split"], r["case_id"]).exists() and
                                            step_path(root, key, arm, r["split"], r["case_id"]).exists() for r in rs):
                     (root / key / arm / "DONE").write_text(json.dumps({"n": len(rs), "split": split,

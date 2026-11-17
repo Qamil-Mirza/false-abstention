@@ -177,14 +177,6 @@ def fixed_rows(rows_by_model: dict[str, list[dict]]) -> tuple[set, set]:
 
 # ---------------------------------------------------------------------------------------------- loading
 
-def required_arms(fz: dict) -> list[tuple[str, str]]:
-    """DONE is required for every verdict-set P1 and both sides of every P1fs base / instruct pair."""
-    req = [(k, "P1") for k in fz["verdict_set"]]
-    for b, i in fz.get("base_pairs", {}).items():
-        req += [(b, "P1fs"), (i, "P1fs")]
-    return req
-
-
 def check_frozen_code(fz: dict) -> None:
     """Code and verdict constants must equal the freeze's (Advisor GATE fix 3)."""
     import fa_e1 as E1
@@ -198,24 +190,32 @@ def check_frozen_code(fz: dict) -> None:
 
 
 def check_run(fz_path: Path, root: Path, fz: dict) -> tuple[str, dict]:
-    """Refuse unless every model's run records this freeze's sha and every required (model, arm) has DONE. Other
-    arms without DONE are reported as "not run"."""
+    """Refuse unless every model that ran records this freeze's sha. Status per (model, arm): "done", or for an arm
+    without DONE: "incomplete" (a verdict-set P1: the verdict becomes NOT SETTLED) or "not run" (any other arm,
+    including either side of a P1fs pair: reported as not run). Works for an amendment file the same way."""
     sha = sha_file(fz_path)
-    req_models = {k for k, _ in required_arms(fz)}
     for key in fz["verdict_set"] + fz.get("beside", []):
         got = (CM.read_json(Path(root) / key / "run_meta.json") or {}).get("freeze_sha256")
-        if got is None and key not in req_models:
-            continue                                  # a side model that never ran: its arms are "not run"
+        if got is None:
+            continue                                  # never ran: its arms are "incomplete" / "not run"
         if got != sha:
             raise SystemExit(f"{key}: run freeze sha {got} != {sha}")
-    for key, arm in required_arms(fz):
-        if not (Path(root) / key / arm / "DONE").exists():
-            raise SystemExit(f"{key} {arm}: no DONE")
     status = {}
     for key in fz["verdict_set"] + fz.get("beside", []):
         for arm in fz.get("arms", {}).get(key, ["P1"]):
-            status[f"{key}:{arm}"] = "done" if (Path(root) / key / arm / "DONE").exists() else "not run"
+            done = (Path(root) / key / arm / "DONE").exists()
+            status[f"{key}:{arm}"] = "done" if done else ("incomplete" if key in fz["verdict_set"] and arm == "P1"
+                                                          else "not run")
     return sha, status
+
+
+def incomplete_verdict_set(fz: dict, status: dict, data: dict | None = None) -> list[str]:
+    """Verdict-set models whose P1 lacks DONE or, with DONE, lacks rows."""
+    out = []
+    for k in fz["verdict_set"]:
+        if status.get(f"{k}:P1") != "done" or (data is not None and not data[(k, "P1")]["complete"]):
+            out.append(k)
+    return out
 
 
 def load_arm(root: Path, key: str, arm: str, split: str, meta: dict) -> dict:
@@ -266,13 +266,13 @@ def report(freeze: Path, split: str, root: Path) -> dict:
     for key in fz["verdict_set"] + fz.get("beside", []):
         out["models"][key] = {}
         for arm in fz.get("arms", {}).get(key, ["P1"]):
-            if run_status.get(f"{key}:{arm}") == "not run":
-                out["models"][key][arm] = "not run"
+            if run_status.get(f"{key}:{arm}") != "done":
+                out["models"][key][arm] = run_status.get(f"{key}:{arm}")
                 continue
             d = model_data(root, key, arm, split, meta, bases, B, seed)
             out["models"][key][arm] = d["out"]
             data[(key, arm)] = d
-    incomplete = [k for k in fz["verdict_set"] if not data[(k, "P1")]["complete"]]
+    incomplete = [k for k in fz["verdict_set"] if (k, "P1") not in data or not data[(k, "P1")]["complete"]]
     out["incomplete_verdict_set"] = incomplete
     vs = [k for k in fz["verdict_set"] if k not in incomplete]
     anchor = fz.get("anchor", "qwen3b")
@@ -300,8 +300,8 @@ def report(freeze: Path, split: str, root: Path) -> dict:
 
     # gap shares vs the anchor
     shares, share_out = {}, {}
-    q = data[(anchor, "P1")]
-    for key in vs:
+    q = data.get((anchor, "P1"))
+    for key in (vs if q is not None and anchor in vs else []):
         if key == anchor:
             continue
         x = data[(key, "P1")]
@@ -346,6 +346,8 @@ def report(freeze: Path, split: str, root: Path) -> dict:
         if (b, "P1fs") in data and (i, "P1fs") in data:
             out["base_vs_instruct"][b] = base_pair(data[(b, "P1fs")], data[(i, "P1fs")],
                                                    data.get((anchor, "P1fs")), bases)
+        else:
+            out["base_vs_instruct"][b] = "not run"
     return out
 
 

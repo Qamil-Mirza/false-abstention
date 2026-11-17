@@ -405,3 +405,38 @@ def test_drop_order_verdict_p1_first():
     assert fz["drop_order"][:len(vs)] == [f"{k}:P1" for k in vs]
     assert set(fz["fallbacks"]) == set(E.FALLBACKS)
     assert all("versions" in fz["engine"] and k in fz["engine"]["versions"] for k in ("torch", "numpy", "sklearn"))
+
+
+
+def test_oom_halving_reported_for_persistence(tmp_path):
+    class OOMEngine(FakeEngine):
+        def generate_batched(self, batch, mode="total", max_new=None):
+            if len(batch) > 1:
+                raise RuntimeError("CUDA out of memory")
+            return super().generate_batched(batch, mode, max_new)
+    seen = []
+    E.run_free(OOMEngine(), "qwen3b", "P1", E.rows("W", "P1")[:3], tmp_path, 4, None, on_halve=seen.append)
+    assert seen == [2, 1]
+
+
+def test_swap_fallback_positions_and_amendment_refusal(tmp_path):
+    fz = json.loads((E.OUT / "freeze.json").read_text())
+    new = E.swap_fallback(fz, "qwen7b", "qwen15b")
+    i = fz["run_order"].index("qwen7b")
+    assert new["run_order"][i] == "qwen15b" and "qwen7b" not in new["run_order"]
+    assert new["beside"][fz["beside"].index("qwen7b")] == "qwen15b"
+    assert [x for x in new["drop_order"] if x.startswith("qwen15b:")] == \
+        [x.replace("qwen7b", "qwen15b") for x in fz["drop_order"] if x.startswith("qwen7b:")]
+    assert "qwen15b" in new["models"] and "qwen15b" not in new["fallbacks"] and "qwen7b" not in new["models"]
+    assert new["arms"]["qwen15b"] == list(E.arms_for("qwen15b"))
+    parent = tmp_path / "freeze.json"
+    parent.write_text(json.dumps(fz))
+    root = tmp_path / "run"
+    p = E.write_amendment(parent, new, root, "qwen7b failed the stub gate")
+    body = json.loads(p.read_text())
+    assert p.name == "freeze_amend1.json" and body["parent_sha256"] == E.sha_file(parent)
+    out = root / "qwen3b" / "P1" / "b0" / "S56" / "S56-DE00_ANSa_H0.json"
+    out.parent.mkdir(parents=True)
+    out.write_text("{}")
+    with pytest.raises(SystemExit, match="refused"):
+        E.write_amendment(parent, new, root, "again")

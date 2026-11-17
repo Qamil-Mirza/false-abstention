@@ -173,9 +173,27 @@ def test_report_refuses_on_freeze_mismatch(tmp_path):
         (root / k / "run_meta.json").write_text(json.dumps({"freeze_sha256": RP.sha_file(fz)}))
     sha, st = RP.check_run(fz, root, json.loads(fz.read_text()))
     assert st["qwen3b:P2"] == "not run" and st["llama8b:P1"] == "not run" and st["qwen3b:P1"] == "done"
-    (root / "qwen3b_base" / "P1fs" / "DONE").unlink()                # a P1fs pair side is required
-    with pytest.raises(SystemExit, match="DONE"):
-        RP.check_run(fz, root, json.loads(fz.read_text()))
+    (root / "qwen3b_base" / "P1fs" / "DONE").unlink()                # a missing P1fs side: "not run", no refusal
+    sha, st = RP.check_run(fz, root, json.loads(fz.read_text()))
+    assert st["qwen3b_base:P1fs"] == "not run"
+
+
+def test_deadline_cut_verdict_set_p1_is_incomplete(tmp_path):
+    """A pod deadline stops before gemma4b's P1 finished: no DONE -> status incomplete -> NOT SETTLED (no refusal)."""
+    root = tmp_path / "run"
+    fzd = {"verdict_set": ["qwen3b", "gemma4b"], "beside": [], "base_pairs": {},
+           "arms": {"qwen3b": ["P1"], "gemma4b": ["P1"]}}
+    fz = tmp_path / "freeze.json"
+    fz.write_text(json.dumps(fzd))
+    for k in ("qwen3b", "gemma4b"):
+        (root / k / "P1").mkdir(parents=True)
+        (root / k / "run_meta.json").write_text(json.dumps({"freeze_sha256": RP.sha_file(fz)}))
+    (root / "qwen3b" / "P1" / "DONE").write_text("x")
+    sha, st = RP.check_run(fz, root, fzd)
+    assert st == {"qwen3b:P1": "done", "gemma4b:P1": "incomplete"}
+    inc = RP.incomplete_verdict_set(fzd, st)
+    assert inc == ["gemma4b"]
+    assert RP.final_verdict(inc, {}, {})[0] == "NOT SETTLED"
 
 
 def test_report_refuses_on_code_or_constant_mismatch():
