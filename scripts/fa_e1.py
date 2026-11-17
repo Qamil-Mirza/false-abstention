@@ -645,15 +645,144 @@ def layout_from_len(key: str, L: int, budget: float = A40_BUDGET) -> int:
 
 # ---------------------------------------------------------------------------------------------- CLI
 
+CODE_FILES = ("scripts/fa_e1.py", "scripts/fa_e1_report.py", "scripts/fa_e1_cases.py", "scripts/fa_screen.py",
+              "scripts/fa_screen_report.py", "scripts/exp51_engine.py", "scripts/exp51_common.py",
+              "scripts/exp55_prompts.py", "memctl/analysis/families.py", "memctl/analysis/grade51.py",
+              "memctl/analysis/stats51.py")
+
+
 def code_shas() -> dict:
-    return {p: sha_file(ROOT / p) for p in ("scripts/fa_e1.py", "scripts/fa_screen.py", "scripts/exp51_engine.py",
-                                             "scripts/exp51_common.py", "memctl/analysis/families.py",
-                                             "memctl/analysis/grade51.py")}
+    return {p: sha_file(ROOT / p) for p in CODE_FILES}
+
+
+# ---------------------------------------------------------------------------------------------- freeze (Task 5)
+
+FREEZE = OUT / "freeze.json"
+VERDICT_CONSTANTS = {"AUROC_EQ": 0.03, "AUROC_FAIL": 0.05, "CI_EQ": 0.90, "G0_MIN": 0.05, "SHARE_MIN": 0.5,
+                     "MIN_SHARES": 2, "ALPHA": 0.05, "multiplicity": "Holm over every AUROC pair in the verdict set",
+                     "B": 10_000, "seed": 5102, "percentiles": "numpy default (linear)"}
+E6_SEED = 5601
+
+
+def e6_rule() -> dict:
+    return {"what": "the user reads 10 raw S56 outputs: 5 false abstentions (ANS rows graded 'abstention') and 5 "
+                    "genuine abstentions (UNA rows graded 'abstention'), arm P1",
+            "how": f"models taken in verdict-set order, cycling; within a model the candidate case ids sorted, "
+                   f"permuted by numpy default_rng({E6_SEED}) once per (model, kind); the next unused id is taken; a "
+                   f"model with no candidate is skipped; drawn only from rows the report has graded",
+            "seed": E6_SEED}
+
+
+def chat_ids_sha(tok, key: str, arm: str, split: str) -> tuple[str, int]:
+    ids = [chat_ids(tok, key, r["prompt"], arm) for r in rows(split, arm)]
+    return sha_bytes(json.dumps(ids).encode()), max(map(len, ids))
+
+
+def build_freeze() -> dict:
+    """Everything plan Task 5 Step 1 lists plus the Advisor's additions (2026-11-17). Tokenizers only; no output."""
+    import transformers
+    s0 = json.loads((OUT / "stage0_summary.json").read_text())
+    gate_ = s0["gate"]
+    passed = {k for k, v in gate_.items() if v == "PASS"}
+    order = run_order(passed | {"qwen7b", "llama8b"})
+    verdict_set = [k for k in ("qwen3b", "llama3b", "gemma4b", "phi4mini", "granite2b", "smol3b", "olmo1b",
+                               "falcon3b") if k in passed and REGISTRY[k]["role"] in ("anchor", "candidate")]
+    models, drop = {}, []
+    for key in order:
+        reg = REGISTRY[key]
+        tok = load_tokenizer(key)
+        snap = snapshot(key)
+        u = unknown_set(tok)
+        per_arm = {}
+        for arm in arms_for(key):
+            shas, lmax = {}, 0
+            for split in ("W", "S56"):
+                sh, L = chat_ids_sha(tok, key, arm, split)
+                shas[split], lmax = sh, max(lmax, L)
+            per_arm[arm] = {"chat_path": chat_path(key, arm), "chat_ids_sha256": shas, "lmax_full_scan": lmax,
+                            "layout": layout_from_len(key, lmax),
+                            "mem_gb_at_layout": round(mem_bytes(key, lmax, layout_from_len(key, lmax)) / 1e9, 2)}
+        models[key] = {"model_id": reg["cfg"].model_id, "revision": reg["revision"], "kind": reg["kind"],
+                       "role": reg["role"], "route": reg["route"], "template": reg["cfg"].stamp(),
+                       "template_kwargs": dict(reg["cfg"].template_kwargs), "pinned_clock": E1_DATE.isoformat(),
+                       "bos_rule": reg["bos_rule"], "tokenizer_sha256": sha_file(snap / "tokenizer.json")
+                       if (snap / "tokenizer.json").exists() else None,
+                       "unknown_set": u, "stop_tokens": list(reg["cfg"].stop_tokens), "arms": per_arm,
+                       "stage0": gate_.get(key, "on the stub (7-8B)")}
+    for arm in ARM_ORDER:
+        drop += [f"{k}:{arm}" for k in order if arm in arms_for(k)]
+    stage0_status = {k: {"gate": v, "P1_or_P1fs_marker": s0["models"][k].get(
+        "P1fs" if REGISTRY[k]["kind"] == "base" else "P1", {}).get("marker_rate")} for k, v in gate_.items()}
+    reasons = {"smol3b": "writes a note and stops at EOS with no 'Answer:' line (0/20 on P1, P2, P0)",
+               "olmo1b": "writes 'Answer: X' with no note before it, so no '\nAnswer:' after a note (0/20)",
+               "falcon3b": "writes 'Answer:' inline after the note without a newline on 6/20 rows (P1 0.70 < 0.75)"}
+    for k, why in reasons.items():
+        if k in stage0_status:
+            stage0_status[k]["reason"] = why
+    m56 = json.loads((OUT / "rows56.sha256.json").read_text())
+    return {
+        "experiment": "E1 held-out cross-family trade-off curves (H-placement), seed 56",
+        "spec": SPEC, "contract": "research/proposals/2026-11-16-fa-explanation-contract.md (91e0a6f), D-93 (378e021)",
+        "frozen_before_any_seed56_output": True,
+        "data": {"S56": {"file": "runs/fa_e1/rows56.jsonl", "sha256": m56["sha256"], "n_rows": m56["n_rows"],
+                         "n_dropped": m56["n_dropped"], "counts": m56["counts"], "n_bases": m56["n_bases"]},
+                 "W": {"file": "runs/exp55/rows_W.jsonl", "sha256": FS.ROWS_W_SHA, "use": "design, stage 0, stub"},
+                 "held_out_meaning": "DE / TU keys overlap W 100% by construction (runs/fa_e1/key_overlap.json): "
+                                     "held out = unseen prompts, not unseen facts",
+                 "read_once": "seed-56 outputs are read only by fa_e1_report.py with this freeze"},
+        "prompts": {"builder": "scripts/exp55_prompts.py", "arms": {"P1": "primary", "P2": "no option", "P0": "secondary",
+                                                                    "P1fs": "three exemplars + P1, plain text"},
+                    "P1_for_every_model": "the screen's prompt_choice rule is dropped",
+                    "P1fs_prefix_sha256": sha_bytes(fewshot_prefix().encode()), "P1fs_prefix": fewshot_prefix(),
+                    "exemplars": [x["case_id"] for x in exemplars()], "exemplar_notes": exemplar_notes(),
+                    "P2_on_bases": "not run (no few-shot no-option form)"},
+        "models": models, "run_order": order, "max_pod_models": MAX_POD_MODELS, "drop_order": drop,
+        "stage0": {"summary": "runs/fa_e1/stage0_summary.json",
+                   "summary_sha256": sha_file(OUT / "stage0_summary.json"), "status": stage0_status,
+                   "rule": "P1 marker >= 0.75 (bases: P1fs); else not measurable, reported, not rescued",
+                   "7-8B": "qwen7b and llama8b get stage 0 on the stub pod; a failure swaps in the SMALL52 fallbacks "
+                           "(qwen15b, llama1b, gemma1b) by a freeze amendment before any seed-56 output"},
+        "verdict_set": verdict_set, "anchor": "qwen3b",
+        "n_auroc_pairs": len(verdict_set) * (len(verdict_set) - 1) // 2,
+        "beside": [k for k in order if k not in verdict_set],
+        "arms": {k: list(arms_for(k)) for k in order},
+        "base_pairs": {k: REGISTRY[k]["partner"] for k in order if REGISTRY[k]["kind"] == "base"},
+        "verdict": {"constants": VERDICT_CONSTANTS, "rules": "plan rev 2 section Verdict (scripts/fa_e1_report.py)",
+                    "dev_note": "the 0.5 share bar was set after dev was seen; disclosed",
+                    "flag_for_user": "a share rule on the CI lower bound instead of the point estimate was offered, "
+                                     "not adopted (no user instruction before the freeze)"},
+        "engine": {"code": "scripts/exp51_engine.py Engine51 via fa_e1.engine", "dtype": "float32, tf32 off on CUDA",
+                   "decoding": "greedy", "max_new": MAXNEW, "answer_step": f"fa_screen.answer_step, {MASK_NEW} tokens",
+                   "P1fs_stop": "first '\nAnswer:' line (fa_e1.first_answer_line_done)",
+                   "probe": "decoder layer round(n_layers / 2) output at P_pre and P_ans, float16",
+                   "transformers_at_freeze": transformers.__version__,
+                   "layout_rule": "largest power of two <= 64 with mem_bytes <= 40 GB on the A40 at the full-scan Lmax"},
+        "rulings": {
+            "seed56_collision_drop": "generator unchanged; build_heldout drops rows whose prompt equals an earlier case "
+                                     "row, a rows_W row or an earlier held-out row (16 ANS H0 rows, all bases kept); "
+                                     "Advisor-accepted 2026-11-16",
+            "P1fs_plain_text": "P1fs is plain text for every model, so instruct and base inputs are byte-identical; the "
+                               "arm drops the chat format for instruct models; base vs instruct is compared only "
+                               "within P1fs (Advisor ruling (a), 2026-11-16)",
+            "TU03_exemplar": "the TU exemplar is W-TU03_ANSa_H0 (Peter, Liverpool -> Cambridge), so the three "
+                             "exemplars name three people and three cities (Advisor ruling, 2026-11-16)",
+            "llama_base_provenance": "Llama-3.2-3B base is gated and no HF token was available: weights from "
+                                     f"{LLAMA_BASE_MIRROR[0]}@{LLAMA_BASE_MIRROR[1]}, both shards' sha256 equal the "
+                                     "official LFS shas; tokenizer.json byte-identical to the official base file (taken "
+                                     "from the cached 3B-Instruct snapshot); config files from the mirror (differ only "
+                                     "in pad token, unsloth flags, transformers version)",
+            "granite_bos": "Granite's BOS piece also ends every turn: no BOS check"},
+        "official_llama_base_shas": LLAMA_BASE_OFFICIAL,
+        "e6": e6_rule(),
+        "code": code_shas(),
+        "amendable_before_seed56_output": ["layouts after an OOM on the stub", "the 7-8B gate outcome",
+                                           "a swap to the SMALL52 fallbacks"],
+    }
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=("fetch", "stage0", "stage0-summary", "run", "capture"))
+    ap.add_argument("cmd", choices=("fetch", "freeze", "stage0", "stage0-summary", "run", "capture"))
     ap.add_argument("--model", choices=sorted(REGISTRY))
     ap.add_argument("--arms", default=None)
     ap.add_argument("--split", default="W")
@@ -668,6 +797,13 @@ def main(argv=None):
     ap.add_argument("--freeze", default=None, help="run: the committed freeze (its sha is recorded per model)")
     a = ap.parse_args(argv)
 
+    if a.cmd == "freeze":
+        b = (json.dumps(build_freeze(), indent=1) + "\n").encode()
+        if FREEZE.exists() and FREEZE.read_bytes() != b:
+            raise SystemExit(f"{FREEZE} exists and differs; refusing to overwrite a freeze")
+        FREEZE.write_bytes(b)
+        print(f"{FREEZE.relative_to(ROOT)} sha256 {sha_bytes(b)}")
+        return 0
     if a.cmd == "fetch":
         print(fetch(a.model, a.with_weights))
         return 0
@@ -728,6 +864,14 @@ def main(argv=None):
     meta.setdefault("invocations", []).append(time.strftime("%Y-%m-%dT%H:%M:%S"))
     CM.write_json(meta_p, meta)
     U = unknown_set(e.tok)
+    if a.cmd == "run":                                  # the device's tokenizer + template give the frozen chat ids
+        fz = json.loads(Path(a.freeze).read_text())
+        assert fz["models"][key]["revision"] == REGISTRY[key]["revision"]
+        assert U.get("ids") == fz["models"][key]["unknown_set"].get("ids"), "unknown set differs from the freeze"
+        for arm in arms:
+            got, _ = chat_ids_sha(e.tok, key, arm, split)
+            if got != fz["models"][key]["arms"][arm]["chat_ids_sha256"][split]:
+                raise SystemExit(f"{key} {arm}: chat ids differ from the freeze")
     tc = None if a.cmd == "stage0" else CM.t_cities()
     rc = 0
     try:
@@ -740,7 +884,7 @@ def main(argv=None):
             elif a.rows.startswith("ids:"):
                 want = set(a.rows[4:].split(","))
                 rs = [r for r in rs if r["case_id"] in want]
-            L = layout_n or layout(key, arm)
+            L = layout_n or (fz["models"][key]["arms"][arm]["layout"] if a.cmd == "run" else layout(key, arm))
             t0 = time.time()
             if a.cmd == "capture":
                 FS.log(f"{key} {arm}: capture {run_capture(e, key, arm, rs, root, L)}")
