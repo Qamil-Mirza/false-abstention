@@ -56,7 +56,20 @@ Two halves, each falsifiable:
   (Du & Hu 2608.29109), and commit-or-abstain circuits across ten models (Commit-Abstain 2609.32964). The paper's
   contribution is narrower: evidence in view, 1–4B models, item-level note-then-refuse, matched cross-family curves,
   and a localised override compared against random component sets. The related-work section must say this plainly.
-  Commit-Abstain's full text is read before E2 is designed.
+  Commit-Abstain's full text was read on 2026-11-13 (card: research/papers/C_reasoning_circuits/commit-abstain-circuit.md,
+  local). What it means here:
+  - **It already covers in-context false abstention:** SQuAD 2.0 and MuSiQue, ten instruct models including
+    Llama 3.2 3B, Gemma 3 4B and Phi-4-mini. Its mean false-abstention rate is 0.320, and its policy cuts that to 0.127.
+  - **It cuts against H-placement:** its answer-position margin AUROC ranges 0.640–0.913 across models (mean 0.811).
+    Our controlled tasks give 0.94–0.985, so they may sit near ceiling. E1 must say whether "equal discrimination" is
+    a property of the models or of our easy tasks.
+  - **It matches H-override's direction:** abstention components act late (after about 80% depth) and are often too
+    weak, against our L32/L33 of 36 (about 90%).
+  - **What it doesn't have:** its analysis is pre-generation only. "Generation-time dynamics remain only partially
+    characterised" (its Limitations). Our note-then-refuse evidence, where the model writes the answer and then
+    refuses, is generation-time; that is our clearest difference. It also has no comparison at matched caution and
+    no logit-bias bar.
+  - **Its method:** gating with 20 size-matched random ablations is the bar for E2's head search.
 - **The two heads were chosen by an agent** (2.9), not by a search. E2 starts with a search.
 
 ## 4. Experiments (in order; each gets its own pre-registration, quote and review)
