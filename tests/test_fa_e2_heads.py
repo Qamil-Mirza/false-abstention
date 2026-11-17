@@ -265,3 +265,21 @@ def test_b1_outside_grid_reported():
     assert H.b1_match(grid, rel, 0.9, {})["status"] == "outside grid"
     nm = H.b1_match(grid, [0, 0.3, 0.2, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4], 0.25, {})
     assert nm["status"] == "matched" and not nm["monotone"] and nm["bracket"] == [0, 1]
+
+
+
+def test_agent_random_pairs_equal_exp53_manifest():
+    import json
+    import subprocess
+    man = json.loads(subprocess.run(["git", "show", "false-abstention-era-final:runs/exp53/manifest.json"], cwd=ROOT,
+                                    capture_output=True, text=True, check=True).stdout)
+    want = [[tuple(a), tuple(b)] for a, b in man["pairs"]["A_rand"]]
+    assert H.agent_random_pairs() == want
+
+
+def test_e6_pick_e2_seeded():
+    rows = [{"case_id": f"f{i}", "klass": "FA", "arms": {"k2_found_zero": {"cls": "gold"}}} for i in range(8)] + \
+           [{"case_id": f"t{i}", "klass": "TA", "arms": {"k2_found_zero": {"cls": "wrong"}}} for i in range(3)]
+    p = H.e6_pick_e2(rows)
+    assert [x["kind"] for x in p] == ["FA_released"] * 5 + ["TA_released"] * 3
+    assert H.e6_pick_e2(rows) == p
