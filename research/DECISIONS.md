@@ -641,3 +641,20 @@ the user has made the decision.
   §58 RQ1 record. D-90 is free on this branch; renumber at merge if needed.
 - **Sources.** The user, Executor pane, 2026-11-16: "Go: record D-90 (FA cross-family screen close-out), the F25
   finding and the Berkeley SPEND row"; `runs/fa_screen/pod/report.json` (sha a13dc43e…); EXPERIMENTS §59.
+
+## D-93 (2026-11-16) — False abstention reopens as the ICLR 2027 workshop explanation paper, on the gmail account
+
+- **What.** The false-abstention line, closed for the cross-family screen by D-90, reopens as a new decision: a
+  workshop paper (ICLR 2027) that explains false abstention rather than fixing it. The plan is the contract
+  `research/proposals/2026-11-16-fa-explanation-contract.md` (draft 1, last edit 91e0a6f): central claim with two
+  halves (H-override, H-placement), experiments E1 → E3 → E2 → E4, each with its own pre-registration, quote and
+  review. Fixes (weight edits, steering, neuron sets) go to a later paper; the agent-edit audit stays paused.
+- **Account.** RunPod gmail account for this paper (the user's answer, contract §7). This decision approves no spend
+  and sets no cap: each experiment is quoted from a measured stub, and the user's own line is needed in the Executor
+  pane before any pod.
+- **Held-out data.** One fresh seed per experiment, read once per pre-registration: E1 seed 56, E2 seed 57, E3
+  confirmation seed 58, E4 seed 59. Design uses dev (W, seed 55) only. Every claim built on the screen's dev split is
+  labelled post hoc, since D-90 closed the screen under its own stopping rule.
+- **Numbering.** D-91 and D-92 are used on agent-edit-evals; D-93 is free on every branch. Renumber at merge if needed.
+- **Sources.** The user, Executor pane, 2026-11-16: "Go: reopen false abstention as the ICLR explanation paper on the
+  gmail account"; contract §7 (1193ead, 91e0a6f); D-90.
