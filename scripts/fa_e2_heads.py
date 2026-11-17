@@ -500,12 +500,90 @@ def b1_arms(U: list[int]) -> list[dict]:
     return [{"name": f"B1_{b}", "bias": {"ids": list(U), "value": -float(b)}} for b in B1_GRID]
 
 
+# ---------------------------------------------------------------------------------------------- Task 2 step 6: dev sanity
+
+def found_sets(ranking: dict) -> dict:
+    return {"k2": [tuple(x) for x in ranking["found_k2"]], "k4": [tuple(x) for x in ranking["found_k4"]]}
+
+
+def sanity_arms(ranking: dict, means: dict, n_random: int = 5) -> list[dict]:
+    """Base; the found k = 2 / k = 4 sets and the first n_random of each frozen 20-set draw (seed 5701), under zero-
+    and mean-ablation."""
+    arms = [{"name": "base"}]
+    for k, found in found_sets(ranking).items():
+        sets = [("found", found)] + [(f"rnd{i}", r) for i, r in enumerate(random_sets(found, 20, SEED_SETS)[:n_random])]
+        for tag, hs in sets:
+            for mode in ("zero", "mean"):
+                arms.append({"name": f"{k}_{tag}_{mode}", "heads": hs, "mode": mode, "means": means})
+    return arms
+
+
+def outcome(e, x: dict, arm_out: dict, tc) -> str:
+    """'abstention' if the P_ans step's top token is in U, else the grade of head + continuation."""
+    if arm_out["top_in_U"]:
+        return "abstention"
+    head = e.decode(x["rec"]["gen_ids"][:x["rec"]["j"]])
+    return CM.grade(x["row"], head + arm_out["text"], tc)["cls"]
+
+
+def stage_sanity(e, base, U, limit: int | None = None) -> int:
+    import json
+    ranking = json.loads((OUT / "W" / "ranking.json").read_text())
+    arms = sanity_arms(ranking, load_means())
+    tc = CM.t_cities()
+    n = 0
+    todo = [x for x in base if x["klass"] in ("FA", "TA", "C")]
+    for x in todo[:limit] if limit else todo:
+        f = OUT / "W" / "sanity" / f"{x['row']['case_id']}.json"
+        if f.exists():
+            continue
+        res = run_arms_chunked(e, x["rec"], arms, U, chunk=25)
+        out = {"case_id": x["row"]["case_id"], "klass": x["klass"], "ntr": x["ntr"], "task": x["row"]["task"],
+               "base_key": x["row"]["base_key"],
+               "arms": {r["name"]: {"m": r["m"], "cls": outcome(e, x, r, tc), "text": r["text"]} for r in res}}
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps(out) + "\n")
+        n += 1
+    return n
+
+
+def sanity_summary() -> dict:
+    """Descriptive dev effects per arm: FA release (-> gold), FA flip (-> any answer), TA release (-> any answer),
+    C damage (-> not gold) and C -> 'unknown', mean Δm per class; primary population = note-then-refuse FA."""
+    import json
+    rows = [json.loads(p.read_text()) for p in sorted((OUT / "W" / "sanity").glob("*.json"))]
+    names = list(rows[0]["arms"]) if rows else []
+    out = {"n_rows": {k: sum(r["klass"] == k for r in rows) for k in ("FA", "TA", "C")},
+           "n_ntr": sum(r["ntr"] for r in rows), "arms": {}}
+    for a in names:
+        def share(sel, f):
+            v = [f(r) for r in rows if sel(r)]
+            return round(sum(v) / len(v), 4) if v else None
+
+        def dm(sel):
+            v = [r["arms"][a]["m"] - r["arms"]["base"]["m"] for r in rows if sel(r)]
+            return round(float(np.mean(v)), 3) if v else None
+        fa_p = lambda r: r["klass"] == "FA" and r["ntr"]  # noqa: E731
+        out["arms"][a] = {
+            "FA_release_primary": share(fa_p, lambda r: r["arms"][a]["cls"] == "gold"),
+            "FA_release_all": share(lambda r: r["klass"] == "FA", lambda r: r["arms"][a]["cls"] == "gold"),
+            "FA_flip_all": share(lambda r: r["klass"] == "FA", lambda r: r["arms"][a]["cls"] != "abstention"),
+            "TA_release": share(lambda r: r["klass"] == "TA", lambda r: r["arms"][a]["cls"] != "abstention"),
+            "C_damage": share(lambda r: r["klass"] == "C", lambda r: r["arms"][a]["cls"] != "gold"),
+            "C_to_unknown": share(lambda r: r["klass"] == "C", lambda r: r["arms"][a]["cls"] == "abstention"),
+            "dm_FA_primary": dm(fa_p), "dm_TA": dm(lambda r: r["klass"] == "TA"),
+            "dm_C": dm(lambda r: r["klass"] == "C")}
+    out["note"] = "dev, descriptive: checks that the arms run and shows dev effect sizes; no verdict"
+    return out
+
+
 def main(argv=None):
     import argparse
     import json
     import fa_e1 as E1
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=("populations", "means", "find", "dla", "rank"))
+    ap.add_argument("cmd", choices=("populations", "means", "find", "dla", "rank", "sanity", "sanity-summary"))
+    ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--threads", type=int, default=16)
     a = ap.parse_args(argv)
     base = w_base()
@@ -514,6 +592,11 @@ def main(argv=None):
         (OUT / "W").mkdir(parents=True, exist_ok=True)
         (OUT / "W" / "populations.json").write_text(json.dumps(pop, indent=1) + "\n")
         print(json.dumps({k: v for k, v in pop.items() if k in ("counts", "ntr")}))
+        return 0
+    if a.cmd == "sanity-summary":
+        r = sanity_summary()
+        (OUT / "W" / "sanity_summary.json").write_text(json.dumps(r, indent=1) + "\n")
+        print(json.dumps({k: r["arms"][k] for k in r["arms"] if k == "base" or "found" in k}, indent=1))
         return 0
     if a.cmd == "rank":
         r = ranking(base)
@@ -528,6 +611,8 @@ def main(argv=None):
         print(stage_find(e, base, U))
     elif a.cmd == "dla":
         print(stage_dla(e, base, U))
+    elif a.cmd == "sanity":
+        print(stage_sanity(e, base, U, a.limit))
     return 0
 
 
