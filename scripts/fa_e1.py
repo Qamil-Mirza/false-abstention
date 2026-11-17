@@ -608,18 +608,24 @@ def max_prompt_tokens(key: str, arm: str) -> int:
 
 
 def layout(key: str, arm: str, budget: float = A40_BUDGET) -> int:
-    """Pod batch layout: the largest power of two <= 64 with fp32 weights + B x (KV for longest prompt + 256 new
-    tokens + a prefill activation allowance) inside the budget. Fixed from tokenizers and configs, before any output."""
+    """Pod batch layout for E1's prompts: layout_from_len at the arm's longest chat prompt."""
+    return layout_from_len(key, max_prompt_tokens(key, arm), budget)
+
+
+def mem_bytes(key: str, L: int, B: int) -> float:
+    """fp32 weights + B x ((L + 256) tokens of KV + a prefill activation allowance of L x hidden x 4 bytes x 16)."""
     c = _config(key)
-    nl = c["num_hidden_layers"]
     kvh = c.get("num_key_value_heads") or c["num_attention_heads"]
     hd = c.get("head_dim") or c["hidden_size"] // c["num_attention_heads"]
-    kv_tok = 2 * nl * kvh * hd * 4
-    L = max_prompt_tokens(key, arm)
-    per_row = (L + MAXNEW) * kv_tok + L * c["hidden_size"] * 4 * 16
-    free = budget - REGISTRY[key]["bf16_gb"] * 2e9
+    kv_tok = 2 * c["num_hidden_layers"] * kvh * hd * 4
+    return REGISTRY[key]["bf16_gb"] * 2e9 + B * ((L + MAXNEW) * kv_tok + L * c["hidden_size"] * 4 * 16)
+
+
+def layout_from_len(key: str, L: int, budget: float = A40_BUDGET) -> int:
+    """The largest power of two <= 64 whose mem_bytes fits the budget (40 GB on a 46 GB A40). Fixed from tokenizers
+    and configs, before any output; E3 calls it with its own prompt lengths."""
     b = 64
-    while b > 1 and b * per_row > free:
+    while b > 1 and mem_bytes(key, L, b) > budget:
         b //= 2
     return b
 
