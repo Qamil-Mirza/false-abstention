@@ -49,15 +49,15 @@ if ! rp_preflight "$HDR" "$CAP_USD" | tee "$L/launch.log"; then rm -f "$HDR"; ec
 tar -czf "$L/bundle.tgz" --exclude=__pycache__ --exclude=selfdoubt/tests selfdoubt runs/selfdoubt/split.json \
   runs/selfdoubt/split.sha256 ${BUNDLE_EXTRA:-}
 PUB=$(cat ~/.ssh/id_ed25519.pub)
-BODY=$(python3 - "$PUB" "$NAME" "$API" <<'PY'
+BODY=$(python3 - "$PUB" "$NAME" "$API" "${DISK_GB:-80}" <<'PY'
 import json, sys
 img, env = "runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404", {"PUBLIC_KEY": sys.argv[1]}
 if "/v2" in sys.argv[3]:
-    b = {"name": sys.argv[2], "image": img, "gpu": {"id": "NVIDIA A40", "count": 1}, "cloud": "SECURE", "disk": 80,
+    b = {"name": sys.argv[2], "image": img, "gpu": {"id": "NVIDIA A40", "count": 1}, "cloud": "SECURE", "disk": int(sys.argv[4]),
          "ports": ["22/tcp"], "env": env}
 else:
     b = {"name": sys.argv[2], "imageName": img, "gpuTypeIds": ["NVIDIA A40"], "gpuCount": 1, "cloudType": "SECURE",
-         "containerDiskInGb": 80, "ports": ["22/tcp"], "env": env}
+         "containerDiskInGb": int(sys.argv[4]), "ports": ["22/tcp"], "env": env}
 print(json.dumps(b))
 PY
 )

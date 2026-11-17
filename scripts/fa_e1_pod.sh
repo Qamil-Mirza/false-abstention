@@ -128,6 +128,24 @@ PY
     log "stub run $k $a rc $rc at +$(( $(date +%s) - T0 )) s"
   done
 else
+  # pod copy of the gate file: the laptop summary + the stub's 7-8B stage 0 (GATE_SUMMARY), for fa_e1.require_gate
+  if [ -n "${GATE_SUMMARY:-}" ]; then cp "$GATE_SUMMARY" runs/fa_e1/stage0_summary.json; log "gate summary from $GATE_SUMMARY"; fi
+  # frozen fallback_swap, before any S56 output: FAILED (not measurable on the stub) -> the first of FALLBACKS whose
+  # pod stage 0 passes the gate; none passes -> FAILED is dropped. The amendment becomes the run's freeze file.
+  if [ -n "${FAILED:-}" ]; then
+    FB=none
+    for f in ${FALLBACKS:-}; do
+      W=$(weights "$f") || { log "weights $f failed"; continue; }
+      set +e; timeout "$(( $(left) - 60 ))" $PY -u scripts/fa_e1.py stage0 --model "$f" --root "$OUT/stage0" --device cuda \
+        ${W:+--weights "$W"} 2>&1 | filt | tee -a "$OUT/$f.log"; rc=${PIPESTATUS[0]}; set -e
+      g=$($PY scripts/fa_e1_amend_fallback.py merge --out "$OUT" --model "$f" 2>/dev/null | tail -1) || g=error
+      log "fallback stage0 $f rc $rc gate $g at +$(( $(date +%s) - T0 )) s"
+      [ "$g" = PASS ] && { FB=$f; break; }
+    done
+    AM=$($PY scripts/fa_e1_amend_fallback.py amend --out "$OUT" --parent "$FREEZE_FILE" --failed "$FAILED" \
+      --fallback "$FB" 2>&1 | tail -1) || { log "amendment failed: $AM"; exit 5; }
+    FREEZE_FILE=${AM%% *}; cp "$FREEZE_FILE" "$OUT/"; log "amendment ($FAILED -> $FB): $AM"
+  fi
   ORDER=$($PY -c "import json; print(' '.join(json.load(open('$FREEZE_FILE'))['drop_order']))")
   for ka in $ORDER; do
     k=${ka%%:*}; a=${ka##*:}
