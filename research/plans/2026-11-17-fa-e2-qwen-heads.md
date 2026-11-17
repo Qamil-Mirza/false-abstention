@@ -45,8 +45,8 @@ rows 2.1–2.13; STATE F18 (Branch M), F19.
 - Depends on E1 Tasks 1–2 (case builder incl. `build_heldout`, registry, split-keyed paths).
 - **Order (needs the user's explicit OK before the freeze):** contract §6 fixes the order E1 → E3 → E2 → E4. This plan
   runs the Qwen part alongside E1/E3 (it needs nothing from E3; only the second-family arm does, and that arm stays
-  after E3). User decision: `[PLACEHOLDER: the user's OK, verbatim, with date — recorded in the freeze before Task 4
-  Step 2]`.
+  after E3). User decision: "Ok" (the user, in the Advisor pane, 2026-11-17, answering whether E2's Qwen part may run
+  in parallel with E1 and E3); recorded in the freeze before Task 4 Step 2.
 
 ## Contract amendment (Advisor's call, 2026-11-17; recorded in the freeze; the user may override)
 
