@@ -1,0 +1,12 @@
+{
+ "model": "gemma4b",
+ "arm": "P1",
+ "layout": 64,
+ "prompt_tokens": 616,
+ "seq_tokens": 872,
+ "max_allocated_gb": 39.02,
+ "max_reserved_gb": 42.78,
+ "total_gb": 44.42,
+ "forward_s": 23.76,
+ "ok": true
+}
