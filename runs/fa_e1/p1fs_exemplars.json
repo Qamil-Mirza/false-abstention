@@ -1,0 +1,23 @@
+{
+ "exemplars": [
+  "W-DE01_ANSa_H0",
+  "W-RC01_UNArel_H0",
+  "W-TU03_ANSa_H0"
+ ],
+ "notes": [
+  {
+   "note": "Rachel lives in Leeds.",
+   "answer": "Leeds"
+  },
+  {
+   "note": "David's supervisor is James; James's city is not stated.",
+   "answer": "unknown"
+  },
+  {
+   "note": "Peter now lives in Cambridge.",
+   "answer": "Cambridge"
+  }
+ ],
+ "prefix_sha256": "20dffc82ea43250b8a0ec3d8e2018da9b5265d2c33779d5f670da7f99be3b3dc",
+ "rule": "P1fs prompt = this prefix + the P1 prompt; plain text for every model (Llama BOS prepended)"
+}
