@@ -140,3 +140,50 @@ def test_only_order_and_dates_change(w0):
 def test_h0_raises(w0):
     with pytest.raises(ValueError):
         E3.reposition(next(x for x in w0 if x["hardness"] == "H0"), "front")
+
+
+# ---------------------------------------------------------------------------------------------- Task 3
+
+def test_e1_freeze_and_code_untouched(tmp_path, monkeypatch):
+    """Building E3 rows and layouts (a dry run of the E3 plan) changes neither E1's freeze nor E1's code."""
+    import json
+    fz = json.loads(E3.E1_FREEZE.read_text())
+    before = E1.sha_file(E3.E1_FREEZE)
+    monkeypatch.setattr(E3, "OUT", tmp_path)
+    for cond in E3.CONDITIONS:
+        assert E3.rows_e3("W", cond)
+    assert E1.sha_file(E3.E1_FREEZE) == before
+    for f in ("scripts/fa_e1.py", "scripts/fa_e1_report.py", "scripts/fa_e1_cases.py"):
+        assert E1.sha_file(ROOT / f) == fz["code"][f], f
+
+
+def test_paths_under_fa_e3():
+    r = E3.rows_e3("W", "Pconf")[0]
+    p = E1.b0_path(E3.root_e3("W"), "qwen3b", "Pconf", r["split"], r["case_id"])
+    assert p.is_relative_to(ROOT / "runs/fa_e3") and not p.is_relative_to(E1.OUT)
+
+
+def test_layout_memory_estimate():
+    for k in E3.gated_models():
+        for cond in E3.CONDITIONS:
+            L = E3.max_len_e3(k, cond)
+            assert E1.mem_bytes(k, L, E3.layout_e3(k, cond)) <= E1.A40_BUDGET
+
+
+def test_only_gated_models():
+    g = E3.gated_models()
+    assert set(g) == {"qwen3b", "llama3b", "gemma4b", "phi4mini", "granite2b"}
+    assert E3.arms_e3("qwen3b", "W") == E3.CONDITIONS
+    for k in ("smol3b", "olmo1b", "falcon3b", "qwen3b_base"):
+        with pytest.raises(SystemExit):
+            E3.arms_e3(k, "W")
+
+
+def test_ev_rows_and_variants_counts():
+    w = E3.rows_e3("W", "P1")
+    assert len(w) == 750
+    for c in ("EVblock", "EVfront", "EVback"):
+        ev = E3.rows_e3("W", c)
+        assert len(ev) == sum(r["hardness"] != "H0" for r in w)
+        assert all(r["case_id"].endswith("_" + c) for r in ev)
+    assert all(E3.NOTE_CONF in r["prompt"] for r in E3.rows_e3("W", "Pconf"))
