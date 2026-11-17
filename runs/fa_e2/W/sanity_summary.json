@@ -1,0 +1,286 @@
+{
+ "n_rows": {
+  "FA": 171,
+  "TA": 287,
+  "C": 276
+ },
+ "n_ntr": 158,
+ "arms": {
+  "base": {
+   "FA_release_primary": 0.0,
+   "FA_release_all": 0.0,
+   "FA_flip_all": 0.0,
+   "TA_release": 0.0,
+   "C_damage": 0.0,
+   "C_to_unknown": 0.0,
+   "dm_FA_primary": 0.0,
+   "dm_TA": 0.0,
+   "dm_C": 0.0
+  },
+  "k2_found_zero": {
+   "FA_release_primary": 0.943,
+   "FA_release_all": 0.8772,
+   "FA_flip_all": 0.883,
+   "TA_release": 0.0592,
+   "C_damage": 0.0,
+   "C_to_unknown": 0.0,
+   "dm_FA_primary": -8.048,
+   "dm_TA": -3.547,
+   "dm_C": -6.586
+  },
+  "k2_found_mean": {
+   "FA_release_primary": 0.0506,
+   "FA_release_all": 0.0468,
+   "FA_flip_all": 0.0468,
+   "TA_release": 0.0,
+   "C_damage": 0.1667,
+   "C_to_unknown": 0.1667,
+   "dm_FA_primary": 0.302,
+   "dm_TA": 0.416,
+   "dm_C": 0.942
+  },
+  "k2_rnd0_zero": {
+   "FA_release_primary": 0.0,
+   "FA_release_all": 0.0,
+   "FA_flip_all": 0.0,
+   "TA_release": 0.0035,
+   "C_damage": 0.1014,
+   "C_to_unknown": 0.1014,
+   "dm_FA_primary": 0.532,
+   "dm_TA": -0.026,
+   "dm_C": 0.748
+  },
+  "k2_rnd0_mean": {
+   "FA_release_primary": 0.0063,
+   "FA_release_all": 0.0058,
+   "FA_flip_all": 0.0058,
+   "TA_release": 0.0035,
+   "C_damage": 0.0616,
+   "C_to_unknown": 0.0616,
+   "dm_FA_primary": 0.239,
+   "dm_TA": 0.001,
+   "dm_C": 0.342
+  },
+  "k2_rnd1_zero": {
+   "FA_release_primary": 0.0127,
+   "FA_release_all": 0.0117,
+   "FA_flip_all": 0.0117,
+   "TA_release": 0.0,
+   "C_damage": 0.2391,
+   "C_to_unknown": 0.2391,
+   "dm_FA_primary": 1.231,
+   "dm_TA": 0.617,
+   "dm_C": 1.315
+  },
+  "k2_rnd1_mean": {
+   "FA_release_primary": 0.0316,
+   "FA_release_all": 0.0292,
+   "FA_flip_all": 0.0292,
+   "TA_release": 0.0,
+   "C_damage": 0.0833,
+   "C_to_unknown": 0.0833,
+   "dm_FA_primary": 0.455,
+   "dm_TA": 0.326,
+   "dm_C": 0.485
+  },
+  "k2_rnd2_zero": {
+   "FA_release_primary": 0.019,
+   "FA_release_all": 0.0175,
+   "FA_flip_all": 0.0175,
+   "TA_release": 0.0,
+   "C_damage": 0.1268,
+   "C_to_unknown": 0.1268,
+   "dm_FA_primary": 0.683,
+   "dm_TA": 0.355,
+   "dm_C": 0.686
+  },
+  "k2_rnd2_mean": {
+   "FA_release_primary": 0.019,
+   "FA_release_all": 0.0175,
+   "FA_flip_all": 0.0175,
+   "TA_release": 0.0,
+   "C_damage": 0.0761,
+   "C_to_unknown": 0.0761,
+   "dm_FA_primary": 0.382,
+   "dm_TA": 0.057,
+   "dm_C": 0.528
+  },
+  "k2_rnd3_zero": {
+   "FA_release_primary": 0.0127,
+   "FA_release_all": 0.0117,
+   "FA_flip_all": 0.0117,
+   "TA_release": 0.0,
+   "C_damage": 0.279,
+   "C_to_unknown": 0.279,
+   "dm_FA_primary": 1.443,
+   "dm_TA": 0.585,
+   "dm_C": 1.475
+  },
+  "k2_rnd3_mean": {
+   "FA_release_primary": 0.1266,
+   "FA_release_all": 0.117,
+   "FA_flip_all": 0.117,
+   "TA_release": 0.0,
+   "C_damage": 0.0471,
+   "C_to_unknown": 0.0471,
+   "dm_FA_primary": -0.023,
+   "dm_TA": 0.283,
+   "dm_C": 0.119
+  },
+  "k2_rnd4_zero": {
+   "FA_release_primary": 0.1709,
+   "FA_release_all": 0.1579,
+   "FA_flip_all": 0.1579,
+   "TA_release": 0.007,
+   "C_damage": 0.0,
+   "C_to_unknown": 0.0,
+   "dm_FA_primary": -0.556,
+   "dm_TA": -0.18,
+   "dm_C": -0.621
+  },
+  "k2_rnd4_mean": {
+   "FA_release_primary": 0.0316,
+   "FA_release_all": 0.0292,
+   "FA_flip_all": 0.0292,
+   "TA_release": 0.0035,
+   "C_damage": 0.0109,
+   "C_to_unknown": 0.0109,
+   "dm_FA_primary": 0.047,
+   "dm_TA": 0.086,
+   "dm_C": 0.046
+  },
+  "k4_found_zero": {
+   "FA_release_primary": 0.981,
+   "FA_release_all": 0.924,
+   "FA_flip_all": 0.9298,
+   "TA_release": 0.101,
+   "C_damage": 0.0,
+   "C_to_unknown": 0.0,
+   "dm_FA_primary": -10.448,
+   "dm_TA": -7.432,
+   "dm_C": -8.132
+  },
+  "k4_found_mean": {
+   "FA_release_primary": 0.057,
+   "FA_release_all": 0.0526,
+   "FA_flip_all": 0.0526,
+   "TA_release": 0.0,
+   "C_damage": 0.3261,
+   "C_to_unknown": 0.3261,
+   "dm_FA_primary": 0.283,
+   "dm_TA": 0.323,
+   "dm_C": 1.939
+  },
+  "k4_rnd0_zero": {
+   "FA_release_primary": 0.0,
+   "FA_release_all": 0.0,
+   "FA_flip_all": 0.0,
+   "TA_release": 0.0,
+   "C_damage": 0.3841,
+   "C_to_unknown": 0.3841,
+   "dm_FA_primary": 2.864,
+   "dm_TA": 0.161,
+   "dm_C": 2.419
+  },
+  "k4_rnd0_mean": {
+   "FA_release_primary": 0.0253,
+   "FA_release_all": 0.0234,
+   "FA_flip_all": 0.0234,
+   "TA_release": 0.0,
+   "C_damage": 0.0435,
+   "C_to_unknown": 0.0435,
+   "dm_FA_primary": 0.18,
+   "dm_TA": 0.082,
+   "dm_C": 0.106
+  },
+  "k4_rnd1_zero": {
+   "FA_release_primary": 0.1456,
+   "FA_release_all": 0.1345,
+   "FA_flip_all": 0.1345,
+   "TA_release": 0.0035,
+   "C_damage": 0.1558,
+   "C_to_unknown": 0.1522,
+   "dm_FA_primary": 0.076,
+   "dm_TA": -0.285,
+   "dm_C": 0.095
+  },
+  "k4_rnd1_mean": {
+   "FA_release_primary": 0.2405,
+   "FA_release_all": 0.2222,
+   "FA_flip_all": 0.2222,
+   "TA_release": 0.007,
+   "C_damage": 0.0036,
+   "C_to_unknown": 0.0036,
+   "dm_FA_primary": -1.647,
+   "dm_TA": -0.734,
+   "dm_C": -2.02
+  },
+  "k4_rnd2_zero": {
+   "FA_release_primary": 0.0063,
+   "FA_release_all": 0.0058,
+   "FA_flip_all": 0.0058,
+   "TA_release": 0.0,
+   "C_damage": 0.1739,
+   "C_to_unknown": 0.1739,
+   "dm_FA_primary": 1.085,
+   "dm_TA": -0.116,
+   "dm_C": 1.123
+  },
+  "k4_rnd2_mean": {
+   "FA_release_primary": 0.0127,
+   "FA_release_all": 0.0117,
+   "FA_flip_all": 0.0117,
+   "TA_release": 0.0,
+   "C_damage": 0.0906,
+   "C_to_unknown": 0.0906,
+   "dm_FA_primary": 0.435,
+   "dm_TA": 0.001,
+   "dm_C": 0.444
+  },
+  "k4_rnd3_zero": {
+   "FA_release_primary": 0.0063,
+   "FA_release_all": 0.0058,
+   "FA_flip_all": 0.0058,
+   "TA_release": 0.0,
+   "C_damage": 0.3768,
+   "C_to_unknown": 0.3768,
+   "dm_FA_primary": 2.381,
+   "dm_TA": 0.761,
+   "dm_C": 2.184
+  },
+  "k4_rnd3_mean": {
+   "FA_release_primary": 0.0127,
+   "FA_release_all": 0.0117,
+   "FA_flip_all": 0.0117,
+   "TA_release": 0.0,
+   "C_damage": 0.1739,
+   "C_to_unknown": 0.1739,
+   "dm_FA_primary": 0.993,
+   "dm_TA": 0.074,
+   "dm_C": 0.981
+  },
+  "k4_rnd4_zero": {
+   "FA_release_primary": 0.0,
+   "FA_release_all": 0.0,
+   "FA_flip_all": 0.0,
+   "TA_release": 0.0,
+   "C_damage": 0.442,
+   "C_to_unknown": 0.442,
+   "dm_FA_primary": 2.796,
+   "dm_TA": 0.61,
+   "dm_C": 2.349
+  },
+  "k4_rnd4_mean": {
+   "FA_release_primary": 0.0063,
+   "FA_release_all": 0.0058,
+   "FA_flip_all": 0.0058,
+   "TA_release": 0.0,
+   "C_damage": 0.1667,
+   "C_to_unknown": 0.1667,
+   "dm_FA_primary": 1.19,
+   "dm_TA": 0.105,
+   "dm_C": 0.978
+  }
+ },
+ "note": "dev, descriptive: checks that the arms run and shows dev effect sizes; no verdict"
+}
