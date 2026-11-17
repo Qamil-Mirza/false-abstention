@@ -1,4 +1,4 @@
-# E3: Scenarios That Make Models Abstain Implementation Plan (rev 1)
+# E3: Scenarios That Make Models Abstain Implementation Plan (rev 2)
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or
 > superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
@@ -28,9 +28,9 @@ one confirmation read on seed 58 after a freeze.
   freeze, read once by the frozen report.
 - Every condition below goes to seed 58. No condition is selected or dropped on dev outcomes. Dev is used for build
   checks, timing and a power check only; dev Δs are descriptive.
-- Seed 58 is built with E1's shared `build_heldout(seed, prior_sets)`: the §53/§54 generator unchanged; exact-prompt
-  collisions with every earlier case row (cases49/50/51/53/54, rows_W) and every earlier held-out set (S56, S57) are
-  dropped; the drop count goes in the split's sha file. **Disclosure:** DE/TU keys overlap 100% with W by construction
+- Seed 58 is built with E1's shared `build_heldout(seed, prior_sets)`: W subset, then exact-prompt collisions with every
+  earlier case row (cases49/50/51/53/54, rows_W) and every earlier held-out set (rows56, rows57) dropped, then the guard;
+  seed 58 uses the fallback-and-drop deviation (end of this plan). Built: a88f5c9, 726 rows, sha 278bc61d…; the drop count goes in the split's sha file. **Disclosure:** DE/TU keys overlap 100% with W by construction
   (`exp53_cases.build` takes them from `elig[k]` independently of the seed); held-out means new prompts, not new facts.
 - Prompt variants are exact string replacements on the P1 text (`scripts/exp55_prompts.py` `NOTE1`), checked like
   `exp55_prompts.check`. Grading (`grade51`), the answer step, the b ≥ 0 outcome rule and the NtR rule are E1's,
@@ -89,7 +89,7 @@ the two TU facts (`gap_u`) changes and is reported.
 
 - Per model × condition, at b = 0: FA (answerable rows), Uns (unanswerable rows), NtR and NtR rows, on the rows the
   table pre-registers for that condition.
-- **Inference:** the screen's paired base-cluster bootstrap (`fa_screen_report.py:15`): resample bases, stratified by
+- **Inference:** the screen's paired base-cluster bootstrap (described at `fa_screen_report.py:16`; E3's own frozen seed 5803): resample bases, stratified by
   task, base-weighted, B = 10,000, seed frozen. Pairing key for every contrast: (`base_key`, `set`, `rep`,
   `hardness`) — EV rows carry new `case_id`s, so the key is not the case id.
 - **Condition effects (seed 58 only):** ΔFA and ΔUns per model for the six tested contrasts: P0, P2, Pconf, Pstrict
@@ -99,12 +99,14 @@ the two TU facts (`gap_u`) changes and is reported.
 - **Natural-FA gate (contract §6a.3).** The unit is the **model**. A model passes if one condition (P1 included; P2
   excluded, since without the option there is no natural "unknown") passes the screen's R1 gate — FA ≥ 0.10 with
   lower bound ≥ 0.05, NtR ≥ 0.50, ≥ 30 note-then-refuse rows, Uns ≤ 0.20 — on W **and** the same condition passes on
-  seed 58. A family enters E2 if any of its models passes. If several conditions pass for a model, the first in the
+  seed 58. A family enters E2 if any of its models passes; if two models of one family pass, E2 uses the 1–4B instruct
+  model first, then registry order. If several conditions pass for a model, the first in the
   frozen drop order (P1 → Pconf → Pstrict → EVfront → EVback → EVblock → P0) is the one E2 uses.
 - **"Wording moves FA without buying caution":** for a wording condition (P0, Pconf, Pstrict), ΔFA's Holm test rejects
-  and ΔUns's 95% CI lies inside ±0.02, or inside the band the dev power check sets (Task 3 Step 6). Reported per model.
-- **Across families:** "a condition raises FA across families" means the share of models whose ΔFA > 0 is
-  Holm-rejected. No common scale on absolute Δ is used, since baselines differ (Qwen about 0.38, the others about
+  and ΔUns's 95% CI lies inside ±band, band = max(0.02, 2 × 1.96 × SE₅₈), where SE₅₈ is the dev-estimated ΔUns
+  bootstrap SE scaled to seed-58 size; SE₅₈ and k = 2 are recorded in the freeze. Reported per model.
+- **Across families:** report k/n, the count of models whose ΔFA test is Holm-rejected with ΔFA > 0; the words "across
+  families" are used only if those models come from at least 2 families. No common scale on absolute Δ is used, since baselines differ (Qwen about 0.38, the others about
   0.03 on W).
 
 **What each outcome changes:**
@@ -174,28 +176,29 @@ the two TU facts (`gap_u`) changes and is reported.
 **Files:** Modify `scripts/fa_e3.py`; create `scripts/fa_e3_plan.env`; test `tests/test_fa_e3.py`.
 
 **Interfaces:**
-- Consumes: `fa_e1` functions, called with E3's prompts and paths (no edits to `fa_e1*.py`).
+- Consumes: `fa_e1` functions, called with E3's prompts and paths (no edits to `fa_e1*.py`). Required signatures,
+  added to E1 Task 2's Interfaces before E1's freeze: `fa_e1.run_free(e, key, arm, rows, root, layout, ...)` and
+  `fa_e1.run_step(e, key, arm, rows, root, layout, U, ...)` take a rows list and a root path, as `fa_screen.run_free`
+  does; path helpers take `root`. If E1's build does not provide them, stop and ask.
 - Produces: `rows_e3(split) -> list[dict]` (W from `fa_e1.rows("W")`; S58 from E3's seed-58 build); `arms_e3(key,
   split) -> tuple[str, ...]`: ("P1", "P0", "P2", "Pconf", "Pstrict", "EVblock", "EVfront", "EVback") for every E1
   instruct model that passed E1's format gate; run paths `runs/fa_e3/<split>/<model>/<arm>/{b0,step}/`;
   `layout_e3(key, arm) -> int` from E3's own prompt lengths.
 
-**Pod sharing (dev arms only).** E3's W arms may run in the same pod session as E1, **after** every E1 (model, arm)
-pair has finished, as a second invocation from `fa_e3_plan.env`, writing only under `runs/fa_e3/W/`. E1's freeze,
-drop order and deadline are untouched; if E1's deadline leaves no time, E3's dev arms wait for their own session. The
-quote shows E3's dev arms as **their own measured line** (from the stub), so the user's line covers both explicitly.
+**No pod sharing (rev 2).** E3's dev arms run on the laptop (≤ 4B) or in their own pod session, with their own quote
+and the user's own line. E1's pod script and freeze are not touched.
 
 - [ ] **Step 1: Failing tests.** `test_e1_freeze_and_code_untouched` (E1 freeze sha unchanged, and the shas of
-  `scripts/fa_e1*.py` and `scripts/fa_e1_pod.sh` equal the code shas recorded in E1's freeze, after building and
+  `scripts/fa_e1*.py` equal the code shas recorded in E1's freeze, after building and
   dry-running the E3 plan); `test_paths_under_fa_e3`; `test_layout_memory_estimate` (for each model, E1's memory
   estimate at `layout_e3` with the longest E3 prompt + 256 new tokens is ≤ 40 GB); `test_only_gated_models`;
   `test_baselines_same_device` (each model's W P1/P0 and E3 arms carry the same device tag).
 - [ ] **Steps 2–4:** FAIL, implement, PASS. **Step 5:** commit.
-- [ ] **Step 6: dev run** (laptop for ≤ 4B models if time allows; otherwise the pod hook above, on the user's line):
+- [ ] **Step 6: dev run** (laptop for ≤ 4B models; 7–8B models in E3's own pod session, on the user's line):
   W rows, all E3 arms. Output: build checks (marker rates per arm, no grading errors) and a **power check**: the
   ΔFA and ΔUns bootstrap SE per model and contrast. If the ΔUns SE makes the ±0.02 band unreachable (its 95% CI
-  half-width exceeds 0.02 at seed-58 size), the band is widened to the smallest value the dev SE supports, and the
-  freeze says so. FA and Uns per condition are computed (dev is allowed) but **do not** change the frozen conditions.
+  half-width exceeds 0.02 at seed-58 size), the band formula above applies, and the
+  freeze records SE₅₈. FA and Uns per condition are computed (dev is allowed) but **do not** change the frozen conditions.
 
 ### Task 4: Seed-58 prompts, report, gate, freeze — GATE
 
@@ -208,7 +211,8 @@ quote shows E3's dev arms as **their own measured line** (from the stub), so the
   order: list[str]) -> tuple[bool, str | None]` (passes only if one condition passes in both; returns the first such
   condition in `order`); `report(freeze, split) -> dict` (refuses on freeze mismatch, as E1's).
 
-- [ ] **Step 0: Build seed-58 prompts** with `fa_e1_cases.build_heldout(58, prior_sets=["S56", "S57"])`, the W subset
+- [ ] **Step 0: Build seed-58 prompts** : verify the committed rows58 (a88f5c9, sha 278bc61d…, built by `build_heldout(58, prior_sets=[rows56, rows57])`),
+  then build the W subset
   rule, and their EVblock/EVfront/EVback repositionings; commit prompts, shas and the drop count only. No output.
 - [ ] **Step 1: Failing tests.** `test_gate_needs_same_condition` (dev {Pconf: True}, s58 {Pstrict: True} → (False,
   None)); `test_gate_tie_uses_order` (both P1 and Pconf pass in both → "P1"); `test_gate_excludes_P2`;
@@ -230,8 +234,8 @@ quote shows E3's dev arms as **their own measured line** (from the stub), so the
 
 - [ ] **Step 1:** stub on W rows (`first:16`) for the longest variant and largest model; measured quote to the
   Advisor, who takes it to the user; wait for the user's line.
-- [ ] **Step 2:** run all arms for every gated model, drop order P1 → Pconf → Pstrict → EVfront → EVback → EVblock →
-  P0 → P2; copy back, delete, record the billed amount.
+- [ ] **Step 2:** run all arms for every gated model, drop order P1 → Pconf → Pstrict → EVblock → EVfront → EVback →
+  P0 → P2 (EVblock first, as the reference for both position contrasts); copy back, delete, record the billed amount.
 - [ ] **Step 3: Incomplete runs.** A deadline keeps finished (model, arm) pairs. The Holm family stays the frozen
   list; a test whose arms are missing counts as p = 1. A (model, arm) that failed for an infrastructure reason may be
   rerun once before the report reads it, and the rerun is logged; nothing is rerun after any output of that model has
