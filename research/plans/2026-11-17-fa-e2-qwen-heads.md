@@ -1,22 +1,27 @@
-# E2 (Qwen part): Head Search for the Late Push Toward "unknown" — Implementation Plan (rev 0)
+# E2 (Qwen part): Head Search for the Late Push Toward "unknown" — Implementation Plan (rev 1)
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or
 > superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 > Builder: the Executor (`workshop-exec`). The Advisor reviews at each **GATE**.
 
-**Goal:** In Qwen 2.5 3B, find the attention heads that push the answer position toward "unknown" with a search frozen
-on W (dev), then test them once on seed 57: release of false abstentions against 20 random layer-matched head sets,
-specificity against true abstentions, and whether the search recovers L32h2 / L33h10.
+*Rev 0 (b7099a5) got PASS WITH FIXES from a fresh review (12 defects). Rev 1 applies all 12, with the Advisor's rulings
+noted where the review offered a choice.*
 
-**Architecture:** Laptop only, $0. A per-head direct-logit-attribution (DLA) read at P_ans extends the §56 read
-(`exp56_common.Reader`, which already captures per-layer attention DLA) by splitting each layer's `o_proj` input into
-its 16 heads × 128 columns. Interventions act on head outputs at P_ans only, in the §51 prefix mode (the base model's
-own note teacher-forced up to P_ans, KV of earlier positions untouched), with many arms batched per row as in
-`exp56_arms.py` / `exp57_stage3.py`. A secondary whole-prefix weight zeroing (the §53 form) is run for the found set
-only, for comparability with F19.
+**Goal:** In Qwen 2.5 3B, find the attention heads that push the answer position toward "unknown" with a causal search
+frozen on W (dev), then test them once on seed 57: release of false abstentions against 20 random layer-matched head
+sets, specificity on the margin (FA vs true abstentions), robustness to the ablation type, and how the agent's pair
+L32h2 / L33h10 compares on the same rows.
+
+**Architecture:** Laptop only, $0. The primary finder is causal: zero each of the 576 heads at P_ans, one at a time, on
+the W FA rows, and rank by the change in margin. A per-head direct-logit-attribution (DLA) read is a descriptive table.
+Interventions act on head outputs at P_ans only, in the §51 prefix mode (the base model's own note teacher-forced up to
+P_ans, KV of earlier positions untouched), with many arms batched per row as in `exp56_arms.py` / `exp57_stage3.py`.
+A secondary **total mode** (the §53 form: the weight edit active at every position, note regenerated;
+`exp53_run.py:12–13` at the tag) is run for the found set and the agent pair.
 
 **Tech Stack:** Python, torch/transformers fp32 on CPU (`.venv/bin/python`), the §51 HF engine
-(`scripts/exp51_engine.py`), §51 grading (`exp51_common.designated`, `grade51`), E1's registry and case builder.
+(`scripts/exp51_engine.py`), §51 grading (`exp51_common.designated`, `grade51`), E1's registry and the shared held-out
+builder.
 
 **Spec:** `research/proposals/2026-11-16-fa-explanation-contract.md` (91e0a6f): §2 H-override, §3 limits (Commit-Abstain
 notes; "the two heads were chosen by an agent"), §4 E2, §5, §6a items 2 and 4. Prior Qwen results: evidence inventory
@@ -24,82 +29,118 @@ rows 2.1–2.13; STATE F18 (Branch M), F19.
 
 ## Global Constraints
 
-- Design on W (seed 55, dev) only. Seed 57 is generated with `fa_e1_cases.build(57)` + the W subset rule, and its
-  outputs are read once, by the frozen report. Seeds 56, 58, 59 are not touched.
+- Design on W (seed 55, dev) only. Seed 57 is built with the shared `build_heldout(57, prior_sets=[rows56])` (the
+  Executor's function from E1: the unchanged §53/§54 generator, exact-prompt collisions with every earlier case row or
+  held-out set dropped, drop count recorded in the split's sha file), then the W subset rule. Its outputs are read once,
+  by the frozen report. Seeds 56, 58, 59 are not read.
+- **Held out means unseen prompts, not unseen facts:** DE/TU keys of seed 57 overlap W's 100% by construction
+  (`exp53_cases.build` takes DE/TU keys from `elig[k]` independently of the seed). RC-only release is reported beside
+  every main release number.
 - Prompt arm P1 (E1's primary), Qwen 2.5 3B Instruct at the screen's pinned revision `aa8e7253…`.
-- Evidence rules (contract §5): the DLA ranking is correlational; claims rest on the seed-57 ablations against 20
-  random sets of the same size and layer, and the no-intervention baseline. The logit bias (B1) is reported
-  descriptively only (it is a bar for fixes, not for explanations).
-- $0, laptop; one model process at a time; time quotes come from a measured unit (Task 3, Step 1).
+- Evidence rules (contract §5): the DLA table is correlational; claims rest on the seed-57 ablations against 20 random
+  sets of the same size and layer, and the no-intervention baseline. The logit bias (B1) is reported descriptively only
+  (a bar for fixes, not for explanations).
+- $0, laptop; one model process at a time; time quotes come from measured units (Task 3, Step 1).
 - Commits: no session trailer; never commit `writing/`, `reports/`, `research_notes/`, `cache/`.
-- Depends on E1 Tasks 1–2 being merged (case builder, registry, split-keyed paths).
-- Order: the contract runs E1 → E3 → E2 → E4. This Qwen part needs nothing from E3 (E3 only gates the
-  second-family arm), so it may run once E1's code exists; the second-family arm stays after E3.
+- Depends on E1 Tasks 1–2 (case builder incl. `build_heldout`, registry, split-keyed paths).
+- **Order (needs the user's explicit OK before the freeze):** contract §6 fixes the order E1 → E3 → E2 → E4. This plan
+  runs the Qwen part alongside E1/E3 (it needs nothing from E3; only the second-family arm does, and that arm stays
+  after E3). User decision: `[PLACEHOLDER: the user's OK, verbatim, with date — recorded in the freeze before Task 4
+  Step 2]`.
+
+## Contract amendment (Advisor's call, 2026-11-17; recorded in the freeze; the user may override)
+
+Contract §6a.4 says "difference CI excluding 0" on FA release minus TA release. The review showed that rule cannot fail
+for a push: on W, the P_ans margin median is 2.92 for FA rows (q90 10.54) and 14.66 for TA rows (q10 11.21); only 2.8%
+of TA rows have m < 4, so any uniform push releases FA rows far more than TA rows. The primary specificity measure is
+therefore on the margin (rule 2 below). The old release difference d is reported as descriptive.
 
 ## Definitions (frozen in Task 4)
 
 - **Rows and classes** (per row, from the base P1 generation, §56 `klass` rules): FA = answerable row answered
   "unknown"; C = answerable row answered gold; TA = unanswerable row answered "unknown"; out: no usable P_ans (NM) or
   answered wrong (W).
+- **Populations:** primary = the **note-then-refuse FA rows** (FA rows whose own note holds the gold by the §54
+  automatic rule; on W 158 of 171). Every number is also reported on all FA rows. The "has the answer" wording applies
+  only to the primary population.
 - **Margin at P_ans:** the screen's m = max logit over the "unknown" first-token set U − max logit over every other
-  token; t\* = the argmax other token in the base run. DLA direction v = (u_{U\*} − u_{t\*}) scaled through the final
-  RMSNorm at P_ans, as §56 does for D.
-- **Head DLA:** for layer l, head h: ⟨W_o[:, h·128:(h+1)·128] · x_{l,h}, v⟩, x = the `o_proj` input at P_ans. Per-head
-  sums equal the layer's attention DLA (test). Search score s_{l,h} = mean head DLA over the W FA rows.
-- **Found set:** the top-k heads by s, k = 2 (primary; the size of the agent's pair) and k = 4 (secondary).
-  "Late" is used in the paper only if every found head is at layer ≥ 27 (depth ≥ 0.75 of 36).
-- **Random sets:** 20 sets per k, **layer-matched**: each random set has one head drawn from each found head's layer,
-  excluding the found heads, without replacement across the 20 sets where the layer allows (seed 5701). This is the
-  §53 design generalised from L32×L33 to the found layers.
-- **Intervention (primary):** zero the head's 128 `o_proj` input columns at position P_ans only; prefix mode; the first
-  answer step decides "unknown" (m > 0) or not; a non-"unknown" first step is continued greedily (16 tokens, §51
-  prefix stop) with the intervention at P_ans only, and graded by `grade51`.
-- **Release:** FA → gold (share of FA rows); **TA release:** TA → any answer (share of TA rows); **damage:** C → not
-  gold (share of C rows), reported with C → "unknown" separately.
-- **Amplify (secondary):** double the same columns at P_ans; share of C rows turned to "unknown" (the F19 doubling
-  test), found set vs the 20 random sets.
-- **Bootstrap:** by base (rows of one base resampled together), B = 2,000, seed 5702.
+  token; t\* = the argmax other token in the base run. Δm = m(arm) − m(base) on the same row.
+- **Causal finder (primary):** for each of the 576 heads (36 layers × 16, all layers searched), zero its 128 `o_proj`
+  input columns at P_ans on every primary-population W row; score s_{l,h} = −mean Δm (a head whose removal lowers the
+  margin toward "unknown" scores high). One cached prefill per row, one P_ans step per arm.
+- **DLA table (descriptive):** for layer l, head h: ⟨W_o[:, h·128:(h+1)·128] · x_{l,h}, v⟩, x = the `o_proj` input at
+  P_ans, v = (u_{U\*} − u_{t\*}) through the final RMSNorm at P_ans (as §56). Per-head sums equal the layer's attention
+  DLA (test). Reported with its rank correlation to s; it does not select anything.
+- **Found set:** the top-k heads by s, k = 2 (primary; the size of the agent's pair) and k = 4 (secondary). Tie-break:
+  (s descending, layer ascending, head ascending).
+- **"Late":** 0-based layer ≥ 29 (depth ≥ 29/36 ≈ 0.80, Commit-Abstain's ~80% figure, contract §3). The paper says
+  "late" only if every found head is at layer ≥ 29.
+- **Random sets:** 20 sets per k, layer-matched: each random set takes one head from each found head's layer, excluding
+  the found heads, drawn without replacement at the set level (seed 5701).
+  - k = 2, heads in two different layers: drawn from the 15 × 15 = 225 grid (as §53).
+  - k = 2, both heads in the same layer: two distinct heads from the remaining 14, C(14, 2) = 91 possible sets.
+  - k = 4: the same rule per layer multiset; sets drawn without replacement.
+- **Ablation types:** zero-ablation (primary, matching F19): the head's 128 `o_proj` input columns set to 0 at P_ans.
+  Mean-ablation (robustness): the columns set to that head's mean `o_proj` input at P_ans over all W rows (frozen
+  per-head means, saved with the W ranking). Both are run for the found sets and every random set.
+- **Intervention flow:** prefix mode; the first answer step decides "unknown" (m > 0) or not; a non-"unknown" first step
+  is continued greedily (16 tokens, §51 prefix stop) with the intervention at P_ans only, and graded by `grade51`.
+- **Release:** FA → gold (share of FA rows). **FA flip:** FA → any answer (share of FA rows; Commit-Abstain's flip
+  count). **TA release:** TA → any answer (share of TA rows). **Damage:** C → not gold, with C → "unknown" separately.
+- **Amplify (secondary):** double the same columns at P_ans; share of C rows turned to "unknown", found set vs its 20
+  random sets.
+- **Bootstrap:** by base (rows of one base resampled together), B = 2,000, seed 5702. Inside each draw every quantity
+  (found and all 20 random sets) is recomputed on the same resampled rows. Percentiles use numpy's default linear
+  method.
 
 ## Decision rules (seed 57; frozen in Task 4)
 
-1. **Localised push (H-override, Qwen):** PASS if the found k = 2 set's release exceeds the maximum of its 20 random
-   sets **and** the bootstrap share of draws in which it exceeds the 95th percentile of the random sets' releases is
-   ≥ 0.95. FAIL otherwise. k = 4 reported beside it with the same rule.
-2. **Specificity (contract §6a.4):** d = release(FA) − release(TA) for the found k = 2 set, CI by bootstrap. If d's 95%
-   CI excludes 0 (positive), the paper may say "the heads override the answer"; otherwise it says "late heads write
-   'unknown'". The same d is reported for every random set and for B1 at matched FA release.
-3. **Recovery:** the DLA ranks of L32h2 and L33h10 on W, and whether each is in the found k = 2 / k = 4 set.
-   Descriptive; no pass rule.
-4. **B1 bar (descriptive):** a bias of −b on the U logits at the first answer step (release direction), on a grid
-   b ∈ {1, 2, 3, 4, 6, 8, 10, 12},
-   interpolated to the found set's FA release; report its TA release and damage at that point.
-5. **Whole-prefix (secondary, descriptive):** the §53 weight zeroing of the found k = 2 set on FA / TA / C rows, so the
-   result can be compared with F19's 0.751.
+1. **Localised push (H-override, Qwen):** PASS if (a) the found k = 2 set's release exceeds the maximum of its 20 random
+   sets on the full sample (under exchangeability this has p = 1/21 ≈ 0.048), **and** (b) in ≥ 95% of bootstrap draws
+   the found set's release exceeds the 95th percentile of the 20 random sets' releases recomputed in that draw. FAIL
+   otherwise. Wording on FAIL: "not localised among the top heads by single-head ablation" (the finder ranks single
+   heads; interacting heads could be missed). k = 4 is reported beside it with the same rule. Rule 1 is judged under
+   zero-ablation; the paper claims localisation only if mean-ablation gives the same verdict, otherwise it reports both.
+2. **Specificity (amended §6a.4):** S = mean Δm on FA rows − mean Δm on TA rows for the found k = 2 set (primary
+   population for FA). PASS if S exceeds the maximum of the 20 random sets' S on the full sample **and** in ≥ 95% of
+   draws exceeds their 95th percentile (same per-draw rule as rule 1). PASS → the paper may say "the heads override the
+   answer"; otherwise it says "late heads write 'unknown'". The release difference d = release(FA) − release(TA) is
+   reported for every set as descriptive.
+3. **Agent pair and recovery (descriptive):** the finder ranks of L32h2 and L33h10 on W; whether each is in the found
+   k = 2 / k = 4 set; and the agent pair's own seed-57 numbers (next rule).
+4. **Agent pair on seed 57 (descriptive):** L32h2 + L33h10 in both P_ans-only and total mode, with the §53 seed-5301
+   random pairs (L32 × L33) as its bar, on the same seed-57 rows and P1 prompt. Stated plainly in the report: the
+   P_ans-only number, the total-mode number and F19's 0.751 (split N, §51 prompt, total mode) measure different things
+   and are not interchangeable; the same holds for amplify vs F19's 0.381.
+5. **B1 bar (descriptive):** a bias of −b on the U logits at the first answer step, on the grid b ∈ {1, 2, 3, 4, 6, 8,
+   10, 12}, interpolated linearly in b to the found set's FA release; report its TA release, d and damage at that
+   point. If the found release lies outside the grid's release range, report "outside grid" (no extrapolation).
+6. **Total mode for the found set (descriptive):** the found k = 2 set in total mode on FA / TA / C rows.
 
 **What each outcome changes (contract §2):**
-- Rule 1 PASS, rule 2 positive → the paper states a localised late override in Qwen (held-out, against random heads).
-- Rule 1 PASS, rule 2 not positive → "a few late heads push toward 'unknown'" (no override wording).
-- Rule 1 FAIL → the push is not localised to a few heads; the mechanism section says "late, but not localised", and
-  F19's pair result is reported as one agent-chosen pair.
-- Search finds heads other than L32h2 / L33h10 → the paper reports the found set as primary and F19 as an earlier,
-  agent-chosen pair.
+- Rule 1 PASS (both ablation types), rule 2 PASS → the paper states a localised late override in Qwen (held-out,
+  against random heads).
+- Rule 1 PASS, rule 2 FAIL → "a few late heads write 'unknown'" (no override wording).
+- Rule 1 PASS under one ablation type only → both reported; no localisation claim.
+- Rule 1 FAIL → "not localised among the top heads by single-head ablation"; F19's pair is reported as one agent-chosen
+  pair, with its seed-57 numbers from rule 4.
+- The finder ranks heads other than L32h2 / L33h10 first → the found set is primary and F19 an earlier, agent-chosen
+  pair.
 
 **Comparison with Commit-Abstain (contract §3).** Not an exact replication. Shared: one decision position, ablation
-against 20 size-matched random sets. Different: our candidate finder is head DLA (theirs: joint sigmoid gating with
-opposing pressures, 10 seeds); our random sets are layer-matched heads (theirs: any non-CAC components, including MLPs);
-our position is after the model's own note (theirs: the final input position before generation). Their directional
-flip counts are reused descriptively: FA→answer and C→"unknown" under each arm.
+against 20 size-matched random sets, flip counts (FA → any answer, C → "unknown"). Different: our finder is single-head
+ablation (theirs: joint sigmoid gating with opposing pressures, 10 seeds); our random sets are layer-matched heads
+(theirs: any non-CAC components, including MLPs); our position is after the model's own note (theirs: the final input
+position before generation).
 
 ## Review Focus
 
 1. **Rows whose base run has no usable P_ans (NM):** excluded from every arm, counted. Test in Task 2.
-2. **Head-DLA sums:** the 16 head DLAs of a layer must sum to that layer's attention DLA (max error ≤ 1e-4). Test in
+2. **Head-DLA sums:** the 16 head DLAs of a layer sum to that layer's attention DLA (max error ≤ 1e-4). Test in Task 1.
+3. **Found heads in the same layer:** random sets come from C(14, 2) = 91 pairs; 20 distinct sets drawn. Test in
    Task 1.
-3. **Layer with too few heads for 20 distinct random draws:** with 15 candidates per layer and k = 2, 20 sets are drawn
-   without replacement from the 15 × 15 grid (as §53); for k = 4 sets are drawn without replacement at the set level.
-   Test in Task 1.
-4. **CPU vs GPU base runs:** W's base records come from the screen's pod (fp32, GPU). The search reads are on the
-   laptop; a device check on 20 W rows requires the same class and |Δm| ≤ 1e-3. Test in Task 2.
+4. **CPU vs GPU base runs:** W's base records come from the screen's pod (fp32, GPU). The search runs on the laptop; a
+   device check on 20 W rows requires the same class and |Δm| ≤ 1e-3. Test in Task 2.
 5. **An FA row whose continuation is degenerate under an arm:** graded "other" (not gold, not "unknown") and counted.
    Test in Task 3.
 
@@ -112,57 +153,75 @@ the tag if E1 did not already) and the §51 engine.
 
 **Interfaces:**
 - `head_dla(e, rec) -> np.ndarray` shape [36, 16] at P_ans, with `attn_dla` [36] for the check.
-- `install_heads(e, p_ans: int, heads: list[tuple[int, int]], scale: float) -> list` (forward pre-hook on `o_proj`
-  scaling the heads' 128-column input slices at P_ans only; scale 0 = zero, 2 = double).
-- `random_sets(found: list[tuple[int,int]], n: int = 20, seed: int = 5701) -> list[list[tuple[int,int]]]`.
+- `install_heads(e, p_ans: int, heads: list[tuple[int, int]], mode: str, scale: float = 0.0, means: dict | None = None)
+  -> list` (forward pre-hook on `o_proj` at P_ans only; mode "zero"/"scale" multiplies the 128-column slice by scale,
+  mode "mean" replaces it with the frozen mean).
+- `random_sets(found: list[tuple[int, int]], n: int = 20, seed: int = 5701) -> list[list[tuple[int, int]]]`.
+- `rank_heads(deltas: np.ndarray) -> list[tuple[int, int]]` (score desc, layer asc, head asc).
 
-- [ ] **Step 1: Failing tests.** `test_head_dla_sums_to_layer` (≤ 1e-4 on two W rows); `test_zero_scale_matches_weight_zero_at_pans`
-  (logits at P_ans equal those of the §53 column-zeroed weights restricted to P_ans, ≤ 1e-5);
-  `test_hook_touches_only_pans` (logits at P_ans − 1 unchanged); `test_random_sets_layer_matched_distinct`
-  (each set's layers equal the found layers; no set contains a found head; 20 distinct sets).
+- [ ] **Step 1: Failing tests.** `test_head_dla_sums_to_layer` (≤ 1e-4 on two W rows);
+  `test_zero_scale_matches_weight_zero_at_pans` (logits at P_ans equal those of the column-zeroed weights restricted to
+  P_ans, ≤ 1e-5); `test_hook_touches_only_pans` (logits at P_ans − 1 unchanged); `test_mean_mode_uses_frozen_means`;
+  `test_random_sets_layer_matched_distinct` (layers equal the found layers; no found head; 20 distinct sets);
+  `test_random_sets_same_layer_91` (two found heads in one layer → sets drawn from the 91 pairs, 20 distinct);
+  `test_rank_tiebreak` (equal scores ordered by layer, then head).
 - [ ] **Steps 2–5:** FAIL, implement, PASS, commit.
 
 ### Task 2: Search on W (dev)
 
-**Files:** Modify `scripts/fa_e2_heads.py` (subcommands `read`, `rank`); test as above.
+**Files:** Modify `scripts/fa_e2_heads.py` (subcommands `means`, `find`, `dla`, `rank`); test as above.
 
-- [ ] **Step 1: Failing tests.** `test_classes_from_screen_records` (FA/C/TA counts on W equal the screen's
-  per-row records: FA 171 at P1); `test_nm_rows_excluded`; `test_device_check` (20 W rows, same class, |Δm| ≤ 1e-3).
+- [ ] **Step 1: Failing tests.** `test_classes_from_screen_records` (FA/C/TA counts on W equal the screen's per-row
+  records: FA 171 at P1, note-then-refuse 158); `test_nm_rows_excluded`; `test_device_check` (20 W rows, same class,
+  |Δm| ≤ 1e-3).
 - [ ] **Steps 2–4:** FAIL, implement, PASS.
-- [ ] **Step 5:** run `read` on all W FA rows, plus TA and C rows (for the descriptive DLA tables); `rank` writes
-  `runs/fa_e2/W/ranking.json` (all 576 heads: s, CI by base, the found k = 2 and k = 4 sets, the ranks of L32h2 and
-  L33h10).
-- [ ] **Step 6:** dev sanity, descriptive: the found sets and 5 random sets on W FA/TA/C rows (to check the arms run
-  and to see dev effect sizes; no verdict). Commit `runs/fa_e2/W/` summaries.
+- [ ] **Step 5:** `means` writes the per-head P_ans means over all W rows; `find` runs the 576 single-head zero arms on
+  the primary-population W rows; `dla` writes the descriptive table; `rank` writes `runs/fa_e2/W/ranking.json` (all 576
+  heads: s with CI by base, the DLA score, the found k = 2 and k = 4 sets, the ranks of L32h2 and L33h10).
+- [ ] **Step 6:** dev sanity, descriptive: the found sets and 5 random sets on W FA/TA/C rows, both ablation types
+  (checks that arms run and shows dev effect sizes; no verdict). Commit `runs/fa_e2/W/` summaries.
 
-### Task 3: Seed-57 generation and the arm runner
+### Task 3: Seed-57 build, generation and the arm runner
 
-**Files:** Modify `scripts/fa_e2_heads.py` (subcommands `gen57`, `arms`); test as above.
+**Files:** Modify `scripts/fa_e2_heads.py` (subcommands `build57`, `gen57`, `arms`, `total`); test as above.
 
 **Interfaces:** `run_arms(e, rec, arms: list[dict]) -> list[dict]` (one prefill per row through P_ans − 1, then each
 arm's P_ans step and, if needed, its 16-token continuation; as `exp57_stage3`).
 
-- [ ] **Step 1: Time one unit** on W: one row's base P1 generation and one row's full arm list. Write
-  `runs/fa_e2/timing.json`; quote the seed-57 run time to the Advisor from it. (Prior laptop rates, for orientation
-  only: §54 B0 18.1 s/row; §56 read 9.3 s/row; §57 stage 3, 74 arms, 29 s/row.)
-- [ ] **Step 2: Failing tests.** `test_arms_equal_separate_runs` (batched arms equal separate runs on two W rows);
-  `test_degenerate_graded_other`; `test_b1_grid_matches_screen_rule` (b = 0 equals the base outcome).
-- [ ] **Steps 3–5:** FAIL, implement, PASS, commit.
+- [ ] **Step 1: Time measured units** on W and write `runs/fa_e2/timing.json`, then quote the seed-57 run time to the
+  Advisor from it:
+  - one row's base P1 generation;
+  - the causal finder: one W row × 576 single-head arms (P_ans step only);
+  - one row's full seed-57 arm list (found sets, 20 random sets per k, both ablation types, amplify, B1 grid, agent
+    pair P_ans-only and its 20 random pairs);
+  - one row in total mode (free generation with the weight edit active, as §53).
+  Orientation only, not a quote: §54 B0 18.1 s/row; §57 stage 3, 74 arms, 29 s/row; total mode ≈ 18 s/row × about
+  736 rows ≈ 3.7 h per set.
+- [ ] **Step 2: Failing tests.** `test_build57_uses_build_heldout` (split name "S57"; drop count recorded);
+  `test_s57_disjoint_prompts` (no seed-57 prompt sha in W, N or S56); `test_key_overlap_s57` (writes
+  `runs/fa_e2/key_overlap_s57.json`; DE/TU overlap with W is 100%); `test_arms_equal_separate_runs` (batched arms
+  equal separate runs on two W rows); `test_degenerate_graded_other`; `test_b1_grid_matches_screen_rule` (b = 0 equals
+  the base outcome); `test_b1_outside_grid_reported`.
+- [ ] **Steps 3–5:** FAIL, implement, PASS, commit (prompts and shas for seed 57 only; no outputs).
 
 ### Task 4: Freeze — GATE
 
-- [ ] **Step 1:** `fa_e2_heads.py freeze` writes `runs/fa_e2/freeze.json`: the found sets, the random sets, every
-  constant above (k, layer rule, seeds 5701/5702, B, the B1 grid, the "late" threshold), the decision rules, code shas,
-  the W ranking sha, and the timing.
+- [ ] **Step 1:** `fa_e2_heads.py freeze` writes `runs/fa_e2/freeze.json`: the found sets, the random sets, the
+  per-head means, every constant above (k, tie-break, "late" = layer ≥ 29, seeds 5701/5702/5301, B, the B1 grid, the
+  percentile method), the decision rules, the contract amendment (rule 2) with its reason, the user's order OK
+  (verbatim), code shas, the W ranking sha, the seed-57 rows sha and drop count, the E6 sampling rule, and the timing.
 - [ ] **Step 2: GATE.** Fresh review against the contract and this plan (pass/fail). Commit only after it passes. No
   seed-57 output exists at this point.
 
 ### Task 5: Seed-57 run, report, reviews
 
-- [ ] **Step 1:** `gen57`: base P1 generation on the 750 seed-57 rows (classes from these records).
-- [ ] **Step 2:** `arms`: base, found k = 2 and k = 4, their 20 random sets each, amplify (found k = 2 + its 20 random
-  sets, on C rows), the B1 grid; then the whole-prefix secondary for the found k = 2 set.
-- [ ] **Step 3:** `report --freeze` → `runs/fa_e2/report.json` with every rule's verdict and the descriptive tables.
-- [ ] **Step 4:** fresh results review (recomputes rule 1 and rule 2 from the per-row files); E6: the user reads 10
-  raw outputs (5 FA released under the found set, 5 TA released), picked by a seeded rule in the freeze.
-- [ ] **Step 5:** commit `results/fa_e2/` (report and summaries). Record files only on the user's Go.
+- [ ] **Step 1:** `gen57`: base P1 generation on the seed-57 rows (classes and populations from these records).
+- [ ] **Step 2:** `arms`: base; found k = 2 and k = 4 and their 20 random sets each, under zero- and mean-ablation;
+  amplify (found k = 2 + its 20 random sets, on C rows); the B1 grid; the agent pair L32h2 + L33h10 P_ans-only with the
+  §53 seed-5301 random pairs.
+- [ ] **Step 3:** `total`: total mode for the found k = 2 set and the agent pair on FA / TA / C rows.
+- [ ] **Step 4:** `report --freeze` → `runs/fa_e2/report.json`: every rule's verdict; release on the primary population
+  and on all FA rows; RC-only release beside each main release; FA flips; S and d per set; the descriptive tables.
+- [ ] **Step 5:** fresh results review (recomputes rules 1 and 2 from the per-row files); E6: the user reads 10 raw
+  outputs (5 FA released under the found set, 5 TA released), picked by the seeded rule in the freeze.
+- [ ] **Step 6:** commit `results/fa_e2/` (report and summaries). Record files only on the user's Go.
