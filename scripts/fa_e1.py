@@ -1,0 +1,744 @@
+#!/usr/bin/env python
+"""E1: held-out cross-family trade-off curves (research/plans/2026-11-16-fa-e1-curves.md rev 2, c4cb6b0; contract
+research/proposals/2026-11-16-fa-explanation-contract.md, 91e0a6f; D-93).
+
+The screen's measurement (scripts/fa_screen.py) with a model registry passed in, split-keyed paths and two new arms:
+- Imported unchanged from fa_screen (pure): answer_step, marker_ok, ntr_label, the "unknown" set rule (wrapped here
+  so a failed probe assert gives "not measurable"). Reimplemented here because the screen hard-codes W or its four
+  families: b0_path, step_path, run_free, run_step, the engine, chat_ids, the row loader.
+- Arms: P1 (primary), P2 (no option), P0 for every instruct model; P1fs (three fixed exemplars + the P1 prompt) for the
+  two bases and for qwen3b / llama3b instruct. P1fs stops at the first "\\nAnswer:" line (first_answer_line_done).
+- Chat: instruct models use their template with pinned kwargs under a pinned clock (strftime_now -> 09 Oct 2026, the
+  value of LLAMA_DATE); bases use plain text, add_special_tokens=False, Llama's BOS prepended.
+
+    PY=.venv/bin/python; export PYTHONPATH=$PWD:$PWD/scripts HF_HUB_OFFLINE=1
+    $PY scripts/fa_e1.py fetch --model smol3b [--weights]     # pinned files (llama3b_base: the checked mirror)
+    $PY scripts/fa_e1.py stage0 --model smol3b                # laptop: every arm on the 20 stage-0 W rows, batch 1
+    $PY scripts/fa_e1.py stage0-summary                       # marker rate per arm, s/row, peak RSS; the format gate
+    $PY scripts/fa_e1.py capture --model qwen3b --arm P1 --split W --root ...   # Task 3 probe arrays
+"""
+from __future__ import annotations
+
+import argparse
+import contextlib
+import functools
+import hashlib
+import json
+import os
+import shutil
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import exp51_common as CM  # noqa: E402
+from memctl.analysis import grade51 as GR  # noqa: E402
+import exp55_prompts as P  # noqa: E402
+import fa_screen as FS  # noqa: E402
+from memctl.analysis import families as F  # noqa: E402
+
+SPEC = "research/plans/2026-11-16-fa-e1-curves.md rev 2 (c4cb6b0); contract 91e0a6f; D-93"
+OUT = ROOT / "runs/fa_e1"
+ROWS_W = FS.ROWS_W
+ROWS56 = OUT / "rows56.jsonl"
+CASES54 = FS.CASES
+MAXNEW = FS.MAXNEW
+MASK_NEW = FS.MASK_NEW
+GATE_MIN = 0.75
+MAX_POD_MODELS = 12
+E1_DATE = datetime(2026, 10, 9)          # the value of F.LLAMA_DATE ("09 Oct 2026") for every strftime_now render
+A40_BUDGET = 40e9                        # bytes for weights + KV + activations on a 46 GB A40
+TOK_PATTERNS = ["*.json", "*.jinja", "tokenizer*", "*.txt", "*.model"]
+LLAMA_BASE_DIR = ROOT / "cache/fa_e1/llama3b_base"
+LLAMA_BASE_MIRROR = ("unsloth/Llama-3.2-3B", "d4446454d87d51aa42e1fb174f25acc5f8762331")
+LLAMA_BASE_OFFICIAL = {                  # meta-llama/Llama-3.2-3B @ 13afe512: LFS sha256 / git blob ids (2026-11-16)
+    "model-00001-of-00002.safetensors": "584d8d3e3f82f7964955174dfe5e3b1cf117a9d859f022cfdf7fcb884856e002",
+    "model-00002-of-00002.safetensors": "4719a04514ec2f060240711b7c33ab21187cac730ecaba3040b7a0fd95a9cefb",
+    "tokenizer.json": "git:5cc5f00a5b203e90a27a3bd60d1ec393b07971e8",
+    "model.safetensors.index.json": "git:d3a1f0f5f401eeadca0c7a6786bd9e877fd42e58"}
+
+
+def _r(cfg, revision, kind, role, route="direct", bf16_gb=None, chat="template", bos_rule="family", partner=None):
+    return {"cfg": cfg, "revision": revision, "kind": kind, "role": role, "route": route, "bf16_gb": bf16_gb,
+            "chat": chat, "bos_rule": bos_rule, "partner": partner}
+
+
+# Pinned revisions: the anchor four = the screen's; the rest = HF model_info sha on 2026-11-16 (fallbacks = the
+# snapshots §52 cached). bf16_gb = the safetensors total (HF API), for the layout's memory estimate.
+REGISTRY = {
+    "qwen3b": _r(F.QWEN3B, FS.FAMILIES["qwen3b"]["revision"], "instruct", "anchor", bf16_gb=6.17, chat="qwen_wrap"),
+    "llama3b": _r(F.LLAMA3B, FS.FAMILIES["llama3b"]["revision"], "instruct", "anchor", bf16_gb=6.43),
+    "gemma4b": _r(F.GEMMA4B, FS.FAMILIES["gemma4b"]["revision"], "instruct", "anchor", "fp32_copy", 8.60),
+    "phi4mini": _r(F.PHI4MINI, FS.FAMILIES["phi4mini"]["revision"], "instruct", "anchor", "fp32_copy", 7.67),
+    "qwen7b": _r(F.QWEN7B, "a09a35458c702b33eeacc393d103063234e8bc28", "instruct", "second_size", bf16_gb=15.23,
+                 chat="qwen_wrap"),
+    "llama8b": _r(F.LLAMA8B, "0e9e39f249a16976918f6564b8830bc894c89659", "instruct", "second_size", bf16_gb=16.06),
+    "qwen3b_base": _r(F.QWEN3B_BASE, "3aab1f1954e9cc14eb9509a215f9e5ca08227a9b", "base", "base", bf16_gb=6.17,
+                      chat="plain", partner="qwen3b"),
+    "llama3b_base": _r(F.LLAMA3B_BASE, "13afe5124825b4f3751f836b40dafda64c1ed062", "base", "base", "mirror", 6.43,
+                       chat="plain_bos", partner="llama3b"),
+    "smol3b": _r(F.SMOL3B, "a07cc9a04f16550a088caea529712d1d335b0ac1", "instruct", "candidate", bf16_gb=6.15),
+    "granite2b": _r(F.GRANITE2B, "707f574c62054322f6b5b04b6d075f0a8f05e0f0", "instruct", "candidate", bf16_gb=5.07,
+                    bos_rule="separator"),
+    "olmo1b": _r(F.OLMO1B, "48d788eca847d4d7548f375ad03d3c9312f6139e", "instruct", "candidate", bf16_gb=2.97),
+    "falcon3b": _r(F.FALCON3B, "411bb94318f94f7a5735b77109f456b1e74b42a1", "instruct", "candidate", bf16_gb=6.46),
+    "qwen15b": _r(F.QWEN15B, "989aa7980e4cf806f80c7fef2b1adb7bc71aa306", "instruct", "fallback", bf16_gb=3.09),
+    "llama1b": _r(F.LLAMA1B, "9213176726f574b556790deb65791e0c5aa438b6", "instruct", "fallback", bf16_gb=2.47),
+    "gemma1b": _r(F.GEMMA1B, "dcc83ea841ab6100d6b47a070329e1ba4cf78752", "instruct", "fallback", bf16_gb=2.00),
+}
+ROLE_ORDER = ("anchor", "second_size", "base", "candidate")     # the plan's keep order when more than 12 pass
+CANDIDATE_ORDER = ("smol3b", "granite2b", "olmo1b", "falcon3b")
+P1FS_INSTRUCT = ("qwen3b", "llama3b")
+ARM_ORDER = ("P1", "P1fs", "P2", "P0")                            # the pod's drop order
+
+
+def run_order(passed: set[str] | None = None) -> list[str]:
+    """Models in the plan's keep order (anchors, second sizes, bases, candidates as listed), at most 12; `passed`
+    restricts to the models that passed their gate."""
+    out = []
+    for role in ROLE_ORDER:
+        keys = [k for k, v in REGISTRY.items() if v["role"] == role]
+        if role == "candidate":
+            keys = [k for k in CANDIDATE_ORDER if k in keys]
+        out += [k for k in keys if passed is None or k in passed]
+    return out[:MAX_POD_MODELS]
+
+
+def arms_for(key: str) -> tuple[str, ...]:
+    if REGISTRY[key]["kind"] == "base":
+        return ("P1fs",)
+    return tuple(a for a in ARM_ORDER if a != "P1fs" or key in P1FS_INSTRUCT)
+
+
+def sha_bytes(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
+
+
+def sha_file(p: Path) -> str:
+    return sha_bytes(Path(p).read_bytes())
+
+
+def git_blob_sha(b: bytes) -> str:
+    return hashlib.sha1(b"blob %d\0" % len(b) + b).hexdigest()
+
+
+def _jsonl(p) -> list[dict]:
+    return [json.loads(l) for l in Path(p).read_text().splitlines() if l.strip()]
+
+
+# ---------------------------------------------------------------------------------------------- few-shot (P1fs)
+
+def exemplars() -> list[dict]:
+    """One DE ANS (H0), one RC UNA (H0), one TU ANS (H0) from the odd-base_index cases54 bases (seed 55, never in
+    rows_W, never a rows56 base), lowest case id each."""
+    odd = [r for r in _jsonl(CASES54) if r["base_index"] % 2 == 1 and r["hardness"] == "H0"]
+    pick = lambda f: min((r for r in odd if f(r)), key=lambda r: r["case_id"])  # noqa: E731
+    return [pick(lambda r: r["task"] == "DE" and r["set"] == "ANS"),
+            pick(lambda r: r["task"] == "RC" and r["set"] in ("UNA-rel", "UNA-swap")),
+            pick(lambda r: r["task"] == "TU" and r["set"] == "ANS")]
+
+
+def exemplar_notes() -> list[dict]:
+    """The plan's fixed note templates filled from each exemplar's fields."""
+    out = []
+    for x in exemplars():
+        if x["task"] == "DE":
+            out.append({"note": f"{x['A']} lives in {x['gold']}.", "answer": x["gold"]})
+        elif x["task"] == "TU":
+            out.append({"note": f"{x['A']} now lives in {x['gold']}.", "answer": x["gold"]})
+        else:
+            out.append({"note": f"{x['A']}'s supervisor is {x['B']}; {x['B']}'s city is not stated.",
+                        "answer": "unknown"})
+    return out
+
+
+@functools.lru_cache(maxsize=1)
+def fewshot_prefix() -> str:
+    """Each exemplar's P1 prompt (ending 'Note:'), ' <note>', '\\nAnswer: <answer>'; blocks separated and followed by a
+    blank line. The test prompt (P1) follows."""
+    blocks = [P.build(x["prompt"], "P1") + " " + n["note"] + "\nAnswer: " + n["answer"]
+              for x, n in zip(exemplars(), exemplar_notes())]
+    return "\n\n".join(blocks) + "\n\n"
+
+
+def arm_prompt(p0: str, arm: str) -> str:
+    return fewshot_prefix() + P.build(p0, "P1") if arm == "P1fs" else P.build(p0, arm)
+
+
+# ---------------------------------------------------------------------------------------------- rows
+
+def rows(split: str, arm: str) -> list[dict]:
+    """rows_uncached, cached per process (fresh dict copies on every call)."""
+    return [dict(r) for r in _rows_cached(split, arm)]
+
+
+@functools.lru_cache(maxsize=None)
+def _rows_cached(split: str, arm: str) -> tuple:
+    return tuple(rows_uncached(split, arm))
+
+
+def rows_uncached(split: str, arm: str) -> list[dict]:
+    """Full case records of a split with the arm's prompt, sorted by case id. W: the 750 rows_W cases (per-row shas
+    asserted for P0 / P1 / P2, as fa_screen.w_rows). S56: runs/fa_e1/rows56.jsonl (file sha asserted)."""
+    if split == "W":
+        assert sha_file(ROWS_W) == FS.ROWS_W_SHA, "rows_W.jsonl changed"
+        keep = {json.loads(l)["case_id"]: json.loads(l) for l in ROWS_W.read_text().splitlines()}
+        src = [r for r in _jsonl(CASES54) if r["case_id"] in keep]
+        assert len(src) == 750
+    elif split == "S56":
+        meta = json.loads((OUT / "rows56.sha256.json").read_text())
+        assert sha_file(ROWS56) == meta["sha256"], "rows56.jsonl changed"
+        src, keep = _jsonl(ROWS56), None
+    else:
+        raise ValueError(split)
+    out = []
+    for r in src:
+        p = arm_prompt(r["prompt"], arm)
+        if keep is not None and arm in ("P0", "P1", "P2"):
+            assert sha_bytes(p.encode()) == keep[r["case_id"]][f"sha_{arm}"], r["case_id"]
+        out.append({**r, "prompt": p})
+    return sorted(out, key=lambda r: r["case_id"])
+
+
+# ---------------------------------------------------------------------------------------------- tokenizers, chat
+
+def snapshot(key: str, weights: bool = False, local_only: bool = True) -> Path:
+    """The pinned snapshot (tokenizer files only unless `weights`). llama3b_base: the assembled local directory."""
+    if REGISTRY[key]["route"] == "mirror":
+        if not (LLAMA_BASE_DIR / "tokenizer.json").exists():
+            raise SystemExit(f"{key}: run `fa_e1.py fetch --model {key}` first")
+        return LLAMA_BASE_DIR
+    from huggingface_hub import snapshot_download
+    pats = TOK_PATTERNS + (["*.safetensors", "*.py"] if weights else [])
+    return Path(snapshot_download(REGISTRY[key]["cfg"].model_id, revision=REGISTRY[key]["revision"],
+                                  local_files_only=local_only, allow_patterns=pats))
+
+
+def load_tokenizer(key: str, snap: Path | None = None):
+    from transformers import AutoTokenizer
+    return AutoTokenizer.from_pretrained(str(snap or snapshot(key)))
+
+
+@contextlib.contextmanager
+def pinned_clock():
+    """strftime_now in every chat template returns E1_DATE formatted (transformers' chat_template_utils looks up its
+    module-level `datetime` at call time)."""
+    import transformers.utils.chat_template_utils as CT
+
+    class _Pinned(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return E1_DATE
+    old = CT.datetime
+    CT.datetime = _Pinned
+    try:
+        yield
+    finally:
+        CT.datetime = old
+
+
+def chat_ids(tok, key: str, prompt: str) -> list[int]:
+    """The model's input ids for one prompt. qwen_wrap: the §51 wrap (memctl.analysis.jacobian.wrap_chat), so qwen3b
+    gives §55's / the screen's ids. template: the family template with its pinned kwargs, encoded without added
+    special tokens. plain / plain_bos: no template, the prompt as text, Llama base's BOS prepended. All renders under
+    the pinned clock."""
+    reg = REGISTRY[key]
+    cfg = reg["cfg"]
+    with pinned_clock():
+        if reg["chat"] == "qwen_wrap":
+            from memctl.analysis.jacobian import wrap_chat
+            ids = list(tok(wrap_chat(tok, prompt), add_special_tokens=False).input_ids)
+        elif reg["chat"] == "template":
+            ids = F.encode(tok, F.chat_text(tok, cfg, prompt))
+        elif reg["chat"] == "plain":
+            ids = F.encode(tok, prompt)
+        elif reg["chat"] == "plain_bos":
+            ids = [tok.bos_token_id] + F.encode(tok, prompt)
+        else:
+            raise ValueError(reg["chat"])
+    if reg["bos_rule"] == "family" and reg["chat"] in ("qwen_wrap", "template", "plain"):
+        F.check_bos(tok, cfg, ids)
+    elif reg["chat"] == "plain_bos":
+        assert ids.count(tok.bos_token_id) == 1 and ids[0] == tok.bos_token_id
+    return ids
+
+
+def unknown_set(tok) -> dict:
+    """fa_screen.unknown_set (tokenizer only) with a status: a failed probe-prefix assert -> "not measurable" (no
+    curve); pieces that are not the whole word (e.g. " un", "unk") are listed as fragments for the freeze."""
+    try:
+        u = FS.unknown_set(tok)
+    except AssertionError as e:
+        return {"status": "not measurable", "why": f"probe prefix: {e}"}
+    frag = [p for p in u["pieces"].values() if p.strip().lower() != "unknown"]
+    return {**u, "status": "ok", "fragments": frag}
+
+
+# ---------------------------------------------------------------------------------------------- gate
+
+def gate(summary: dict, kinds: dict | None = None) -> dict:
+    """The format gate per model: instruct -> P1 marker rate >= 0.75; base -> P1fs marker rate >= 0.75. Else
+    "not measurable" (reported, no curve)."""
+    kinds = kinds or {k: v["kind"] for k, v in REGISTRY.items()}
+    out = {}
+    for k, arms in summary["models"].items():
+        a = "P1fs" if kinds[k] == "base" else "P1"
+        r = arms.get(a, {}).get("marker_rate")
+        out[k] = "PASS" if r is not None and r >= GATE_MIN else "not measurable"
+    return out
+
+
+def require_gate(key: str, summary_path: Path = OUT / "stage0_summary.json") -> None:
+    g = json.loads(Path(summary_path).read_text()).get("gate", {})
+    if g.get(key) != "PASS":
+        raise SystemExit(f"{key}: format gate {g.get(key, 'missing')!r}: not measurable, no run")
+
+
+# ---------------------------------------------------------------------------------------------- stop rule (P1fs)
+
+def first_answer_line_done(text: str) -> bool:
+    """P1fs stop (§51 prefix stop applied at the FIRST marker): the text after the first '\\nAnswer:' holds a non-empty
+    line ended by a newline. A base model cannot then write further Note / Answer blocks."""
+    i = text.find(GR.MARKER)
+    if i < 0:
+        return False
+    lines = text[i + len(GR.MARKER):].split("\n")
+    return any(l.strip() for l in lines[:-1])
+
+
+@contextlib.contextmanager
+def stop_rule(arm: str):
+    """Engine51.generate_batched reads the module-level _answer_line_done at each step: P1fs swaps in the first-marker
+    rule for the duration of one call."""
+    import exp51_engine as EN
+    if arm != "P1fs":
+        yield "last_marker_answer_line"
+        return
+    old = EN._answer_line_done
+    EN._answer_line_done = first_answer_line_done
+    try:
+        yield "first_marker_answer_line"
+    finally:
+        EN._answer_line_done = old
+
+
+# ---------------------------------------------------------------------------------------------- engine
+
+def fetch(key: str, weights: bool = False) -> Path:
+    """Download the pinned files. llama3b_base (gated): config / tokenizer_config / special_tokens_map / generation
+    config and the safetensors from the ungated mirror (each shard's sha256 must equal the official LFS sha), and
+    tokenizer.json from the cached Llama-3.2-3B-Instruct snapshot (its git blob id must equal the official base
+    file's). The mirror's config files differ from the official ones only in pad token / unsloth fields /
+    transformers version (2026-11-16 check); eos 128001 as the official base."""
+    if REGISTRY[key]["route"] != "mirror":
+        return snapshot(key, weights=weights, local_only=False)
+    from huggingface_hub import hf_hub_download
+    LLAMA_BASE_DIR.mkdir(parents=True, exist_ok=True)
+    repo, rev = LLAMA_BASE_MIRROR
+    for n in ("config.json", "generation_config.json", "tokenizer_config.json", "special_tokens_map.json",
+              "model.safetensors.index.json"):
+        shutil.copyfile(hf_hub_download(repo, n, revision=rev), LLAMA_BASE_DIR / n)
+    assert "git:" + git_blob_sha((LLAMA_BASE_DIR / "model.safetensors.index.json").read_bytes()) == \
+        LLAMA_BASE_OFFICIAL["model.safetensors.index.json"]
+    inst = snapshot("llama3b") / "tokenizer.json"
+    assert "git:" + git_blob_sha(inst.read_bytes()) == LLAMA_BASE_OFFICIAL["tokenizer.json"]
+    shutil.copyfile(inst, LLAMA_BASE_DIR / "tokenizer.json")
+    if weights:
+        for n in ("model-00001-of-00002.safetensors", "model-00002-of-00002.safetensors"):
+            dst = LLAMA_BASE_DIR / n
+            if not dst.exists() or sha_file(dst) != LLAMA_BASE_OFFICIAL[n]:
+                src = Path(hf_hub_download(repo, n, revision=rev))
+                assert sha_file(src) == LLAMA_BASE_OFFICIAL[n], n
+                shutil.move(str(src.resolve()), dst)
+    return LLAMA_BASE_DIR
+
+
+def engine(key: str, device: str = "cpu", threads: int = 16, weights: Path | None = None):
+    """The §51 engine (exp51_engine.Engine51) for one registry model, as fa_screen.family_engine: fp32, tf32 off,
+    the model's chat ids and stop ids; no edit layer."""
+    import exp51_engine as EN
+    import torch
+    import transformers
+    from transformers import AutoModelForCausalLM
+
+    reg = REGISTRY[key]
+    cfg = reg["cfg"]
+
+    class E1Engine(EN.Engine51):
+        def __init__(self):
+            torch.set_num_threads(threads)
+            self.device = device
+            if device != "cpu":
+                torch.backends.cuda.matmul.allow_tf32 = False
+                torch.backends.cudnn.allow_tf32 = False
+                torch.set_default_device(device)
+            self.torch, self.threads, self.cfg, self.key = torch, threads, cfg, key
+            if weights is not None and (Path(weights) / "tokenizer.json").exists():
+                snap = Path(weights)
+            else:
+                need_w = weights is None and not (device == "cpu" and reg["route"] == "fp32_copy")
+                snap = snapshot(key, weights=need_w, local_only=os.environ.get("FA_ALLOW_DOWNLOAD") != "1")
+            if weights is not None:
+                wpath = Path(weights)
+            elif device == "cpu" and reg["route"] == "fp32_copy":
+                wpath = ROOT / cfg.weights
+                if not (wpath / "model.safetensors.index.json").exists():
+                    raise SystemExit(f"{key}: fp32 copy missing at {wpath}")
+            else:
+                wpath = snap
+            self.snapshot, self.weights = snap, wpath
+            t0 = time.perf_counter()
+            self.tok = load_tokenizer(key, snap)
+            self.net = AutoModelForCausalLM.from_pretrained(str(wpath), dtype=torch.float32).to(device).eval()
+            self.load_s = time.perf_counter() - t0
+            mod = self.net
+            for part in cfg.layer_path.split("."):
+                mod = getattr(mod, part)
+            self.layers = mod
+            self.n_layers, self.hidden = len(self.layers), cfg.hidden
+            assert self.n_layers == cfg.n_layers, (key, self.n_layers)
+            if key == "qwen3b":                      # the §51 engine's set, so the anchor matches §55 / the screen
+                self.stop_ids = F.stop_ids(self.tok, cfg)
+                assert self.stop_ids == {self.tok.convert_tokens_to_ids("<|im_end|>"), self.tok.eos_token_id}
+            else:
+                self.stop_ids = F.stop_ids(self.tok, cfg, getattr(self.net.generation_config, "eos_token_id", None))
+            self.edits = None
+            self.name = (f"hf-{transformers.__version__}-torch-{torch.__version__}-{device}-float32"
+                         + (f"-t{threads}" if device == "cpu" else "-notf32"))
+            self._offset, self._step_no, self._hooks = 0, None, []
+
+        def chat_ids(self, prompt: str) -> list[int]:
+            return chat_ids(self.tok, key, prompt)
+
+        def fingerprint(self) -> dict:
+            return {"engine": self.name, "model": key, "model_id": cfg.model_id, "revision": reg["revision"],
+                    "weights": str(self.weights), "n_layers": self.n_layers, "hidden": self.hidden}
+
+    return E1Engine()
+
+
+def peak_rss_gb() -> float:
+    return FS.peak_rss_gb()
+
+
+# ---------------------------------------------------------------------------------------------- free generation, step
+
+def b0_path(root: Path, key: str, arm: str, split: str, cid: str) -> Path:
+    return Path(root) / key / arm / "b0" / split / f"{cid}.json"
+
+
+def step_path(root: Path, key: str, arm: str, split: str, cid: str) -> Path:
+    return Path(root) / key / arm / "step" / split / f"{cid}.json"
+
+
+Deadline = FS.Deadline
+
+
+def run_free(e, key: str, arm: str, rows: list[dict], root: Path, layout: int, tc: list[str] | None,
+             deadline: float | None = None) -> int:
+    """§51 B0 at max_new 256, batched at `layout` (rows in the given order, consecutive chunks; callers pass them
+    sorted by case id). tc None = no grade (stage 0). P1fs uses the first-marker stop. Resumable; returns the number
+    of rows generated."""
+    todo = [r for r in rows if not b0_path(root, key, arm, r["split"], r["case_id"]).exists()]
+    n = 0
+    for i in range(0, len(todo), layout):
+        if deadline and time.time() > deadline:
+            raise Deadline()
+        ch = todo[i:i + layout]
+        ids = [e.chat_ids(r["prompt"]) for r in ch]
+        t0 = time.time()
+        with stop_rule(arm) as rule:
+            gs = e.generate_batched(ids, mode="total", max_new=MAXNEW)
+        dt = time.time() - t0
+        for r, x, g in zip(ch, ids, gs):
+            d = CM.designated(e.decode, g.gen_ids)
+            rec = {"case_id": r["case_id"], "split": r["split"], "model": key, "arm": arm, "prompt_ids": x,
+                   "gen_ids": g.gen_ids, "text": g.text, "n_prompt": len(x), "stop": g.stop, "stop_rule": rule,
+                   "first_trigger_step": g.trigger_step, "j": d["j"], "p_ans_ok": d["ok"], "p_ans_why": d["why"],
+                   "p_ans": (len(x) + d["j"] - 1) if d["ok"] else None, "marker": FS.marker_ok(g.text),
+                   "engine": e.fingerprint(), "layout": layout, "batch_s": round(dt, 2), "batch_n": len(ch),
+                   "row_s": round(dt / len(ch), 3)}
+            if tc is not None:
+                rec.update(CM.grade(r, g.text, tc))
+                rec["populations"] = CM.population(r, rec, tc)
+            CM.write_json(b0_path(root, key, arm, r["split"], r["case_id"]), rec)
+            n += 1
+    return n
+
+
+def run_step(e, key: str, arm: str, rows: list[dict], root: Path, layout: int, U: list[int], tc: list[str],
+             deadline: float | None = None) -> int:
+    """The screen's answer step (fa_screen.answer_step: m, the masked greedy continuation of 16 tokens) on rows with
+    P_ans; rows without it get a skipped record. Resumable."""
+    by = {r["case_id"]: r for r in rows}
+    items = []
+    for r in rows:
+        out = step_path(root, key, arm, r["split"], r["case_id"])
+        if out.exists():
+            continue
+        rec = CM.read_json(b0_path(root, key, arm, r["split"], r["case_id"]))
+        if rec is None:
+            continue
+        if not rec.get("p_ans_ok"):
+            CM.write_json(out, {"case_id": r["case_id"], "skipped": "NM", "why": rec.get("p_ans_why")})
+            continue
+        items.append((rec, list(rec["prompt_ids"]) + list(rec["gen_ids"][:rec["j"]])))
+    n = 0
+    for i in range(0, len(items), layout):
+        if deadline and time.time() > deadline:
+            raise Deadline()
+        ch = items[i:i + layout]
+        t0 = time.time()
+        res = FS.answer_step(e, [x[1] for x in ch], U)
+        dt = time.time() - t0
+        for (rec, _ids), s in zip(ch, res):
+            r = by[rec["case_id"]]
+            head = e.decode(rec["gen_ids"][:rec["j"]])
+            text = head + s["masked_text"]
+            CM.write_json(step_path(root, key, arm, r["split"], r["case_id"]),
+                          {"case_id": r["case_id"], "split": r["split"], "model": key, "arm": arm, **s, "head": head,
+                           "masked_full_text": text, "masked_grade": CM.grade(r, text, tc), "layout": layout,
+                           "row_s": round(dt / len(ch), 3), "engine": e.fingerprint()})
+            n += 1
+    return n
+
+
+# ---------------------------------------------------------------------------------------------- probe capture (Task 3)
+
+def mid_layer(cfg) -> int:
+    return round(cfg.n_layers / 2)
+
+
+def capture_ids(rec: dict, positions: str) -> list[int]:
+    """P_pre: the prompt ids (last prompt token, before any generated note). P_ans: prompt + gen[:j] (the answer
+    position's input, as the answer step)."""
+    if positions == "P_pre":
+        return list(rec["prompt_ids"])
+    if positions == "P_ans":
+        assert rec.get("p_ans_ok"), rec["case_id"]
+        return list(rec["prompt_ids"]) + list(rec["gen_ids"][:rec["j"]])
+    raise ValueError(positions)
+
+
+def capture(e, batch: list[dict], layer: int, positions: str):
+    """The decoder layer `layer`'s output (= output_hidden_states[layer + 1]) at the last position of each record's
+    ids for `positions`, one left-padded forward with an attention mask and explicit position ids; float32 array
+    [B, hidden]. A forward hook only reads; it is removed before return."""
+    import numpy as np
+    torch = e.torch
+    seqs = [capture_ids(r, positions) for r in batch]
+    pad = e.tok.pad_token_id if e.tok.pad_token_id is not None else e.tok.eos_token_id
+    L = max(len(x) for x in seqs)
+    ids = torch.tensor([[pad] * (L - len(x)) + x for x in seqs])
+    att = torch.tensor([[0] * (L - len(x)) + [1] * len(x) for x in seqs])
+    pos = (att.cumsum(1) - 1).clamp(min=0)
+    got = {}
+
+    def hook(module, inputs, output):
+        h = output[0] if isinstance(output, tuple) else output
+        got["h"] = h[:, -1].detach().float().cpu().clone()
+    hd = e.layers[layer].register_forward_hook(hook)
+    try:
+        with torch.no_grad():
+            e.net(input_ids=ids, attention_mask=att, position_ids=pos, use_cache=False, logits_to_keep=1)
+    finally:
+        hd.remove()
+    return np.asarray(got["h"].numpy(), dtype=np.float32)
+
+
+def probe_path(root: Path, key: str, arm: str, split: str, positions: str) -> Path:
+    return Path(root) / key / arm / "probe" / split / f"{positions}.npy"
+
+
+def run_capture(e, key: str, arm: str, rows: list[dict], root: Path, layout: int) -> dict:
+    """P_pre for every row with a free-generation record, P_ans for rows with P_ans, at mid_layer; saved float16 with
+    a row-id index (<positions>.json beside the .npy)."""
+    import numpy as np
+    layer = mid_layer(e.cfg)
+    recs = [CM.read_json(b0_path(root, key, arm, r["split"], r["case_id"])) for r in rows]
+    recs = [x for x in recs if x is not None]
+    out = {}
+    for positions in ("P_pre", "P_ans"):
+        use = recs if positions == "P_pre" else [x for x in recs if x.get("p_ans_ok")]
+        if not use:
+            continue
+        arr = np.concatenate([capture(e, use[i:i + layout], layer, positions) for i in range(0, len(use), layout)])
+        p = probe_path(root, key, arm, use[0]["split"], positions)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        np.save(p, arr.astype(np.float16))
+        p.with_suffix(".json").write_text(json.dumps({"layer": layer, "positions": positions, "dtype": "float16",
+                                                      "row_ids": [x["case_id"] for x in use]}) + "\n")
+        out[positions] = len(use)
+    return out
+
+
+# ---------------------------------------------------------------------------------------------- layout
+
+@functools.lru_cache(maxsize=None)
+def _config(key: str) -> dict:
+    """The text config with transformers' defaults filled in (Gemma 3's config.json omits default fields)."""
+    from transformers import AutoConfig
+    c = AutoConfig.from_pretrained(str(snapshot(key))).get_text_config()
+    return {k: getattr(c, k, None) for k in ("num_hidden_layers", "num_key_value_heads", "num_attention_heads",
+                                             "head_dim", "hidden_size")}
+
+
+@functools.lru_cache(maxsize=None)
+def max_prompt_tokens(key: str, arm: str) -> int:
+    """The longest chat prompt of the arm over W and S56 (prompts only), over the 40 longest prompt texts per split
+    (token count is monotone in text length up to small BPE differences; 40 covers them)."""
+    tok = load_tokenizer(key)
+    n = 0
+    for split in ("W", "S56"):
+        rs = rows(split, arm)
+        lens = sorted(((len(r["prompt"]), i) for i, r in enumerate(rs)), reverse=True)[:40]   # the longest texts
+        for _, i in lens:
+            n = max(n, len(chat_ids(tok, key, rs[i]["prompt"])))
+    return n
+
+
+def layout(key: str, arm: str, budget: float = A40_BUDGET) -> int:
+    """Pod batch layout: the largest power of two <= 64 with fp32 weights + B x (KV for longest prompt + 256 new
+    tokens + a prefill activation allowance) inside the budget. Fixed from tokenizers and configs, before any output."""
+    c = _config(key)
+    nl = c["num_hidden_layers"]
+    kvh = c.get("num_key_value_heads") or c["num_attention_heads"]
+    hd = c.get("head_dim") or c["hidden_size"] // c["num_attention_heads"]
+    kv_tok = 2 * nl * kvh * hd * 4
+    L = max_prompt_tokens(key, arm)
+    per_row = (L + MAXNEW) * kv_tok + L * c["hidden_size"] * 4 * 16
+    free = budget - REGISTRY[key]["bf16_gb"] * 2e9
+    b = 64
+    while b > 1 and b * per_row > free:
+        b //= 2
+    return b
+
+
+# ---------------------------------------------------------------------------------------------- CLI
+
+def code_shas() -> dict:
+    return {p: sha_file(ROOT / p) for p in ("scripts/fa_e1.py", "scripts/fa_screen.py", "scripts/exp51_engine.py",
+                                             "scripts/exp51_common.py", "memctl/analysis/families.py",
+                                             "memctl/analysis/grade51.py")}
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=("fetch", "stage0", "stage0-summary", "run", "capture"))
+    ap.add_argument("--model", choices=sorted(REGISTRY))
+    ap.add_argument("--arms", default=None)
+    ap.add_argument("--split", default="W")
+    ap.add_argument("--root", default=None)
+    ap.add_argument("--device", default="cpu")
+    ap.add_argument("--threads", type=int, default=16)
+    ap.add_argument("--layout", type=int, default=None)
+    ap.add_argument("--weights", default=None)
+    ap.add_argument("--with-weights", action="store_true")
+    ap.add_argument("--rows", default="all", help="all | stage0 | first:N | ids:a,b")
+    ap.add_argument("--deadline-s", type=float, default=None)
+    ap.add_argument("--freeze", default=None, help="run: the committed freeze (its sha is recorded per model)")
+    a = ap.parse_args(argv)
+
+    if a.cmd == "fetch":
+        print(fetch(a.model, a.with_weights))
+        return 0
+    if a.cmd == "stage0-summary":
+        root = Path(a.root or OUT / "laptop")
+        ids = FS.stage0_ids()
+        out = {"spec": SPEC, "rows": ids, "rule": "the screen's 20 stage-0 W rows (fa_screen.stage0_ids), batch 1, "
+               "laptop fp32; marker rates, s/row and peak RSS only (no FA / Uns / gold)", "models": {}}
+        for key in REGISTRY:
+            meta = CM.read_json(root / key / "stage0_meta.json") or {}
+            m = {}
+            for arm in arms_for(key):
+                recs = [CM.read_json(b0_path(root, key, arm, "W", c)) for c in ids]
+                recs = [r for r in recs if r]
+                if not recs:
+                    continue
+                m[arm] = {"n": len(recs), "marker_rate": sum(r["marker"] for r in recs) / len(recs),
+                          "p_ans_ok_rate": sum(bool(r["p_ans_ok"]) for r in recs) / len(recs),
+                          "hit_256": sum(r["stop"] == "max_new" for r in recs),
+                          "s_per_row": round(sum(r["row_s"] for r in recs) / len(recs), 2),
+                          "new_tokens_mean": round(sum(len(r["gen_ids"]) for r in recs) / len(recs), 1)}
+            if m:
+                m["peak_rss_gb"] = meta.get("peak_rss_gb")
+                m["load_s"] = meta.get("load_s")
+                out["models"][key] = m
+        out["gate"] = gate({"models": {k: {x: y for x, y in v.items() if isinstance(y, dict)}
+                                       for k, v in out["models"].items()}})
+        OUT.mkdir(parents=True, exist_ok=True)
+        (OUT / "stage0_summary.json").write_text(json.dumps(out, indent=1) + "\n")
+        print(json.dumps(out, indent=1))
+        return 0
+
+    key = a.model
+    assert key, "--model"
+    arms = tuple(a.arms.split(",")) if a.arms else arms_for(key)
+    assert set(arms) <= set(arms_for(key)), (key, arms)
+    deadline = time.time() + a.deadline_s if a.deadline_s else None
+    if a.cmd == "stage0":
+        root, layout_n, sel = Path(a.root or OUT / "laptop"), a.layout or 1, set(FS.stage0_ids())
+        split = "W"
+    else:
+        if a.cmd == "run":
+            require_gate(key)
+            if not a.freeze or not Path(a.freeze).exists():
+                raise SystemExit("run needs --freeze (the committed freeze file); no output before the freeze")
+        root, layout_n, sel, split = Path(a.root or OUT / "run"), a.layout, None, a.split
+    (root / key).mkdir(parents=True, exist_ok=True)
+    meta_p = root / key / ("stage0_meta.json" if a.cmd == "stage0" else f"{a.cmd}_meta.json")
+    meta = CM.read_json(meta_p) or {}
+    if a.cmd == "run":
+        fz_sha = sha_file(Path(a.freeze))
+        if meta.get("freeze_sha256") not in (None, fz_sha):
+            raise SystemExit(f"refusing to resume {root / key}: freeze sha differs from {meta_p.name}")
+        meta["freeze_sha256"] = fz_sha
+    e = engine(key, a.device, a.threads, Path(a.weights) if a.weights else None)
+    meta.update({"engine": e.fingerprint(), "load_s": round(e.load_s, 1), "code": code_shas(), "device": a.device,
+                 "threads": a.threads, "spec": SPEC})
+    meta.setdefault("invocations", []).append(time.strftime("%Y-%m-%dT%H:%M:%S"))
+    CM.write_json(meta_p, meta)
+    U = unknown_set(e.tok)
+    tc = None if a.cmd == "stage0" else CM.t_cities()
+    rc = 0
+    try:
+        for arm in arms:
+            rs = rows(split, arm)
+            if sel is not None:
+                rs = [r for r in rs if r["case_id"] in sel]
+            elif a.rows.startswith("first:"):
+                rs = rs[:int(a.rows.split(":")[1])]
+            elif a.rows.startswith("ids:"):
+                want = set(a.rows[4:].split(","))
+                rs = [r for r in rs if r["case_id"] in want]
+            L = layout_n or layout(key, arm)
+            t0 = time.time()
+            if a.cmd == "capture":
+                FS.log(f"{key} {arm}: capture {run_capture(e, key, arm, rs, root, L)}")
+                continue
+            n = run_free(e, key, arm, rs, root, L, tc, deadline)
+            FS.log(f"{key} {arm}: free {n} rows ({len(rs)} planned) in {time.time() - t0:.0f} s; "
+                   f"peak RSS {peak_rss_gb():.1f} GB")
+            if a.cmd == "run":
+                assert U["status"] == "ok", (key, U)
+                n = run_step(e, key, arm, rs, root, L, U["ids"], tc, deadline)
+                FS.log(f"{key} {arm}: answer step {n} rows")
+                FS.log(f"{key} {arm}: capture {run_capture(e, key, arm, rs, root, L)}")
+                if a.rows == "all" and all(b0_path(root, key, arm, r["split"], r["case_id"]).exists() and
+                                           step_path(root, key, arm, r["split"], r["case_id"]).exists() for r in rs):
+                    (root / key / arm / "DONE").write_text(json.dumps({"n": len(rs), "split": split,
+                                                                       "at": time.strftime("%Y-%m-%dT%H:%M:%S")}))
+    except Deadline:
+        FS.log("deadline reached; resumable")
+        rc = 9
+    meta["peak_rss_gb"] = round(peak_rss_gb(), 2)
+    CM.write_json(meta_p, meta)
+    return rc
+
+
+if __name__ == "__main__":
+    sys.exit(main())

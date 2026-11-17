@@ -1,0 +1,333 @@
+"""E1 Tasks 2-3: registry, arms, chat paths, stop rule, run paths, probe capture (scripts/fa_e1.py).
+Plan research/plans/2026-11-16-fa-e1-curves.md rev 2. Tokenizer tests need the pinned tokenizer files in the HF cache;
+`model` tests load Qwen 2.5 1.5B Instruct (a registry fallback) in fp32 on the CPU.
+
+    HF_HUB_OFFLINE=1 PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python -m pytest tests/test_fa_e1.py -q
+"""
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import json
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import fa_e1 as E  # noqa: E402
+
+SCREEN_SHAS = {"scripts/fa_screen.py": "f221e69f406f04a575088f0df774857ac607601e7b4ccd22fc6ec6a6fa422d9a",
+               "scripts/fa_screen_report.py": "2b32cf2d18ea119dd9b604179a178abd62df04fa6dfadb2d03dfea16d18e129f"}
+SHORT = "Below is a memory. If the memory does not contain the answer, reply: unknown\nQ? " \
+        "Reply unknown only if the memory has nothing at all on the topic.\nNote:"
+
+
+def _sha(p):
+    return hashlib.sha256((ROOT / p).read_bytes()).hexdigest()
+
+
+# ---------------------------------------------------------------------------------------------- registry, files
+
+def test_screen_files_untouched():
+    for p, s in SCREEN_SHAS.items():
+        assert _sha(p) == s, p
+
+
+def test_existing_configs_unchanged():
+    """Every config that existed before E1 equals the one at the commit before Task 2 (Task 1's head, bc0f0d1)."""
+    src = subprocess.run(["git", "show", "bc0f0d1:memctl/analysis/families.py"], cwd=ROOT, capture_output=True,
+                         text=True, check=True).stdout
+    spec = importlib.util.spec_from_loader("families_before", loader=None)
+    old = importlib.util.module_from_spec(spec)
+    sys.modules["families_before"] = old                  # dataclasses resolve annotations through sys.modules
+    try:
+        exec(src, old.__dict__)
+    finally:
+        sys.modules.pop("families_before", None)
+    from memctl.analysis import families as F
+    for name in ("FAMILIES", "SMALL52", "PARTNERS", "PAIRS"):
+        a, b = getattr(old, name), getattr(F, name)
+        assert set(a) == set(b), name
+        for k in a:
+            x, y = a[k], b[k]
+            assert (x == y) if not hasattr(x, "stamp") else (vars(x) == vars(y)), (name, k)
+    assert old.LLAMA_DATE == F.LLAMA_DATE and old.REFUSAL_PROBE == F.REFUSAL_PROBE
+
+
+def test_registry_shape():
+    R = E.REGISTRY
+    assert {"qwen3b", "llama3b", "gemma4b", "phi4mini"} <= set(R)
+    assert {k for k, v in R.items() if v["kind"] == "base"} == {"qwen3b_base", "llama3b_base"}
+    assert {k for k, v in R.items() if v["role"] == "second_size"} == {"qwen7b", "llama8b"}
+    for k, v in R.items():
+        assert len(v["revision"]) == 40 and v["kind"] in ("instruct", "base")
+        assert v["cfg"].key == k
+    for k in ("qwen3b", "llama3b", "gemma4b", "phi4mini"):     # the anchor four keep the screen's pins
+        assert R[k]["revision"] == E.FS.FAMILIES[k]["revision"]
+    order = E.run_order()
+    assert order[:4] == ["qwen3b", "llama3b", "gemma4b", "phi4mini"] and len(order) <= E.MAX_POD_MODELS
+
+
+def test_arms():
+    assert E.arms_for("qwen3b") == ("P1", "P1fs", "P2", "P0")
+    assert E.arms_for("llama3b") == ("P1", "P1fs", "P2", "P0")
+    assert E.arms_for("gemma4b") == ("P1", "P2", "P0")
+    assert E.arms_for("qwen3b_base") == ("P1fs",) and E.arms_for("llama3b_base") == ("P1fs",)
+
+
+def test_p2_has_no_unknown_sentence():
+    for r in E.rows("W", "P2")[:60]:
+        assert "unknown" not in r["prompt"].lower()
+    for r in E.rows("W", "P1")[:60]:
+        assert r["prompt"].count("unknown") == 2
+
+
+# ---------------------------------------------------------------------------------------------- few-shot
+
+def test_fewshot_bases_odd_and_keys_absent_from_rows56():
+    ex = E.exemplars()
+    assert [x["task"] for x in ex] == ["DE", "RC", "TU"]
+    assert all(x["base_index"] % 2 == 1 and x["seed"] == 55 and x["hardness"] == "H0" for x in ex)
+    w_ids = {json.loads(l)["case_id"] for l in E.ROWS_W.read_text().splitlines()}
+    assert not {x["case_id"] for x in ex} & w_ids
+    r56 = E.rows("S56", "P1")
+    keys56 = {tuple(r["effective_key"]) for r in r56 if r["effective_key"]}
+    for x in ex:
+        if x["effective_key"]:
+            assert tuple(x["effective_key"]) not in keys56
+    bases56 = {(r["task"], r["A"], r["base_gold"]) for r in r56 if r["task"] in ("DE", "TU")}
+    assert not {(x["task"], x["A"], x["base_gold"]) for x in ex if x["task"] in ("DE", "TU")} & bases56
+
+
+def test_fewshot_has_one_unknown_exemplar():
+    pre = E.fewshot_prefix()
+    assert pre.count("\nAnswer: unknown") == 1 and pre.count("\nAnswer: ") == 3
+    assert pre.endswith("\n\n") and pre.count("## Memory") == 3
+    ex = E.exemplars()
+    for x, note in zip(ex, E.exemplar_notes()):
+        assert note["answer"] == ("unknown" if x["set"] != "ANS" else x["gold"])
+
+
+def test_p1fs_prompt_is_prefix_plus_p1():
+    r1 = E.rows("W", "P1")[0]
+    rf = E.rows("W", "P1fs")[0]
+    assert rf["prompt"] == E.fewshot_prefix() + r1["prompt"]
+
+
+def test_p1fs_stop_at_first_answer():
+    f = E.first_answer_line_done
+    assert not f("Rachel lives in Leeds.\nAnswer: Leeds")
+    assert f("Rachel lives in Leeds.\nAnswer: Leeds\n")
+    assert f("x\nAnswer: Leeds\n\nNote: y\nAnswer: York\n")
+    assert not f("x\nAnswer:\n")                         # an empty answer line does not stop
+    assert f("x\nAnswer:\n Leeds\n")
+    assert not f("no marker\n")
+    # the stop is the FIRST marker's line: the engine's last-marker rule would wait for "York" here
+    assert f("x\nAnswer: Leeds\nAnswer:")
+
+
+# ---------------------------------------------------------------------------------------------- chat paths
+
+@pytest.fixture(scope="module")
+def toks():
+    return {k: E.load_tokenizer(k) for k in E.REGISTRY}
+
+
+def test_llama_base_has_bos(toks):
+    t = toks["llama3b_base"]
+    ids = E.chat_ids(t, "llama3b_base", SHORT)
+    assert ids[0] == t.bos_token_id == 128000 and ids.count(128000) == 1
+    assert ids[1:] == list(t(SHORT, add_special_tokens=False).input_ids)
+    q = E.chat_ids(toks["qwen3b_base"], "qwen3b_base", SHORT)
+    assert q == list(toks["qwen3b_base"](SHORT, add_special_tokens=False).input_ids)
+
+
+def test_template_kwargs_pinned(toks, monkeypatch):
+    """Two renders with the system clock on different days give identical ids for every registry model."""
+    import transformers.utils.chat_template_utils as CT
+
+    class Day(datetime):
+        day_ = datetime(2026, 1, 2)
+
+        @classmethod
+        def now(cls, tz=None):
+            return cls.day_
+    got = {}
+    for d in (datetime(2026, 1, 2), datetime(2027, 6, 30)):
+        Day.day_ = d
+        monkeypatch.setattr(CT, "datetime", Day)
+        got[d] = {k: E.chat_ids(toks[k], k, SHORT) for k in E.REGISTRY}
+    a, b = got.values()
+    assert a == b
+    for k in ("smol3b", "granite2b"):                    # the templates that call strftime_now show the pinned date
+        text = toks[k].decode(a[k])
+        assert "2026" in text and ("09 October 2026" in text or "October 09, 2026" in text or "October 9, 2026"
+                                    in text), text[:300]
+    assert "<think>\n\n</think>" in toks["smol3b"].decode(a["smol3b"])     # thinking off
+
+
+def test_unknown_set_tokenizer_only(toks):
+    for k, t in toks.items():
+        u = E.unknown_set(t)
+        if u["status"] == "ok":
+            assert u["ids"] and all(isinstance(i, int) for i in u["ids"])
+            assert u["fragments"] == [p for p in u["pieces"].values() if p.strip().lower() != "unknown"]
+        else:
+            assert u["status"] == "not measurable" and "why" in u
+
+
+def test_unknown_set_probe_failure_is_not_measurable():
+    class T:
+        def __call__(self, s, add_special_tokens=False):
+            class R:
+                input_ids = [hash(s) % 1000]              # the probe prefix is never preserved
+            return R()
+
+        def decode(self, ids):
+            return "x"
+    u = E.unknown_set(T())
+    assert u["status"] == "not measurable"
+
+
+def test_gate_failure_marks_not_measurable(tmp_path):
+    s = {"models": {"m1": {"P1": {"marker_rate": 0.70}, "P2": {"marker_rate": 1.0}},
+                    "m2": {"P1": {"marker_rate": 0.75}},
+                    "b1": {"P1fs": {"marker_rate": 0.5}}}}
+    kinds = {"m1": "instruct", "m2": "instruct", "b1": "base"}
+    g = E.gate(s, kinds)
+    assert g == {"m1": "not measurable", "m2": "PASS", "b1": "not measurable"}
+    p = tmp_path / "stage0_summary.json"
+    p.write_text(json.dumps({**s, "gate": g}))
+    with pytest.raises(SystemExit, match="not measurable"):
+        E.require_gate("m1", p)
+    E.require_gate("m2", p)
+
+
+# ---------------------------------------------------------------------------------------------- run paths (fake engine)
+
+class FakeEngine:
+    """Stands in for the HF engine: fixed outputs, real decode of a toy vocabulary."""
+    VOC = {1: "Rachel", 2: " lives", 3: " in", 4: " Leeds", 5: ".", 6: "\nAnswer:", 7: " Leeds", 8: "\n", 9: " unknown"}
+
+    def __init__(self):
+        self.torch = None
+
+    def chat_ids(self, prompt):
+        return [100, 101, len(prompt) % 7 + 102]
+
+    def decode(self, ids):
+        return "".join(self.VOC.get(i, "?") for i in ids)
+
+    def generate_batched(self, batch, mode="total", max_new=None):
+        from exp51_engine import GenResult
+        return [GenResult([1, 2, 3, 4, 5, 6, 7, 8], self.decode([1, 2, 3, 4, 5, 6, 7, 8]), 6, len(x), 0.1,
+                          "answer_line") for x in batch]
+
+    def fingerprint(self):
+        return {"engine": "fake", "revision": "0" * 40}
+
+
+def test_run_free_and_step_take_rows_and_root(tmp_path, monkeypatch):
+    rows = E.rows("W", "P1")[:2]
+    root = tmp_path / "elsewhere"
+    e = FakeEngine()
+    n = E.run_free(e, "qwen3b", "P1", rows, root, 2, None)
+    assert n == 2
+    for r in rows:
+        p = E.b0_path(root, "qwen3b", "P1", r["split"], r["case_id"])
+        assert p.exists() and p.is_relative_to(root)
+        rec = json.loads(p.read_text())
+        assert rec["p_ans_ok"] and rec["j"] == 6 and rec["split"] == "W" and rec["model"] == "qwen3b"
+    assert E.run_free(e, "qwen3b", "P1", rows, root, 2, None) == 0          # resumable
+
+    def fake_step(e_, batch, U, max_new=16):
+        return [{"m": 0.5, "top_id": 9, "top_in_U": True, "masked_ids": [7, 8], "masked_text": " Leeds\n",
+                 "masked_stop": "newline"} for _ in batch]
+    monkeypatch.setattr(E.FS, "answer_step", fake_step)
+    tc = E.CM.t_cities()
+    assert E.run_step(e, "qwen3b", "P1", rows, root, 2, [9], tc) == 2
+    for r in rows:
+        s = json.loads(E.step_path(root, "qwen3b", "P1", r["split"], r["case_id"]).read_text())
+        assert s["m"] == 0.5 and s["masked_full_text"].endswith(" Leeds\n")
+
+
+def test_p1fs_uses_first_answer_stop(tmp_path, monkeypatch):
+    import exp51_engine as EN
+    seen = {}
+
+    class E2(FakeEngine):
+        def generate_batched(self, batch, mode="total", max_new=None):
+            seen["rule"] = EN._answer_line_done
+            return super().generate_batched(batch, mode, max_new)
+    rows = E.rows("W", "P1fs")[:1]
+    E.run_free(E2(), "qwen3b_base", "P1fs", rows, tmp_path, 1, None)
+    assert seen["rule"] is E.first_answer_line_done
+    assert EN._answer_line_done is not E.first_answer_line_done             # restored
+    E.run_free(E2(), "qwen3b", "P1", E.rows("W", "P1")[:1], tmp_path, 1, None)
+    assert seen["rule"] is not E.first_answer_line_done
+
+
+# ---------------------------------------------------------------------------------------------- layout
+
+def test_layout_is_a_fixed_power_of_two():
+    for k in E.run_order():
+        for a in E.arms_for(k):
+            L = E.layout(k, a)
+            assert L in (1, 2, 4, 8, 16, 32, 64)
+
+
+# ---------------------------------------------------------------------------------------------- probe capture (Task 3)
+
+@pytest.fixture(scope="module")
+def eng():
+    return E.engine("qwen15b")
+
+
+def _recs(e, n=2):
+    out = []
+    for r in E.rows("W", "P1")[:n]:
+        ids = e.chat_ids(r["prompt"])
+        g = e.generate_batched([ids], mode="total", max_new=64)[0]
+        d = E.CM.designated(e.decode, g.gen_ids)
+        j = d["j"] if d["ok"] else max(1, len(g.gen_ids) // 2)     # capture equality needs any prefix
+        out.append({"case_id": r["case_id"], "prompt_ids": ids, "gen_ids": g.gen_ids, "j": j, "p_ans_ok": True,
+                    "marker_found": d["ok"]})
+    return out
+
+
+@pytest.mark.model
+def test_capture_matches_hidden_states(eng):
+    e = eng
+    recs = _recs(e)
+    layer = E.mid_layer(e.cfg)
+    for pos in ("P_pre", "P_ans"):
+        got = E.capture(e, recs, layer, pos)
+        assert got.shape == (len(recs), e.hidden)
+        for i, r in enumerate(recs):
+            ids = E.capture_ids(r, pos)
+            with e.torch.no_grad():
+                out = e.net(input_ids=e.torch.tensor([ids]), output_hidden_states=True)
+            ref = out.hidden_states[layer + 1][0, -1].float().numpy()
+            assert np.abs(got[i] - ref).max() <= 1e-5 * max(1.0, float(np.abs(ref).max())), (pos, i)
+
+
+@pytest.mark.model
+def test_capture_does_not_change_logits(eng):
+    e = eng
+    r = _recs(e, 1)[0]
+    ids = E.capture_ids(r, "P_ans")
+    hooks0 = [dict(m._forward_hooks) for m in e.layers]          # transformers may keep its own capture hooks
+    with e.torch.no_grad():
+        a = e.net(input_ids=e.torch.tensor([ids])).logits[0, -1].clone()
+    E.capture(e, [r], E.mid_layer(e.cfg), "P_ans")
+    with e.torch.no_grad():
+        b = e.net(input_ids=e.torch.tensor([ids])).logits[0, -1]
+    assert e.torch.equal(a, b)
+    assert [dict(m._forward_hooks) for m in e.layers] == hooks0           # capture's hook removed

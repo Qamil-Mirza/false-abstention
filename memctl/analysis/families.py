@@ -273,3 +273,41 @@ def get52(key: str) -> FamilyConfig:
     if key not in SMALL52:
         raise KeyError(f"unknown §52 reader {key!r} (known: {sorted(SMALL52)})")
     return SMALL52[key]
+
+
+# --- E1 (research/plans/2026-11-16-fa-e1-curves.md rev 2; D-93): extra instruct families, second sizes, bases -------
+# Kept OUT of FAMILIES and SMALL52 so every earlier path is unchanged; scripts/fa_e1.py's REGISTRY holds the revisions.
+# Facts from the tokenizers and configs at the pinned revisions (2026-11-16, tokenizer files only):
+# - SmolLM3 3B: ChatML; its template writes "Today Date: <strftime_now>" and a default system block; thinking off via
+#   enable_thinking=False (an empty <think></think> block); no BOS; eos <|im_end|>.
+# - Granite 3.3 2B: <|start_of_role|> turns; the template writes "Today's Date: <strftime_now>" and a default system
+#   text; its BOS piece is <|end_of_text|> (id 0), which also ends every turn, so no BOS check applies.
+# - OLMo 2 1B (0425): the chat text starts with <|endoftext|> as its BOS (one occurrence); eos <|endoftext|>.
+# - Falcon3 3B: <|user|> / <|assistant|> turns, no BOS, eos <|endoftext|> (id 11); LlamaForCausalLM.
+# - Qwen 2.5 7B: the 3B's template and refusal ids.
+# - Bases (Qwen 2.5 3B, Llama 3.2 3B): no chat template (scripts/fa_e1.py encodes plain text, prepends Llama's BOS);
+#   stop at the tokenizer's eos only. Llama 3.2 3B base is gated: weights come from an ungated mirror checked against
+#   the official LFS shas, and its tokenizer.json is byte-identical to the 3B Instruct one (fa_e1.py fetch).
+
+def _e1(key, model_id, layer_path, n_layers, hidden, stop, refusal, **kw):
+    return FamilyConfig(key=key, model_id=model_id, weights=kw.pop("weights", None), partner_key="",
+                        partner_model_id="", exp_tag="fa_e1", verdicts="", verdict_arm="fixed8",
+                        layer_path=layer_path, n_layers=n_layers, hidden=hidden, stop_tokens=stop,
+                        refusal_ids=refusal, laptop_env=LAPTOP_ENV, **kw)
+
+
+SMOL3B = _e1("smol3b", "HuggingFaceTB/SmolLM3-3B", "model.layers", 36, 2048, ("<|im_end|>",), (9987, 22435),
+             template_kwargs={"enable_thinking": False})
+GRANITE2B = _e1("granite2b", "ibm-granite/granite-3.3-2b-instruct", "model.layers", 40, 2048, ("<|end_of_text|>",),
+                (8665, 17927))
+OLMO1B = _e1("olmo1b", "allenai/OLMo-2-0425-1B-Instruct", "model.layers", 16, 2048, ("<|endoftext|>",),
+             (9987, 22435), bos_in_chat=True, bos_token="<|endoftext|>")
+FALCON3B = _e1("falcon3b", "tiiuae/Falcon3-3B-Instruct", "model.layers", 22, 3072, ("<|endoftext|>",),
+               (10502, 31051))
+QWEN7B = _e1("qwen7b", "Qwen/Qwen2.5-7B-Instruct", "model.layers", 28, 3584, ("<|im_end|>", "<|endoftext|>"),
+             (9788, 21693))
+QWEN3B_BASE = _e1("qwen3b_base", "Qwen/Qwen2.5-3B", "model.layers", 36, 2048, ("<|endoftext|>",), (9788, 21693))
+LLAMA3B_BASE = _e1("llama3b_base", "meta-llama/Llama-3.2-3B", "model.layers", 28, 3072, ("<|end_of_text|>",),
+                   (9987, 22435), bos_token="<|begin_of_text|>")
+
+E1 = {c.key: c for c in (SMOL3B, GRANITE2B, OLMO1B, FALCON3B, QWEN7B, QWEN3B_BASE, LLAMA3B_BASE)}
