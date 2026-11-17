@@ -106,6 +106,15 @@ def test_fewshot_bases_odd_and_keys_absent_from_rows56():
     assert not {(x["task"], x["A"], x["base_gold"]) for x in ex if x["task"] in ("DE", "TU")} & bases56
 
 
+def test_exemplars_three_people_two_cities():
+    ex = E.exemplars()
+    people = [ex[0]["A"], ex[1]["A"], ex[2]["A"]]
+    assert len(set(people)) == 3 and ex[2]["A"] != ex[1]["B"]
+    cities = {ex[0]["gold"], ex[2]["gold"]}
+    assert len(cities) >= 2
+    assert (ex[0]["A"], ex[0]["base_gold"]) != (ex[2]["A"], ex[2]["base_gold"])
+
+
 def test_fewshot_has_one_unknown_exemplar():
     pre = E.fewshot_prefix()
     assert pre.count("\nAnswer: unknown") == 1 and pre.count("\nAnswer: ") == 3

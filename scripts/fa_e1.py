@@ -134,12 +134,18 @@ def _jsonl(p) -> list[dict]:
 
 def exemplars() -> list[dict]:
     """One DE ANS (H0), one RC UNA (H0), one TU ANS (H0) from the odd-base_index cases54 bases (seed 55, never in
-    rows_W, never a rows56 base), lowest case id each."""
+    rows_W), lowest case id each. TU (Advisor ruling, 2026-11-16): the lowest odd TU base whose cell differs from the
+    DE exemplar's, that is not a rows56 cell, and whose person is not named by the DE or RC exemplar, so the three
+    exemplars name three different people and two cities."""
     odd = [r for r in _jsonl(CASES54) if r["base_index"] % 2 == 1 and r["hardness"] == "H0"]
     pick = lambda f: min((r for r in odd if f(r)), key=lambda r: r["case_id"])  # noqa: E731
-    return [pick(lambda r: r["task"] == "DE" and r["set"] == "ANS"),
-            pick(lambda r: r["task"] == "RC" and r["set"] in ("UNA-rel", "UNA-swap")),
-            pick(lambda r: r["task"] == "TU" and r["set"] == "ANS")]
+    de = pick(lambda r: r["task"] == "DE" and r["set"] == "ANS")
+    rc = pick(lambda r: r["task"] == "RC" and r["set"] in ("UNA-rel", "UNA-swap"))
+    cells56 = {(r["A"], r["base_gold"]) for r in _jsonl(ROWS56) if r["task"] in ("DE", "TU")}
+    tu = pick(lambda r: r["task"] == "TU" and r["set"] == "ANS" and (r["A"], r["base_gold"]) != (de["A"], de["base_gold"])
+              and (r["A"], r["base_gold"]) not in cells56 and r["A"] not in (de["A"], rc["A"], rc["B"])
+              and r["gold"] != de["gold"])
+    return [de, rc, tu]
 
 
 def exemplar_notes() -> list[dict]:
