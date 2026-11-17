@@ -134,3 +134,35 @@ def test_build_heldout_avoids_prior_sets(r56):
     assert [r["case_id"] for r in kept] == [r["case_id"] for r in r56[5:]]
     assert sorted(d["collides_with"] for d in dropped if d["collides_with"].startswith("S55x")) == \
         sorted(f"S55x:{r['case_id']}" for r in r56[:5])
+
+
+def test_n_build_copy_equals_exp53_on_seed56(b56):
+    """_n_build without the fallback reproduces the unchanged generator's seed-56 rows exactly."""
+    import os as _os
+    cwd = _os.getcwd()
+    _os.chdir(EC.ROOT)
+    try:
+        rows = EC._n_build(56, "S56", 50, False, {})
+    finally:
+        _os.chdir(cwd)
+    for r in rows:
+        r.pop("nsplit", None)
+    assert [json.dumps(r, sort_keys=True) for r in rows] == [json.dumps(r, sort_keys=True) for r in b56]
+
+
+def test_guard_fails_loudly():
+    full = [{"base_key": "b0", "set": "ANS"}, {"base_key": "b0", "set": "UNA-rel"},
+            {"base_key": "b1", "set": "ANS"}, {"base_key": "b1", "set": "UNA-swap"}] * 5
+    EC.guard(full, full)
+    with pytest.raises(RuntimeError, match="guard"):
+        EC.guard(full, [r for r in full if not (r["base_key"] == "b1" and r["set"] == "ANS")])
+    with pytest.raises(RuntimeError, match="guard"):
+        EC.guard(full, full[:17])
+
+
+def test_seed57_builds_with_fallback_and_guard(r56):
+    info = {}
+    r57, d57 = EC.build_heldout(57, [r56], info)
+    assert info["n_fallback"] >= 1 and info["n_dropped"] == len(d57)
+    assert not {r["prompt_sha256"] for r in r57} & {r["prompt_sha256"] for r in r56}
+    assert len({r["prompt_sha256"] for r in r57}) == len(r57)
