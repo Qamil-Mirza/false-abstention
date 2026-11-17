@@ -354,3 +354,54 @@ def test_capture_does_not_change_logits(eng):
         b = e.net(input_ids=e.torch.tensor([ids])).logits[0, -1]
     assert e.torch.equal(a, b)
     assert [dict(m._forward_hooks) for m in e.layers] == hooks0           # capture's hook removed
+
+
+# ---------------------------------------------------------------------------------------------- GATE fixes
+
+def test_e6_pick_fa_first_seeded_cycling():
+    g = {"m1": [{"case_id": f"a{i}", "set": "ANS", "cls": "abstention"} for i in range(4)]
+         + [{"case_id": "u1", "set": "UNA-rel", "cls": "abstention"}],
+         "m2": [{"case_id": "b1", "set": "ANS", "cls": "abstention"}, {"case_id": "b2", "set": "ANS", "cls": "gold"}]
+         + [{"case_id": f"v{i}", "set": "UNA-swap", "cls": "abstention"} for i in range(6)]}
+    p = E.e6_pick(g, ["m1", "m2"])
+    assert [x["kind"] for x in p] == ["FA"] * 5 + ["TA"] * 5
+    fa = [x for x in p if x["kind"] == "FA"]
+    assert [x["model"] for x in fa] == ["m1", "m2", "m1", "m1", "m1"]       # cycling; m2 runs out after one
+    assert {x["case_id"] for x in fa} == {"a0", "a1", "a2", "a3", "b1"}
+    assert E.e6_pick(g, ["m1", "m2"]) == p                                   # seeded
+    import numpy as np
+    order = [f"a{i}" for i in np.random.default_rng(E.E6_SEED).permutation(4)]
+    assert [x["case_id"] for x in fa if x["model"] == "m1"] == order
+
+
+def test_oom_halves_layout_for_the_rest(tmp_path):
+    class OOMEngine(FakeEngine):
+        calls = []
+
+        def generate_batched(self, batch, mode="total", max_new=None):
+            self.calls.append(len(batch))
+            if len(batch) > 2:
+                raise RuntimeError("CUDA out of memory. Tried to allocate 2.00 GiB")
+            return super().generate_batched(batch, mode, max_new)
+    rows = E.rows("W", "P1")[:6]
+    e = OOMEngine()
+    assert E.run_free(e, "qwen3b", "P1", rows, tmp_path, 4, None) == 6
+    assert e.calls == [4, 2, 2, 2]                       # halved once, then kept at 2 for the rest
+    recs = [json.loads(E.b0_path(tmp_path, "qwen3b", "P1", "W", r["case_id"]).read_text()) for r in rows]
+    assert all(r["layout"] == 2 and r["layout_frozen"] == 4 and r["oom_halvings"] == 1 for r in recs)
+
+    class Other(FakeEngine):
+        def generate_batched(self, batch, mode="total", max_new=None):
+            raise RuntimeError("some other failure")
+    with pytest.raises(RuntimeError, match="other"):
+        E.run_free(Other(), "qwen3b", "P1", rows, tmp_path / "x", 4, None)
+
+
+def test_drop_order_verdict_p1_first():
+    fz = json.loads((E.OUT / "freeze.json").read_text()) if (E.OUT / "freeze.json").exists() else None
+    if fz is None or "drop_order_rule" not in fz:
+        pytest.skip("freeze not rebuilt yet")
+    vs = fz["verdict_set"]
+    assert fz["drop_order"][:len(vs)] == [f"{k}:P1" for k in vs]
+    assert set(fz["fallbacks"]) == set(E.FALLBACKS)
+    assert all("versions" in fz["engine"] and k in fz["engine"]["versions"] for k in ("torch", "numpy", "sklearn"))

@@ -41,7 +41,7 @@ import exp55_prompts as P  # noqa: E402
 import fa_screen as FS  # noqa: E402
 from memctl.analysis import families as F  # noqa: E402
 
-SPEC = "research/plans/2026-11-16-fa-e1-curves.md rev 2 (c4cb6b0); contract 91e0a6f; D-93"
+SPEC = "research/plans/2026-11-16-fa-e1-curves.md rev 2 (c4cb6b0, run_free/run_step signatures 819d72e); contract 91e0a6f; D-93"
 OUT = ROOT / "runs/fa_e1"
 ROWS_W = FS.ROWS_W
 ROWS56 = OUT / "rows56.jsonl"
@@ -136,7 +136,7 @@ def exemplars() -> list[dict]:
     """One DE ANS (H0), one RC UNA (H0), one TU ANS (H0) from the odd-base_index cases54 bases (seed 55, never in
     rows_W), lowest case id each. TU (Advisor ruling, 2026-11-16): the lowest odd TU base whose cell differs from the
     DE exemplar's, that is not a rows56 cell, and whose person is not named by the DE or RC exemplar, so the three
-    exemplars name three different people and two cities."""
+    exemplars name three different people and two answer cities (Leeds, Cambridge)."""
     odd = [r for r in _jsonl(CASES54) if r["base_index"] % 2 == 1 and r["hardness"] == "H0"]
     pick = lambda f: min((r for r in odd if f(r)), key=lambda r: r["case_id"])  # noqa: E731
     de = pick(lambda r: r["task"] == "DE" and r["set"] == "ANS")
@@ -457,6 +457,40 @@ def step_path(root: Path, key: str, arm: str, split: str, cid: str) -> Path:
 Deadline = FS.Deadline
 
 
+def is_oom(err: BaseException) -> bool:
+    return "out of memory" in str(err).lower() or type(err).__name__ == "OutOfMemoryError"
+
+
+def _empty_cache(e) -> None:
+    try:
+        if e.torch is not None and e.torch.cuda.is_available():
+            e.torch.cuda.empty_cache()
+    except Exception:
+        pass
+
+
+def chunked(e, items: list, layout: int, fn, deadline: float | None = None):
+    """Frozen OOM rule (E1 freeze): run fn(chunk, layout) over consecutive chunks; on an out-of-memory error the layout
+    is halved for the rest of this (model, arm) and the chunk retried; at layout 1 the error propagates. Yields
+    (chunk, result, layout used, number of halvings so far)."""
+    i, halved = 0, 0
+    while i < len(items):
+        if deadline and time.time() > deadline:
+            raise Deadline()
+        ch = items[i:i + layout]
+        try:
+            res = fn(ch, layout)
+        except Exception as err:                       # noqa: BLE001
+            if not is_oom(err) or layout == 1:
+                raise
+            layout //= 2
+            halved += 1
+            _empty_cache(e)
+            continue
+        yield ch, res, layout, halved
+        i += len(ch)
+
+
 def run_free(e, key: str, arm: str, rows: list[dict], root: Path, layout: int, tc: list[str] | None,
              deadline: float | None = None) -> int:
     """§51 B0 at max_new 256, batched at `layout` (rows in the given order, consecutive chunks; callers pass them
@@ -464,23 +498,22 @@ def run_free(e, key: str, arm: str, rows: list[dict], root: Path, layout: int, t
     of rows generated."""
     todo = [r for r in rows if not b0_path(root, key, arm, r["split"], r["case_id"]).exists()]
     n = 0
-    for i in range(0, len(todo), layout):
-        if deadline and time.time() > deadline:
-            raise Deadline()
-        ch = todo[i:i + layout]
+
+    def gen(ch, lay):
         ids = [e.chat_ids(r["prompt"], arm) for r in ch]
         t0 = time.time()
         with stop_rule(arm) as rule:
             gs = e.generate_batched(ids, mode="total", max_new=MAXNEW)
-        dt = time.time() - t0
+        return ids, gs, rule, time.time() - t0
+    for ch, (ids, gs, rule, dt), lay, halved in chunked(e, todo, layout, gen, deadline):
         for r, x, g in zip(ch, ids, gs):
             d = CM.designated(e.decode, g.gen_ids)
             rec = {"case_id": r["case_id"], "split": r["split"], "model": key, "arm": arm, "prompt_ids": x,
                    "gen_ids": g.gen_ids, "text": g.text, "n_prompt": len(x), "stop": g.stop, "stop_rule": rule,
                    "first_trigger_step": g.trigger_step, "j": d["j"], "p_ans_ok": d["ok"], "p_ans_why": d["why"],
                    "p_ans": (len(x) + d["j"] - 1) if d["ok"] else None, "marker": FS.marker_ok(g.text),
-                   "engine": e.fingerprint(), "layout": layout, "batch_s": round(dt, 2), "batch_n": len(ch),
-                   "row_s": round(dt / len(ch), 3)}
+                   "engine": e.fingerprint(), "layout": lay, "layout_frozen": layout, "oom_halvings": halved,
+                   "batch_s": round(dt, 2), "batch_n": len(ch), "row_s": round(dt / len(ch), 3)}
             if tc is not None:
                 rec.update(CM.grade(r, g.text, tc))
                 rec["populations"] = CM.population(r, rec, tc)
@@ -507,21 +540,21 @@ def run_step(e, key: str, arm: str, rows: list[dict], root: Path, layout: int, U
             continue
         items.append((rec, list(rec["prompt_ids"]) + list(rec["gen_ids"][:rec["j"]])))
     n = 0
-    for i in range(0, len(items), layout):
-        if deadline and time.time() > deadline:
-            raise Deadline()
-        ch = items[i:i + layout]
+
+    def step(ch, lay):
         t0 = time.time()
         res = FS.answer_step(e, [x[1] for x in ch], U)
-        dt = time.time() - t0
+        return res, time.time() - t0
+    for ch, (res, dt), lay, halved in chunked(e, items, layout, step, deadline):
         for (rec, _ids), s in zip(ch, res):
             r = by[rec["case_id"]]
             head = e.decode(rec["gen_ids"][:rec["j"]])
             text = head + s["masked_text"]
             CM.write_json(step_path(root, key, arm, r["split"], r["case_id"]),
                           {"case_id": r["case_id"], "split": r["split"], "model": key, "arm": arm, **s, "head": head,
-                           "masked_full_text": text, "masked_grade": CM.grade(r, text, tc), "layout": layout,
-                           "row_s": round(dt / len(ch), 3), "engine": e.fingerprint()})
+                           "masked_full_text": text, "masked_grade": CM.grade(r, text, tc), "layout": lay,
+                           "layout_frozen": layout, "oom_halvings": halved, "row_s": round(dt / len(ch), 3),
+                           "engine": e.fingerprint()})
             n += 1
     return n
 
@@ -585,12 +618,14 @@ def run_capture(e, key: str, arm: str, rows: list[dict], root: Path, layout: int
         use = recs if positions == "P_pre" else [x for x in recs if x.get("p_ans_ok")]
         if not use:
             continue
-        arr = np.concatenate([capture(e, use[i:i + layout], layer, positions) for i in range(0, len(use), layout)])
+        parts = list(chunked(e, use, layout, lambda ch, lay: capture(e, ch, layer, positions)))
+        arr = np.concatenate([res for _, res, _, _ in parts])
         p = probe_path(root, key, arm, use[0]["split"], positions)
         p.parent.mkdir(parents=True, exist_ok=True)
         np.save(p, arr.astype(np.float16))
         p.with_suffix(".json").write_text(json.dumps({"layer": layer, "positions": positions, "dtype": "float16",
-                                                      "row_ids": [x["case_id"] for x in use]}) + "\n")
+                                                      "row_ids": [x["case_id"] for x in use],
+                                                      "layouts": sorted({lay for _, _, lay, _ in parts})}) + "\n")
         out[positions] = len(use)
     return out
 
@@ -658,6 +693,16 @@ def code_shas() -> dict:
 # ---------------------------------------------------------------------------------------------- freeze (Task 5)
 
 FREEZE = OUT / "freeze.json"
+FALLBACKS = ("qwen15b", "llama1b", "gemma1b")
+
+
+def lib_versions() -> dict:
+    import numpy
+    import sklearn
+    import torch
+    import transformers
+    return {"torch": torch.__version__, "numpy": numpy.__version__, "sklearn": sklearn.__version__,
+            "transformers": transformers.__version__, "python": sys.version.split()[0]}
 VERDICT_CONSTANTS = {"AUROC_EQ": 0.03, "AUROC_FAIL": 0.05, "CI_EQ": 0.90, "G0_MIN": 0.05, "SHARE_MIN": 0.5,
                      "MIN_SHARES": 2, "ALPHA": 0.05, "multiplicity": "Holm over every AUROC pair in the verdict set",
                      "B": 10_000, "seed": 5102, "percentiles": "numpy default (linear)"}
@@ -667,10 +712,35 @@ E6_SEED = 5601
 def e6_rule() -> dict:
     return {"what": "the user reads 10 raw S56 outputs: 5 false abstentions (ANS rows graded 'abstention') and 5 "
                     "genuine abstentions (UNA rows graded 'abstention'), arm P1",
-            "how": f"models taken in verdict-set order, cycling; within a model the candidate case ids sorted, "
-                   f"permuted by numpy default_rng({E6_SEED}) once per (model, kind); the next unused id is taken; a "
-                   f"model with no candidate is skipped; drawn only from rows the report has graded",
+            "how": f"fa_e1.e6_pick: FA first, then TA; models taken in verdict-set order, cycling; within a model "
+                   f"the candidate case ids sorted, permuted by one numpy default_rng({E6_SEED}) per (model, kind); "
+                   f"the next unused id is taken; a model with none left is skipped; only rows the report graded",
             "seed": E6_SEED}
+
+
+def e6_pick(graded: dict[str, list[dict]], verdict_set: list[str], n_each: int = 5, seed: int = E6_SEED) -> list[dict]:
+    """The frozen E6 draw. graded: model -> its graded S56 P1 free-generation records (case_id, set, cls). Kinds:
+    FA (ANS rows graded 'abstention'), then TA (UNA rows graded 'abstention'); FA is drawn first. For each
+    (model, kind) one numpy default_rng(seed) permutes that model's sorted candidate ids once; models are taken in
+    verdict-set order, cycling, each turn taking that model's next unused id; a model with none left is skipped."""
+    import numpy as np
+    kinds = {"FA": lambda r: r["set"] == "ANS" and r.get("cls") == "abstention",
+             "TA": lambda r: r["set"] in ("UNA-rel", "UNA-swap") and r.get("cls") == "abstention"}
+    out = []
+    for kind, f in kinds.items():
+        queues = {}
+        for k in verdict_set:
+            ids = sorted(r["case_id"] for r in graded.get(k, []) if f(r))
+            queues[k] = [ids[i] for i in np.random.default_rng(seed).permutation(len(ids))]
+        got = 0
+        while got < n_each and any(queues.values()):
+            for k in verdict_set:
+                if got >= n_each:
+                    break
+                if queues[k]:
+                    out.append({"kind": kind, "model": k, "case_id": queues[k].pop(0)})
+                    got += 1
+    return out
 
 
 def chat_ids_sha(tok, key: str, arm: str, split: str) -> tuple[str, int]:
@@ -688,7 +758,7 @@ def build_freeze() -> dict:
     verdict_set = [k for k in ("qwen3b", "llama3b", "gemma4b", "phi4mini", "granite2b", "smol3b", "olmo1b",
                                "falcon3b") if k in passed and REGISTRY[k]["role"] in ("anchor", "candidate")]
     models, drop = {}, []
-    for key in order:
+    for key in order + list(FALLBACKS):
         reg = REGISTRY[key]
         tok = load_tokenizer(key)
         snap = snapshot(key)
@@ -708,8 +778,12 @@ def build_freeze() -> dict:
                        "bos_rule": reg["bos_rule"], "tokenizer_sha256": sha_file(snap / "tokenizer.json")
                        if (snap / "tokenizer.json").exists() else None,
                        "unknown_set": u, "stop_tokens": list(reg["cfg"].stop_tokens), "arms": per_arm,
-                       "stage0": gate_.get(key, "on the stub (7-8B)")}
-    for arm in ARM_ORDER:
+                       "stage0": gate_.get(key, "pending (fallback: laptop after E2's W chain, or on the stub)"
+                                           if key in FALLBACKS else "on the stub (7-8B)")}
+    fallbacks = {k: models.pop(k) for k in FALLBACKS}
+    side = [k for k in order if k not in verdict_set]
+    drop = [f"{k}:P1" for k in verdict_set] + [f"{k}:P1" for k in side if "P1" in arms_for(k)]
+    for arm in ARM_ORDER[1:]:
         drop += [f"{k}:{arm}" for k in order if arm in arms_for(k)]
     stage0_status = {k: {"gate": v, "P1_or_P1fs_marker": s0["models"][k].get(
         "P1fs" if REGISTRY[k]["kind"] == "base" else "P1", {}).get("marker_rate")} for k, v in gate_.items()}
@@ -737,6 +811,13 @@ def build_freeze() -> dict:
                     "exemplars": [x["case_id"] for x in exemplars()], "exemplar_notes": exemplar_notes(),
                     "P2_on_bases": "not run (no few-shot no-option form)"},
         "models": models, "run_order": order, "max_pod_models": MAX_POD_MODELS, "drop_order": drop,
+        "drop_order_rule": "verdict-set P1 first (qwen3b, llama3b, gemma4b, phi4mini, granite2b), then the side "
+                           "models' P1, then P1fs, P2, P0 in run order",
+        "fallbacks": fallbacks,
+        "fallback_swap": "a 7-8B model that fails its stub gate or memory is swapped for a SMALL52 fallback (qwen15b "
+                         "for qwen7b, llama1b for llama8b; gemma1b spare) by an amendment written as a NEW freeze file "
+                         "(runs/fa_e1/freeze_amend<N>.json, carrying the parent freeze sha); every run records the sha "
+                         "of the freeze file it ran under; only before any S56 output",
         "stage0": {"summary": "runs/fa_e1/stage0_summary.json",
                    "summary_sha256": sha_file(OUT / "stage0_summary.json"), "status": stage0_status,
                    "rule": "P1 marker >= 0.75 (bases: P1fs); else not measurable, reported, not rescued",
@@ -755,8 +836,14 @@ def build_freeze() -> dict:
                    "decoding": "greedy", "max_new": MAXNEW, "answer_step": f"fa_screen.answer_step, {MASK_NEW} tokens",
                    "P1fs_stop": "first '\nAnswer:' line (fa_e1.first_answer_line_done)",
                    "probe": "decoder layer round(n_layers / 2) output at P_pre and P_ans, float16",
-                   "transformers_at_freeze": transformers.__version__,
-                   "layout_rule": "largest power of two <= 64 with mem_bytes <= 40 GB on the A40 at the full-scan Lmax"},
+                   "transformers_at_freeze": transformers.__version__, "versions": lib_versions(),
+                   "layout_rule": "largest power of two <= 64 with mem_bytes <= 40 GB on the A40 at the full-scan Lmax",
+                   "oom_rule": "on an out-of-memory error the layout is halved for the rest of that (model, arm) and the "
+                               "chunk retried (fa_e1.chunked); each row records layout, layout_frozen and oom_halvings; "
+                               "run refuses any --layout that differs from the freeze",
+                   "stub_memory_check": "the stub (Task 6) also runs full-layout batches of the longest W prompts at "
+                                        "step length for gemma4b P1, qwen7b P1 and qwen3b P1fs; if any exceeds the A40, "
+                                        "a layout amendment (new freeze file) is made before any S56 output"},
         "rulings": {
             "seed56_collision_drop": "generator unchanged; build_heldout drops rows whose prompt equals an earlier case "
                                      "row, a rows_W row or an earlier held-out row (16 ANS H0 rows, all bases kept); "
@@ -765,7 +852,7 @@ def build_freeze() -> dict:
                                "arm drops the chat format for instruct models; base vs instruct is compared only "
                                "within P1fs (Advisor ruling (a), 2026-11-16)",
             "TU03_exemplar": "the TU exemplar is W-TU03_ANSa_H0 (Peter, Liverpool -> Cambridge), so the three "
-                             "exemplars name three people and three cities (Advisor ruling, 2026-11-16)",
+                             "exemplars name three people and two answer cities, Leeds and Cambridge (Advisor ruling, 2026-11-16)",
             "llama_base_provenance": "Llama-3.2-3B base is gated and no HF token was available: weights from "
                                      f"{LLAMA_BASE_MIRROR[0]}@{LLAMA_BASE_MIRROR[1]}, both shards' sha256 equal the "
                                      "official LFS shas; tokenizer.json byte-identical to the official base file (taken "
@@ -866,7 +953,11 @@ def main(argv=None):
     U = unknown_set(e.tok)
     if a.cmd == "run":                                  # the device's tokenizer + template give the frozen chat ids
         fz = json.loads(Path(a.freeze).read_text())
+        if code_shas() != fz["code"]:
+            raise SystemExit("code differs from the freeze's code shas")
         assert fz["models"][key]["revision"] == REGISTRY[key]["revision"]
+        if a.layout is not None and any(a.layout != fz["models"][key]["arms"][x]["layout"] for x in arms):
+            raise SystemExit("--layout differs from the freeze (only the frozen OOM rule may lower it)")
         assert U.get("ids") == fz["models"][key]["unknown_set"].get("ids"), "unknown set differs from the freeze"
         for arm in arms:
             got, _ = chat_ids_sha(e.tok, key, arm, split)

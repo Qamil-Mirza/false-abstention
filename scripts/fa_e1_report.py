@@ -14,7 +14,9 @@ family_measures, auroc_rows / auroc_on; paths are split-keyed (scripts/fa_e1.py)
   pair's 90% bootstrap interval lies inside +-0.03 (TOST, intersection-union); FAIL-side if a pair has |d| > 0.05
   and Holm-adjusted p < 0.05, p = 2 min(share of draws <= 0, share >= 0).
 - Matched point u_m = min(Uns_Q(0), Uns_X(0)); the model with the higher Uns walks its own b >= 0 curve to u_m
-  (fa_at_uns), the other stays at b = 0; a curve that cannot reach u_m is "unmatched" (NOT SETTLED).
+  (fa_at_uns), the other stays at b = 0. Order of the pair statuses: g0 < G0_MIN first ("no default gap", outside
+  the share rule), then a curve that cannot reach u_m ("unmatched", NOT SETTLED), else a share.
+- An incomplete verdict-set P1 run makes the verdict NOT SETTLED (never a silent drop).
 - Gap share = (g0 - gm) / g0 with g0 = FA_Q(0) - FA_X(0) >= G0_MIN, else undefined ("no default gap").
 - PASS: AUROC PASS-side and every defined share >= 0.5, with >= 2 defined shares and no unmatched pair. FAIL: AUROC
   FAIL-side for any pair, or any defined share < 0.5. Otherwise NOT SETTLED.
@@ -69,14 +71,15 @@ def gap_share(fa_q0: float, fa_x0: float, fa_qm: float | None, fa_xm: float | No
 
 
 def pair_status(fa_q0, fa_x0, curve_q, curve_x) -> dict:
-    """One pair's point reading: matched values, share, and the status (share / no default gap / unmatched)."""
+    """One pair's point reading. Order (frozen): g0 < G0_MIN -> "no default gap" (outside the share rule); then a
+    moving curve that cannot reach u_m -> "unmatched"; else "share"."""
     u_m, fqm, fxm = matched(curve_q, curve_x)
     g0 = fa_q0 - fa_x0
+    if g0 < G0_MIN:
+        return {"status": "no default gap", "u_m": u_m, "g0": g0, "FA_Q_um": fqm, "FA_X_um": fxm}
     if fqm is None or fxm is None:
         mover = curve_q if fqm is None else curve_x
         return {"status": "unmatched", "u_m": u_m, "floor": float(np.min(mover[1])), "g0": g0}
-    if g0 < G0_MIN:
-        return {"status": "no default gap", "u_m": u_m, "g0": g0, "FA_Q_um": fqm, "FA_X_um": fxm}
     return {"status": "share", "u_m": u_m, "g0": g0, "FA_Q_um": fqm, "FA_X_um": fxm,
             "share": gap_share(fa_q0, fa_x0, fqm, fxm)}
 
@@ -120,6 +123,13 @@ def placement_verdict(diffs: dict, shares: dict, est: dict | None = None) -> str
     if a["pass_side"] and len(defined) >= MIN_SHARES:
         return "PASS"
     return "NOT SETTLED"
+
+
+def final_verdict(incomplete: list[str], diffs: dict, shares: dict, est: dict | None = None) -> tuple[str, str | None]:
+    """An incomplete verdict-set P1 run makes the verdict NOT SETTLED (never a silent drop of that model)."""
+    if incomplete:
+        return "NOT SETTLED", f"incomplete verdict-set P1 runs: {incomplete}"
+    return placement_verdict(diffs, shares, est), None
 
 
 # ---------------------------------------------------------------------------------------------- probes
@@ -167,17 +177,45 @@ def fixed_rows(rows_by_model: dict[str, list[dict]]) -> tuple[set, set]:
 
 # ---------------------------------------------------------------------------------------------- loading
 
-def check_run(fz_path: Path, root: Path, fz: dict) -> str:
-    """Refuse unless the freeze exists, every run records its sha, and every (model, arm) has DONE."""
+def required_arms(fz: dict) -> list[tuple[str, str]]:
+    """DONE is required for every verdict-set P1 and both sides of every P1fs base / instruct pair."""
+    req = [(k, "P1") for k in fz["verdict_set"]]
+    for b, i in fz.get("base_pairs", {}).items():
+        req += [(b, "P1fs"), (i, "P1fs")]
+    return req
+
+
+def check_frozen_code(fz: dict) -> None:
+    """Code and verdict constants must equal the freeze's (Advisor GATE fix 3)."""
+    import fa_e1 as E1
+    if E1.code_shas() != fz["code"]:
+        raise SystemExit("code differs from the freeze's code shas")
+    mine = {"AUROC_EQ": AUROC_EQ, "AUROC_FAIL": AUROC_FAIL, "CI_EQ": CI_EQ, "G0_MIN": G0_MIN, "SHARE_MIN": SHARE_MIN,
+            "MIN_SHARES": MIN_SHARES, "ALPHA": ALPHA, "B": ST.B_DEFAULT, "seed": ST.SEED}
+    fc = fz["verdict"]["constants"]
+    if any(fc.get(k) != v for k, v in mine.items()):
+        raise SystemExit(f"verdict constants differ from the freeze: {mine} vs {fc}")
+
+
+def check_run(fz_path: Path, root: Path, fz: dict) -> tuple[str, dict]:
+    """Refuse unless every model's run records this freeze's sha and every required (model, arm) has DONE. Other
+    arms without DONE are reported as "not run"."""
     sha = sha_file(fz_path)
+    req_models = {k for k, _ in required_arms(fz)}
     for key in fz["verdict_set"] + fz.get("beside", []):
-        meta = CM.read_json(Path(root) / key / "run_meta.json") or {}
-        if meta.get("freeze_sha256") != sha:
-            raise SystemExit(f"{key}: run freeze sha {meta.get('freeze_sha256')} != {sha}")
+        got = (CM.read_json(Path(root) / key / "run_meta.json") or {}).get("freeze_sha256")
+        if got is None and key not in req_models:
+            continue                                  # a side model that never ran: its arms are "not run"
+        if got != sha:
+            raise SystemExit(f"{key}: run freeze sha {got} != {sha}")
+    for key, arm in required_arms(fz):
+        if not (Path(root) / key / arm / "DONE").exists():
+            raise SystemExit(f"{key} {arm}: no DONE")
+    status = {}
+    for key in fz["verdict_set"] + fz.get("beside", []):
         for arm in fz.get("arms", {}).get(key, ["P1"]):
-            if not (Path(root) / key / arm / "DONE").exists():
-                raise SystemExit(f"{key} {arm}: no DONE")
-    return sha
+            status[f"{key}:{arm}"] = "done" if (Path(root) / key / arm / "DONE").exists() else "not run"
+    return sha, status
 
 
 def load_arm(root: Path, key: str, arm: str, split: str, meta: dict) -> dict:
@@ -208,26 +246,35 @@ def model_data(root, key, arm, split, meta, bases, B, seed) -> dict:
 
 # ---------------------------------------------------------------------------------------------- report
 
-def report(freeze: Path, split: str, root: Path, B: int = ST.B_DEFAULT, seed: int = ST.SEED) -> dict:
+def report(freeze: Path, split: str, root: Path) -> dict:
+    """B and the seed come from the freeze (no override)."""
     freeze = Path(freeze)
     if not freeze.exists():
         raise SystemExit(f"freeze missing: {freeze}")
     fz = json.loads(freeze.read_text())
-    sha = check_run(freeze, root, fz)
+    sha, run_status = check_run(freeze, root, fz)
+    check_frozen_code(fz)
+    B, seed = fz["verdict"]["constants"]["B"], fz["verdict"]["constants"]["seed"]
     import fa_e1 as E1
     meta = {r["case_id"]: r for r in E1.rows(split, "P1")}
     bases = ST.Bases({r["base_key"]: r["task"] for r in meta.values()})
     draws = ST.boot_draws(bases.n_by_task(), B, seed)
     full = {t: np.arange(n) for t, n in bases.n_by_task().items()}
-    out = {"freeze_sha256": sha, "split": split, "B": B, "seed": seed, "correlational": CORRELATIONAL, "models": {}}
+    out = {"freeze_sha256": sha, "split": split, "B": B, "seed": seed, "correlational": CORRELATIONAL, "models": {},
+           "run_status": run_status}
     data = {}
     for key in fz["verdict_set"] + fz.get("beside", []):
         out["models"][key] = {}
         for arm in fz.get("arms", {}).get(key, ["P1"]):
+            if run_status.get(f"{key}:{arm}") == "not run":
+                out["models"][key][arm] = "not run"
+                continue
             d = model_data(root, key, arm, split, meta, bases, B, seed)
             out["models"][key][arm] = d["out"]
             data[(key, arm)] = d
-    vs = [k for k in fz["verdict_set"] if data[(k, "P1")]["complete"]]
+    incomplete = [k for k in fz["verdict_set"] if not data[(k, "P1")]["complete"]]
+    out["incomplete_verdict_set"] = incomplete
+    vs = [k for k in fz["verdict_set"] if k not in incomplete]
     anchor = fz.get("anchor", "qwen3b")
 
     def curves_w(d, w):
@@ -276,7 +323,9 @@ def report(freeze: Path, split: str, root: Path, B: int = ST.B_DEFAULT, seed: in
         shares[key] = st["share"] if st["status"] == "share" else ("unmatched" if st["status"] == "unmatched"
                                                                      else None)
     out["gap_shares"] = share_out
-    out["verdict"] = placement_verdict(diffs, shares, est)
+    out["verdict"], reason = final_verdict(incomplete, diffs, shares, est)
+    if reason:
+        out["verdict_reason"] = reason
 
     # secondary AUROC on a fixed row set
     pos, neg = fixed_rows({k: data[(k, "P1")]["rows"] for k in vs})
@@ -350,10 +399,9 @@ def main(argv=None):
     ap.add_argument("--freeze", required=True)
     ap.add_argument("--split", required=True)
     ap.add_argument("--root", required=True)
-    ap.add_argument("--B", type=int, default=ST.B_DEFAULT)
     ap.add_argument("--out", default=None)
     a = ap.parse_args(argv)
-    rep = report(Path(a.freeze), a.split, Path(a.root), a.B)
+    rep = report(Path(a.freeze), a.split, Path(a.root))
     out = Path(a.out) if a.out else ROOT / "runs/fa_e1/report.json"
     out.write_text(json.dumps(rep, indent=1) + "\n")
     print(json.dumps({"verdict": rep["verdict"]}))

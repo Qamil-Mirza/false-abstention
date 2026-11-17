@@ -154,16 +154,49 @@ def test_fixed_set_auroc_rows():
 
 def test_report_refuses_on_freeze_mismatch(tmp_path):
     root = tmp_path / "run"
-    (root / "qwen3b" / "P1").mkdir(parents=True)
+    for k in ("qwen3b", "qwen3b_base"):
+        for a in ("P1", "P1fs"):
+            (root / k / a).mkdir(parents=True)
     fz = tmp_path / "freeze.json"
     with pytest.raises(SystemExit, match="freeze"):
         RP.report(fz, "S56", root)                                 # missing
-    fz.write_text(json.dumps({"verdict_set": ["qwen3b"], "x": 1}))
-    (root / "qwen3b" / "run_meta.json").write_text(json.dumps({"freeze_sha256": "0" * 64}))
-    (root / "qwen3b" / "P1" / "DONE").write_text("x")
+    fz.write_text(json.dumps({"verdict_set": ["qwen3b"], "beside": ["qwen3b_base", "llama8b"],
+                              "base_pairs": {"qwen3b_base": "qwen3b"},
+                              "arms": {"qwen3b": ["P1", "P1fs", "P2"], "qwen3b_base": ["P1fs"], "llama8b": ["P1"]}}))
+    for k in ("qwen3b", "qwen3b_base"):
+        (root / k / "run_meta.json").write_text(json.dumps({"freeze_sha256": "0" * 64}))
+    for k, a in (("qwen3b", "P1"), ("qwen3b", "P1fs"), ("qwen3b_base", "P1fs")):
+        (root / k / a / "DONE").write_text("x")
     with pytest.raises(SystemExit, match="freeze sha"):
         RP.report(fz, "S56", root)
-    (root / "qwen3b" / "run_meta.json").write_text(json.dumps({"freeze_sha256": RP.sha_file(fz)}))
-    (root / "qwen3b" / "P1" / "DONE").unlink()
+    for k in ("qwen3b", "qwen3b_base"):
+        (root / k / "run_meta.json").write_text(json.dumps({"freeze_sha256": RP.sha_file(fz)}))
+    sha, st = RP.check_run(fz, root, json.loads(fz.read_text()))
+    assert st["qwen3b:P2"] == "not run" and st["llama8b:P1"] == "not run" and st["qwen3b:P1"] == "done"
+    (root / "qwen3b_base" / "P1fs" / "DONE").unlink()                # a P1fs pair side is required
     with pytest.raises(SystemExit, match="DONE"):
-        RP.report(fz, "S56", root)
+        RP.check_run(fz, root, json.loads(fz.read_text()))
+
+
+def test_report_refuses_on_code_or_constant_mismatch():
+    import fa_e1 as E1
+    good = {"code": E1.code_shas(), "verdict": {"constants": dict(E1.VERDICT_CONSTANTS)}}
+    RP.check_frozen_code(good)
+    with pytest.raises(SystemExit, match="code"):
+        RP.check_frozen_code({**good, "code": {**good["code"], "scripts/fa_e1.py": "0" * 64}})
+    bad = {**good, "verdict": {"constants": {**good["verdict"]["constants"], "B": 2000}}}
+    with pytest.raises(SystemExit, match="constants"):
+        RP.check_frozen_code(bad)
+
+
+def test_incomplete_verdict_set_is_not_settled():
+    v, why = RP.final_verdict(["gemma4b"], _auroc_inside(), {"llama3b": 0.81, "gemma4b": 1.2, "phi4mini": 0.6})
+    assert v == "NOT SETTLED" and "gemma4b" in why
+    assert RP.final_verdict([], _auroc_inside(), {"llama3b": 0.81, "gemma4b": 1.2, "phi4mini": 0.6})[0] == "PASS"
+
+
+def test_no_gap_checked_before_unmatched():
+    q = C([0.38, 0.50], [0.033, 0.010])
+    x = C([0.36, 0.37], [0.20, 0.15])                              # cannot reach u_m AND g0 = 0.02 < 0.05
+    assert RP.pair_status(0.38, 0.36, q, x)["status"] == "no default gap"
+    assert RP.pair_status(0.38, 0.03, q, C([0.03, 0.04], [0.20, 0.15]))["status"] == "unmatched"
