@@ -139,6 +139,10 @@ as in the screen); the attribution method for E2; the scenario grid sizes; the r
    "override the answer". If not, it says "late heads write 'unknown'", and the paper uses that wording. Top-k with
    k = 2 primary (the size of the agent's pair) and k = 4 secondary; the bar is above the maximum of 20 random sets of
    the same size from the same layer range.
+   **Amended 2026-11-17 (Advisor; the user may override):** the release-difference rule cannot fail for a push (FA
+   margins sit near 0, TA margins far from it). The rule used is the margin rule in the E2 plan
+   (`research/plans/2026-11-17-fa-e2-qwen-heads.md`, rule 2): S = mean Δm(TA) − mean Δm(FA) beats 20 random sets, and
+   R = Δm(TA)/Δm(FA) ≤ 0.5 with upper bound < 1. The release difference is descriptive.
 5. **Format gate for base models and second sizes.** Base models may use a fixed few-shot version of the prompt, as a
    separate arm with the prompt difference disclosed. A second size may come from 7–8B. Any model that fails the
    20-row format gate is reported as "not measurable", as in §52.

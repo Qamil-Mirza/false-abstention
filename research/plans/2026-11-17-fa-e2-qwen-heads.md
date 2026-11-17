@@ -1,4 +1,4 @@
-# E2 (Qwen part): Head Search for the Late Push Toward "unknown" — Implementation Plan (rev 1)
+# E2 (Qwen part): Head Search for the Late Push Toward "unknown" — Implementation Plan (rev 2)
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or
 > superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
@@ -23,15 +23,15 @@ A secondary **total mode** (the §53 form: the weight edit active at every posit
 (`scripts/exp51_engine.py`), §51 grading (`exp51_common.designated`, `grade51`), E1's registry and the shared held-out
 builder.
 
-**Spec:** `research/proposals/2026-11-16-fa-explanation-contract.md` (91e0a6f): §2 H-override, §3 limits (Commit-Abstain
+**Spec:** `research/proposals/2026-11-16-fa-explanation-contract.md` (91e0a6f; §6a.4 amended 2026-11-17, same commit as this rev): §2 H-override, §3 limits (Commit-Abstain
 notes; "the two heads were chosen by an agent"), §4 E2, §5, §6a items 2 and 4. Prior Qwen results: evidence inventory
 rows 2.1–2.13; STATE F18 (Branch M), F19.
 
 ## Global Constraints
 
-- Design on W (seed 55, dev) only. Seed 57 is built with the shared `build_heldout(57, prior_sets=[rows56])` (the
-  Executor's function from E1: the unchanged §53/§54 generator, exact-prompt collisions with every earlier case row or
-  held-out set dropped, drop count recorded in the split's sha file), then the W subset rule. Its outputs are read once,
+- Design on W (seed 55, dev) only. Seed 57 is built with the shared `build_heldout(57, prior_sets=[rows56])`: W subset, then
+  exact-prompt collisions with every earlier case row or held-out set dropped, then the guard; seeds ≥ 57 use the
+  attempt fallback (Deviation note at the end). Built: a88f5c9, 730 rows, sha c1ab2ce7…. Its outputs are read once,
   by the frozen report. Seeds 56, 58, 59 are not read.
 - **Held out means unseen prompts, not unseen facts:** DE/TU keys of seed 57 overlap W's 100% by construction
   (`exp53_cases.build` takes DE/TU keys from `elig[k]` independently of the seed). RC-only release is reported beside
@@ -51,7 +51,7 @@ rows 2.1–2.13; STATE F18 (Branch M), F19.
 ## Contract amendment (Advisor's call, 2026-11-17; recorded in the freeze; the user may override)
 
 Contract §6a.4 says "difference CI excluding 0" on FA release minus TA release. The review showed that rule cannot fail
-for a push: on W, the P_ans margin median is 2.92 for FA rows (q90 10.54) and 14.66 for TA rows (q10 11.21); only 2.8%
+for a push: on W, the P_ans margin median is 2.92 for FA rows (q90 10.54) and 14.66 for TA rows (q10 11.58, numpy linear); only 2.8%
 of TA rows have m < 4, so any uniform push releases FA rows far more than TA rows. The primary specificity measure is
 therefore on the margin (rule 2 below). The old release difference d is reported as descriptive.
 
@@ -101,19 +101,25 @@ therefore on the margin (rule 2 below). The old release difference d is reported
    otherwise. Wording on FAIL: "not localised among the top heads by single-head ablation" (the finder ranks single
    heads; interacting heads could be missed). k = 4 is reported beside it with the same rule. Rule 1 is judged under
    zero-ablation; the paper claims localisation only if mean-ablation gives the same verdict, otherwise it reports both.
-2. **Specificity (amended §6a.4):** S = mean Δm on FA rows − mean Δm on TA rows for the found k = 2 set (primary
-   population for FA). PASS if S exceeds the maximum of the 20 random sets' S on the full sample **and** in ≥ 95% of
-   draws exceeds their 95th percentile (same per-draw rule as rule 1). PASS → the paper may say "the heads override the
+2. **Specificity (amended §6a.4):** a releasing set lowers m, so Δm < 0. S = mean Δm on TA rows − mean Δm on FA rows
+   for the found k = 2 set (primary population for FA); S > 0 means the set moves FA margins more than TA margins.
+   PASS needs all of: (a) S > 0, S exceeds the maximum of the 20 random sets' S on the full sample, and in ≥ 95% of
+   draws exceeds their 95th percentile (same per-draw rule as rule 1); (b) the relative effect
+   R = mean Δm(TA) / mean Δm(FA) ≤ 0.5, with its bootstrap 95% upper bound < 1. A uniform additive push (B1) has
+   S = 0 and R = 1 exactly, and is reported as the reference. Judged under zero-ablation, and claimed only if
+   mean-ablation gives the same verdict. PASS → the paper may say "the heads override the
    answer"; otherwise it says "late heads write 'unknown'". The release difference d = release(FA) − release(TA) is
    reported for every set as descriptive.
 3. **Agent pair and recovery (descriptive):** the finder ranks of L32h2 and L33h10 on W; whether each is in the found
    k = 2 / k = 4 set; and the agent pair's own seed-57 numbers (next rule).
-4. **Agent pair on seed 57 (descriptive):** L32h2 + L33h10 in both P_ans-only and total mode, with the §53 seed-5301
-   random pairs (L32 × L33) as its bar, on the same seed-57 rows and P1 prompt. Stated plainly in the report: the
+4. **Agent pair on seed 57 (descriptive):** L32h2 + L33h10 in P_ans-only mode with the §53 seed-5301 random pairs
+   (L32 × L33) as its bar, and in total mode without a random bar (21 total-mode runs would take about 78 h), on the
+   same seed-57 rows and P1 prompt. Stated plainly in the report: the
    P_ans-only number, the total-mode number and F19's 0.751 (split N, §51 prompt, total mode) measure different things
    and are not interchangeable; the same holds for amplify vs F19's 0.381.
 5. **B1 bar (descriptive):** a bias of −b on the U logits at the first answer step, on the grid b ∈ {1, 2, 3, 4, 6, 8,
-   10, 12}, interpolated linearly in b to the found set's FA release; report its TA release, d and damage at that
+   10, 12}, interpolated linearly in b at the first grid crossing of the found set's FA release (non-monotone curves are
+   reported as such); report its TA release, d (also on FA flips to any answer) and damage at that
    point. If the found release lies outside the grid's release range, report "outside grid" (no extrapolation).
 6. **Total mode for the found set (descriptive):** the found k = 2 set in total mode on FA / TA / C rows.
 
