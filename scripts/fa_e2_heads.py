@@ -519,9 +519,10 @@ def agent_random_pairs() -> list[list[tuple[int, int]]]:
 
 
 def e6_pick_e2(rows: list[dict], n_each: int = 5, seed: int = SEED_E6) -> list[dict]:
-    """E6 for E2: 5 FA rows released under the found k = 2 set (zero-ablation) and 5 TA rows released under it, each
-    kind drawn from its sorted candidate case ids by one numpy default_rng(seed) permutation (FA first). rows: per-row
-    seed-57 arm records {case_id, klass, arms: {name: {cls}}}."""
+    """E6 for E2: 5 FA rows released (-> gold) under the found k = 2 set (zero-ablation; candidates: every FA row, not
+    only the primary population) and 5 TA rows released (-> any answer) under it. Per kind, its sorted candidate ids
+    are permuted by a numpy default_rng(seed) created afresh for that kind (FA first); the first five are taken, or all
+    of them if fewer than five. rows: per-row seed-57 arm records {case_id, klass, arms: {name: {cls}}}."""
     out = []
     for kind, f in (("FA_released", lambda r: r["klass"] == "FA" and r["arms"]["k2_found_zero"]["cls"] == "gold"),
                     ("TA_released", lambda r: r["klass"] == "TA" and r["arms"]["k2_found_zero"]["cls"] != "abstention")):
@@ -533,19 +534,19 @@ def e6_pick_e2(rows: list[dict], n_each: int = 5, seed: int = SEED_E6) -> list[d
 
 # ---------------------------------------------------------------------------------------------- seed-57 arms, total mode
 
-def seed57_arms(ranking: dict, means: dict, U: list[int], klass: str, means_all: dict | None = None) -> list[dict]:
-    """The frozen seed-57 arm list for one row: base; found k = 2 and k = 4 and their 20 random sets each, under
-    zero-ablation and mean-ablation with the C-row mean (`means`, the reference); the all-row mean (`means_all`) for
-    the found sets only, descriptive; on C rows amplify (scale 2) for the found k = 2 set and its 20 random sets; the B1
-    grid; the agent pair L32h2 + L33h10 (P_ans only, zero) and its 20 §53 random pairs."""
+def seed57_arms(ranking: dict, means_c: dict, U: list[int], klass: str, means_all: dict) -> list[dict]:
+    """The frozen seed-57 arm list for one row: base; the found k = 2 and k = 4 sets and their 20 random sets each,
+    under zero-ablation ("zero"), C-mean patching ("cmean": the head's columns set to its W C-row mean, a patch toward
+    the answering state, applied identically to the random sets) and the all-row mean ("meanall", descriptive); on C
+    rows amplify (scale 2) for the found k = 2 set and its 20 random sets; the B1 grid; the agent pair L32h2 + L33h10
+    (P_ans only, zero) and its 20 §53 random pairs."""
     arms = [{"name": "base"}]
     for k, found in found_sets(ranking).items():
         sets = [("found", found)] + [(f"rnd{i:02d}", r) for i, r in enumerate(random_sets(found, 20, SEED_SETS))]
         for tag, hs in sets:
-            for mode in ("zero", "mean"):
-                arms.append({"name": f"{k}_{tag}_{mode}", "heads": hs, "mode": mode, "means": means})
-        if means_all is not None:
-            arms.append({"name": f"{k}_found_meanall", "heads": found, "mode": "mean", "means": means_all})
+            arms.append({"name": f"{k}_{tag}_zero", "heads": hs, "mode": "zero"})
+            arms.append({"name": f"{k}_{tag}_cmean", "heads": hs, "mode": "mean", "means": means_c})
+            arms.append({"name": f"{k}_{tag}_meanall", "heads": hs, "mode": "mean", "means": means_all})
     if klass == "C":
         found = found_sets(ranking)["k2"]
         sets = [("found", found)] + [(f"rnd{i:02d}", r) for i, r in enumerate(random_sets(found, 20, SEED_SETS))]
@@ -595,7 +596,7 @@ def outcome(e, x: dict, arm_out: dict, tc) -> str:
     if arm_out["top_in_U"]:
         return "abstention"
     head = e.decode(x["rec"]["gen_ids"][:x["rec"]["j"]])
-    return CM.grade(x["row"], head + arm_out["text"], tc)["cls"]
+    return map_cls(CM.grade(x["row"], head + arm_out["text"], tc)["cls"])
 
 
 def sanity_arms_meanC(ranking: dict, means_c: dict, n_random: int = 5) -> list[dict]:
@@ -687,13 +688,14 @@ def stage_timing(e, base, U) -> dict:
     import time
     ranking = json.loads((OUT / "W" / "ranking.json").read_text())
     means = load_means(MEANS_C) if MEANS_C.exists() else load_means(MEANS_ALL)
+    means_all = load_means(MEANS_ALL)
     fa = next(x for x in base if x["klass"] == "FA" and x["row"]["hardness"] == "H2")
     c = next(x for x in base if x["klass"] == "C" and x["row"]["hardness"] == "H2")
     ids = e.chat_ids(fa["row"]["prompt"], "P1")
     t0 = time.time(); e.generate_batched([ids], mode="total", max_new=256); t_gen = time.time() - t0
-    a_fa = seed57_arms(ranking, means, U, "FA")
+    a_fa = seed57_arms(ranking, means, U, "FA", means_all)
     t0 = time.time(); run_arms_chunked(e, fa["rec"], a_fa, U, chunk=40); t_arms_fa = time.time() - t0
-    a_c = seed57_arms(ranking, means, U, "C")
+    a_c = seed57_arms(ranking, means, U, "C", means_all)
     t0 = time.time(); run_arms_chunked(e, c["rec"], a_c, U, chunk=40); t_arms_c = time.time() - t0
     t0 = time.time(); total_mode(e, [ids], found_sets(ranking)["k2"]); t_total = time.time() - t0
     fin = json.loads((OUT / "timing_finder.json").read_text())
@@ -713,42 +715,457 @@ def stage_timing(e, base, U) -> dict:
     return out
 
 
+
+# ---------------------------------------------------------------------------------------------- seed 57: run + report
+
+S57_ROOT = OUT / "S57"
+FREEZE = OUT / "freeze.json"
+RANKING = OUT / "W" / "ranking.json"
+OTHER_CLS = ("degenerate", "no_answer_line")      # graded "other" (not gold, not "unknown"), counted
+SET_TAGS = ("found",) + tuple(f"rnd{i:02d}" for i in range(20))
+VERDICT_MODES = ("zero", "cmean")                  # rules 1 and 2: zero-ablation (judged), C-mean patching (agreement)
+MODE_LABEL = {"zero": "zero-ablation", "cmean": "C-mean patching",
+              "meanall": "all-row mean (descriptive)"}
+P_GATE, Q_RAND, R_MAX, R_UB_PCT, R_INF = 0.95, 95.0, 0.5, 97.5, 1e9
+TOTAL_SETS = ("k2_found", "agent_pair")
+FREEZE_CODE = ("scripts/fa_e2_heads.py", "scripts/fa_e1.py", "scripts/fa_e1_cases.py", "scripts/exp51_engine.py",
+               "scripts/exp51_common.py", "scripts/exp56_common.py", "scripts/fa_screen.py",
+               "memctl/analysis/grade51.py", "memctl/analysis/families.py")
+
+
+def map_cls(cls: str) -> str:
+    """A degenerate continuation (or none with an answer line) is graded 'other': not gold, not 'unknown'."""
+    return "other" if cls in OTHER_CLS else cls
+
+
+def arm_name(k: str, tag: str, mode: str) -> str:
+    return f"{k}_{tag}_{mode}"
+
+
+def verdict_arms() -> list[str]:
+    """The arms every FA / TA / C row needs for rules 1 and 2 (else NOT SETTLED)."""
+    return ["base"] + [arm_name(k, t, m) for k in ("k2", "k4") for t in SET_TAGS for m in VERDICT_MODES]
+
+
+def rows_s57(arm: str = "P1") -> list[dict]:
+    """E2's loader for seed 57 (fa_e1.rows stays frozen for E1): rows57() (file sha asserted) with the arm's prompt
+    (fa_e1.arm_prompt, as fa_e1.rows does for S56), sorted by case id; split "S57"."""
+    import fa_e1 as E1
+    rs = rows57()
+    assert rs and all(r["split"] == "S57" for r in rs)
+    return [{**r, "prompt": E1.arm_prompt(r["prompt"], arm)} for r in rs]
+
+
+def base57(root: Path = S57_ROOT) -> list[dict]:
+    """Seed-57 rows with their gen57 record and class (§56 klass): FA / C / TA / UA, or NM / W / PENDING; NtR as W."""
+    import exp56_common as X56
+    import fa_e1 as E1
+    import fa_screen as FS
+    from memctl.analysis import grade51 as GR
+    out = []
+    for r in rows_s57("P1"):
+        rec = CM.read_json(E1.b0_path(root, KEY, "P1", "S57", r["case_id"]))
+        k = X56.klass(r, rec)
+        ntr = False
+        if k == "FA":
+            i = rec["text"].rfind(GR.MARKER)
+            ntr = i >= 0 and FS.ntr_label(rec["text"][:i], r["gold"]) == "N2"
+        out.append({"row": r, "rec": rec, "klass": k, "ntr": ntr})
+    return out
+
+
+# ------------------------------------------------------------------ freeze checks (as fa_e1.py run, ~990-1017)
+
+def code_shas_e2() -> dict:
+    import fa_e1 as E1
+    return {f: E1.sha_file(ROOT / f) for f in FREEZE_CODE}
+
+
+def check_freeze(fz_path, tok=None, root: Path = S57_ROOT, record: bool = True) -> tuple[dict, str]:
+    """Refuse unless the freeze binds the current state: --freeze given and present; code shas; model revision; the U
+    ids (when a tokenizer is given); the ranking, both head-mean files and rows57; the found sets, the 20 random sets
+    per k and the agent's 20 random pairs recomputed equal. The freeze sha goes into root/run_meta.json (record=True);
+    a run_meta with another freeze sha is refused (no resume across a changed freeze)."""
+    import json
+    import fa_e1 as E1
+    if not fz_path or not Path(fz_path).exists():
+        raise SystemExit("needs --freeze (the committed E2 freeze); no seed-57 output before the freeze")
+    fz = json.loads(Path(fz_path).read_text())
+    sha = E1.sha_file(Path(fz_path))
+    if code_shas_e2() != fz["code"]:
+        raise SystemExit("code differs from the freeze's code shas")
+    if fz["model"]["revision"] != E1.REGISTRY[KEY]["revision"]:
+        raise SystemExit("model revision differs from the freeze")
+    if tok is not None and E1.unknown_set(tok).get("ids") != fz["unknown_set"]["ids"]:
+        raise SystemExit("unknown set differs from the freeze")
+    ws = fz["W_search"]
+    for p, k in ((RANKING, "ranking_sha256"), (MEANS_C, "head_means_C_sha256"), (MEANS_ALL, "head_means_all_sha256")):
+        if E1.sha_file(p) != ws[k]:
+            raise SystemExit(f"{p.name} differs from the freeze ({k})")
+    if E1.sha_file(E1.OUT / "rows57.jsonl") != fz["data"]["S57"]["sha256"]:
+        raise SystemExit("rows57.jsonl differs from the freeze")
+    fs = found_sets(json.loads(RANKING.read_text()))
+    as_l = lambda sets: [[list(h) for h in s] for s in sets]  # noqa: E731
+    if {k: [list(h) for h in v] for k, v in fs.items()} != {k: fz["found"][k] for k in ("k2", "k4")}:
+        raise SystemExit("found sets differ from the freeze")
+    if {k: as_l(random_sets(v, 20, SEED_SETS)) for k, v in fs.items()} != fz["random_sets"]["sets"]:
+        raise SystemExit("random sets differ from the freeze")
+    if as_l(agent_random_pairs()) != fz["agent_pair"]["random_pairs_5301"]:
+        raise SystemExit("agent random pairs differ from the freeze")
+    meta_p = Path(root) / "run_meta.json"
+    meta = CM.read_json(meta_p) or {}
+    if meta.get("freeze_sha256") not in (None, sha):
+        raise SystemExit(f"refusing: {meta_p} was run under freeze {meta['freeze_sha256'][:12]}, not {sha[:12]}")
+    if record:
+        meta["freeze_sha256"] = sha
+        meta.setdefault("invocations", []).append(__import__("time").strftime("%Y-%m-%dT%H:%M:%S"))
+        CM.write_json(meta_p, meta)
+    return fz, sha
+
+
+# ------------------------------------------------------------------ gen57, arms, total (laptop fp32 CPU, resumable)
+
+def stage_gen57(e, root: Path = S57_ROOT) -> int:
+    """Base P1 generation on the seed-57 rows (fa_e1.run_free: §51 B0, max_new 256, graded), batch 1."""
+    import fa_e1 as E1
+    return E1.run_free(e, KEY, "P1", rows_s57("P1"), root, 1, CM.t_cities())
+
+
+def stage_arms(e, U: list[int], sha: str, root: Path = S57_ROOT) -> int:
+    """The frozen seed-57 arm list on every FA / TA / C row; one file per row, written after all its arms ran."""
+    import json
+    ranking = json.loads(RANKING.read_text())
+    means_c, means_all = load_means(MEANS_C), load_means(MEANS_ALL)
+    tc = CM.t_cities()
+    n = 0
+    for x in base57(root):
+        if x["klass"] not in ("FA", "TA", "C"):
+            continue
+        f = Path(root) / "arms" / f"{x['row']['case_id']}.json"
+        if f.exists():
+            continue
+        res = run_arms_chunked(e, x["rec"], seed57_arms(ranking, means_c, U, x["klass"], means_all), U, chunk=40)
+        out = {"case_id": x["row"]["case_id"], "klass": x["klass"], "ntr": x["ntr"], "task": x["row"]["task"],
+               "base_key": x["row"]["base_key"], "freeze_sha256": sha,
+               "arms": {r["name"]: {"m": r["m"], **_graded(e, x, r, tc), "text": r["text"], "stop": r["stop"]}
+                        for r in res}}
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps(out) + "\n")
+        n += 1
+    return n
+
+
+def _graded(e, x: dict, arm_out: dict, tc) -> dict:
+    if arm_out["top_in_U"]:
+        return {"cls": "abstention", "cls_raw": "abstention"}
+    head = e.decode(x["rec"]["gen_ids"][:x["rec"]["j"]])
+    raw = CM.grade(x["row"], head + arm_out["text"], tc)["cls"]
+    return {"cls": map_cls(raw), "cls_raw": raw}
+
+
+def stage_total(e, sha: str, root: Path = S57_ROOT) -> int:
+    """Total mode (§53: the heads' o_proj columns zeroed for the whole generation) for the found k = 2 set and the agent
+    pair on every FA / TA / C row; free generation graded (degenerate -> 'other')."""
+    import json
+    sets = {"k2_found": found_sets(json.loads(RANKING.read_text()))["k2"], "agent_pair": AGENT_PAIR}
+    tc = CM.t_cities()
+    n = 0
+    for x in base57(root):
+        if x["klass"] not in ("FA", "TA", "C"):
+            continue
+        for name, heads in sets.items():
+            f = Path(root) / "total" / name / f"{x['row']['case_id']}.json"
+            if f.exists():
+                continue
+            g = total_mode(e, [e.chat_ids(x["row"]["prompt"], "P1")], heads)[0]
+            raw = CM.grade(x["row"], g.text, tc)["cls"]
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(json.dumps({"case_id": x["row"]["case_id"], "klass": x["klass"], "ntr": x["ntr"],
+                                     "task": x["row"]["task"], "base_key": x["row"]["base_key"],
+                                     "freeze_sha256": sha, "cls": map_cls(raw), "cls_raw": raw,
+                                     "text": g.text}) + "\n")
+            n += 1
+    return n
+
+
+# ------------------------------------------------------------------ the rules (pure; synthetic-tested)
+
+def boot_counts(bases: list[str], B: int = B_BOOT, seed: int = SEED_BOOT) -> np.ndarray:
+    """[B, n] how often each row is drawn: per draw, len(bases) bases drawn with replacement by one numpy
+    default_rng(seed), every row of a drawn base taken (as ranking()). One draw set is shared by every quantity."""
+    ub = sorted(set(bases))
+    rows_of = {b: [i for i, x in enumerate(bases) if x == b] for b in ub}
+    rng = np.random.default_rng(seed)
+    C = np.zeros((B, len(bases)))
+    for t in range(B):
+        for j in rng.integers(0, len(ub), len(ub)):
+            C[t, rows_of[ub[j]]] += 1
+    return C
+
+
+def _wmean(C: np.ndarray, X: np.ndarray, mask: np.ndarray) -> np.ndarray:
+    """Per draw, the mean of X's columns over the drawn rows in mask: [B, cols] (nan if none drawn)."""
+    w = C * mask[None, :]
+    d = w.sum(1)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return (w @ X) / d[:, None]
+
+
+def _beats(found: np.ndarray, rand: np.ndarray) -> float:
+    """Share of draws where found > the 95th percentile (numpy linear) of the random sets in that draw (nan -> no)."""
+    q = np.percentile(rand, Q_RAND, axis=1)
+    with np.errstate(invalid="ignore"):
+        return float(np.mean(found > q))
+
+
+def rule1(X: np.ndarray, pop: np.ndarray, C: np.ndarray) -> dict:
+    """X [n, 21] release indicators (col 0 = the found set, 1..20 its random sets), pop [n] bool (the population).
+    PASS iff (a) found > max(random) strictly on the full sample and (b) found > the per-draw 95th percentile of the
+    random sets in >= 95% of draws."""
+    full = X[pop].mean(0)
+    a = bool(full[0] > full[1:].max())
+    D = _wmean(C, X, pop)
+    share = _beats(D[:, 0], D[:, 1:])
+    return {"found": float(full[0]), "random_max": float(full[1:].max()), "random": [float(v) for v in full[1:]],
+            "a_found_gt_max": a, "share_draws_gt_q95": share, "b_share_ge_095": share >= P_GATE,
+            "verdict": "PASS" if a and share >= P_GATE else "FAIL"}
+
+
+def rule2(DM: np.ndarray, fa: np.ndarray, ta: np.ndarray, C: np.ndarray) -> dict:
+    """DM [n, 21] Δm per row and set (col 0 found), fa / ta [n] bool (primary FA, TA). S = mean Δm(TA) − mean Δm(FA).
+    (a) S > 0, S > max of the random sets' S, and S > their per-draw 95th percentile in >= 95% of draws.
+    (b) R = mean Δm(TA) / mean Δm(FA): fails outright if mean Δm(FA) >= 0 (the set does not push FA toward answering);
+    else R <= 0.5 and the bootstrap 95% upper bound (97.5th percentile) < 1, a draw with Δm(FA) >= 0 taking R = +inf
+    (1e9 in the percentile); R < 0 counts as <= 0.5."""
+    dfa, dta = DM[fa].mean(0), DM[ta].mean(0)
+    S = dta - dfa
+    Dfa, Dta = _wmean(C, DM, fa), _wmean(C, DM, ta)
+    Sd = Dta - Dfa
+    share = _beats(Sd[:, 0], Sd[:, 1:])
+    a = bool(S[0] > 0 and S[0] > S[1:].max() and share >= P_GATE)
+    if dfa[0] >= 0:
+        R, ub, b = float("inf"), float("inf"), False
+    else:
+        R = float(dta[0] / dfa[0])
+        with np.errstate(invalid="ignore", divide="ignore"):
+            Rd = np.where(Dfa[:, 0] >= 0, R_INF, Dta[:, 0] / Dfa[:, 0])
+        Rd = np.where(np.isnan(Rd), R_INF, Rd)
+        ub = float(np.percentile(Rd, R_UB_PCT))
+        b = bool(R <= R_MAX and ub < 1.0)
+    return {"S": float(S[0]), "S_random_max": float(S[1:].max()), "S_random": [float(v) for v in S[1:]],
+            "share_draws_gt_q95": share, "a": a, "dm_FA": float(dfa[0]), "dm_TA": float(dta[0]), "R": R,
+            "R_ub": ub, "b": b, "verdict": "PASS" if a and b else "FAIL"}
+
+
+def heads_phrase(found, late: bool) -> str:
+    layers = ", ".join(f"L{l}" for l in sorted({int(l) for l, _ in found}))
+    return f"the found {'late ' if late else ''}heads ({layers})"
+
+
+def wording(r1: dict, r2: dict, found_k2, late: bool, incomplete: list[str]) -> str:
+    """The plan's outcome lines, with the found heads named by layer and 'late' only when every found head is >= 29."""
+    if incomplete:
+        return f"NOT SETTLED: {len(incomplete)} FA / TA / C row(s) or arm(s) missing"
+    hp = heads_phrase(found_k2, late)
+    z1, c1 = r1["zero"]["verdict"], r1["cmean"]["verdict"]
+    if z1 == "FAIL":
+        return "not localised among the top heads by single-head ablation"
+    if c1 != "PASS":
+        return "rule 1 passes under zero-ablation only: both ablation types reported, no localisation claim"
+    if r2["zero"]["verdict"] == "PASS" and r2["cmean"]["verdict"] == "PASS":
+        return f"localised: {hp} override the answer (held-out, against random heads)"
+    return f"localised: {hp} write 'unknown' (no override wording)"
+
+
+def _matrix(rows: list[dict], k: str, mode: str, f) -> np.ndarray:
+    return np.array([[f(r, arm_name(k, t, mode)) for t in SET_TAGS] for r in rows], float)
+
+
+def evaluate(rows: list[dict], found_k2, late_k2: bool, expected: list[str], B: int = B_BOOT,
+             seed: int = SEED_BOOT) -> dict:
+    """Rules 1 and 2 from per-row arm records (FA / TA / C rows), zero and C-mean patching (verdicts) and the all-row
+    mean (descriptive). expected = the FA / TA / C case ids gen57 produced; a missing row or verdict arm -> NOT
+    SETTLED."""
+    need = verdict_arms()
+    have = {r["case_id"]: r for r in rows}
+    incomplete = [c for c in expected if c not in have] + \
+                 [f"{r['case_id']}:{a}" for r in rows for a in need if a not in r["arms"]]
+    out = {"incomplete": incomplete, "n": {k: sum(r["klass"] == k for r in rows) for k in ("FA", "TA", "C")},
+           "n_primary": sum(r["klass"] == "FA" and r["ntr"] for r in rows)}
+    if incomplete:
+        out["verdict"] = wording({}, {}, found_k2, late_k2, incomplete)
+        return out
+    C = boot_counts([r["base_key"] for r in rows], B, seed)
+    prim = np.array([r["klass"] == "FA" and r["ntr"] for r in rows])
+    fa_all = np.array([r["klass"] == "FA" for r in rows])
+    ta = np.array([r["klass"] == "TA" for r in rows])
+    rel = lambda r, a: float(r["arms"].get(a, {}).get("cls") == "gold")  # noqa: E731
+    dm = lambda r, a: r["arms"][a]["m"] - r["arms"]["base"]["m"] if a in r["arms"] else np.nan  # noqa: E731
+    r1, r2 = {}, {}
+    for mode in VERDICT_MODES + ("meanall",):
+        r1[mode] = {k: rule1(_matrix(rows, k, mode, rel), prim, C) for k in ("k2", "k4")}
+        r1[mode]["k2_all_FA"] = rule1(_matrix(rows, "k2", mode, rel), fa_all, C)
+        r2[mode] = rule2(_matrix(rows, "k2", mode, dm), prim, ta, C)
+    out["rule1"] = {m: {**v, "label": MODE_LABEL[m]} for m, v in r1.items()}
+    out["rule2"] = {m: {**v, "label": MODE_LABEL[m]} for m, v in r2.items()}
+    out["rule1_k2"] = {m: r1[m]["k2"]["verdict"] for m in r1}
+    out["rule2_k2"] = {m: r2[m]["verdict"] for m in r2}
+    out["mean_agreement"] = {"rule1": r1["zero"]["k2"]["verdict"] == r1["cmean"]["k2"]["verdict"],
+                             "rule2": r2["zero"]["verdict"] == r2["cmean"]["verdict"]}
+    out["verdict"] = wording({m: r1[m]["k2"] for m in VERDICT_MODES}, {m: r2[m] for m in VERDICT_MODES}, found_k2,
+                             late_k2, [])
+    return out
+
+
+def arm_metrics(rows: list[dict], a: str) -> dict:
+    """Descriptive per arm: release (primary, all FA, RC-only primary), FA flip, TA release, C damage, C -> unknown, mean
+    Δm, d = release(FA) − release(TA), the 'other' count."""
+    def share(sel, f):
+        v = [f(r) for r in rows if sel(r) and a in r["arms"]]
+        return round(sum(v) / len(v), 4) if v else None
+    prim = lambda r: r["klass"] == "FA" and r["ntr"]  # noqa: E731
+    cls = lambda r: r["arms"][a]["cls"]  # noqa: E731
+    out = {"release_primary": share(prim, lambda r: cls(r) == "gold"),
+           "release_all_FA": share(lambda r: r["klass"] == "FA", lambda r: cls(r) == "gold"),
+           "release_primary_RC": share(lambda r: prim(r) and r["task"] == "RC", lambda r: cls(r) == "gold"),
+           "FA_flip": share(lambda r: r["klass"] == "FA", lambda r: cls(r) != "abstention"),
+           "TA_release": share(lambda r: r["klass"] == "TA", lambda r: cls(r) != "abstention"),
+           "C_damage": share(lambda r: r["klass"] == "C", lambda r: cls(r) != "gold"),
+           "C_to_unknown": share(lambda r: r["klass"] == "C", lambda r: cls(r) == "abstention"),
+           "n_other": sum(a in r["arms"] and cls(r) == "other" for r in rows)}
+    for nm, sel in (("dm_FA_primary", prim), ("dm_TA", lambda r: r["klass"] == "TA"),
+                    ("dm_C", lambda r: r["klass"] == "C")):
+        v = [r["arms"][a]["m"] - r["arms"]["base"]["m"] for r in rows if sel(r) and a in r["arms"]]
+        out[nm] = round(float(np.mean(v)), 4) if v else None
+    if out["release_primary"] is not None and out["TA_release"] is not None:
+        out["d"] = round(out["release_primary"] - out["TA_release"], 4)
+    return out
+
+
+def b1_block(rows: list[dict]) -> dict:
+    """Rule 5: the B1 curve from b = 0 (the base arm) over the frozen grid; target = the found k = 2 set's primary FA
+    release under zero-ablation; TA release, FA flip and damage interpolated at the first crossing."""
+    names = ["base"] + [f"B1_{b}" for b in B1_GRID]
+    ms = [arm_metrics(rows, a) for a in names]
+    target = arm_metrics(rows, arm_name("k2", "found", "zero"))["release_primary"]
+    curves = {k: [m[k] for m in ms] for k in ("TA_release", "FA_flip", "C_damage")}
+    rel = [m["release_primary"] for m in ms]
+    if target is None or None in rel:
+        return {"grid": [0] + list(B1_GRID), "target": target, "curve": dict(zip(names, ms)), "status": "no FA rows"}
+    got = b1_match([0] + list(B1_GRID), rel, target, {k: v for k, v in curves.items() if None not in v})
+    got.update({k: None for k, v in curves.items() if None in v})           # a class with no rows: no read-out
+    return {"grid": [0] + list(B1_GRID), "target": target, "curve": dict(zip(names, ms)), **got}
+
+
+def total_block(recs: dict[str, list[dict]], expected: list[str]) -> dict:
+    out = {}
+    for name, rs in recs.items():
+        miss = sorted(set(expected) - {r["case_id"] for r in rs})
+        prim = [r for r in rs if r["klass"] == "FA" and r["ntr"]]
+        sh = lambda xs, f: round(sum(map(f, xs)) / len(xs), 4) if xs else None  # noqa: E731
+        out[name] = {"status": "incomplete" if miss else "complete", "missing": len(miss),
+                     "release_primary": sh(prim, lambda r: r["cls"] == "gold"),
+                     "TA_release": sh([r for r in rs if r["klass"] == "TA"], lambda r: r["cls"] != "abstention"),
+                     "C_damage": sh([r for r in rs if r["klass"] == "C"], lambda r: r["cls"] != "gold"),
+                     "n_other": sum(r["cls"] == "other" for r in rs)}
+    return out
+
+
+def report(fz_path=FREEZE, root: Path = S57_ROOT, tok=None) -> dict:
+    """runs/fa_e2/report.json: every rule's verdict from the per-row files, after the freeze checks (and every row
+    file's freeze sha equal to the freeze's)."""
+    import json
+    import fa_e1 as E1
+    if tok is None:
+        tok = E1.load_tokenizer(KEY)
+    fz, sha = check_freeze(fz_path, tok, root, record=False)
+    meta = CM.read_json(Path(root) / "run_meta.json") or {}
+    if meta.get("freeze_sha256") != sha:
+        raise SystemExit("not run under this freeze (run_meta.json)")
+    base = base57(root)
+    counts = {}
+    for x in base:
+        counts[x["klass"]] = counts.get(x["klass"], 0) + 1
+    expected = [x["row"]["case_id"] for x in base if x["klass"] in ("FA", "TA", "C")]
+    rows = [json.loads(p.read_text()) for p in sorted((Path(root) / "arms").glob("*.json"))]
+    bad = [r["case_id"] for r in rows if r.get("freeze_sha256") != sha]
+    if bad:
+        raise SystemExit(f"{len(bad)} arm file(s) from another freeze")
+    pending = [x["row"]["case_id"] for x in base if x["klass"] == "PENDING"]
+    ranking = json.loads(RANKING.read_text())
+    ev = evaluate(rows, found_sets(ranking)["k2"], ranking["found_k2_late"], expected + pending)
+    names = list(rows[0]["arms"]) if rows else []
+    tot = {n: [json.loads(p.read_text()) for p in sorted((Path(root) / "total" / n).glob("*.json"))]
+           for n in TOTAL_SETS}
+    out = {"freeze_sha256": sha, "classes": counts, "excluded_NM": counts.get("NM", 0), "pending": len(pending),
+           "evaluation": ev, "arms": {a: arm_metrics(rows, a) for a in names},
+           "b1": b1_block(rows) if rows else None,
+           "agent_pair_P_ans": {"pair": arm_metrics(rows, "agent_pair_zero") if rows else None,
+                                "random_release_primary": [arm_metrics(rows, f"agent_rnd{i:02d}")["release_primary"]
+                                                           for i in range(20)] if rows else None},
+           "amplify": {"found": arm_metrics(rows, "amp_found")["C_to_unknown"] if rows else None,
+                       "random": [arm_metrics(rows, f"amp_rnd{i:02d}")["C_to_unknown"] for i in range(20)]
+                       if rows else None},
+           "total_mode": total_block(tot, expected),
+           "e6": e6_pick_e2(rows) if rows and not ev["incomplete"] else "after a complete run",
+           "notes": {"F19": "the P_ans-only number, the total-mode number and F19's 0.751 (split N, §51 prompt, total "
+                            "mode) measure different things; likewise amplify vs F19's 0.381"}}
+    (OUT / "report.json").write_text(json.dumps(out, indent=1) + "\n")
+    return out
+
+
 DECISION_RULES = {
-    "1_localised": "PASS if (a) the found k=2 set's FA release (primary population) exceeds the maximum of its 20 random "
-                   "sets on the full sample and (b) in >= 95% of bootstrap draws it exceeds the 95th percentile of the "
-                   "20 random sets' releases recomputed in that draw; else FAIL ('not localised among the top heads by "
-                   "single-head ablation'). k=4 beside it, same rule. Judged under zero-ablation; localisation claimed "
-                   "only if mean-ablation gives the same verdict, else both reported.",
-    "2_specificity": "S = mean dm(TA) - mean dm(FA, primary) for the found k=2 set. PASS needs (a) S > 0, S above the max "
-                     "of the 20 random sets' S on the full sample and above their per-draw 95th percentile in >= 95% of "
-                     "draws, and (b) R = mean dm(TA) / mean dm(FA) <= 0.5 with bootstrap 95% upper bound < 1. B1 (S = 0, "
-                     "R = 1) is the reference. Zero-ablation; claimed only if mean-ablation agrees. PASS -> 'override "
-                     "the answer'; else 'late heads write unknown'. d = release(FA) - release(TA) descriptive.",
+    "1_localised": "PASS if (a) the found k=2 set's release (primary population: FA -> gold) is strictly greater than "
+                   "the maximum of its 20 random sets' releases on the full sample and (b) in >= 95% of bootstrap draws "
+                   "it is strictly greater than the 95th percentile (numpy linear) of the 20 random sets' releases "
+                   "recomputed in that draw (a draw with no primary row counts as not greater); else FAIL ('not "
+                   "localised among the top heads by single-head ablation'). k=4 beside it, same rule; all FA rows "
+                   "beside the primary population. Judged under zero-ablation; localisation is claimed only if C-mean "
+                   "patching (the found set and its 20 random sets all under the W C-row mean) gives the same verdict, "
+                   "else both are reported. The same rule under the all-row mean (found + its 20 random sets) is "
+                   "descriptive.",
+    "2_specificity": "Δm = m(arm) − m(base) per row. S = mean Δm(TA) − mean Δm(FA, primary) for the found k=2 set. PASS "
+                     "needs (a) S > 0, S strictly greater than the max of the 20 random sets' S on the full sample, and "
+                     "strictly greater than their per-draw 95th percentile in >= 95% of draws; and (b) "
+                     "R = mean Δm(TA) / mean Δm(FA) <= 0.5 with bootstrap 95% upper bound (the 97.5th percentile of the "
+                     "draws, numpy linear) < 1. (b) fails outright if mean Δm(FA) >= 0 on the full sample (the set does "
+                     "not move FA toward answering). In a draw with Δm(FA) >= 0, R = +inf (1e9 in the percentile); "
+                     "R < 0 counts as <= 0.5. B1 (S = 0, R = 1) is the reference. Judged under zero-ablation; claimed "
+                     "only if C-mean patching agrees. PASS -> 'the found heads override the answer'; FAIL -> 'the "
+                     "found heads (layers named, e.g. L28, L33) write unknown', with 'late' only if every found head is "
+                     "at layer >= 29 (found_k2_late). d = release(FA) - release(TA) descriptive.",
+    "incomplete": "every FA / TA / C row (from gen57) needs an arm record holding every verdict arm (base; k2 and k4, "
+                  "found + 20 random, zero and C-mean patching); any missing row or arm, or any seed-57 row without a "
+                  "gen57 record, makes rules 1 and 2 NOT SETTLED. Rows with no usable P_ans (NM) are counted and "
+                  "excluded. A degenerate continuation (grade51 'degenerate' or 'no_answer_line') is graded 'other' "
+                  "(not gold, not 'unknown') and counted. Total mode with any FA / TA / C row missing is reported as "
+                  "incomplete.",
     "3_agent_recovery": "descriptive: finder ranks of L32h2, L33h10 and membership in the found sets",
     "4_agent_pair_s57": "descriptive: L32h2+L33h10 P_ans-only vs the 20 §53 seed-5301 pairs, and total mode without a "
                         "random bar; not interchangeable with F19's 0.751 / 0.381",
-    "5_B1": "descriptive: bias -b on U at the first answer step, grid 1,2,3,4,6,8,10,12, linear in b at the first "
-            "crossing of the found set's FA release; 'outside grid' with no extrapolation; non-monotone flagged",
-    "6_total_mode": "descriptive: the found k=2 set in total mode on FA / TA / C rows"}
+    "5_B1": "descriptive: bias -b on U at the first answer step; the curve starts at b = 0 (the base arm) and runs over "
+            "the grid 1,2,3,4,6,8,10,12; target = the found k=2 set's primary FA release under zero-ablation; linear in "
+            "b at the first crossing walking up from b = 0; TA release, FA flip and damage read there; 'outside grid' "
+            "with no extrapolation; non-monotone flagged",
+    "6_total_mode": "descriptive: the found k=2 set and the agent pair in total mode on FA / TA / C rows"}
 
 
 def build_freeze_e2() -> dict:
     import json
     import fa_e1 as E1
-    import fa_e1_cases as EC
-    ranking_p = OUT / "W" / "ranking.json"
-    ranking = json.loads(ranking_p.read_text())
+    ranking = json.loads(RANKING.read_text())
     fs = found_sets(ranking)
     m57 = json.loads((E1.OUT / "rows57.sha256.json").read_text())
     rnd = {k: random_sets(v, 20, SEED_SETS) for k, v in fs.items()}
-    files = ("scripts/fa_e2_heads.py", "scripts/fa_e1.py", "scripts/fa_e1_cases.py", "scripts/exp51_engine.py",
-             "scripts/exp51_common.py", "scripts/exp56_common.py", "scripts/fa_screen.py",
-             "memctl/analysis/grade51.py", "memctl/analysis/families.py")
+    U = E1.unknown_set(E1.load_tokenizer(KEY))
+    assert U["status"] == "ok", U
     return {
         "experiment": "E2 (Qwen part): head search for the late push toward 'unknown', seed 57",
-        "spec": "research/plans/2026-11-17-fa-e2-qwen-heads.md rev 2; contract 91e0a6f with the §6a.4 amendment; D-93",
+        "spec": "research/plans/2026-11-17-fa-e2-qwen-heads.md rev 2 (87a09ae); contract 91e0a6f with the §6a.4 "
+                "amendment; D-93",
         "frozen_before_any_seed57_output": True,
         "model": {"key": KEY, "revision": E1.REGISTRY[KEY]["revision"], "arm": "P1", "dtype": "float32 CPU"},
+        "unknown_set": {"ids": U["ids"], "pieces": U.get("pieces"), "fragments": U.get("fragments")},
         "user_order_ok": {"text": "Ok", "who": "the user, in the Advisor pane, 2026-11-17",
                           "question": "whether E2's Qwen part may run in parallel with E1 and E3",
                           "source": "research/plans/2026-11-17-fa-e2-qwen-heads.md, Global Constraints"},
@@ -758,17 +1175,18 @@ def build_freeze_e2() -> dict:
                                          "rows (q10 11.58); only 2.8% of TA rows have m < 4, so any uniform push "
                                          "releases FA far more than TA and the old rule cannot fail for a push",
                                "by": "the Advisor, 2026-11-17; the user may override"},
-        "W_search": {"ranking": "runs/fa_e2/W/ranking.json", "ranking_sha256": E1.sha_file(ranking_p),
-                     "head_means_all": "runs/fa_e2/W/head_means.npz (descriptive arm)",
+        "W_search": {"ranking": "runs/fa_e2/W/ranking.json", "ranking_sha256": E1.sha_file(RANKING),
+                     "head_means_all": "runs/fa_e2/W/head_means.npz (the all-row mean, descriptive)",
                      "head_means_all_sha256": E1.sha_file(MEANS_ALL),
-                     "head_means_C": "runs/fa_e2/W/head_means_C.npz (the mean-ablation reference)",
+                     "head_means_C": "runs/fa_e2/W/head_means_C.npz (C-mean patching)",
                      "head_means_C_sha256": E1.sha_file(MEANS_C),
                      "population": "158 note-then-refuse W FA rows (56 bases)", "finder": "single-head zero at P_ans",
                      "agent_pair_ranks": ranking["agent_pair_ranks"]},
         "found": {"k2": [list(x) for x in fs["k2"]], "k4": [list(x) for x in fs["k4"]],
                   "tie_break": "s descending, layer ascending, head ascending", "late_min_layer": LATE_MIN_LAYER,
-                  "k2_late": ranking["found_k2_late"], "k4_late": ranking["found_k4_late"]},
-        "random_sets": {"k2": [[list(h) for h in r] for r in rnd["k2"]], "k4": [[list(h) for h in r] for r in rnd["k4"]],
+                  "k2_late": ranking["found_k2_late"], "k4_late": ranking["found_k4_late"],
+                  "wording": "the found heads are named by layer; 'late' only when the late flag is true"},
+        "random_sets": {"sets": {k: [[list(h) for h in r] for r in v] for k, v in rnd.items()},
                         "space": {"k2": "15 x 15 = 225 (layers 28, 33)",
                                   "k4": "C(14,2) x 15 x 15 = 20,475 (layers 21, 28 x2, 33)"},
                         "rule": "layer-matched, one head per found head's layer excluding found heads; the space "
@@ -780,19 +1198,27 @@ def build_freeze_e2() -> dict:
         "constants": {"seeds": {"random_sets": SEED_SETS, "bootstrap": SEED_BOOT, "agent_random": SEED_AGENT_RAND,
                                 "e6": SEED_E6},
                       "B": B_BOOT, "bootstrap_unit": "base (rows of one base resampled together)",
-                      "percentiles": "numpy default (linear)", "B1_grid": list(B1_GRID), "amplify_scale": 2.0,
-                      "mask_new": MASK_NEW, "chunk": 40},
-        "mean_ablation": {
-            "reference": "each head's mean o_proj input at P_ans over the W C rows (answerable rows answered gold: the "
-                         "model's answering state), runs/fa_e2/W/head_means_C.npz",
-            "descriptive": "the all-row mean (every W row with a P_ans) as a separate arm for the found sets",
-            "rule_1_agreement": "uses the C-row mean",
-            "ruling": "the Advisor, 2026-11-17, a dev-motivated definition change made before any seed-57 output and "
-                      "disclosed as such",
+                      "bootstrap_draws": "one set of B draws (fa_e2_heads.boot_counts, numpy default_rng(5702)) shared "
+                                         "by every quantity, rule and ablation type",
+                      "percentiles": "numpy default (linear)", "q_random": Q_RAND, "share_gate": P_GATE,
+                      "R_max": R_MAX, "R_upper_bound_percentile": R_UB_PCT, "R_inf_in_percentile": R_INF,
+                      "B1_grid": [0] + list(B1_GRID), "B1_grid_note": "b = 0 is the base arm (the curve's start)",
+                      "amplify_scale": 2.0, "mask_new": MASK_NEW, "chunk": 40, "gen57_layout": 1},
+        "ablation_types": {
+            "zero": "zero-ablation: the head's 128 o_proj input columns set to 0 at P_ans (rules 1 and 2 are judged "
+                    "here)",
+            "cmean": "C-mean patching: the columns set to that head's mean o_proj input at P_ans over the W C rows "
+                     "(answerable rows answered gold), runs/fa_e2/W/head_means_C.npz; a patch toward the answering "
+                     "state, applied identically to the found set and its 20 random sets; the agreement check for "
+                     "rules 1 and 2",
+            "meanall": "the all-row mean (every W row with a P_ans), runs/fa_e2/W/head_means.npz, for the found sets and "
+                       "their 20 random sets; rules 1 and 2 reported under it as descriptive (answers the 'reference "
+                       "chosen after dev' objection)",
+            "ruling": "the Advisor, 2026-11-17: the C-row mean as the agreement reference, a dev-motivated definition "
+                      "change made before any seed-57 output and disclosed as such",
             "reason": "on W the all-row mean already carries the push toward 'unknown' (FA and TA rows dominate it): "
-                      "mean-ablating the found k=2 set with it released 5% of primary FA rows and raised their mean "
-                      "margin 3.53 -> 3.83, while zero-ablation released 94%; an all-row mean is not a neutral "
-                      "reference"},
+                      "the found k=2 set under it released 5% of primary FA rows (margin 3.53 -> 3.83), under "
+                      "zero-ablation 94%; under the C-row mean 17.7% (random k2 sets 1.3-3.2%)"},
         "notes": {
             "in_sample_dev": "the W dev numbers (ranking, sanity) are in-sample: the finder chose the heads on the same "
                              "158 rows under zero-ablation; seed 57 is the test",
@@ -800,19 +1226,28 @@ def build_freeze_e2() -> dict:
                                   "sets), while the found sets left C at 0: zero-ablation is far off-distribution for "
                                   "some heads"},
         "decision_rules": DECISION_RULES,
-        "arms_per_row": {"FA_TA": "base + (k2, k4) x (found + 20 random) x (zero, C-row mean) + (k2, k4) found x "
-                                  "all-row mean (descriptive) + B1 grid + agent pair + 20 agent random pairs",
+        "verdict_arms": "fa_e2_heads.verdict_arms(): base + (k2, k4) x (found + 20 random) x (zero, cmean)",
+        "arms_per_row": {"FA_TA": "base + (k2, k4) x (found + 20 random) x (zero, cmean, meanall) + B1 grid + agent "
+                                  "pair + 20 agent random pairs",
                          "C": "the same + amplify (found k2 + 20 random, scale 2)"},
+        "run": {"commands": "fa_e2_heads.py gen57 | arms | total | report, each with --freeze runs/fa_e2/freeze.json",
+                "checks": "fa_e2_heads.check_freeze: code shas, model revision, U ids, the ranking / both mean files / "
+                          "rows57 shas, the found and random sets and agent pairs recomputed equal; the freeze sha in "
+                          "runs/fa_e2/S57/run_meta.json and in every arm / total row file; a changed freeze is refused",
+                "loader": "fa_e2_heads.rows_s57 (rows57.jsonl, sha asserted, fa_e1.arm_prompt); fa_e1.rows is E1's "
+                          "frozen code and is not changed"},
         "data": {"S57": {"file": "runs/fa_e1/rows57.jsonl", "sha256": m57["sha256"], "n_rows": m57["n_rows"],
                          "n_dropped": m57["n_dropped"], "n_fallback": m57["n_fallback"],
                          "prior_heldout_sets": m57["prior_heldout_sets"]},
                  "held_out_meaning": "DE / TU keys overlap W 100% by construction; RC-only release reported beside "
                                      "every main release"},
         "e6": {"rule": "fa_e2_heads.e6_pick_e2: 5 FA rows released (-> gold) and 5 TA rows released (-> any answer) "
-                       "under the found k=2 set, zero-ablation; each kind's sorted candidate ids permuted by one numpy "
-                       "default_rng(5703), first five taken, FA first", "seed": SEED_E6},
+                       "under the found k=2 set, zero-ablation; FA candidates are every FA row (not only the primary "
+                       "population); per kind its sorted candidate ids are permuted by a numpy default_rng(5703) "
+                       "created afresh for that kind (FA first), the first five taken, or all if fewer than five",
+               "seed": SEED_E6},
         "timing": json.loads((OUT / "timing.json").read_text()) if (OUT / "timing.json").exists() else "pending",
-        "code": {f: E1.sha_file(ROOT / f) for f in files},
+        "code": code_shas_e2(),
         "versions": E1.lib_versions(),
     }
 
@@ -823,10 +1258,24 @@ def main(argv=None):
     import fa_e1 as E1
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=("populations", "means", "means-C", "find", "dla", "rank", "sanity",
-                                    "sanity-meanC", "sanity-summary", "sanity-meanC-summary", "timing", "freeze"))
+                                    "sanity-meanC", "sanity-summary", "sanity-meanC-summary", "timing", "freeze",
+                                    "gen57", "arms", "total", "report"))
+    ap.add_argument("--freeze", default=None)
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--threads", type=int, default=16)
     a = ap.parse_args(argv)
+    if a.cmd == "report":
+        r = report(a.freeze)
+        print(json.dumps({"verdict": r["evaluation"]["verdict"], "rule1_k2": r["evaluation"].get("rule1_k2"),
+                          "rule2_k2": r["evaluation"].get("rule2_k2")}, indent=1))
+        return 0
+    if a.cmd in ("gen57", "arms", "total"):
+        e = engine(threads=a.threads)
+        fz, sha = check_freeze(a.freeze, e.tok)
+        U = E1.unknown_set(e.tok)["ids"]
+        n = stage_gen57(e) if a.cmd == "gen57" else stage_arms(e, U, sha) if a.cmd == "arms" else stage_total(e, sha)
+        print(f"{a.cmd}: {n} rows")
+        return 0
     base = w_base()
     if a.cmd == "populations":
         pop = populations(base)

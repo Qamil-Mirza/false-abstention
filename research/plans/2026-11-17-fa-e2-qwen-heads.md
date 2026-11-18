@@ -108,7 +108,8 @@ therefore on the margin (rule 2 below). The old release difference d is reported
    R = mean Δm(TA) / mean Δm(FA) ≤ 0.5, with its bootstrap 95% upper bound < 1. A uniform additive push (B1) has
    S = 0 and R = 1 exactly, and is reported as the reference. Judged under zero-ablation, and claimed only if
    mean-ablation gives the same verdict. PASS → the paper may say "the heads override the
-   answer"; otherwise it says "late heads write 'unknown'". The release difference d = release(FA) − release(TA) is
+   answer"; otherwise it says "the found heads (L…, L…) write 'unknown'", naming their layers and saying "late" only
+   if every found head is at layer ≥ 29 (Advisor GATE fix 2026-11-17). The release difference d = release(FA) − release(TA) is
    reported for every set as descriptive.
 3. **Agent pair and recovery (descriptive):** the finder ranks of L32h2 and L33h10 on W; whether each is in the found
    k = 2 / k = 4 set; and the agent pair's own seed-57 numbers (next rule).
@@ -124,9 +125,10 @@ therefore on the margin (rule 2 below). The old release difference d is reported
 6. **Total mode for the found set (descriptive):** the found k = 2 set in total mode on FA / TA / C rows.
 
 **What each outcome changes (contract §2):**
-- Rule 1 PASS (both ablation types), rule 2 PASS → the paper states a localised late override in Qwen (held-out,
-  against random heads).
-- Rule 1 PASS, rule 2 FAIL → "a few late heads write 'unknown'" (no override wording).
+- Rule 1 PASS (both ablation types), rule 2 PASS → the paper states a localised override by the found heads in Qwen
+  (held-out, against random heads), "late" only if every found head is at layer ≥ 29.
+- Rule 1 PASS, rule 2 FAIL → "the found heads (layers named) write 'unknown'" (no override wording; "late" as above).
+- Any FA / TA / C row or verdict arm missing → rules 1 and 2 NOT SETTLED.
 - Rule 1 PASS under one ablation type only → both reported; no localisation claim.
 - Rule 1 FAIL → "not localised among the top heads by single-head ablation"; F19's pair is reported as one agent-chosen
   pair, with its seed-57 numbers from rule 4.
