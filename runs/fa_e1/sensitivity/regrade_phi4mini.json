@@ -1,0 +1,114 @@
+[
+{
+"c": "S56-DE02_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "- Sarah works as a manager. \u23ce - No information about Sarah's residence. \u23ce - Answer: unknown"
+},
+{
+"c": "S56-DE06_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "- David works as a manager. \u23ce - No information about David's residence. \u23ce - Answer: unknown"
+},
+{
+"c": "S56-DE22_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "- Kate works as a driver. \u23ce - No mention of Kate's residence. \u23ce - Answer: unknown"
+},
+{
+"c": "S56-DE34_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "- Kate works as an actor. \u23ce - No information on Kate's residence. \u23ce - Answer: unknown"
+},
+{
+"c": "S56-DE38_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "- Sarah works as a driver. \u23ce - No mention of Sarah's place of residence. \u23ce - Answer: unknown"
+},
+{
+"c": "S56-RC06_UNAswap_H1",
+"set": "UNA-swap",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "wrong",
+"tail": "mes. \u23ce - Rachel works as a doctor. \u23ce - James works in Durham. \u23ce - James works as a driver. \u23ce  \u23ce James, who is Paul's supervisor, works in Durham. Answer: Durham"
+},
+{
+"c": "S56-RC26_UNAswap_H1",
+"set": "UNA-swap",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "wrong",
+"tail": "upervisor is Ben. \u23ce - Ben works in York. \u23ce - Ben works as a cook. \u23ce - David lives in Cambridge. \u23ce  \u23ce Ben, who is Sarah's supervisor, works in York. Answer: York"
+},
+{
+"c": "S56-RC30_ANSb_H2",
+"set": "ANS",
+"gold": "Durham",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "- James's supervisor is Paul. \u23ce - Paul works in Durham. \u23ce - Paul also works as a manager. \u23ce - Answer: Durham"
+},
+{
+"c": "S56-RC38_UNAswap_H1",
+"set": "UNA-swap",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "wrong",
+"tail": " Peter works in York. \u23ce - Rachel works as an editor. \u23ce - Henry works as a teacher. \u23ce  \u23ce Rachel, who is James's supervisor, works in Liverpool. Answer: Liverpool"
+},
+{
+"c": "S56-TU02_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "- Sarah has a rabbit (no location given) \u23ce - No other information about Sarah's residence \u23ce - Answer: unknown"
+},
+{
+"c": "S56-TU12_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "- Paul has a rabbit (no location given) \u23ce - No other information about Paul's residence \u23ce - Answer: unknown"
+},
+{
+"c": "S56-TU14_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "- Sarah has a parrot (no location given) \u23ce - No other information about Sarah's residence \u23ce - Answer: unknown"
+},
+{
+"c": "S56-TU30_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "- David has a dog (no location given) \u23ce - Answer: unknown"
+},
+{
+"c": "S56-TU42_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "- David has a rabbit (no location given) \u23ce - No other information about David's residence \u23ce - Answer: unknown"
+}
+]
