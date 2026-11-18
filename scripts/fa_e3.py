@@ -183,6 +183,14 @@ def layout_e3(key: str, cond: str) -> int:
     return E1.layout_from_len(key, max_len_e3(key, cond))
 
 
+def device_tags(root: Path, key: str) -> dict[str, set[str]]:
+    """Per arm, the set of engine fingerprints (they carry the device) in the model's free-generation records."""
+    out = {}
+    for d in sorted((Path(root) / key).glob("*/b0")):
+        out[d.parent.name] = {json.loads(f.read_text())["engine"] for f in d.rglob("*.json")}
+    return out
+
+
 def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser()
@@ -193,6 +201,7 @@ def main(argv=None):
     ap.add_argument("--threads", type=int, default=16)
     ap.add_argument("--layout", type=int, default=None)
     ap.add_argument("--rows", default="all", help="all | first:N")
+    ap.add_argument("--weights", default=None, help="local weights dir (gated models on the pod: checked mirror shards)")
     a = ap.parse_args(argv)
     key, split = a.model, "W"
     arms = tuple(a.arms.split(",")) if a.arms else arms_e3(key, split)
@@ -200,7 +209,7 @@ def main(argv=None):
     (root / key).mkdir(parents=True, exist_ok=True)
     meta_p = root / key / "dev_meta.json"
     meta = CM.read_json(meta_p) or {}
-    e = E1.engine(key, a.device, a.threads)
+    e = E1.engine(key, a.device, a.threads, Path(a.weights) if a.weights else None)
     U = E1.unknown_set(e.tok)
     assert U["status"] == "ok", U
     tc = CM.t_cities()

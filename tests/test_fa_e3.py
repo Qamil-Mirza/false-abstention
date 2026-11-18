@@ -187,3 +187,17 @@ def test_ev_rows_and_variants_counts():
         assert len(ev) == sum(r["hardness"] != "H0" for r in w)
         assert all(r["case_id"].endswith("_" + c) for r in ev)
     assert all(E3.NOTE_CONF in r["prompt"] for r in E3.rows_e3("W", "Pconf"))
+
+
+def test_baselines_same_device(tmp_path):
+    """Each model's W P1 / P0 baselines and its E3 arms carry one engine fingerprint (one device)."""
+    import json as _json
+    import fa_e3 as E3
+    for arm, eng in (("P1", "hf-cuda"), ("P0", "hf-cuda"), ("Pconf", "hf-cuda")):
+        f = tmp_path / "qwen3b" / arm / "b0" / "W" / "x.json"
+        f.parent.mkdir(parents=True)
+        f.write_text(_json.dumps({"engine": eng}))
+    tags = E3.device_tags(tmp_path, "qwen3b")
+    assert set(tags) == {"P1", "P0", "Pconf"} and set().union(*tags.values()) == {"hf-cuda"}
+    (tmp_path / "qwen3b" / "P0" / "b0" / "W" / "y.json").write_text(_json.dumps({"engine": "hf-cpu"}))
+    assert len(set().union(*E3.device_tags(tmp_path, "qwen3b").values())) == 2
