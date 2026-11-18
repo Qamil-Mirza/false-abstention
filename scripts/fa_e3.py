@@ -169,7 +169,12 @@ def root_e3(split: str) -> Path:
 
 @functools.lru_cache(maxsize=None)
 def max_len_e3(key: str, cond: str) -> int:
-    tok = E1.load_tokenizer(key)
+    return max_len_tok(E1.load_tokenizer(key), key, cond)
+
+
+def max_len_tok(tok, key: str, cond: str) -> int:
+    """The longest E3 chat prompt of the condition over W and S58 with the given tokenizer (the engine's own on the pod,
+    where gated models load the bundled pinned tokenizer files, not the laptop's HF cache)."""
     n = 0
     for split in ("W",) + tuple(s for s in SPLIT_SEED if (E1.OUT / f"rows{SPLIT_SEED[s]}.jsonl").exists()):
         rs = rows_e3(split, cond)
@@ -181,6 +186,17 @@ def max_len_e3(key: str, cond: str) -> int:
 def layout_e3(key: str, cond: str) -> int:
     """E3's own layout: E1's memory rule at the longest E3 prompt of the condition (Pconf is longer than P1)."""
     return E1.layout_from_len(key, max_len_e3(key, cond))
+
+
+def layouts_file(path: Path = OUT / "layouts_W.json") -> dict:
+    """layout_e3 for every gated model and arm, computed on the laptop (the configs E1's memory rule reads live in the
+    laptop's pinned snapshots, not on the pod), with each arm's longest prompt; the pod reads it with --layouts."""
+    lay = {k: {c: layout_e3(k, c) for c in CONDITIONS} for k in gated_models()}
+    lmax = {k: {c: max_len_e3(k, c) for c in CONDITIONS} for k in gated_models()}
+    out = {"layouts": lay, "max_prompt_tokens": lmax, "rule": "fa_e3.layout_e3 (E1's memory rule at the longest W/S58 "
+           "prompt of the arm)"}
+    Path(path).write_text(json.dumps(out, indent=1) + "\n")
+    return out
 
 
 def device_tags(root: Path, key: str) -> dict[str, set[str]]:
@@ -202,6 +218,7 @@ def main(argv=None):
     ap.add_argument("--layout", type=int, default=None)
     ap.add_argument("--rows", default="all", help="all | first:N")
     ap.add_argument("--weights", default=None, help="local weights dir (gated models on the pod: checked mirror shards)")
+    ap.add_argument("--layouts", default=None, help="JSON {model: {arm: layout}} computed on the laptop (layouts_file)")
     a = ap.parse_args(argv)
     key, split = a.model, "W"
     arms = tuple(a.arms.split(",")) if a.arms else arms_e3(key, split)
@@ -221,7 +238,12 @@ def main(argv=None):
         rs = rows_e3(split, arm)
         if a.rows.startswith("first:"):
             rs = rs[:int(a.rows.split(":")[1])]
-        L = a.layout or (1 if a.device == "cpu" else layout_e3(key, arm))
+        if a.layout:
+            L = a.layout
+        elif a.layouts:
+            L = json.loads(Path(a.layouts).read_text())["layouts"][key][arm]
+        else:
+            L = 1 if a.device == "cpu" else E1.layout_from_len(key, max_len_tok(e.tok, key, arm))
         t0 = time.time()
         n = E1.run_free(e, key, arm, rs, root, L, tc)
         E1.FS.log(f"{key} {arm}: free {n} rows in {time.time() - t0:.0f} s")

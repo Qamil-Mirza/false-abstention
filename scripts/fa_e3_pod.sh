@@ -83,7 +83,7 @@ log "models: $MODELS"
 for k in $MODELS; do
   [ "$(left)" -gt 300 ] || { log "skipping $k: $(left) s left"; RC=8; continue; }
   W=$(weights "$k") || { log "weights $k failed"; RC=6; continue; }
-  set +e; timeout "$(( $(left) - 30 ))" $PY -u scripts/fa_e3.py dev --model "$k" --device cuda ${W:+--weights "$W"} \
+  set +e; timeout "$(( $(left) - 30 ))" $PY -u scripts/fa_e3.py dev --model "$k" --device cuda ${W:+--weights "$W"} --layouts runs/fa_e3/layouts_W.json \
     2>&1 | filt | tee -a "$OUT/$k.log"; rc=${PIPESTATUS[0]}; set -e
   log "$k dev rc $rc at +$(( $(date +%s) - T0 )) s"
   [ "$rc" = 0 ] || RC=$rc
