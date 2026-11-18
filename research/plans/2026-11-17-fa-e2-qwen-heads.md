@@ -81,8 +81,11 @@ therefore on the margin (rule 2 below). The old release difference d is reported
   - k = 2, both heads in the same layer: two distinct heads from the remaining 14, C(14, 2) = 91 possible sets.
   - k = 4: the same rule per layer multiset; sets drawn without replacement.
 - **Ablation types:** zero-ablation (primary, matching F19): the head's 128 `o_proj` input columns set to 0 at P_ans.
-  Mean-ablation (robustness): the columns set to that head's mean `o_proj` input at P_ans over all W rows (frozen
-  per-head means, saved with the W ranking). Both are run for the found sets and every random set.
+  C-mean patching (the agreement check; Advisor ruling 2026-11-17, before any seed-57 output, superseding "the mean
+  over all W rows"): the columns set to that head's mean `o_proj` input at P_ans over the W C rows (answerable rows
+  answered gold), a patch toward the answering state, applied identically to the found set and every random set. The
+  all-row mean (every W row with a P_ans) is run for the found sets and every random set as a descriptive arm. All
+  per-head means are frozen and saved with the W ranking.
 - **Intervention flow:** prefix mode; the first answer step decides "unknown" (m > 0) or not; a non-"unknown" first step
   is continued greedily (16 tokens, §51 prefix stop) with the intervention at P_ans only, and graded by `grade51`.
 - **Release:** FA → gold (share of FA rows). **FA flip:** FA → any answer (share of FA rows; Commit-Abstain's flip
@@ -100,14 +103,16 @@ therefore on the margin (rule 2 below). The old release difference d is reported
    the found set's release exceeds the 95th percentile of the 20 random sets' releases recomputed in that draw. FAIL
    otherwise. Wording on FAIL: "not localised among the top heads by single-head ablation" (the finder ranks single
    heads; interacting heads could be missed). k = 4 is reported beside it with the same rule. Rule 1 is judged under
-   zero-ablation; the paper claims localisation only if mean-ablation gives the same verdict, otherwise it reports both.
+   zero-ablation, which decides localisation; the paper claims it only if C-mean patching gives the same verdict.
+   Zero FAIL with C-mean PASS is "not localised" (both reported); zero PASS with C-mean FAIL reports both and makes no
+   localisation claim.
 2. **Specificity (amended §6a.4):** a releasing set lowers m, so Δm < 0. S = mean Δm on TA rows − mean Δm on FA rows
    for the found k = 2 set (primary population for FA); S > 0 means the set moves FA margins more than TA margins.
    PASS needs all of: (a) S > 0, S exceeds the maximum of the 20 random sets' S on the full sample, and in ≥ 95% of
    draws exceeds their 95th percentile (same per-draw rule as rule 1); (b) the relative effect
-   R = mean Δm(TA) / mean Δm(FA) ≤ 0.5, with its bootstrap 95% upper bound < 1. A uniform additive push (B1) has
+   R = mean Δm(TA) / mean Δm(FA, primary) ≤ 0.5, with its bootstrap 95% upper bound < 1. A uniform additive push (B1) has
    S = 0 and R = 1 exactly, and is reported as the reference. Judged under zero-ablation, and claimed only if
-   mean-ablation gives the same verdict. PASS → the paper may say "the heads override the
+   C-mean patching gives the same verdict. PASS → the paper may say "the heads override the
    answer"; otherwise it says "the found heads (L…, L…) write 'unknown'", naming their layers and saying "late" only
    if every found head is at layer ≥ 29 (Advisor GATE fix 2026-11-17). The release difference d = release(FA) − release(TA) is
    reported for every set as descriptive.
@@ -183,7 +188,8 @@ the tag if E1 did not already) and the §51 engine.
   records: FA 171 at P1, note-then-refuse 158); `test_nm_rows_excluded`; `test_device_check` (20 W rows, same class,
   |Δm| ≤ 1e-3).
 - [ ] **Steps 2–4:** FAIL, implement, PASS.
-- [ ] **Step 5:** `means` writes the per-head P_ans means over all W rows; `find` runs the 576 single-head zero arms on
+- [ ] **Step 5:** `means` writes the per-head P_ans means over all W rows (descriptive arm) and `means-C` over the W C
+  rows (C-mean patching, the Advisor's ruling); `find` runs the 576 single-head zero arms on
   the primary-population W rows; `dla` writes the descriptive table; `rank` writes `runs/fa_e2/W/ranking.json` (all 576
   heads: s with CI by base, the DLA score, the found k = 2 and k = 4 sets, the ranks of L32h2 and L33h10).
 - [ ] **Step 6:** dev sanity, descriptive: the found sets and 5 random sets on W FA/TA/C rows, both ablation types
@@ -219,12 +225,14 @@ arm's P_ans step and, if needed, its 16-token continuation; as `exp57_stage3`).
   percentile method), the decision rules, the contract amendment (rule 2) with its reason, the user's order OK
   (verbatim), code shas, the W ranking sha, the seed-57 rows sha and drop count, the E6 sampling rule, and the timing.
 - [ ] **Step 2: GATE.** Fresh review against the contract and this plan (pass/fail). Commit only after it passes. No
-  seed-57 output exists at this point.
+  seed-57 output exists at this point. After the PASS: `git add -f runs/fa_e2/freeze.json` and commit; `gen57`,
+  `arms`, `total` and `report` refuse a freeze file that is not committed or has uncommitted changes.
 
 ### Task 5: Seed-57 run, report, reviews
 
 - [ ] **Step 1:** `gen57`: base P1 generation on the seed-57 rows (classes and populations from these records).
-- [ ] **Step 2:** `arms`: base; found k = 2 and k = 4 and their 20 random sets each, under zero- and mean-ablation;
+- [ ] **Step 2:** `arms`: base; found k = 2 and k = 4 and their 20 random sets each, under zero-ablation, C-mean patching and the all-row
+  mean (descriptive);
   amplify (found k = 2 + its 20 random sets, on C rows); the B1 grid; the agent pair L32h2 + L33h10 P_ans-only with the
   §53 seed-5301 random pairs.
 - [ ] **Step 3:** `total`: total mode for the found k = 2 set and the agent pair on FA / TA / C rows.

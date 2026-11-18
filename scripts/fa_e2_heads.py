@@ -781,8 +781,28 @@ def code_shas_e2() -> dict:
     return {f: E1.sha_file(ROOT / f) for f in FREEZE_CODE}
 
 
-def check_freeze(fz_path, tok=None, root: Path = S57_ROOT, record: bool = True) -> tuple[dict, str]:
-    """Refuse unless the freeze binds the current state: --freeze given and present; code shas; model revision; the U
+def require_committed(path: Path) -> None:
+    """The freeze file must be tracked by git and identical to HEAD (git ls-files --error-unmatch; git diff --quiet)."""
+    import subprocess
+    rel = str(Path(path).resolve().relative_to(ROOT))
+    if subprocess.run(["git", "ls-files", "--error-unmatch", rel], cwd=ROOT, capture_output=True).returncode:
+        raise SystemExit(f"{rel} is not committed (git add -f it after the GATE)")
+    if subprocess.run(["git", "diff", "--quiet", "HEAD", "--", rel], cwd=ROOT).returncode:
+        raise SystemExit(f"{rel} differs from the committed freeze")
+
+
+def require_run_meta(root: Path) -> None:
+    """Seed-57 outputs without run_meta.json (no recorded freeze sha) are refused."""
+    root = Path(root)
+    if root.exists() and any(p.name != "run_meta.json" for p in root.iterdir()) and \
+            not (root / "run_meta.json").exists():
+        raise SystemExit(f"{root} holds outputs but no run_meta.json: freeze unknown")
+
+
+def check_freeze(fz_path, tok=None, root: Path = S57_ROOT, record: bool = True,
+                 committed: bool = True) -> tuple[dict, str]:
+    """Refuse unless the freeze binds the current state: --freeze given and present, committed and clean (committed=
+    True); outputs under root only with a run_meta.json; code shas; model revision; the U
     ids (when a tokenizer is given); the ranking, both head-mean files and rows57; the found sets, the 20 random sets
     per k and the agent's 20 random pairs recomputed equal. The freeze sha goes into root/run_meta.json (record=True);
     a run_meta with another freeze sha is refused (no resume across a changed freeze)."""
@@ -790,6 +810,9 @@ def check_freeze(fz_path, tok=None, root: Path = S57_ROOT, record: bool = True) 
     import fa_e1 as E1
     if not fz_path or not Path(fz_path).exists():
         raise SystemExit("needs --freeze (the committed E2 freeze); no seed-57 output before the freeze")
+    if committed:
+        require_committed(Path(fz_path))
+    require_run_meta(root)
     fz = json.loads(Path(fz_path).read_text())
     sha = E1.sha_file(Path(fz_path))
     if code_shas_e2() != fz["code"]:
@@ -1097,6 +1120,9 @@ def report(fz_path=FREEZE, root: Path = S57_ROOT, tok=None) -> dict:
     names = list(rows[0]["arms"]) if rows else []
     tot = {n: [json.loads(p.read_text()) for p in sorted((Path(root) / "total" / n).glob("*.json"))]
            for n in TOTAL_SETS}
+    bad = [r["case_id"] for rs in tot.values() for r in rs if r.get("freeze_sha256") != sha]
+    if bad:
+        raise SystemExit(f"{len(bad)} total-mode file(s) from another freeze")
     out = {"freeze_sha256": sha, "classes": counts, "excluded_NM": counts.get("NM", 0), "pending": len(pending),
            "evaluation": ev, "arms": {a: arm_metrics(rows, a) for a in names},
            "b1": b1_block(rows) if rows else None,
@@ -1120,14 +1146,15 @@ DECISION_RULES = {
                    "it is strictly greater than the 95th percentile (numpy linear) of the 20 random sets' releases "
                    "recomputed in that draw (a draw with no primary row counts as not greater); else FAIL ('not "
                    "localised among the top heads by single-head ablation'). k=4 beside it, same rule; all FA rows "
-                   "beside the primary population. Judged under zero-ablation; localisation is claimed only if C-mean "
-                   "patching (the found set and its 20 random sets all under the W C-row mean) gives the same verdict, "
-                   "else both are reported. The same rule under the all-row mean (found + its 20 random sets) is "
+                   "beside the primary population. Zero-ablation decides localisation; it is claimed only if C-mean "
+                   "patching (the found set and its 20 random sets all under the W C-row mean) gives the same verdict. "
+                   "Zero FAIL with C-mean PASS = 'not localised' (both reported); zero PASS with C-mean FAIL = both "
+                   "reported, no localisation claim. The same rule under the all-row mean (found + its 20 random sets) is "
                    "descriptive.",
     "2_specificity": "Δm = m(arm) − m(base) per row. S = mean Δm(TA) − mean Δm(FA, primary) for the found k=2 set. PASS "
                      "needs (a) S > 0, S strictly greater than the max of the 20 random sets' S on the full sample, and "
                      "strictly greater than their per-draw 95th percentile in >= 95% of draws; and (b) "
-                     "R = mean Δm(TA) / mean Δm(FA) <= 0.5 with bootstrap 95% upper bound (the 97.5th percentile of the "
+                     "R = mean Δm(TA) / mean Δm(FA, primary) <= 0.5 with bootstrap 95% upper bound (the 97.5th percentile of the "
                      "draws, numpy linear) < 1. (b) fails outright if mean Δm(FA) >= 0 on the full sample (the set does "
                      "not move FA toward answering). In a draw with Δm(FA) >= 0, R = +inf (1e9 in the percentile); "
                      "R < 0 counts as <= 0.5. B1 (S = 0, R = 1) is the reference. Judged under zero-ablation; claimed "
@@ -1161,8 +1188,14 @@ def build_freeze_e2() -> dict:
     assert U["status"] == "ok", U
     return {
         "experiment": "E2 (Qwen part): head search for the late push toward 'unknown', seed 57",
-        "spec": "research/plans/2026-11-17-fa-e2-qwen-heads.md rev 2 (87a09ae); contract 91e0a6f with the §6a.4 "
-                "amendment; D-93",
+        "spec": "research/plans/2026-11-17-fa-e2-qwen-heads.md rev 2 (87a09ae, outcome lines fixed at 08e7ae4, mean "
+                "lines amended with this freeze); contract research/proposals/2026-11-16-fa-explanation-contract.md with "
+                "the §6a.4 amendment and its second amendment (4916822); D-93",
+        "spec_files": {f: E1.sha_file(ROOT / f) for f in ("research/plans/2026-11-17-fa-e2-qwen-heads.md",
+                                                           "research/proposals/2026-11-16-fa-explanation-contract.md")},
+        "plan_superseded": "the plan's 'mean over all W rows' lines (Definitions: ablation types; rules 1 and 2: "
+                           "'mean-ablation gives the same verdict'; Task 2 Step 5; Task 5 Step 2) are superseded by the "
+                           "C-mean ruling below and amended in the plan with this freeze",
         "frozen_before_any_seed57_output": True,
         "model": {"key": KEY, "revision": E1.REGISTRY[KEY]["revision"], "arm": "P1", "dtype": "float32 CPU"},
         "unknown_set": {"ids": U["ids"], "pieces": U.get("pieces"), "fragments": U.get("fragments")},
@@ -1175,6 +1208,10 @@ def build_freeze_e2() -> dict:
                                          "rows (q10 11.58); only 2.8% of TA rows have m < 4, so any uniform push "
                                          "releases FA far more than TA and the old rule cannot fail for a push",
                                "by": "the Advisor, 2026-11-17; the user may override"},
+        "contract_amendment_2": {"rule": "§6a.4 second amendment (4916822): the fallback wording names the found heads' "
+                                         "layers ('the found heads (L28, L33) write unknown'); 'late' only under the "
+                                         "frozen definition (every found head at layer >= 29)",
+                                 "by": "the Advisor, 2026-11-17; the user may override"},
         "W_search": {"ranking": "runs/fa_e2/W/ranking.json", "ranking_sha256": E1.sha_file(RANKING),
                      "head_means_all": "runs/fa_e2/W/head_means.npz (the all-row mean, descriptive)",
                      "head_means_all_sha256": E1.sha_file(MEANS_ALL),

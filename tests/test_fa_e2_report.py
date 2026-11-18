@@ -255,14 +255,14 @@ def fz(tmp_path, monkeypatch):
 def test_check_freeze_passes_and_records(fz):
     p, d, tmp = fz
     root = tmp / "S57"
-    got, sha = H.check_freeze(p, None, root)
+    got, sha = H.check_freeze(p, None, root, committed=False)
     assert json.loads((root / "run_meta.json").read_text())["freeze_sha256"] == sha
 
 
 def test_check_freeze_refuses(fz, tmp_path):
     p, d, tmp = fz
     with pytest.raises(SystemExit, match="--freeze"):
-        H.check_freeze(None, None, tmp / "x")
+        H.check_freeze(None, None, tmp / "x", committed=False)
     for mutate, msg in ((lambda d: d["code"].__setitem__("scripts/fa_e2_heads.py", "0" * 64), "code"),
                         (lambda d: d["model"].__setitem__("revision", "x"), "revision"),
                         (lambda d: d["W_search"].__setitem__("head_means_C_sha256", "0"), "head_means_C"),
@@ -274,7 +274,7 @@ def test_check_freeze_refuses(fz, tmp_path):
         q = tmp / "bad.json"
         q.write_text(json.dumps(bad))
         with pytest.raises(SystemExit, match=msg):
-            H.check_freeze(q, None, tmp / "S57b")
+            H.check_freeze(q, None, tmp / "S57b", committed=False)
 
 
 def test_check_freeze_u_ids_and_resume(fz, monkeypatch):
@@ -282,10 +282,40 @@ def test_check_freeze_u_ids_and_resume(fz, monkeypatch):
     p, d, tmp = fz
     monkeypatch.setattr(E1, "unknown_set", lambda tok: {"status": "ok", "ids": [11, 99]})
     with pytest.raises(SystemExit, match="unknown set"):
-        H.check_freeze(p, object(), tmp / "S57")
+        H.check_freeze(p, object(), tmp / "S57", committed=False)
     root = tmp / "S57r"
-    H.check_freeze(p, None, root)
+    H.check_freeze(p, None, root, committed=False)
     other = tmp / "freeze2.json"
     other.write_text(json.dumps({**d, "note": "changed"}))
     with pytest.raises(SystemExit, match="refusing"):
-        H.check_freeze(other, None, root)
+        H.check_freeze(other, None, root, committed=False)
+
+
+def test_freeze_must_be_committed_and_clean(tmp_path, monkeypatch):
+    import subprocess
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    git = lambda *a: subprocess.run(["git", *a], cwd=repo, check=True, capture_output=True)  # noqa: E731
+    git("init", "-q")
+    git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "init")
+    monkeypatch.setattr(H, "ROOT", repo)
+    f = repo / "freeze.json"
+    f.write_text("{}")
+    with pytest.raises(SystemExit, match="not committed"):
+        H.require_committed(f)
+    git("add", "freeze.json")
+    git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "freeze")
+    H.require_committed(f)
+    f.write_text('{"x": 1}')
+    with pytest.raises(SystemExit, match="differs"):
+        H.require_committed(f)
+
+
+def test_outputs_without_run_meta_refused(tmp_path):
+    root = tmp_path / "S57"
+    H.require_run_meta(root)                                          # no root: fine
+    (root / "arms").mkdir(parents=True)
+    with pytest.raises(SystemExit, match="no run_meta"):
+        H.require_run_meta(root)
+    (root / "run_meta.json").write_text("{}")
+    H.require_run_meta(root)
