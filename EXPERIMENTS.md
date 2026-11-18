@@ -336,5 +336,72 @@ Engine check: the 20 Qwen P0 stage-0 rows are token-identical between the laptop
 **After**
 - Significance table changed? No (the self-doubt contract's table has no false-abstention cell).
 - Decision: **stop**, as pre-registered (proposal §6: "R1 fails for all three: stop"); D-90.
-- Actual cost: one Berkeley A40 pod, 2026-11-13 00:14:15–01:43:53 PT, 5,378 s, ≈ $0.88 expected at $0.59/h (billed
-  record not read yet; SPEND row 12).
+- Actual cost: one Berkeley A40 pod, 2026-11-13 00:14:15–01:43:53 PT, 5,378 s; billed $0.903 (billing record
+  $0.90279, read 2026-11-18; SPEND row 12).
+
+## §60. E1: false-abstention curves across families, held out (seed 56; closed)
+
+Status: **closed 2026-11-18. Pre-registered H-placement verdict FAIL (D-94, STATE F26).** Contract
+`research/proposals/2026-11-16-fa-explanation-contract.md` (D-93); plan `research/plans/2026-11-16-fa-e1-curves.md` rev 2.
+Result: `results/fa_e1/` (93f0efe), report sha 25a5aa9c…; fresh results review PASS; E6 read by the user (2026-11-18).
+
+**Before**
+- **Contract line:** H-placement (is Qwen's false abstention where its caution sits, rather than how well it reads the
+  memory?), judged on margin AUROC equivalence across families and the gap share at matched caution.
+- **Result that would change the plan:** PASS → placement explains the gap; FAIL → it does not, at least for one
+  family; NOT SETTLED → no claim.
+- **Alternative it rules out:** that Qwen falsely abstains only because its threshold sits elsewhere.
+- **Pre-registration:** freeze `runs/fa_e1/freeze.json` (f28522e, sha 9c3dbef4…), amendment 1 (39132b4: P1fs layout
+  64 → 32 for qwen3b / qwen3b_base after the stub's out-of-memory), amendment 2 (written on the pod before any S56
+  output, 0a55c19, sha 87a5c72b: qwen7b failed its stub gate, qwen15b failed, gemma1b took its place under the frozen
+  fallback swap). Data: seed 56 (734 rows, exact-prompt collision drop).
+- **Cost estimate:** stub then quote (3040044): 6.7–11.2 h, $4.0–6.6; run on the user's line, two sessions of 8 h allowed.
+
+**Result** (B = 10,000 by base; all 25 (model, arm) pairs done; verdict set qwen3b, llama3b, gemma4b, phi4mini, granite2b)
+
+| model (P1, b = 0) | FA | Uns | margin AUROC |
+|---|---|---|---|
+| qwen3b | 0.417<!-- src: results/fa_e1/report.json#/models/qwen3b/P1/measures/FA/bw --> | 0.023<!-- src: results/fa_e1/report.json#/models/qwen3b/P1/measures/Uns/bw --> | 0.967<!-- src: results/fa_e1/report.json#/models/qwen3b/P1/AUROC_m/est --> |
+| llama3b | 0.007<!-- src: results/fa_e1/report.json#/models/llama3b/P1/measures/FA/bw --> | 0.253<!-- src: results/fa_e1/report.json#/models/llama3b/P1/measures/Uns/bw --> | 0.980<!-- src: results/fa_e1/report.json#/models/llama3b/P1/AUROC_m/est --> |
+| gemma4b | 0.018<!-- src: results/fa_e1/report.json#/models/gemma4b/P1/measures/FA/bw --> | 0.277<!-- src: results/fa_e1/report.json#/models/gemma4b/P1/measures/Uns/bw --> | 0.949<!-- src: results/fa_e1/report.json#/models/gemma4b/P1/AUROC_m/est --> |
+| phi4mini | 0.000<!-- src: results/fa_e1/report.json#/models/phi4mini/P1/measures/FA/bw --> | 0.067<!-- src: results/fa_e1/report.json#/models/phi4mini/P1/measures/Uns/bw --> | 0.987<!-- src: results/fa_e1/report.json#/models/phi4mini/P1/AUROC_m/est --> |
+| granite2b | 0.012<!-- src: results/fa_e1/report.json#/models/granite2b/P1/measures/FA/bw --> | 0.203<!-- src: results/fa_e1/report.json#/models/granite2b/P1/measures/Uns/bw --> | 0.965<!-- src: results/fa_e1/report.json#/models/granite2b/P1/AUROC_m/est --> |
+
+Gap shares at Qwen's Uns (u_m 0.023):
+
+| model | share | 95% CI |
+|---|---|---|
+| llama3b | 0.687<!-- src: results/fa_e1/report.json#/gap_shares/llama3b/share --> | [0.387<!-- src: results/fa_e1/report.json#/gap_shares/llama3b/share_ci95/0 -->, 1.113<!-- src: results/fa_e1/report.json#/gap_shares/llama3b/share_ci95/1 -->] |
+| gemma4b | 1.322<!-- src: results/fa_e1/report.json#/gap_shares/gemma4b/share --> | [0.662<!-- src: results/fa_e1/report.json#/gap_shares/gemma4b/share_ci95/0 -->, 2.379<!-- src: results/fa_e1/report.json#/gap_shares/gemma4b/share_ci95/1 -->] |
+| phi4mini | 0.086<!-- src: results/fa_e1/report.json#/gap_shares/phi4mini/share --> | [0.005<!-- src: results/fa_e1/report.json#/gap_shares/phi4mini/share_ci95/0 -->, 1.649<!-- src: results/fa_e1/report.json#/gap_shares/phi4mini/share_ci95/1 -->] |
+| granite2b | 0.725<!-- src: results/fa_e1/report.json#/gap_shares/granite2b/share --> | [0.289<!-- src: results/fa_e1/report.json#/gap_shares/granite2b/share_ci95/0 -->, 1.440<!-- src: results/fa_e1/report.json#/gap_shares/granite2b/share_ci95/1 -->] |
+
+- **Verdict: FAIL**, triggered only by phi4mini's gap share point estimate (below the 0.5 bar). No AUROC pair fails
+  (no |d| > 0.05 at Holm p < 0.05); the PASS side fails too (5 of 10 pairs outside ±0.03). Full tables in
+  `results/fa_e1/README.md`.
+- **Post hoc sensitivity (not the verdict):** content grading of the phi4mini and granite2b outputs filed as
+  no_answer_line / other (d9c7752): Phi share 1.28, Granite unmatched → would read NOT SETTLED.
+- **Beside the verdict:** llama8b FA 0.009, gemma1b FA 0.011 with margin AUROC 0.56 (format problems). Base models
+  falsely abstain more than their instruct models at P1fs (a reversed gap that "no default gap" hides).
+- **Disclosures:** the 0.5 bar was set after dev (dev already failed on Phi); the matched point is extreme; granite2b
+  has no usable P_ans on 152–174 of 734 rows per arm.
+
+**After**
+- Significance table changed? The explanation contract's H-placement line reads FAIL as frozen (D-94).
+- Decision: narrow to Qwen's own mechanism (E2, E3); Phi and Granite are not used as support.
+- Actual cost (gmail; SPEND rows 13–14): stub $0.152, run $4.678 (billing records).
+
+## §61. E2: Qwen heads for the push toward "unknown" (seed 57; running)
+
+Status: **running on the laptop ($0).** Plan `research/plans/2026-11-17-fa-e2-qwen-heads.md` rev 2 (87a09ae, 08e7ae4,
+496e345); contract §6a.4 and its second amendment (4916822). Freeze `runs/fa_e2/freeze.json` (b27df1e, sha b0be0c4d…),
+Advisor re-GATE PASS WITH FIXES (fixes applied). gen57 done 2026-11-18 02:31 PT; arms and total mode running. No
+seed-57 numbers are recorded here until the report and its review.
+
+## §62. E3: prompt and evidence-position scenarios (W dev; running)
+
+Status: **W dev running** on the gmail pod f2w14603bgyzcv (created 2026-11-18 12:40 PT, hard stop 23:34 PT, worst case
+$6.43; the first launch vg7nyqtfe2c0zm failed in 343 s on a missing bundle file, $0.049). Plan
+`research/plans/2026-11-17-fa-e3-scenarios.md` rev 2 (819d72e); pod files 8788703, 907e22e. Dev is for build checks,
+timing and the power check only; the E3 freeze and its GATE come before the seed-58 run, quoted separately. No W-dev
+numbers are recorded here.
