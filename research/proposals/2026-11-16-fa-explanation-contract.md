@@ -98,6 +98,10 @@ Two halves, each falsifiable:
 - Also supplies E2 with natural false abstention outside Qwen.
 
 **E4. When does it know (Q4), and does the picture reach real data.**
+- **Dropped as a new experiment (the user, 2026-11-18: "Yeah drop E4, let's finish E3").** Its plan (c4c9da8) failed
+  review: the readability test could not fail, because E1's mid-depth P_pre probe already gives AUROC 0.994–0.999 in
+  all five families. The real-data arm is largely covered by §55 (Qwen, LongMemEval folds 0–1). The paper answers Q4
+  from E1's committed probes and §55, labelled correlational and descriptive.
 - Same-row time course: the layer at which an answerability read-out separates answerable from unanswerable rows,
   against the layer at which "unknown" wins, per family. Correlational; reported as such.
 - Note-then-refuse rate and the E2 override on a real-data sample (LongMemEval in-view rows and LoCoMo), per family.
