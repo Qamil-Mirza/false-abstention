@@ -658,3 +658,41 @@ the user has made the decision.
 - **Numbering.** D-91 and D-92 are used on agent-edit-evals; D-93 is free on every branch. Renumber at merge if needed.
 - **Sources.** The user, Executor pane, 2026-11-16: "Go: reopen false abstention as the ICLR explanation paper on the
   gmail account"; contract §7 (1193ead, 91e0a6f); D-90.
+
+## D-94 (2026-11-18) — E1 is recorded as a pre-registered H-placement FAIL, with the content-graded reading as a post hoc sensitivity
+
+- **What.** E1 of the explanation contract (cross-family trade-off curves, held-out seed 56) is recorded as STATE F26.
+  The frozen verdict is H-placement FAIL, triggered only by Phi-4-mini's gap share (point estimate 0.086, below the
+  0.5 bar). No AUROC pair fails; five of ten pairs are not inside ±0.03.
+- **Sensitivity.** At the user's request (2026-11-18: "Can you manually go through phi and granite and do the
+  grading"), every Phi-4-mini and Granite 2B P1 output that the frozen grader filed as no_answer_line or other was graded
+  by content (d9c7752). Phi's share becomes 1.28 and Granite cannot be matched (its Uns floor 0.100 is above Qwen's
+  0.023). That reading would be NOT SETTLED. It is post hoc and does not replace the frozen FAIL.
+- **Paper use.** The paper reports the pre-registered FAIL and says what it rests on. Phi and Granite are not used as
+  support for H-placement. No further experiment on Phi (the user, 2026-11-18: "this doesn't seem like a huge enough
+  thing for us to run ANOTHER experiment").
+- **Checks.** Fresh results review PASS (rules recomputed from the per-row files); the user read the ten frozen E6
+  samples and raised no grading error.
+- **Sources.** The user, Advisor pane, 2026-11-18: "Sure" (commit E1, 93f0efe) and "Go on the record files";
+  `results/fa_e1/report.json` (sha 25a5aa9c…); `results/fa_e1/README.md`; `runs/fa_e1/sensitivity/` (d9c7752).
+
+## D-95 (2026-11-18) — E4 is dropped as a new experiment; experiments close this week
+
+- **What.** E4 (when the model "knows", and real data) is not run. Its plan (c4c9da8) failed review: its readability
+  test could not fail, because E1's mid-depth probe already separates answerable from unanswerable rows in all five
+  families (AUROC 0.994–0.999). The paper answers Q4 from E1's committed probes and §55 (Qwen, LongMemEval folds 0–1),
+  labelled correlational and descriptive. Seed 59 stays sealed. Contract edit 547ff06.
+- **Close-out.** The user wants experiments closed by the end of this week (2026-11-18: "I want to close things out
+  experiment wise by end of this week"). E2 (seed 57, laptop) and E3 (W dev, then seed 58) finish; no new
+  experiment is added.
+- **Sources.** The user, Advisor pane, 2026-11-18: "Yeah drop E4, let's finish E3" and "Go on the record files".
+
+## D-96 (2026-11-18) — The explanation paper's gmail cap is the gmail account balance
+
+- **What.** D-93 set no cap. On 2026-11-17 the user set the paper's gmail cap at $12 ("I gave it $12"), covering E1–E4
+  pods. On 2026-11-18 the user added funds for E3 and set the cap to the account balance ("Yup let the current account
+  balance on gmail be the cap"). Balance at the E3 W-dev quote: $17.5355, 0 pods.
+- **Unchanged.** Every pod is still quoted from a measured stub, and the user's own line is needed in the Executor
+  pane before it is created. Gmail also funds self-doubt (its $25 cap of 2026-11-09); the two share one balance.
+- **Sources.** The user, Advisor pane, 2026-11-17 and 2026-11-18 (quoted above), and "Go on the record files"
+  (2026-11-18); the Executor's E3 quote (8788703).
