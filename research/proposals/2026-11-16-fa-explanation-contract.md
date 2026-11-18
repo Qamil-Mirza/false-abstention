@@ -143,6 +143,9 @@ as in the screen); the attribution method for E2; the scenario grid sizes; the r
    margins sit near 0, TA margins far from it). The rule used is the margin rule in the E2 plan
    (`research/plans/2026-11-17-fa-e2-qwen-heads.md`, rule 2): S = mean Δm(TA) − mean Δm(FA) beats 20 random sets, and
    R = Δm(TA)/Δm(FA) ≤ 0.5 with upper bound < 1. The release difference is descriptive.
+   **Amended 2026-11-17, second (Advisor; the user may override):** the fallback wording "late heads write 'unknown'"
+   becomes "the found heads (layers named) write 'unknown'". The word "late" is used only if every found head is at
+   layer ≥ 29, the frozen definition. Reason: the dev search found L28h2 in the k = 2 set. "Late" stays as frozen.
 5. **Format gate for base models and second sizes.** Base models may use a fixed few-shot version of the prompt, as a
    separate arm with the prompt difference disclosed. A second size may come from 7–8B. Any model that fails the
    20-row format gate is reported as "not measurable", as in §52.
