@@ -161,14 +161,71 @@ def report(freeze: Path, split: str, root: Path, B: int = B_DEFAULT) -> dict:
     return out
 
 
+def dev_power(root: Path, B: int = 2000, out: Path | None = None) -> dict:
+    """Task 3 Step 6 power check on W (dev, descriptive; changes no condition): per model and condition FA / Uns and
+    the R1 gate on W (the natural gate's dev side); per model and contrast the dev ΔFA / ΔUns with bootstrap SE, and
+    SE58 = SE_W x sqrt(n_bases_W / n_bases_S58) on the contrast's scored tasks; for the wording contrasts the band
+    max(0.02, 2 x 1.96 x SE58) and whether ±0.02 is reachable (1.96 x SE58 <= 0.02)."""
+    import exp51_common as CM
+    import fa_e1 as E1
+    import fa_e3 as E3
+    res = {"split": "W", "B": B, "seed": SEED, "models": {}, "contrasts": {}, "note": "dev, descriptive: no test, no "
+           "condition selected or dropped (plan Global Constraints)"}
+    s58_bases = {}
+    for cond, ref in CONTRASTS:
+        tasks = E3.scored_tasks(cond)
+        s58_bases[cond] = len({r["base_key"] for r in E3.rows_e3("S58", cond) if r["task"] in tasks} &
+                              {r["base_key"] for r in E3.rows_e3("S58", ref) if r["task"] in tasks})
+    for key in E3.gated_models():
+        rows_by_cond = {}
+        res["models"][key] = {}
+        for cond in E3.CONDITIONS:
+            rs = E3.rows_e3("W", cond)
+            meta = {r["case_id"]: r for r in rs}
+            b0 = {c: CM.read_json(E1.b0_path(root, key, cond, "W", c)) for c in meta}
+            if not all(v is not None and "cls" in v for v in b0.values()):
+                res["models"][key][cond] = "incomplete"
+                continue
+            table = SR.row_table({"b0": b0, "step": {}}, meta)
+            for x in table:
+                x["rep"], x["hardness"] = meta[x["case_id"]]["rep"], meta[x["case_id"]]["hardness"]
+            rows_by_cond[cond] = table
+            sub = [x for x in table if x["task"] in E3.scored_tasks(cond)]
+            meas = SR.family_measures(sub, ST.Bases({x["base"]: x["task"] for x in sub}), B, SEED)
+            res["models"][key][cond] = {"measures": meas, "R1": SR.r1(meas)}
+        for cond, ref in CONTRASTS:
+            ce = condition_effects(rows_by_cond, cond, ref, E3.scored_tasks(cond), B)
+            for m in MEASURES:
+                if ce.get(m, {}).get("se") is not None:
+                    nb = ce[m]["n_bases"]
+                    ce[m]["se58"] = ce[m]["se"] * (nb / s58_bases[cond]) ** 0.5
+            if cond in WORDING and ce.get("Uns", {}).get("se58") is not None:
+                se58 = ce["Uns"]["se58"]
+                ce["band"] = band_from_se(se58)
+                ce["band_002_reachable"] = 1.96 * se58 <= 0.02
+            res["contrasts"][f"{key}|{cond}-{ref}"] = ce
+    res["n_bases_S58"] = s58_bases
+    if out is not None:
+        Path(out).write_text(json.dumps(res, indent=1) + "\n")
+    return res
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--freeze", required=True)
-    ap.add_argument("--split", required=True)
+    ap.add_argument("--freeze", default=None)
+    ap.add_argument("--dev-power", action="store_true", help="Task 3 Step 6 power check on W (no freeze needed)")
+    ap.add_argument("--split", default="S58")
     ap.add_argument("--root", required=True)
     ap.add_argument("--B", type=int, default=B_DEFAULT)
     ap.add_argument("--out", default=None)
     a = ap.parse_args(argv)
+    if a.dev_power:
+        o = Path(a.out) if a.out else ROOT / "runs/fa_e3/dev_power.json"
+        dev_power(Path(a.root), a.B, o)
+        print(o)
+        return 0
+    if not a.freeze:
+        raise SystemExit("--freeze is required for the report")
     rep = report(Path(a.freeze), a.split, Path(a.root), a.B)
     out = Path(a.out) if a.out else ROOT / "runs/fa_e3/report.json"
     out.write_text(json.dumps(rep, indent=1) + "\n")
