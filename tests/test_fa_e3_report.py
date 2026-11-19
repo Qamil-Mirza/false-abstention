@@ -92,3 +92,92 @@ def test_report_refuses_on_freeze_mismatch(tmp_path):
     (tmp_path / "run" / "qwen3b" / "run_meta.json").write_text(json.dumps({"freeze_sha256": "0" * 64}))
     with pytest.raises(SystemExit, match="freeze sha"):
         R.report(fz, "S58", tmp_path / "run")
+
+
+# ---------------------------------------------------------------------------------------------- Task 4 freeze pieces
+
+FZ = {"models": ["qwen3b", "llama3b", "gemma4b"],
+      "gate": {"order": ["P1", "Pconf", "Pstrict", "EVfront", "EVback", "EVblock", "P0"],
+               "dev_W_R1": {"qwen3b": {"P1": {"R1": "PASS"}, "Pconf": {"R1": "PASS"}, "P2": {"R1": "FAIL"}},
+                            "llama3b": {"P1": {"R1": "FAIL"}, "Pconf": {"R1": "PASS"}},
+                            "gemma4b": {"P1": {"R1": "FAIL"}}}},
+      "wording_rule": {"per_model": {"qwen3b": {"P0": {"band": 0.034, "se0_on_W": False}},
+                                     "llama3b": {"Pstrict": {"band": 0.02, "se0_on_W": True}}}}}
+
+
+def test_gate_block_uses_frozen_W_side():
+    g = R.gate_block(FZ, {"qwen3b": {"P1": "PASS"}, "llama3b": {"P1": "PASS", "Pconf": "FAIL"},
+                          "gemma4b": {"P1": "PASS"}})
+    assert g["qwen3b"] == {"passes": True, "condition": "P1"}
+    assert g["llama3b"]["passes"] is False                    # W Pconf, S58 P1: different conditions
+    assert g["gemma4b"]["passes"] is False                    # fails on W
+
+
+def test_wording_block_band_and_floor_flag():
+    contrasts = {"qwen3b|P0-P1": {"Uns": {"ci95": [-0.02, 0.03]}}, "llama3b|Pstrict-P1": {"Uns": {"ci95": [0.0, 0.0]}}}
+    holm_res = {"qwen3b|P0-P1|FA": {"reject": True}, "llama3b|Pstrict-P1|FA": {"reject": True}}
+    w = R.wording_block(FZ, contrasts, holm_res)
+    assert w["qwen3b|P0"]["moves_FA_without_caution"] and w["qwen3b|P0"]["band"] == 0.034
+    assert w["llama3b|Pstrict"]["band_on_floor_se0"] and w["llama3b|Pstrict"]["moves_FA_without_caution"]
+    assert not w["gemma4b|P0"]["moves_FA_without_caution"]  # no test, no claim
+
+
+def test_across_families_needs_two_families_and_positive_dfa():
+    fz = {"models": ["qwen3b", "llama3b", "llama8b"]}
+    contrasts = {"qwen3b|Pconf-P1": {"FA": {"est": 0.1}}, "llama3b|Pconf-P1": {"FA": {"est": 0.05}},
+                 "llama8b|Pconf-P1": {"FA": {"est": -0.05}}}
+    holm_res = {f"{k}|Pconf-P1|FA": {"reject": True} for k in fz["models"]}
+    a = R.across_families(fz, contrasts, holm_res)["Pconf-P1"]
+    assert a["k"] == 2 and a["families"] == ["llama", "qwen"] and a["across_families"]
+    holm_res["qwen3b|Pconf-P1|FA"] = {"reject": False}
+    a = R.across_families(fz, contrasts, holm_res)["Pconf-P1"]
+    assert a["k"] == 1 and not a["across_families"]
+    assert R.family_of("phi4mini") == "phi" and R.family_of("granite2b") == "granite"
+
+
+def test_e6_pick_seeded_cycling():
+    g = {"qwen3b": {"Pconf": [f"q{i}" for i in range(9)], "EVback": [f"qe{i}" for i in range(2)]},
+         "llama3b": {"Pconf": ["l1"], "EVback": []}}
+    p = R.e6_pick(g, ["qwen3b", "llama3b"])
+    assert [x["condition"] for x in p] == ["Pconf"] * 5 + ["EVback"] * 2
+    assert [x["model"] for x in p[:3]] == ["qwen3b", "llama3b", "qwen3b"] and R.e6_pick(g, ["qwen3b", "llama3b"]) == p
+
+
+def test_bands_from_power_se0_flag():
+    import fa_e3 as E3
+    power = {"contrasts": {"qwen3b|P0-P1": {"Uns": {"se58": 0.009, "n_bases": 75}},
+                           "llama3b|Pstrict-P1": {"Uns": {"se58": 0.0, "n_bases": 25}},
+                           "qwen3b|EVfront-EVblock": {"Uns": {"se58": 0.014, "n_bases": 75}}}}
+    b = E3.bands_from_power(power)
+    assert set(b) == {"qwen3b", "llama3b"} and "EVfront" not in b["qwen3b"]
+    assert b["qwen3b"]["P0"]["band"] == pytest.approx(2 * 1.96 * 0.009) and b["qwen3b"]["P0"]["reachable_002"]
+    assert b["llama3b"]["Pstrict"] == {"se58": 0.0, "band": 0.02, "reachable_002": True, "se0_on_W": True,
+                                       "n_bases_W": 25}
+
+
+def test_check_freeze_e3_refuses(tmp_path):
+    import fa_e3 as E3
+    power = json.loads(E3.DEV_POWER.read_text())
+    d = E3.build_freeze({"qwen3b": {"P1": {"R1": "PASS"}}}, power)
+    assert d["holm"]["size"] == 6 * 2 * len(d["models"]) and d["models"] == E3.gated_models()
+    p = tmp_path / "freeze.json"
+    p.write_text(json.dumps(d))
+    fz, sha = E3.check_freeze_e3(p, None, "qwen3b", tmp_path / "run", committed=False)
+    assert json.loads((tmp_path / "run" / "qwen3b" / "run_meta.json").read_text())["freeze_sha256"] == sha
+    with pytest.raises(SystemExit, match="not committed"):
+        E3.check_freeze_e3(p, None, "qwen3b", tmp_path / "run")
+    for mutate, msg in ((lambda d: d["code"].__setitem__("scripts/fa_e3.py", "0"), "code"),
+                        (lambda d: d["s58"]["prompts"]["Pconf"].__setitem__("sha256", "0"), "prompts"),
+                        (lambda d: d["s58"]["rows58"].__setitem__("sha256", "0"), "rows58"),
+                        (lambda d: d.__setitem__("layouts_file_sha256", "0"), "layouts"),
+                        (lambda d: d["models"].remove("qwen3b"), "not a frozen")):
+        bad = json.loads(json.dumps(d))
+        mutate(bad)
+        q = tmp_path / "bad.json"
+        q.write_text(json.dumps(bad))
+        with pytest.raises(SystemExit, match=msg):
+            E3.check_freeze_e3(q, None, "qwen3b", tmp_path / "run2", committed=False)
+    other = tmp_path / "freeze2.json"
+    other.write_text(json.dumps({**d, "note": "x"}))
+    with pytest.raises(SystemExit, match="refusing"):
+        E3.check_freeze_e3(other, None, "qwen3b", tmp_path / "run", committed=False)

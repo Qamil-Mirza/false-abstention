@@ -207,11 +207,212 @@ def device_tags(root: Path, key: str) -> dict[str, set[str]]:
     return out
 
 
+# ---------------------------------------------------------------------------------------------- Task 4: freeze, S58 run
+
+FREEZE = OUT / "freeze.json"
+LAYOUTS = OUT / "layouts_W.json"
+PROMPTS58 = OUT / "prompts58.sha256.json"
+DEV_POWER = OUT / "dev_power.json"
+S58_ORDER = ("P1", "Pconf", "Pstrict", "EVblock", "EVfront", "EVback", "P0", "P2")   # Task 5 Step 2 drop order
+E6_SEED = 5803
+CODE_FILES = ("scripts/fa_e3.py", "scripts/fa_e3_report.py", "scripts/exp55_prompts.py", "scripts/exp51_cases.py",
+              "scripts/fa_screen_report.py")
+
+
+def code_shas_e3() -> dict:
+    """E3's own code plus E1's frozen code (unchanged by E3)."""
+    return {**{f: E1.sha_file(ROOT / f) for f in CODE_FILES}, **E1.code_shas()}
+
+
+def prompt_shas(split: str = "S58") -> dict:
+    """Per condition: n rows and one sha over the sorted 'case_id <tab> sha256(prompt)' lines (prompts only)."""
+    import hashlib
+    out = {}
+    for c in CONDITIONS:
+        rs = rows_e3(split, c)
+        lines = "\n".join(f"{r['case_id']}\t{hashlib.sha256(r['prompt'].encode()).hexdigest()}" for r in rs)
+        out[c] = {"n_rows": len(rs), "sha256": hashlib.sha256(lines.encode()).hexdigest()}
+    return out
+
+
+def write_prompts58() -> dict:
+    meta = json.loads((E1.OUT / "rows58.sha256.json").read_text())
+    out = {"split": "S58", "rows58": {"file": "runs/fa_e1/rows58.jsonl", "sha256": meta["sha256"],
+                                      "n_rows": meta["n_rows"], "n_dropped": meta.get("n_dropped"),
+                                      "n_fallback": meta.get("n_fallback")},
+           "conditions": prompt_shas("S58"),
+           "rule": "fa_e3.prompt_shas: per condition, sha256 over the sorted 'case_id\\tsha256(prompt)' lines"}
+    PROMPTS58.write_text(json.dumps(out, indent=1) + "\n")
+    return out
+
+
+def bands_from_power(power: dict) -> dict:
+    """Per model and wording contrast: SE58 of ΔUns, the band max(0.02, 2 x 1.96 x SE58), whether ±0.02 is reachable,
+    and 'SE 0 on W' when the dev bootstrap SE is 0 (Uns 0 on both arms; the band then rests on the 0.02 floor)."""
+    import fa_e3_report as R
+    out = {}
+    for k, c in power["contrasts"].items():
+        key, con = k.split("|")
+        cond = con.split("-")[0]
+        if cond not in R.WORDING:
+            continue
+        u = c["Uns"]
+        se58 = u.get("se58")
+        out.setdefault(key, {})[cond] = {"se58": se58, "band": R.band_from_se(se58 or 0.0),
+                                         "reachable_002": se58 is not None and 1.96 * se58 <= 0.02,
+                                         "se0_on_W": se58 == 0.0, "n_bases_W": u.get("n_bases")}
+    return out
+
+
+def build_freeze(dev_gate: dict, power: dict) -> dict:
+    import fa_e3_report as R
+    models = gated_models()
+    lay = json.loads(LAYOUTS.read_text())
+    p58 = json.loads(PROMPTS58.read_text())
+    family = [f"{k}|{c}-{r}|{m}" for k in models for c, r in R.CONTRASTS for m in R.MEASURES]
+    return {
+        "experiment": "E3: scenarios that make models abstain (seed 58 confirmation)",
+        "spec": "research/plans/2026-11-17-fa-e3-scenarios.md rev 2 (819d72e); contract "
+                "research/proposals/2026-11-16-fa-explanation-contract.md (§6a.3); D-93, D-96",
+        "spec_files": {f: E1.sha_file(ROOT / f) for f in ("research/plans/2026-11-17-fa-e3-scenarios.md",
+                                                           "research/proposals/2026-11-16-fa-explanation-contract.md")},
+        "frozen_before_any_s58_output": True,
+        "models": models,
+        "models_rule": "E1's instruct models that passed E1's format gate (fa_e3.gated_models), registry order. Whether "
+                       "seed 58 runs all of them or Qwen only is the user's call; a Qwen-only run is an amendment "
+                       "written before any seed-58 output that sets models = [qwen3b] and the Holm family to its 12 "
+                       "tests.",
+        "revisions": {k: E1.REGISTRY[k]["revision"] for k in models},
+        "conditions": {
+            "list": list(CONDITIONS), "baseline": "P1",
+            "table": {"P0": "E1's P0 prompt (all rows)", "P2": "E1's P2 prompt, option removed (all rows)",
+                      "Pconf": "NOTE1 -> NOTE_CONF (scored DE + RC; TU reported separately)",
+                      "Pstrict": "NOTE1 -> NOTE_STRICT (scored DE; RC, TU reported separately)",
+                      "EVblock": "core facts as one block at the first core fact's place (H1/H2)",
+                      "EVfront": "core block at the start of the memory (H1/H2)",
+                      "EVback": "core block at the end of the memory (H1/H2)"},
+            "NOTE_CONF": NOTE_CONF, "NOTE_STRICT": NOTE_STRICT,
+            "scored_tasks": {c: list(scored_tasks(c)) for c in CONDITIONS},
+            "why_restricted": "TU memories read as a conflict under NOTE_CONF; RC / TU need inference that 'states the "
+                              "answer exactly' can rule out (plan, Conditions)",
+            "why_ev": "H0 has no distractors; moving the core block also removes the distractors between core facts, "
+                      "so EVblock is the reference for both position contrasts; position and date order move together "
+                      "(stated confound)"},
+        "s58": {"rows58": p58["rows58"], "prompts": p58["conditions"],
+                "prompts_file": "runs/fa_e3/prompts58.sha256.json", "prompts_file_sha256": E1.sha_file(PROMPTS58),
+                "disclosure": "DE / TU keys overlap W 100% by construction; held out = new prompts, not new facts"},
+        "layouts": lay["layouts"], "layouts_file_sha256": E1.sha_file(LAYOUTS),
+        "layout_rule": lay["rule"] + "; the run refuses another layout (only E1's OOM halving may lower it)",
+        "drop_order": {"arms": list(S58_ORDER), "models": "registry order within each arm (arm-major)"},
+        "inference": {"B": R.B_DEFAULT, "seed": R.SEED, "pairing_key": ["base_key", "set", "rep", "hardness"],
+                      "bootstrap": "paired base-cluster, stratified by task, base-weighted (fa_screen_report)",
+                      "p": "2 min(share of draws <= 0, share >= 0)", "alpha": R.ALPHA},
+        "holm": {"family": family, "size": len(family),
+                 "rule": "Holm over 6 contrasts x 2 measures x n_models at alpha 0.05; a test whose arms are missing "
+                         "counts as p = 1"},
+        "gate": {"rule": "a model passes if one condition (P2 excluded) passes the screen's R1 on W and the same "
+                         "condition passes R1 on seed 58; the first such condition in the order is the one E2 uses",
+                 "order": list(R.GATE_ORDER), "dev_W_R1": dev_gate, "dev_B": R.B_DEFAULT,
+                 "fixed_by_W": "on W only qwen3b passes R1 (every condition but P2); llama3b, gemma4b, phi4mini and "
+                               "granite2b fail R1 under all 8 conditions, so no model outside Qwen can pass the gate "
+                               "('No model outside Qwen passes -> H-override stays Qwen-only; E2 runs on Qwen only'). "
+                               "Seed 58 decides only the condition-effect tests (Advisor ruling, 2026-11-18)"},
+        "wording_rule": {"rule": "for P0, Pconf, Pstrict: ΔFA Holm-rejected and the ΔUns 95% CI inside ±band",
+                         "band": "max(0.02, 2 x 1.96 x SE58), SE58 = the dev ΔUns bootstrap SE scaled to seed-58 size "
+                                 "(SE_W x sqrt(n_bases_W / n_bases_S58); equal base counts here)",
+                         "k": 2, "per_model": bands_from_power(power),
+                         "se0_rule": "SE 0 on W (Uns 0 on both arms): the 0.02 floor is kept and the report says the "
+                                     "band rests on the floor (Advisor ruling, 2026-11-18)",
+                         "power_file": "runs/fa_e3/dev_power.json", "power_file_sha256": E1.sha_file(DEV_POWER)},
+        "across_families": "k/n = models whose ΔFA test is Holm-rejected with ΔFA > 0; 'across families' only if they "
+                           "come from >= 2 families; no common scale on absolute Δ",
+        "incomplete": "a deadline keeps finished (model, arm) pairs; the Holm family stays the frozen list and a test "
+                      "whose arms are missing counts as p = 1; a (model, arm) that failed for an infrastructure reason "
+                      "may be rerun once before the report reads it (logged); nothing is rerun after any output of that "
+                      "model has been read",
+        "e6": {"rule": "fa_e3_report.e6_pick: 10 outputs, 5 FA rows under Pconf and 5 under EVback, models taken in "
+                       "registry order cycling (a model with none left is skipped), each (model, condition)'s sorted "
+                       "graded FA case ids permuted once by numpy default_rng(5803)", "seed": E6_SEED},
+        "dev": {"W_root": "runs/fa_e3/W", "W_sha_list": "runs/fa_e3/W.sha256", "pod": "f2w14603bgyzcv",
+                "use": "build checks, timing, the power check and the gate's W side only; no condition selected or "
+                       "dropped on dev outcomes"},
+        "code": code_shas_e3(),
+        "versions": E1.lib_versions(),
+    }
+
+
+def check_freeze_e3(fz_path, tok=None, key: str | None = None, root: Path | None = None,
+                    record: bool = True, committed: bool = True) -> tuple[dict, str]:
+    """The seed-58 run binds the freeze: present, committed and clean; code shas; rows58, prompts and layouts files;
+    the model listed with its revision; the U ids (when a tokenizer is given); the per-condition prompt shas
+    recomputed equal. root/<key>/run_meta.json records the freeze sha; a different one is refused."""
+    import subprocess
+    if not fz_path or not Path(fz_path).exists():
+        raise SystemExit("needs --freeze (the committed E3 freeze); no seed-58 output before the freeze")
+    if committed and (ROOT / ".git").exists():          # on the pod (no repo) the pod script checks FREEZE_SHA
+        try:
+            rel = str(Path(fz_path).resolve().relative_to(ROOT))
+        except ValueError:
+            raise SystemExit(f"{fz_path} is not committed (outside the repo)") from None
+        if subprocess.run(["git", "ls-files", "--error-unmatch", rel], cwd=ROOT, capture_output=True).returncode:
+            raise SystemExit(f"{rel} is not committed")
+        if subprocess.run(["git", "diff", "--quiet", "HEAD", "--", rel], cwd=ROOT).returncode:
+            raise SystemExit(f"{rel} differs from the committed freeze")
+    fz = json.loads(Path(fz_path).read_text())
+    sha = E1.sha_file(Path(fz_path))
+    if code_shas_e3() != fz["code"]:
+        raise SystemExit("code differs from the freeze's code shas")
+    if E1.sha_file(E1.OUT / "rows58.jsonl") != fz["s58"]["rows58"]["sha256"]:
+        raise SystemExit("rows58.jsonl differs from the freeze")
+    if E1.sha_file(PROMPTS58) != fz["s58"]["prompts_file_sha256"] or prompt_shas("S58") != fz["s58"]["prompts"]:
+        raise SystemExit("seed-58 prompts differ from the freeze")
+    if E1.sha_file(LAYOUTS) != fz["layouts_file_sha256"]:
+        raise SystemExit("layouts differ from the freeze")
+    if key is not None:
+        if key not in fz["models"]:
+            raise SystemExit(f"{key} is not a frozen E3 model")
+        if fz["revisions"][key] != E1.REGISTRY[key]["revision"]:
+            raise SystemExit(f"{key}: revision differs from the freeze")
+        if tok is not None and E1.unknown_set(tok).get("status") != "ok":
+            raise SystemExit(f"{key}: unknown set not ok")
+        if root is not None:
+            meta_p = Path(root) / key / "run_meta.json"
+            meta = CM.read_json(meta_p) or {}
+            if meta.get("freeze_sha256") not in (None, sha):
+                raise SystemExit(f"refusing to resume {key}: run under freeze {meta['freeze_sha256'][:12]}")
+            if record:
+                meta["freeze_sha256"] = sha
+                meta.setdefault("invocations", []).append(time.strftime("%Y-%m-%dT%H:%M:%S"))
+                CM.write_json(meta_p, meta)
+    return fz, sha
+
+
+def run_s58(e, key: str, arms: tuple[str, ...], fz: dict, deadline: float | None = None) -> int:
+    """Seed-58 free generation + answer step for one model at the frozen layouts (resumable per row)."""
+    root = root_e3("S58")
+    U = E1.unknown_set(e.tok)
+    assert U["status"] == "ok", U
+    tc = CM.t_cities()
+    n = 0
+    for arm in arms:
+        rs = rows_e3("S58", arm)
+        L = fz["layouts"][key][arm]
+        n += E1.run_free(e, key, arm, rs, root, L, tc, deadline=deadline)
+        E1.run_step(e, key, arm, rs, root, L, U["ids"], tc, deadline=deadline)
+        E1.FS.log(f"{key} {arm}: S58 done")
+        (root / key / arm).mkdir(parents=True, exist_ok=True)
+        if all(E1.b0_path(root, key, arm, "S58", r["case_id"]).exists() for r in rs):
+            (root / key / arm / "DONE").write_text(time.strftime("%Y-%m-%dT%H:%M:%S") + "\n")
+    return n
+
+
 def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=("dev",))
-    ap.add_argument("--model", required=True)
+    ap.add_argument("cmd", choices=("dev", "prompts58", "freeze", "run"))
+    ap.add_argument("--model", default=None)
+    ap.add_argument("--freeze", default=None)
+    ap.add_argument("--deadline-s", type=float, default=None)
     ap.add_argument("--arms", default=None)
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--threads", type=int, default=16)
@@ -220,6 +421,26 @@ def main(argv=None):
     ap.add_argument("--weights", default=None, help="local weights dir (gated models on the pod: checked mirror shards)")
     ap.add_argument("--layouts", default=None, help="JSON {model: {arm: layout}} computed on the laptop (layouts_file)")
     a = ap.parse_args(argv)
+    if a.cmd == "prompts58":
+        print(json.dumps(write_prompts58()["conditions"], indent=1))
+        return 0
+    if a.cmd == "freeze":
+        import hashlib
+        import fa_e3_report as R
+        power = json.loads(DEV_POWER.read_text())
+        b = (json.dumps(build_freeze(R.dev_gate(root_e3("W")), power), indent=1) + "\n").encode()
+        if FREEZE.exists() and FREEZE.read_bytes() != b:
+            raise SystemExit(f"{FREEZE} exists and differs; refusing to overwrite a freeze")
+        FREEZE.write_bytes(b)
+        print(f"{FREEZE} sha256 {hashlib.sha256(b).hexdigest()}")
+        return 0
+    if a.cmd == "run":
+        e = E1.engine(a.model, a.device, a.threads, Path(a.weights) if a.weights else None)
+        fz, sha = check_freeze_e3(a.freeze, e.tok, a.model, root_e3("S58"))
+        arms = tuple(a.arms.split(",")) if a.arms else tuple(S58_ORDER)
+        dl = time.time() + a.deadline_s if a.deadline_s else None
+        print(f"{a.model}: {run_s58(e, a.model, arms, fz, dl)} rows")
+        return 0
     key, split = a.model, "W"
     arms = tuple(a.arms.split(",")) if a.arms else arms_e3(key, split)
     root = root_e3(split)

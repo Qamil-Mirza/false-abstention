@@ -121,6 +121,92 @@ def check_run(fz_path: Path, root: Path, fz: dict) -> str:
     return sha
 
 
+def family_of(key: str) -> str:
+    """The model family: the registry key's letters before the size (qwen3b -> qwen, phi4mini -> phi)."""
+    import re
+    return re.match(r"[a-z]+", key).group(0)
+
+
+def dev_gate(root: Path, B: int = B_DEFAULT) -> dict:
+    """The natural gate's W side: R1 per gated model and condition (P2 included for the record) on the scored rows."""
+    import exp51_common as CM
+    import fa_e1 as E1
+    import fa_e3 as E3
+    out = {}
+    for key in E3.gated_models():
+        out[key] = {}
+        for cond in E3.CONDITIONS:
+            rs = E3.rows_e3("W", cond)
+            meta = {r["case_id"]: r for r in rs}
+            b0 = {c: CM.read_json(E1.b0_path(root, key, cond, "W", c)) for c in meta}
+            if not all(v is not None and "cls" in v for v in b0.values()):
+                out[key][cond] = "incomplete"
+                continue
+            sub = [x for x in SR.row_table({"b0": b0, "step": {}}, meta) if x["task"] in E3.scored_tasks(cond)]
+            meas = SR.family_measures(sub, ST.Bases({x["base"]: x["task"] for x in sub}), B, SEED)
+            out[key][cond] = {"R1": SR.r1(meas)["verdict"], "FA": meas["FA"]["bw"], "FA_lo": meas["FA"]["ci95"][0],
+                              "Uns": meas["Uns"]["bw"]}
+    return out
+
+
+def gate_block(fz: dict, s58_r1: dict) -> dict:
+    """Per model: natural_gate(W R1 from the freeze, S58 R1) and the condition E2 would use."""
+    out = {}
+    for key in fz["models"]:
+        dev = {c: v.get("R1") == "PASS" for c, v in fz["gate"]["dev_W_R1"].get(key, {}).items() if isinstance(v, dict)}
+        s58 = {c: v == "PASS" for c, v in s58_r1.get(key, {}).items()}
+        ok, cond = natural_gate(dev, s58, tuple(fz["gate"]["order"]))
+        out[key] = {"passes": ok, "condition": cond}
+    return out
+
+
+def wording_block(fz: dict, contrasts: dict, holm_res: dict) -> dict:
+    """For P0 / Pconf / Pstrict per model: ΔFA Holm-rejected and the ΔUns 95% CI inside ±band (band frozen)."""
+    out = {}
+    for key in fz["models"]:
+        for cond in WORDING:
+            ce = contrasts.get(f"{key}|{cond}-P1", {})
+            b = fz["wording_rule"]["per_model"].get(key, {}).get(cond, {})
+            rej = bool(holm_res.get(f"{key}|{cond}-P1|FA", {}).get("reject"))
+            ci = (ce.get("Uns") or {}).get("ci95") or [None, None]
+            out[f"{key}|{cond}"] = {"FA_rejected": rej, "Uns_ci95": ci, "band": b.get("band"),
+                                    "band_on_floor_se0": bool(b.get("se0_on_W")),
+                                    "moves_FA_without_caution": no_caution(rej, ci, b.get("band", 0.02))}
+    return out
+
+
+def across_families(fz: dict, contrasts: dict, holm_res: dict) -> dict:
+    out = {}
+    for cond, ref in CONTRASTS:
+        ks = [k for k in fz["models"] if holm_res.get(f"{k}|{cond}-{ref}|FA", {}).get("reject")
+              and ((contrasts.get(f"{k}|{cond}-{ref}", {}).get("FA") or {}).get("est") or 0) > 0]
+        fams = sorted({family_of(k) for k in ks})
+        out[f"{cond}-{ref}"] = {"k": len(ks), "n": len(fz["models"]), "models": ks, "families": fams,
+                                "across_families": len(fams) >= 2}
+    return out
+
+
+def e6_pick(graded: dict[str, dict[str, list[str]]], models: list[str], n_each: int = 5, seed: int = 5803) -> list:
+    """The frozen E6 draw: 5 FA rows under Pconf, then 5 under EVback; models in registry order cycling (a model with
+    none left is skipped); each (model, condition)'s sorted graded FA case ids permuted once by default_rng(seed).
+    graded: model -> condition -> FA case ids the report graded."""
+    out = []
+    for cond in ("Pconf", "EVback"):
+        q = {}
+        for k in models:
+            ids = sorted(graded.get(k, {}).get(cond, []))
+            q[k] = [ids[i] for i in np.random.default_rng(seed).permutation(len(ids))]
+        got = 0
+        while got < n_each and any(q.values()):
+            for k in models:
+                if got >= n_each:
+                    break
+                if q[k]:
+                    out.append({"condition": cond, "model": k, "case_id": q[k].pop(0)})
+                    got += 1
+    return out
+
+
 def report(freeze: Path, split: str, root: Path, B: int = B_DEFAULT) -> dict:
     """The seed-58 report. Reads only frozen runs: freeze present, every model's run_meta records its sha."""
     freeze = Path(freeze)
@@ -129,10 +215,13 @@ def report(freeze: Path, split: str, root: Path, B: int = B_DEFAULT) -> dict:
     fz = json.loads(freeze.read_text())
     sha = check_run(freeze, root, fz)
     import exp51_common as CM
+    import fa_e3 as E3x
+    E3x.check_freeze_e3(freeze)                         # committed, clean, code / rows58 / prompts / layouts equal
     import fa_e1 as E1
     import fa_e3 as E3
     out = {"freeze_sha256": sha, "split": split, "B": B, "seed": SEED, "models": {}, "contrasts": {}}
-    pvals = {}
+    pvals = {k: None for k in fz["holm"]["family"]}     # the frozen family; a missing test stays p = 1
+    s58_r1, graded_fa, incomplete = {}, {}, []
     for key in fz["models"]:
         rows_by_cond = {}
         out["models"][key] = {}
@@ -142,6 +231,7 @@ def report(freeze: Path, split: str, root: Path, B: int = B_DEFAULT) -> dict:
             b0 = {c: CM.read_json(E1.b0_path(root, key, cond, split, c)) for c in meta}
             if not all(v is not None and "cls" in v for v in b0.values()):
                 out["models"][key][cond] = "incomplete"
+                incomplete.append(f"{key}:{cond}")
                 continue
             ad = {"b0": b0, "step": {}}
             table = SR.row_table(ad, meta)
@@ -152,12 +242,21 @@ def report(freeze: Path, split: str, root: Path, B: int = B_DEFAULT) -> dict:
             bases = ST.Bases({x["base"]: x["task"] for x in sub})
             meas = SR.family_measures(sub, bases, B, SEED)
             out["models"][key][cond] = {"measures": meas, "R1": SR.r1(meas)}
+            s58_r1.setdefault(key, {})[cond] = out["models"][key][cond]["R1"]["verdict"]
+            graded_fa.setdefault(key, {})[cond] = [x["case_id"] for x in sub if x["set"] in ANS and x["fa"]]
         for cond, ref in CONTRASTS:
             ce = condition_effects(rows_by_cond, cond, ref, E3.scored_tasks(cond), B)
             out["contrasts"][f"{key}|{cond}-{ref}"] = ce
             for m in MEASURES:
-                pvals[f"{key}|{cond}-{ref}|{m}"] = ce[m]["p"]
+                if f"{key}|{cond}-{ref}|{m}" in pvals and not ce.get("missing"):
+                    pvals[f"{key}|{cond}-{ref}|{m}"] = ce[m]["p"]
     out["holm"] = holm(pvals)
+    out["incomplete"] = incomplete
+    out["gate"] = gate_block(fz, s58_r1)
+    out["gate_note"] = fz["gate"]["fixed_by_W"]
+    out["wording"] = wording_block(fz, out["contrasts"], out["holm"])
+    out["across_families"] = across_families(fz, out["contrasts"], out["holm"])
+    out["e6"] = e6_pick(graded_fa, list(fz["models"]), seed=fz["e6"]["seed"])
     return out
 
 

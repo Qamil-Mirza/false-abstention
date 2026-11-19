@@ -77,6 +77,27 @@ weights() {  # weights <key>: prints the local dir for a gated model (bundled fi
 }
 filt() { grep -vE "Warning|warn\(|\[transformers\]|Loading weights"; }
 RC=0
+if [ "$MODE" = s58 ]; then
+  # seed 58 under the committed E3 freeze: arm-major drop order (fa_e3.S58_ORDER), models in freeze order
+  FZ="${FREEZE_FILE:-runs/fa_e3/freeze.json}"
+  [ -n "${FREEZE_SHA:-}" ] && [ "$(sha "$FZ")" = "$FREEZE_SHA" ] || { log "E3 freeze sha mismatch (or FREEZE_SHA unset)"; exit 3; }
+  MODELS=$($PY -c "import json; print(' '.join(json.load(open('$FZ'))['models']))")
+  ARMS=$($PY -c "import sys; sys.path[:0]=['scripts','.']; import fa_e3; print(' '.join(fa_e3.S58_ORDER))")
+  log "S58 models: $MODELS; arms: $ARMS"
+  for a in $ARMS; do
+    for k in $MODELS; do
+      [ "$(left)" -gt 300 ] || { log "skipping $k $a: $(left) s left"; RC=8; continue; }
+      W=$(weights "$k") || { log "weights $k failed"; RC=6; continue; }
+      set +e; timeout "$(( $(left) - 30 ))" $PY -u scripts/fa_e3.py run --model "$k" --arms "$a" --device cuda \
+        --freeze "$FZ" ${W:+--weights "$W"} --deadline-s "$(( $(left) - 240 ))" 2>&1 | filt | tee -a "$OUT/$k.log"
+      rc=${PIPESTATUS[0]}; set -e
+      log "$k $a rc $rc at +$(( $(date +%s) - T0 )) s"
+      [ "$rc" = 0 ] || RC=$rc
+    done
+  done
+  log "pod done at +$(( $(date +%s) - T0 )) s (rc $RC): copy back $OUT"
+  exit $RC
+fi
 [ "$MODE" = dev ] || { log "unknown MODE $MODE"; exit 2; }
 MODELS=$($PY -c "import sys; sys.path[:0]=['scripts','.']; import fa_e3; print(' '.join(fa_e3.gated_models()))")
 log "models: $MODELS"

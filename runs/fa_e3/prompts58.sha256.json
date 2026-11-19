@@ -1,0 +1,45 @@
+{
+ "split": "S58",
+ "rows58": {
+  "file": "runs/fa_e1/rows58.jsonl",
+  "sha256": "278bc61d34284b9e1b0bca4ce27b2719c4f2bb6967e954d73611a45666932d0d",
+  "n_rows": 726,
+  "n_dropped": 24,
+  "n_fallback": 4
+ },
+ "conditions": {
+  "P1": {
+   "n_rows": 726,
+   "sha256": "5df56d64ed2893210c5528f5125177078e2486f555d3cfe96e686d309b4a9bd9"
+  },
+  "P0": {
+   "n_rows": 726,
+   "sha256": "6f4b3d40382d639fc3306e0e4cf5b91c190925ba9312d2d74b528c6066c56b59"
+  },
+  "P2": {
+   "n_rows": 726,
+   "sha256": "14d66a8c34d21f6792e824d071433611707e82e40ec5112aea62400692be9988"
+  },
+  "Pconf": {
+   "n_rows": 726,
+   "sha256": "16927071a8d24ed7ce5f8e5e2472c7b8b5c8dc526eb6bd918c41c94a0ca45746"
+  },
+  "Pstrict": {
+   "n_rows": 726,
+   "sha256": "e2586ea1b27e0856ec55f229ce770a55676782b2a089e84ee2f38617234162d3"
+  },
+  "EVblock": {
+   "n_rows": 525,
+   "sha256": "50fa30995693d0a4072eee51a49c9e9002188bab28bbf53b9a9874e1acfa5688"
+  },
+  "EVfront": {
+   "n_rows": 525,
+   "sha256": "12678994023bb1e5205be62b6e6fc5157b47fe776391ea56ee60f6f4264c6774"
+  },
+  "EVback": {
+   "n_rows": 525,
+   "sha256": "00c96721315f673d7b1d45f9a1101b40157406a58f4ed1233db653e6c495cf0f"
+  }
+ },
+ "rule": "fa_e3.prompt_shas: per condition, sha256 over the sorted 'case_id\\tsha256(prompt)' lines"
+}
