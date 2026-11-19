@@ -135,10 +135,69 @@ def size(client, sample: int = 120) -> dict:
     return res
 
 
+ANTHROPIC_CAP = 50.0                                   # D-97
+SPEND = ROOT / "runs/fa_e5/anthropic_spend.json"
+
+
+def spent() -> float:
+    return json.loads(SPEND.read_text())["total_usd"] if SPEND.exists() else 0.0
+
+
+def log_spend(name: str, batch_id: str, usages: list[dict], bound: float) -> float:
+    d = json.loads(SPEND.read_text()) if SPEND.exists() else {"cap_usd": ANTHROPIC_CAP, "batches": [], "total_usd": 0.0}
+    usd = J.usage_usd(usages)
+    d["batches"].append({"name": name, "batch_id": batch_id, "n": len(usages), "bound_usd": round(bound, 4),
+                         "usd": round(usd, 4), "input_tokens": sum(u.get("input_tokens", 0) for u in usages),
+                         "output_tokens": sum(u.get("output_tokens", 0) for u in usages)})
+    d["total_usd"] = round(sum(b["usd"] for b in d["batches"]), 4)
+    SPEND.parent.mkdir(parents=True, exist_ok=True)
+    SPEND.write_text(json.dumps(d, indent=1) + "\n")
+    return usd
+
+
+def run_batch(client, name: str, reqs: list[dict], poll_s: int = 30) -> list:
+    """Bound against the cap left, submit one batch, wait, collect, log spend from usage. Returns the records."""
+    import time
+    n_in = J.count_input_tokens(client, reqs)                 # schema-inclusive (output_config, thinking passed)
+    bound = J.bound_usd(n_in, len(reqs))
+    J.check_bound(bound, ANTHROPIC_CAP - spent())
+    bid = J.submit(client, reqs)
+    print(f"{name}: batch {bid} submitted, {len(reqs)} requests, bound ${bound:.3f}", flush=True)
+    while client.messages.batches.retrieve(bid).processing_status != "ended":
+        time.sleep(poll_s)
+    recs = J.collect(client, bid)
+    usd = log_spend(name, bid, [r.usage for r in recs], bound)
+    print(f"{name}: ended; ok {sum(r.status == 'ok' for r in recs)}, retry {sum(r.status != 'ok' for r in recs)}, "
+          f"${usd:.4f}", flush=True)
+    return recs
+
+
+def judge_stub(client) -> dict:
+    """The 50-reply judge stub (the user's yes first): the first 50 Gate A requests by custom id."""
+    items = {J.build_request(x["row"], x["reply"])["custom_id"]: x for x in gate_a()}
+    reqs = sorted(requests_of(list(items.values())), key=lambda r: r["custom_id"])[:N_STUB]
+    recs = run_batch(client, "judge_stub_50", reqs)
+    out = []
+    for r in recs:
+        x = items[r.custom_id]
+        lab = J.label(r.parsed, x["row"]) if r.status == "ok" else None
+        out.append({"custom_id": r.custom_id, "model": x["model"], "arm": x["arm"], "case_id": x["row"]["case_id"],
+                    "set": x["row"]["set"], "status": r.status, "why": r.why, "parsed": r.parsed, "judge": lab,
+                    "grade51": x["grade51"], "usage": r.usage})
+    agree = [o for o in out if o["judge"] is not None]
+    res = {"n": len(out), "ok": len(agree), "agree_with_grade51": sum(o["judge"] == o["grade51"] for o in agree),
+           "output_tokens_max": max((o["usage"].get("output_tokens", 0) for o in out), default=0),
+           "output_tokens_mean": round(sum(o["usage"].get("output_tokens", 0) for o in out) / max(1, len(out)), 1),
+           "spend_total_usd": spent()}
+    (E5.OUT / "judge_stub.jsonl").write_text("".join(json.dumps(o) + "\n" for o in out))
+    (E5.OUT / "judge_stub_summary.json").write_text(json.dumps(res, indent=1) + "\n")
+    return res
+
+
 def main(argv=None) -> int:
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=("sets", "size"))
+    ap.add_argument("cmd", choices=("sets", "size", "judge-stub"))
     a = ap.parse_args(argv)
     if a.cmd == "sets":
         ga, gb = gate_a(), gate_b_pool()
@@ -146,6 +205,9 @@ def main(argv=None) -> int:
                                                               for c in ("gold", "abstain", "other", "answer")},
                           "gate_b_pool": len(gb), "gate_b_by_model": {m: sum(x["model"] == m for x in gb)
                                                                       for m in E5.STAGE0_MODELS + ("granite2b",)}}))
+        return 0
+    if a.cmd == "judge-stub":
+        print(json.dumps(judge_stub(J.client()), indent=1))
         return 0
     res = size(J.client())
     (E5.OUT / "validation_size.json").write_text(json.dumps(res, indent=1) + "\n")

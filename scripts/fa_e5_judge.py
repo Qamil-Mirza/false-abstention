@@ -121,11 +121,13 @@ def build_request(row: dict, reply: str) -> dict:
 # ---------------------------------------------------------------------------------------------- spend bound
 
 def count_input_tokens(client, requests: list[dict]) -> int:
-    """Input tokens of every request, from messages.count_tokens (free)."""
+    """Input tokens of every request, from messages.count_tokens (free), with output_config and thinking passed so the
+    structured-output schema is counted (it adds about 337 tokens per request; validation_size.json)."""
     n = 0
     for r in requests:
         p = r["params"]
-        n += client.messages.count_tokens(model=p["model"], system=p["system"], messages=p["messages"]).input_tokens
+        n += client.messages.count_tokens(model=p["model"], system=p["system"], messages=p["messages"],
+                                          output_config=p["output_config"], thinking=p["thinking"]).input_tokens
     return n
 
 
