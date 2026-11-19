@@ -224,11 +224,11 @@ def code_shas_e3() -> dict:
     return {**{f: E1.sha_file(ROOT / f) for f in CODE_FILES}, **E1.code_shas()}
 
 
-def prompt_shas(split: str = "S58") -> dict:
+def prompt_shas(split: str = "S58", conds: tuple[str, ...] = CONDITIONS) -> dict:
     """Per condition: n rows and one sha over the sorted 'case_id <tab> sha256(prompt)' lines (prompts only)."""
     import hashlib
     out = {}
-    for c in CONDITIONS:
+    for c in conds:
         rs = rows_e3(split, c)
         lines = "\n".join(f"{r['case_id']}\t{hashlib.sha256(r['prompt'].encode()).hexdigest()}" for r in rs)
         out[c] = {"n_rows": len(rs), "sha256": hashlib.sha256(lines.encode()).hexdigest()}
@@ -313,16 +313,18 @@ def build_freeze(dev_gate: dict, power: dict) -> dict:
         "gate": {"rule": "a model passes if one condition (P2 excluded) passes the screen's R1 on W and the same "
                          "condition passes R1 on seed 58; the first such condition in the order is the one E2 uses",
                  "order": list(R.GATE_ORDER), "dev_W_R1": dev_gate, "dev_B": R.B_DEFAULT,
-                 "fixed_by_W": "on W only qwen3b passes R1 (every condition but P2); llama3b, gemma4b, phi4mini and "
-                               "granite2b fail R1 under all 8 conditions, so no model outside Qwen can pass the gate "
-                               "('No model outside Qwen passes -> H-override stays Qwen-only; E2 runs on Qwen only'). "
-                               "Seed 58 decides only the condition-effect tests (Advisor ruling, 2026-11-18)"},
+                 "fixed_by_W": "for the four non-Qwen models only: llama3b, gemma4b, phi4mini and granite2b fail R1 "
+                               "on W under all 8 conditions, so none of them can pass the gate ('No model outside "
+                               "Qwen passes -> H-override stays Qwen-only; E2 runs on Qwen only'); for them seed 58 "
+                               "decides only the condition-effect tests. Seed 58 still decides qwen3b's gate and its "
+                               "condition (Advisor ruling, 2026-11-18)"},
         "wording_rule": {"rule": "for P0, Pconf, Pstrict: ΔFA Holm-rejected and the ΔUns 95% CI inside ±band",
                          "band": "max(0.02, 2 x 1.96 x SE58), SE58 = the dev ΔUns bootstrap SE scaled to seed-58 size "
                                  "(SE_W x sqrt(n_bases_W / n_bases_S58); equal base counts here)",
                          "k": 2, "per_model": bands_from_power(power),
-                         "se0_rule": "SE 0 on W (Uns 0 on both arms): the 0.02 floor is kept and the report says the "
-                                     "band rests on the floor (Advisor ruling, 2026-11-18)",
+                         "se0_rule": "bootstrap SE 0 on W (every per-base ΔUns 0, e.g. llama3b Pstrict: Uns 0.03 on "
+                                     "both arms): the 0.02 floor is kept and the report says the band rests on the "
+                                     "floor (Advisor ruling, 2026-11-18)",
                          "power_file": "runs/fa_e3/dev_power.json", "power_file_sha256": E1.sha_file(DEV_POWER)},
         "across_families": "k/n = models whose ΔFA test is Holm-rejected with ΔFA > 0; 'across families' only if they "
                            "come from >= 2 families; no common scale on absolute Δ",
@@ -342,7 +344,8 @@ def build_freeze(dev_gate: dict, power: dict) -> dict:
 
 
 def check_freeze_e3(fz_path, tok=None, key: str | None = None, root: Path | None = None,
-                    record: bool = True, committed: bool = True) -> tuple[dict, str]:
+                    record: bool = True, committed: bool = True, arms: tuple[str, ...] | None = None
+                    ) -> tuple[dict, str]:
     """The seed-58 run binds the freeze: present, committed and clean; code shas; rows58, prompts and layouts files;
     the model listed with its revision; the U ids (when a tokenizer is given); the per-condition prompt shas
     recomputed equal. root/<key>/run_meta.json records the freeze sha; a different one is refused."""
@@ -364,7 +367,9 @@ def check_freeze_e3(fz_path, tok=None, key: str | None = None, root: Path | None
         raise SystemExit("code differs from the freeze's code shas")
     if E1.sha_file(E1.OUT / "rows58.jsonl") != fz["s58"]["rows58"]["sha256"]:
         raise SystemExit("rows58.jsonl differs from the freeze")
-    if E1.sha_file(PROMPTS58) != fz["s58"]["prompts_file_sha256"] or prompt_shas("S58") != fz["s58"]["prompts"]:
+    conds = tuple(arms) if arms else CONDITIONS               # a run invocation rechecks the prompts of its own arms
+    if E1.sha_file(PROMPTS58) != fz["s58"]["prompts_file_sha256"] or \
+            prompt_shas("S58", conds) != {c: fz["s58"]["prompts"][c] for c in conds}:
         raise SystemExit("seed-58 prompts differ from the freeze")
     if E1.sha_file(LAYOUTS) != fz["layouts_file_sha256"]:
         raise SystemExit("layouts differ from the freeze")
@@ -435,9 +440,10 @@ def main(argv=None):
         print(f"{FREEZE} sha256 {hashlib.sha256(b).hexdigest()}")
         return 0
     if a.cmd == "run":
-        e = E1.engine(a.model, a.device, a.threads, Path(a.weights) if a.weights else None)
-        fz, sha = check_freeze_e3(a.freeze, e.tok, a.model, root_e3("S58"))
         arms = tuple(a.arms.split(",")) if a.arms else tuple(S58_ORDER)
+        check_freeze_e3(a.freeze, None, a.model, None, arms=arms)   # refuse before any weights load
+        e = E1.engine(a.model, a.device, a.threads, Path(a.weights) if a.weights else None)
+        fz, sha = check_freeze_e3(a.freeze, e.tok, a.model, root_e3("S58"), arms=arms)
         dl = time.time() + a.deadline_s if a.deadline_s else None
         print(f"{a.model}: {run_s58(e, a.model, arms, fz, dl)} rows")
         return 0

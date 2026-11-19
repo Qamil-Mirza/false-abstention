@@ -110,14 +110,20 @@ def band_from_se(se58: float) -> float:
 
 
 def check_run(fz_path: Path, root: Path, fz: dict) -> str:
+    """Refuse on a run_meta with another freeze sha, or on outputs without a run_meta. A frozen model with neither
+    (e.g. its weights failed) is simply not run: its arms are incomplete and its tests take p = 1."""
     if not Path(fz_path).exists():
         raise SystemExit(f"freeze missing: {fz_path}")
     sha = sha_file(fz_path)
     for key in fz["models"]:
-        meta = json.loads((Path(root) / key / "run_meta.json").read_text()) if (Path(root) / key /
-                                                                                "run_meta.json").exists() else {}
-        if meta.get("freeze_sha256") != sha:
-            raise SystemExit(f"{key}: run freeze sha {meta.get('freeze_sha256')} != {sha}")
+        d = Path(root) / key
+        mp = d / "run_meta.json"
+        if mp.exists():
+            got = json.loads(mp.read_text()).get("freeze_sha256")
+            if got != sha:
+                raise SystemExit(f"{key}: run freeze sha {got} != {sha}")
+        elif d.exists() and any(d.rglob("*.json")):
+            raise SystemExit(f"{key}: outputs without run_meta.json (freeze unknown)")
     return sha
 
 

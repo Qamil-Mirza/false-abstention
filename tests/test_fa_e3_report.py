@@ -181,3 +181,17 @@ def test_check_freeze_e3_refuses(tmp_path):
     other.write_text(json.dumps({**d, "note": "x"}))
     with pytest.raises(SystemExit, match="refusing"):
         E3.check_freeze_e3(other, None, "qwen3b", tmp_path / "run", committed=False)
+
+
+def test_check_run_missing_model_is_incomplete_not_refused(tmp_path):
+    fz_p = tmp_path / "freeze.json"
+    fz_p.write_text(json.dumps({"models": ["qwen3b", "llama3b"]}))
+    root = tmp_path / "run"
+    (root / "qwen3b").mkdir(parents=True)
+    (root / "qwen3b" / "run_meta.json").write_text(json.dumps({"freeze_sha256": R.sha_file(fz_p)}))
+    assert R.check_run(fz_p, root, {"models": ["qwen3b", "llama3b"]}) == R.sha_file(fz_p)   # llama3b never ran
+    out = root / "llama3b" / "P1" / "b0" / "S58" / "x.json"
+    out.parent.mkdir(parents=True)
+    out.write_text("{}")
+    with pytest.raises(SystemExit, match="without run_meta"):
+        R.check_run(fz_p, root, {"models": ["qwen3b", "llama3b"]})

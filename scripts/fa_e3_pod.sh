@@ -9,7 +9,7 @@ set -euo pipefail
 export PIP_BREAK_SYSTEM_PACKAGES=1 HF_HUB_DISABLE_PROGRESS_BARS=1 TOKENIZERS_PARALLELISM=false FA_ALLOW_DOWNLOAD=1
 cd "$(dirname "$0")/.."
 MODE="${MODE:-dev}"; RUN_S="${RUN_S:-1500}"; SELF_STOP_S="${SELF_STOP_S:-}"; PY="${PYTHON:-python}"
-OUT="${OUT:-runs/fa_e3/W}"; FREEZE_FILE="${FREEZE_FILE:-runs/fa_e1/freeze.json}"; FREEZE_SHA="${FREEZE_SHA:-}"
+OUT="${OUT:-runs/fa_e3/S58}"; FREEZE_FILE="${FREEZE_FILE:-runs/fa_e3/freeze.json}"; FREEZE_SHA="${FREEZE_SHA:-}"
 WEIGHTS="${WEIGHTS:-/root/weights}"
 mkdir -p "$OUT"; rm -f "$OUT/pod.done"
 T0=$(date +%s); DEADLINE=$(( T0 + RUN_S ))
@@ -34,10 +34,12 @@ declare -A SHARDS=(
   [llama1b]="model.safetensors:1ff795ff6a07e6a68085d206fb84417da2f083f68391c2843cd2b8ac6df8538f"
   [gemma1b]="model.safetensors:3d4ef8d71c14db7e448a09ebe891cfb6bf32c57a9b44499ae0d1c098e48516b6" )
 
+S58_FILES=""; [ "$MODE" = s58 ] && S58_FILES="$FREEZE_FILE runs/fa_e3/prompts58.sha256.json runs/fa_e1/rows58.sha256.json"
 for f in scripts/fa_e1.py scripts/fa_e1_cases.py scripts/fa_screen.py scripts/exp51_engine.py scripts/exp51_common.py \
          scripts/exp55_prompts.py memctl/analysis/families.py memctl/analysis/grade51.py scripts/fa_e3.py \
          runs/fa_e1/stage0_summary.json runs/fa_e1/rows58.jsonl runs/exp55/rows_W.jsonl runs/exp54/cases54.jsonl \
-         runs/exp51/cases51_counts.json; do test -e "$f" || { log "missing $f"; exit 3; }; done
+         runs/exp51/cases51_counts.json runs/exp54/freeze.json runs/fa_e3/layouts_W.json \
+         $S58_FILES; do test -e "$f" || { log "missing $f"; exit 3; }; done
 (cd runs/fa_e1 && sha256sum -c --quiet pod_files.sha256) || { log "bundled pinned files: sha mismatch"; exit 3; }
 
 if [ -n "$SELF_STOP_S" ]; then
@@ -79,7 +81,7 @@ filt() { grep -vE "Warning|warn\(|\[transformers\]|Loading weights"; }
 RC=0
 if [ "$MODE" = s58 ]; then
   # seed 58 under the committed E3 freeze: arm-major drop order (fa_e3.S58_ORDER), models in freeze order
-  FZ="${FREEZE_FILE:-runs/fa_e3/freeze.json}"
+  FZ="$FREEZE_FILE"
   [ -n "${FREEZE_SHA:-}" ] && [ "$(sha "$FZ")" = "$FREEZE_SHA" ] || { log "E3 freeze sha mismatch (or FREEZE_SHA unset)"; exit 3; }
   MODELS=$($PY -c "import json; print(' '.join(json.load(open('$FZ'))['models']))")
   ARMS=$($PY -c "import sys; sys.path[:0]=['scripts','.']; import fa_e3; print(' '.join(fa_e3.S58_ORDER))")
