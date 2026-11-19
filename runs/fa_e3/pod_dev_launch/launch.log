@@ -1,0 +1,7 @@
+account (RUNPOD_API_KEY_2): qamilmirza@gmail.com, balance $17.4864; cap $6.431; pods 0
+pre-flight OK
+created f2w14603bgyzcv at 20:40:01 price 0.59/h
+hard-stop timer pid 57911 (39240 s after create)
+ssh up at +36 s
+started
+launched at 20:40:44: RUN_S 38964, self-stop +39114 s, hard stop at create+39240 s

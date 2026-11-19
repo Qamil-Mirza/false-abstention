@@ -203,7 +203,7 @@ def device_tags(root: Path, key: str) -> dict[str, set[str]]:
     """Per arm, the set of engine fingerprints (they carry the device) in the model's free-generation records."""
     out = {}
     for d in sorted((Path(root) / key).glob("*/b0")):
-        out[d.parent.name] = {json.loads(f.read_text())["engine"] for f in d.rglob("*.json")}
+        out[d.parent.name] = {json.dumps(json.loads(f.read_text())["engine"], sort_keys=True) for f in d.rglob("*.json")}
     return out
 
 
