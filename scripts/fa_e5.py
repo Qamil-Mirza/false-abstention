@@ -174,6 +174,9 @@ def merge_summaries(out: Path) -> dict:
         s["models"][d["model"]] = d
     s["gate"] = {k: ("PASS" if all(v["arms"].get(f"{a}:stage0", {}).get("pass") for a in PROMPTS) else
                      "not measurable") for k, v in s["models"].items() if k in STAGE0_MODELS}
+    # per model and prompt: stage-0 rows cut at max_new / empty / think-block leaks (a cut fails stage 0 by design)
+    s["stage0_cuts"] = {k: {a: {f: v["arms"].get(f"{a}:stage0", {}).get(f) for f in ("cut", "empty", "think_leak")}
+                            for a in PROMPTS} for k, v in s["models"].items() if k in STAGE0_MODELS}
     return s
 
 

@@ -107,3 +107,14 @@ def test_stop_ids_cover_generation_eos(key):
     assert snap, key
     gen = json.loads((Path(snap[0]) / "generation_config.json").read_text()).get("eos_token_id")
     assert set(gen) <= F.stop_ids(E1.load_tokenizer(key), cfg, gen)
+
+
+def test_merge_reports_cut_counts(tmp_path):
+    arm = {"pass": False, "cut": 3, "empty": 0, "think_leak": 0}
+    d = {"model": "qwen3_8b", "arms": {"P1:stage0": arm, "P2:stage0": {**arm, "pass": True, "cut": 1}}}
+    (tmp_path / "qwen3_8b").mkdir()
+    (tmp_path / "qwen3_8b" / "stub_summary.json").write_text(json.dumps(d))
+    s = E5.merge_summaries(tmp_path)
+    assert s["gate"]["qwen3_8b"] == "not measurable"
+    assert s["stage0_cuts"]["qwen3_8b"] == {"P1": {"cut": 3, "empty": 0, "think_leak": 0},
+                                           "P2": {"cut": 1, "empty": 0, "think_leak": 0}}
