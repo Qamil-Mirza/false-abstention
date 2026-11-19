@@ -1,0 +1,12 @@
+17:52:24 fa_e5 pod; mode stub; run budget 5136 s; self-stop 5286 s
+17:52:24 self-stop watchdog armed at +5286 s
+NVIDIA A40, 46068 MiB, 595.112.07
+17:52:49 install done at +25 s
+17:53:50 qwen05b stub rc 0 at +86 s
+17:55:37 qwen15b stub rc 0 at +193 s
+17:58:23 qwen7b stub rc 0 at +359 s
+18:00:15 qwen3_17b stub rc 0 at +471 s
+18:04:20 qwen3_8b stub rc 0 at +716 s
+18:05:57 qwen3b_nosys stub rc 0 at +813 s
+{"qwen05b": "PASS", "qwen15b": "not measurable", "qwen3_17b": "not measurable", "qwen3_8b": "not measurable", "qwen7b": "PASS"}
+18:05:57 pod done at +813 s (rc 0): copy back runs/fa_e5/stub
