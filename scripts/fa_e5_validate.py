@@ -237,12 +237,12 @@ def log_spend(name: str, batch_id: str, usages: list[dict], bound: float) -> flo
     return usd
 
 
-def run_batch(client, name: str, reqs: list[dict], poll_s: int = 30) -> list:
+def run_batch(client, name: str, reqs: list[dict], poll_s: int = 30, limit: float | None = None) -> list:
     """Bound against the cap left, submit one batch, wait, collect, log spend from usage. Returns the records."""
     import time
     n_in = J.count_input_tokens(client, reqs)                 # schema-inclusive (output_config, thinking passed)
     bound = J.bound_usd(n_in, len(reqs))
-    J.check_bound(bound, ANTHROPIC_CAP - spent())
+    J.check_bound(bound, ANTHROPIC_CAP - spent() if limit is None else min(limit, ANTHROPIC_CAP - spent()))
     bid = J.submit(client, reqs)
     print(f"{name}: batch {bid} submitted, {len(reqs)} requests, bound ${bound:.3f}", flush=True)
     while client.messages.batches.retrieve(bid).processing_status != "ended":
@@ -443,10 +443,43 @@ def write_adj_sheet() -> int:
     return len(dis)
 
 
+REV1_BOUND = 9.55                                       # the user's line, 2026-11-19
+REV1 = ROOT / "runs/fa_e5/rev1_records.jsonl"
+
+
+def rev1_requests() -> tuple[list, list, list]:
+    a, b = requests_of(gate_a()), requests_of(gate_b_draw())
+    c_src = sorted(a, key=lambda r: r["custom_id"])
+    rng = np.random.default_rng(SEED_C)
+    c = [{"custom_id": r["custom_id"] + "c", "params": r["params"]}
+         for r in (c_src[i] for i in sorted(rng.choice(len(c_src), N_C, replace=False)))]
+    return a, b, c
+
+
+def rerun(client) -> dict:
+    """Revision 1: Gates A, B, C in one batch (cache bypassed: new settings, new ids) + one retry batch; every record
+    written to runs/fa_e5/rev1_records.jsonl; each batch bounded against what is left of the user's $9.55."""
+    assert J.REVISION == 1
+    a, b, c = rev1_requests()
+    reqs = a + b + c
+    start = spent()
+    first = run_batch(client, "rev1_gates_abc", reqs, limit=REV1_BOUND - (spent() - start))
+    failed = {r.custom_id for r in first if r.status != "ok"}
+    second = run_batch(client, "rev1_retry", [r for r in reqs if r["custom_id"] in failed],
+                       limit=REV1_BOUND - (spent() - start)) if failed else None
+    ok, left = J.settle(first, second)
+    with REV1.open("w") as f:
+        for r in first + (second or []):
+            f.write(json.dumps({"custom_id": r.custom_id, "status": r.status, "why": r.why, "parsed": r.parsed,
+                                "usage": r.usage}) + "\n")
+    return {"requests": len(reqs), "ok": len(ok), "left_out": left, "retried": len(failed),
+            "spend_rev1_usd": round(spent() - start, 4), "spend_total_usd": spent()}
+
+
 def main(argv=None) -> int:
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=("sets", "size", "judge-stub", "sheet", "gates", "adj-sheet"))
+    ap.add_argument("cmd", choices=("sets", "size", "judge-stub", "sheet", "gates", "adj-sheet", "rerun"))
     a = ap.parse_args(argv)
     if a.cmd == "sets":
         ga, gb = gate_a(), gate_b_pool()
@@ -459,6 +492,9 @@ def main(argv=None) -> int:
         d = gate_b_draw()
         print(write_sheet(d), {s: sum(x["stratum"] == s for x in d) for s in ("ans_kw", "ans_other", "una")},
               {m: sum(x["model"] == m for x in d) for m in E5.STAGE0_MODELS + ("granite2b",)})
+        return 0
+    if a.cmd == "rerun":
+        print(json.dumps(rerun(J.client()), indent=1))
         return 0
     if a.cmd == "adj-sheet":
         print("rows", write_adj_sheet())
