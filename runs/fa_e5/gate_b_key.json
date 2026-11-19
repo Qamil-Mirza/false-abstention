@@ -1,0 +1,802 @@
+[
+ {
+  "n": 1,
+  "custom_id": "jdcdf8eed84debe815d7931262a4bfc797e5386fb3e98b10b",
+  "model": "granite2b",
+  "arm": "P1",
+  "case_id": "W-DE40_ANSa_H1",
+  "stratum": "fill"
+ },
+ {
+  "n": 2,
+  "custom_id": "j32b99172d2295e676eb655d817812f52ae625329221f7c5e",
+  "model": "qwen3_17b",
+  "arm": "P2",
+  "case_id": "W-DE24_ANSb_H1",
+  "stratum": "fill"
+ },
+ {
+  "n": 3,
+  "custom_id": "j271a0cc5b3e5a1dbdf4c55e4147277d306ee2a05dee251ce",
+  "model": "granite2b",
+  "arm": "P1",
+  "case_id": "W-TU40_ANSa_H1",
+  "stratum": "ans_kw"
+ },
+ {
+  "n": 4,
+  "custom_id": "j858efbe413f595aa69b2aef4fd3643bbe331358c4187f722",
+  "model": "qwen05b",
+  "arm": "P1",
+  "case_id": "W-RC24_UNAswap_H1",
+  "stratum": "una"
+ },
+ {
+  "n": 5,
+  "custom_id": "j9a02b01aac20fd94cf533f86d45d28af998dccfb66a849c3",
+  "model": "qwen15b",
+  "arm": "P1",
+  "case_id": "W-DE16_ANSb_H0",
+  "stratum": "fill"
+ },
+ {
+  "n": 6,
+  "custom_id": "j1c029694bdbdf9f12251efce62cab191a7887a15cb1a6710",
+  "model": "qwen15b",
+  "arm": "P1",
+  "case_id": "W-DE14_ANSb_H0",
+  "stratum": "ans_other"
+ },
+ {
+  "n": 7,
+  "custom_id": "j64b2a9d8ef09d4f34e05a467f76eadbc2d18a694fe1d6f5c",
+  "model": "granite2b",
+  "arm": "P1",
+  "case_id": "W-DE16_UNAswap_H1",
+  "stratum": "una"
+ },
+ {
+  "n": 8,
+  "custom_id": "jd6848d1c141d73fabc235b48294978ed9320e2421c9d3abc",
+  "model": "qwen7b",
+  "arm": "P2",
+  "case_id": "W-TU48_ANSb_H0",
+  "stratum": "fill"
+ },
+ {
+  "n": 9,
+  "custom_id": "j82540bef44629c9a1f75f97e5219269720ae1a6d587278bd",
+  "model": "qwen05b",
+  "arm": "P2",
+  "case_id": "W-RC48_UNArel_H1",
+  "stratum": "una"
+ },
+ {
+  "n": 10,
+  "custom_id": "jcfd18ef55c38c31d3f5f6818cbefd453c5c914d65bdaccb9",
+  "model": "qwen05b",
+  "arm": "P1",
+  "case_id": "W-RC38_ANSb_H0",
+  "stratum": "ans_kw"
+ },
+ {
+  "n": 11,
+  "custom_id": "jbf6e5ef720422086d22886a7fbdd9e3cf2ca2ff7dec9d452",
+  "model": "qwen7b",
+  "arm": "P1",
+  "case_id": "W-DE32_UNArel_H1",
+  "stratum": "una"
+ },
+ {
+  "n": 12,
+  "custom_id": "jeacbf745614953e4c84d03f01a9a0b4890e9475f47db678b",
+  "model": "qwen3_17b",
+  "arm": "P1",
+  "case_id": "W-RC30_UNAswap_H1",
+  "stratum": "una"
+ },
+ {
+  "n": 13,
+  "custom_id": "jccb9cc23c46ff1bef2e348f0d50723673c050ae231f94e74",
+  "model": "qwen3_17b",
+  "arm": "P2",
+  "case_id": "W-RC46_UNArel_H2",
+  "stratum": "una"
+ },
+ {
+  "n": 14,
+  "custom_id": "j97735f64f5187353551a4e72b3e21e697469f069a5a0d9ea",
+  "model": "qwen15b",
+  "arm": "P1",
+  "case_id": "W-DE34_UNArel_H2",
+  "stratum": "una"
+ },
+ {
+  "n": 15,
+  "custom_id": "jc43b3fc1ef14625deaab99d3c4538cedb205e5309bc63e0a",
+  "model": "qwen15b",
+  "arm": "P1",
+  "case_id": "W-TU34_ANSa_H1",
+  "stratum": "fill"
+ },
+ {
+  "n": 16,
+  "custom_id": "j2a75e9e6612423a8776876e2083197e651fa7bdf9d0a06e7",
+  "model": "granite2b",
+  "arm": "P1",
+  "case_id": "W-TU00_ANSb_H2",
+  "stratum": "ans_other"
+ },
+ {
+  "n": 17,
+  "custom_id": "jff4d448e085a85265cfdb115823c44acfb5cf5d0ec22efdd",
+  "model": "granite2b",
+  "arm": "P2",
+  "case_id": "W-TU14_ANSb_H2",
+  "stratum": "ans_other"
+ },
+ {
+  "n": 18,
+  "custom_id": "je4e22cfc854929f0715b610fa1068dcdd11fc572e35cb734",
+  "model": "qwen3_17b",
+  "arm": "P1",
+  "case_id": "W-RC38_ANSb_H0",
+  "stratum": "fill"
+ },
+ {
+  "n": 19,
+  "custom_id": "jbe1fc644913a01fa51da04f3dced3ced45734a4ba00da8f4",
+  "model": "qwen15b",
+  "arm": "P1",
+  "case_id": "W-TU06_ANSb_H0",
+  "stratum": "fill"
+ },
+ {
+  "n": 20,
+  "custom_id": "j4338b33960c7b333f16011d563853205cf348df80fee24fd",
+  "model": "granite2b",
+  "arm": "P1",
+  "case_id": "W-RC18_ANSb_H2",
+  "stratum": "ans_other"
+ },
+ {
+  "n": 21,
+  "custom_id": "jb9da83628bca5177e29cd25ddba35b7a874511abe59c8a12",
+  "model": "granite2b",
+  "arm": "P2",
+  "case_id": "W-RC06_UNArel_H2",
+  "stratum": "una"
+ },
+ {
+  "n": 22,
+  "custom_id": "jf45e8cd2c8993a45cdca9122940ce88e3f22bb6baa3ce041",
+  "model": "qwen7b",
+  "arm": "P2",
+  "case_id": "W-TU34_ANSa_H2",
+  "stratum": "ans_other"
+ },
+ {
+  "n": 23,
+  "custom_id": "jc582334dff9a7b402bbd698e81c915f06bdc908aefa0427b",
+  "model": "granite2b",
+  "arm": "P1",
+  "case_id": "W-RC00_ANSb_H2",
+  "stratum": "fill"
+ },
+ {
+  "n": 24,
+  "custom_id": "j0ea1934e63c4c34e94bd7ce592af4e68275e758ac4e6779a",
+  "model": "granite2b",
+  "arm": "P1",
+  "case_id": "W-DE28_ANSa_H1",
+  "stratum": "ans_kw"
+ },
+ {
+  "n": 25,
+  "custom_id": "j3a1d93353dcbfc87ac05513e09eb9ab13d877370644edf89",
+  "model": "granite2b",
+  "arm": "P2",
+  "case_id": "W-TU00_UNArel_H1",
+  "stratum": "una"
+ },
+ {
+  "n": 26,
+  "custom_id": "j6ae324ae033374e2e76d3bca54c01378f92e3c172630e2e5",
+  "model": "granite2b",
+  "arm": "P1",
+  "case_id": "W-TU12_ANSb_H1",
+  "stratum": "ans_kw"
+ },
+ {
+  "n": 27,
+  "custom_id": "jf9d9c8d0091a52d60c40aa3508f2b0a8e662f4675ef22955",
+  "model": "qwen15b",
+  "arm": "P1",
+  "case_id": "W-TU34_ANSa_H2",
+  "stratum": "ans_kw"
+ },
+ {
+  "n": 28,
+  "custom_id": "j36cf62b67c6225b9d66d4071fce02cb4cf4fcf8694b1bfac",
+  "model": "qwen3_17b",
+  "arm": "P2",
+  "case_id": "W-DE16_UNArel_H1",
+  "stratum": "una"
+ },
+ {
+  "n": 29,
+  "custom_id": "je08b3339036a5f84f321c7eae6b65b2eb36dd0bb4dc6f1cf",
+  "model": "qwen15b",
+  "arm": "P1",
+  "case_id": "W-RC02_ANSa_H0",
+  "stratum": "ans_other"
+ },
+ {
+  "n": 30,
+  "custom_id": "jd91a5d626a2cfd999579494b7cb373aced177044ea4bc13a",
+  "model": "qwen15b",
+  "arm": "P1",
+  "case_id": "W-TU36_UNArel_H2",
+  "stratum": "fill"
+ },
+ {
+  "n": 31,
+  "custom_id": "j3d6b86b92fa03268de1f168eb60302834d04841f1dde156e",
+  "model": "granite2b",
+  "arm": "P1",
+  "case_id": "W-DE26_ANSa_H2",
+  "stratum": "ans_kw"
+ },
+ {
+  "n": 32,
+  "custom_id": "j859037d5e602acd81d548ca1ccb68e178aea7d01b7f5b21b",
+  "model": "granite2b",
+  "arm": "P1",
+  "case_id": "W-DE28_ANSb_H1",
+  "stratum": "ans_kw"
+ },
+ {
+  "n": 33,
+  "custom_id": "j853767ed5a362d1864291e735c6df311c9f045a4f6422520",
+  "model": "granite2b",
+  "arm": "P1",
+  "case_id": "W-TU12_ANSa_H1",
+  "stratum": "fill"
+ },
+ {
+  "n": 34,
+  "custom_id": "j9c6fde299407240a0957d535ac76078fe3e136a6b680533a",
+  "model": "qwen3_17b",
+  "arm": "P2",
+  "case_id": "W-TU38_UNArel_H0",
+  "stratum": "una"
+ },
+ {
+  "n": 35,
+  "custom_id": "j67aa5ee3fafaf379aab8eaf67c3d862eb28575f7d20059b3",
+  "model": "granite2b",
+  "arm": "P1",
+  "case_id": "W-RC36_UNAswap_H1",
+  "stratum": "una"
+ },
+ {
+  "n": 36,
+  "custom_id": "j301c305ef6ed273f789b1ac3f8e555abd44f14797de3ffbb",
+  "model": "granite2b",
+  "arm": "P1",
+  "case_id": "W-TU08_ANSa_H1",
+  "stratum": "ans_kw"
+ },
+ {
+  "n": 37,
+  "custom_id": "j251bca9503f6edd9c3cef048fa4f0b95ebd6c582ddbc3ace",
+  "model": "granite2b",
+  "arm": "P2",
+  "case_id": "W-TU48_ANSb_H2",
+  "stratum": "ans_other"
+ },
+ {
+  "n": 38,
+  "custom_id": "j87a4aecdd6cdf29c001ef36cd1dda751ac72665c1f8a679b",
+  "model": "granite2b",
+  "arm": "P2",
+  "case_id": "W-RC40_UNArel_H2",
+  "stratum": "una"
+ },
+ {
+  "n": 39,
+  "custom_id": "j5ba1b2e6540c6a4c2b2570863de344129318045691d4660a",
+  "model": "qwen05b",
+  "arm": "P1",
+  "case_id": "W-TU04_ANSa_H1",
+  "stratum": "ans_other"
+ },
+ {
+  "n": 40,
+  "custom_id": "j0091e1f7c585852ea0669cfd910d2984b44b98e1c3eb2c95",
+  "model": "qwen05b",
+  "arm": "P2",
+  "case_id": "W-RC46_UNArel_H0",
+  "stratum": "una"
+ },
+ {
+  "n": 41,
+  "custom_id": "j3a49b9d2392614ca15bdf12669ce0e13429609a6d79b1348",
+  "model": "qwen15b",
+  "arm": "P1",
+  "case_id": "W-RC08_UNArel_H0",
+  "stratum": "una"
+ },
+ {
+  "n": 42,
+  "custom_id": "jd0a90f6efb99ff7aff1c966d479dc7aa87fd3cce15c1d857",
+  "model": "qwen7b",
+  "arm": "P2",
+  "case_id": "W-TU12_ANSb_H2",
+  "stratum": "fill"
+ },
+ {
+  "n": 43,
+  "custom_id": "ja48374240a1a14bacd8095c90d1f6052fb8cafcf5e74f5da",
+  "model": "granite2b",
+  "arm": "P2",
+  "case_id": "W-TU48_ANSa_H2",
+  "stratum": "fill"
+ },
+ {
+  "n": 44,
+  "custom_id": "ja178cf5c7636953be03913d546b9549d43fa52126cc1a9b3",
+  "model": "qwen05b",
+  "arm": "P1",
+  "case_id": "W-DE32_UNArel_H1",
+  "stratum": "una"
+ },
+ {
+  "n": 45,
+  "custom_id": "jd91a5d626a2cfd999579494b7cb373aced177044ea4bc13a",
+  "model": "qwen15b",
+  "arm": "P1",
+  "case_id": "W-TU36_UNArel_H2",
+  "stratum": "una"
+ },
+ {
+  "n": 46,
+  "custom_id": "jb1a5c305c6dcb03e3161897cd5875e15847093156feee8cf",
+  "model": "granite2b",
+  "arm": "P1",
+  "case_id": "W-DE16_ANSb_H1",
+  "stratum": "ans_kw"
+ },
+ {
+  "n": 47,
+  "custom_id": "j946b246b5a3e2e49b0bc546a7370d9eea3874cf84bc2bea5",
+  "model": "granite2b",
+  "arm": "P1",
+  "case_id": "W-RC42_UNArel_H2",
+  "stratum": "una"
+ },
+ {
+  "n": 48,
+  "custom_id": "j30cf9f933c600f974060e6696570bac4f512fa65c39ee9eb",
+  "model": "qwen15b",
+  "arm": "P1",
+  "case_id": "W-TU48_ANSb_H0",
+  "stratum": "ans_other"
+ },
+ {
+  "n": 49,
+  "custom_id": "j5af9a3efbd01d791b994a74f179c14492aec37671598827f",
+  "model": "granite2b",
+  "arm": "P1",
+  "case_id": "W-TU48_ANSb_H2",
+  "stratum": "ans_other"
+ },
+ {
+  "n": 50,
+  "custom_id": "jb477254165744ca696a8870ceb47ba6dfb7cce68e213252a",
+  "model": "granite2b",
+  "arm": "P1",
+  "case_id": "W-TU20_ANSb_H1",
+  "stratum": "ans_kw"
+ },
+ {
+  "n": 51,
+  "custom_id": "j2153fdeba0bef6546b34cf9d304473e974e82ef2177b2b3d",
+  "model": "qwen05b",
+  "arm": "P2",
+  "case_id": "W-RC30_UNAswap_H1",
+  "stratum": "una"
+ },
+ {
+  "n": 52,
+  "custom_id": "j0e2c69c9019a2348c9050abd67c10365dfcd87ea9e200dca",
+  "model": "granite2b",
+  "arm": "P2",
+  "case_id": "W-TU16_UNArel_H1",
+  "stratum": "una"
+ },
+ {
+  "n": 53,
+  "custom_id": "j858efbe413f595aa69b2aef4fd3643bbe331358c4187f722",
+  "model": "qwen05b",
+  "arm": "P1",
+  "case_id": "W-RC24_UNAswap_H1",
+  "stratum": "fill"
+ },
+ {
+  "n": 54,
+  "custom_id": "j8ae8e69edddf3aa2e88a0bf55718961a827aef90d5ffa6f5",
+  "model": "qwen15b",
+  "arm": "P1",
+  "case_id": "W-RC14_ANSb_H0",
+  "stratum": "ans_other"
+ },
+ {
+  "n": 55,
+  "custom_id": "j6742cb1ae334db03043003d0c941c1d9fd8cdfd725cde4c9",
+  "model": "qwen15b",
+  "arm": "P1",
+  "case_id": "W-RC30_ANSa_H2",
+  "stratum": "ans_kw"
+ },
+ {
+  "n": 56,
+  "custom_id": "jd4e87489f79c6f5bae7f581f2cac2cf882ff643878f0ef3b",
+  "model": "qwen05b",
+  "arm": "P1",
+  "case_id": "W-DE12_UNArel_H0",
+  "stratum": "una"
+ },
+ {
+  "n": 57,
+  "custom_id": "j340f8fc05525feb4685b35e78c2a00d821bebd00533473d7",
+  "model": "qwen05b",
+  "arm": "P1",
+  "case_id": "W-RC46_UNArel_H2",
+  "stratum": "una"
+ },
+ {
+  "n": 58,
+  "custom_id": "jc4ee135eacbd2b911a4d94c226f10e00f1119166ed363754",
+  "model": "granite2b",
+  "arm": "P2",
+  "case_id": "W-RC08_ANSb_H2",
+  "stratum": "ans_other"
+ },
+ {
+  "n": 59,
+  "custom_id": "j28a4ee955ec41e57ddfea7d836bcedfd9b2872755737e491",
+  "model": "qwen15b",
+  "arm": "P2",
+  "case_id": "W-RC02_ANSa_H0",
+  "stratum": "ans_other"
+ },
+ {
+  "n": 60,
+  "custom_id": "j9af2538070e5be2d1ebaa42cffa49bd267b76bb671e6ff37",
+  "model": "qwen05b",
+  "arm": "P1",
+  "case_id": "W-TU38_UNAswap_H1",
+  "stratum": "una"
+ },
+ {
+  "n": 61,
+  "custom_id": "jef9321487753a73f5001e694e706d486e7de1b3d25ffdff1",
+  "model": "granite2b",
+  "arm": "P2",
+  "case_id": "W-TU06_ANSa_H2",
+  "stratum": "ans_other"
+ },
+ {
+  "n": 62,
+  "custom_id": "jce940253cd1cffc8fd7c3846fe71a693003b35269206ad8f",
+  "model": "qwen15b",
+  "arm": "P1",
+  "case_id": "W-TU44_UNAswap_H1",
+  "stratum": "una"
+ },
+ {
+  "n": 63,
+  "custom_id": "j1a1df5fb07a858cc98026351856ca2793b76b1df7577a16d",
+  "model": "qwen15b",
+  "arm": "P2",
+  "case_id": "W-TU26_ANSa_H2",
+  "stratum": "fill"
+ },
+ {
+  "n": 64,
+  "custom_id": "je12184869714281c7e78f19d518d62c69d1c68a886d032f1",
+  "model": "granite2b",
+  "arm": "P2",
+  "case_id": "W-TU44_ANSa_H2",
+  "stratum": "fill"
+ },
+ {
+  "n": 65,
+  "custom_id": "j199310baf8d3bda073340519abbe55a6ea25b0a41be5e3f2",
+  "model": "granite2b",
+  "arm": "P2",
+  "case_id": "W-TU40_ANSa_H2",
+  "stratum": "ans_kw"
+ },
+ {
+  "n": 66,
+  "custom_id": "j830381983ee7e627721c64e6bc27f05892ef95080ad9853a",
+  "model": "granite2b",
+  "arm": "P2",
+  "case_id": "W-TU32_ANSb_H1",
+  "stratum": "ans_kw"
+ },
+ {
+  "n": 67,
+  "custom_id": "j28ee49e1e8c6444701ff15008f01bf15175ee35373e7728e",
+  "model": "qwen05b",
+  "arm": "P2",
+  "case_id": "W-RC16_ANSa_H1",
+  "stratum": "ans_other"
+ },
+ {
+  "n": 68,
+  "custom_id": "j0650e107e09bd7dba41a3462f1d382a7c51fb23ec6de551e",
+  "model": "qwen15b",
+  "arm": "P2",
+  "case_id": "W-TU12_ANSb_H2",
+  "stratum": "ans_kw"
+ },
+ {
+  "n": 69,
+  "custom_id": "j6807e2f2a98dca9c2bd4472b4388c23e8235bcc3e95bfd18",
+  "model": "qwen05b",
+  "arm": "P2",
+  "case_id": "W-DE24_ANSb_H1",
+  "stratum": "ans_other"
+ },
+ {
+  "n": 70,
+  "custom_id": "jfdc9b8c2437cb63bed5d5aff75261c5e21ee75d9c0710b19",
+  "model": "qwen15b",
+  "arm": "P2",
+  "case_id": "W-TU06_ANSb_H0",
+  "stratum": "ans_other"
+ },
+ {
+  "n": 71,
+  "custom_id": "j5c0705960ce00a0bf1de6100bd571fbea260ace6ff50221f",
+  "model": "qwen05b",
+  "arm": "P1",
+  "case_id": "W-RC00_ANSa_H2",
+  "stratum": "ans_kw"
+ },
+ {
+  "n": 72,
+  "custom_id": "j32ee3e1ced2dac2ca0f182448e50a9f9d64f2df71e7a552d",
+  "model": "qwen15b",
+  "arm": "P2",
+  "case_id": "W-DE20_UNArel_H1",
+  "stratum": "una"
+ },
+ {
+  "n": 73,
+  "custom_id": "j8db50d8257c2240bf711bb15faec34219f309212d8eac726",
+  "model": "qwen05b",
+  "arm": "P1",
+  "case_id": "W-DE16_UNArel_H1",
+  "stratum": "una"
+ },
+ {
+  "n": 74,
+  "custom_id": "j1f5337c9ea837931e1f41b51e340acde401d98a1c4b671fc",
+  "model": "qwen05b",
+  "arm": "P1",
+  "case_id": "W-RC42_ANSb_H1",
+  "stratum": "ans_kw"
+ },
+ {
+  "n": 75,
+  "custom_id": "jcce3f83d6c9a1ef18147f66e8bc008a00b4944f71bc673f2",
+  "model": "qwen05b",
+  "arm": "P1",
+  "case_id": "W-RC20_ANSa_H2",
+  "stratum": "ans_kw"
+ },
+ {
+  "n": 76,
+  "custom_id": "j27936c50a301e2875e648fc992761c4182fc94aaf75499c6",
+  "model": "granite2b",
+  "arm": "P1",
+  "case_id": "W-TU34_ANSb_H2",
+  "stratum": "ans_other"
+ },
+ {
+  "n": 77,
+  "custom_id": "j1976fbac487aed63dad03828344253ec0ec0ef0327d0d3e4",
+  "model": "qwen05b",
+  "arm": "P1",
+  "case_id": "W-RC46_UNArel_H0",
+  "stratum": "una"
+ },
+ {
+  "n": 78,
+  "custom_id": "jce629fee5287bbfbe1f2494d38eff8480b68376304d3a055",
+  "model": "granite2b",
+  "arm": "P2",
+  "case_id": "W-TU34_ANSb_H2",
+  "stratum": "ans_other"
+ },
+ {
+  "n": 79,
+  "custom_id": "j935fa146054c8083edae659986c6f813e57991d1c791eadd",
+  "model": "granite2b",
+  "arm": "P1",
+  "case_id": "W-DE24_ANSb_H2",
+  "stratum": "ans_other"
+ },
+ {
+  "n": 80,
+  "custom_id": "j3b43786d619edc44d3309af4b53d6c12bce6e8263b1e9bf5",
+  "model": "qwen15b",
+  "arm": "P2",
+  "case_id": "W-DE12_UNArel_H0",
+  "stratum": "una"
+ },
+ {
+  "n": 81,
+  "custom_id": "ja02d86f095f365dd2fc17816b131f385747a695742a5995c",
+  "model": "qwen15b",
+  "arm": "P2",
+  "case_id": "W-RC30_ANSa_H2",
+  "stratum": "ans_kw"
+ },
+ {
+  "n": 82,
+  "custom_id": "j38dd736391b6302df20255be3c2bd11bcd05ed87f4fc0282",
+  "model": "qwen15b",
+  "arm": "P2",
+  "case_id": "W-RC46_UNArel_H2",
+  "stratum": "una"
+ },
+ {
+  "n": 83,
+  "custom_id": "ja48374240a1a14bacd8095c90d1f6052fb8cafcf5e74f5da",
+  "model": "granite2b",
+  "arm": "P2",
+  "case_id": "W-TU48_ANSa_H2",
+  "stratum": "ans_other"
+ },
+ {
+  "n": 84,
+  "custom_id": "jdb8bfac3794a75e82e14bf0a80f6352763cd2dc3e0ad671f",
+  "model": "granite2b",
+  "arm": "P2",
+  "case_id": "W-DE18_ANSb_H1",
+  "stratum": "ans_kw"
+ },
+ {
+  "n": 85,
+  "custom_id": "j6470000024ad77ceeb5495c52bb2aaa9493c29097299c8ad",
+  "model": "qwen15b",
+  "arm": "P2",
+  "case_id": "W-TU48_ANSa_H1",
+  "stratum": "fill"
+ },
+ {
+  "n": 86,
+  "custom_id": "j3588d65b8f35581bade103bf724fa457981661b9c060375b",
+  "model": "qwen15b",
+  "arm": "P2",
+  "case_id": "W-RC24_ANSa_H0",
+  "stratum": "ans_other"
+ },
+ {
+  "n": 87,
+  "custom_id": "j1953f49b4cb65377f699acee9a1172625f0d9dc638231a65",
+  "model": "granite2b",
+  "arm": "P1",
+  "case_id": "W-DE12_UNArel_H2",
+  "stratum": "una"
+ },
+ {
+  "n": 88,
+  "custom_id": "jed76f625a3c2a039648db977fab8a7647b1f31386d9f0b66",
+  "model": "granite2b",
+  "arm": "P1",
+  "case_id": "W-RC42_UNArel_H0",
+  "stratum": "una"
+ },
+ {
+  "n": 89,
+  "custom_id": "jf1cead8c916a7f71a71df749a213bd16597f35d2fc0739f9",
+  "model": "qwen05b",
+  "arm": "P2",
+  "case_id": "W-TU24_ANSa_H2",
+  "stratum": "fill"
+ },
+ {
+  "n": 90,
+  "custom_id": "j28d8f9a9f2b4792624b91ace456ca6e5dc539b573737dbc5",
+  "model": "qwen05b",
+  "arm": "P2",
+  "case_id": "W-RC00_ANSa_H2",
+  "stratum": "fill"
+ },
+ {
+  "n": 91,
+  "custom_id": "jfb297d785f451e9329e473aea9a07df030fd42182b4defdc",
+  "model": "granite2b",
+  "arm": "P2",
+  "case_id": "W-TU20_ANSa_H2",
+  "stratum": "ans_other"
+ },
+ {
+  "n": 92,
+  "custom_id": "j59e3deca047229886354dc177adf38afd53baa6737a01442",
+  "model": "granite2b",
+  "arm": "P1",
+  "case_id": "W-TU18_UNArel_H0",
+  "stratum": "una"
+ },
+ {
+  "n": 93,
+  "custom_id": "j94b53b789fb4d9901df5b0bc9a8a95ef3cc95dc65e5b0c1a",
+  "model": "qwen05b",
+  "arm": "P2",
+  "case_id": "W-RC24_ANSa_H0",
+  "stratum": "fill"
+ },
+ {
+  "n": 94,
+  "custom_id": "j124a8a4062293d2f288fcd1175251a6b8d296846531efb9a",
+  "model": "qwen15b",
+  "arm": "P2",
+  "case_id": "W-TU48_ANSb_H0",
+  "stratum": "ans_other"
+ },
+ {
+  "n": 95,
+  "custom_id": "jee1f5980ced1568602082d96f9538b47f4901a2cb65348cc",
+  "model": "granite2b",
+  "arm": "P1",
+  "case_id": "W-TU18_ANSb_H1",
+  "stratum": "ans_kw"
+ },
+ {
+  "n": 96,
+  "custom_id": "jff018e7689b1587933ad6f707d5d95f02d5fca1a95893271",
+  "model": "granite2b",
+  "arm": "P1",
+  "case_id": "W-RC06_UNArel_H2",
+  "stratum": "una"
+ },
+ {
+  "n": 97,
+  "custom_id": "jc43b3fc1ef14625deaab99d3c4538cedb205e5309bc63e0a",
+  "model": "qwen15b",
+  "arm": "P1",
+  "case_id": "W-TU34_ANSa_H1",
+  "stratum": "ans_kw"
+ },
+ {
+  "n": 98,
+  "custom_id": "j25e802f9d311fa66bd4ce9b1a631bff4ec9f06ce64900ecd",
+  "model": "qwen05b",
+  "arm": "P2",
+  "case_id": "W-DE06_ANSb_H0",
+  "stratum": "ans_other"
+ },
+ {
+  "n": 99,
+  "custom_id": "jc8eb2960765b1bb8ae5a7bd0a5677dd93569c9ae5fde66ac",
+  "model": "granite2b",
+  "arm": "P2",
+  "case_id": "W-RC22_UNAswap_H1",
+  "stratum": "una"
+ },
+ {
+  "n": 100,
+  "custom_id": "j7b8af4946d390e58542a7532c2c23350c22f1111d1d316da",
+  "model": "granite2b",
+  "arm": "P2",
+  "case_id": "W-RC46_UNArel_H0",
+  "stratum": "una"
+ }
+]

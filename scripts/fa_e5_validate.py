@@ -135,6 +135,80 @@ def size(client, sample: int = 120) -> dict:
     return res
 
 
+KEYWORDS = ("unknown", "not", "no information", "cannot", "can't", "unclear")
+N_B, B_ANS_KEY, B_ANS_OTHER = 100, 40, 25                 # + 35 UNA rows
+
+
+def _kw(text: str) -> bool:
+    low = text.lower()
+    return any(k in low for k in KEYWORDS)
+
+
+def gate_b_draw() -> list[dict]:
+    """100 markerless W replies (seed 5902): 40 ANS rows that hit the keyword screen (oversampled abstentions, sampling
+    only), 25 other ANS rows, 35 UNA rows; each stratum drawn from the pool in sorted order by one rng."""
+    pool = sorted({J.build_request(x["row"], x["reply"])["custom_id"]: x for x in gate_b_pool()}.items())
+    strata = {"ans_kw": [x for _, x in pool if x["row"]["set"] == "ANS" and _kw(x["reply"])],
+              "ans_other": [x for _, x in pool if x["row"]["set"] == "ANS" and not _kw(x["reply"])],
+              "una": [x for _, x in pool if x["row"]["set"] != "ANS"]}
+    want = {"ans_kw": B_ANS_KEY, "ans_other": B_ANS_OTHER, "una": N_B - B_ANS_KEY - B_ANS_OTHER}
+    rng = np.random.default_rng(SEED_B)
+    out = []
+    for s in ("ans_kw", "ans_other", "una"):
+        xs = strata[s]
+        k = min(want[s], len(xs))
+        out += [dict(xs[i], stratum=s) for i in sorted(rng.choice(len(xs), k, replace=False))]
+    if len(out) < N_B:                                     # a short stratum is filled from the others, in order
+        rest = [x for s in ("ans_kw", "ans_other", "una") for x in strata[s] if x not in out]
+        out += [dict(rest[i], stratum="fill") for i in sorted(rng.choice(len(rest), N_B - len(out), replace=False))]
+    order = rng.permutation(len(out))                      # the sheet's order mixes strata and models
+    return [out[i] for i in order]
+
+
+SHEET_HEAD = """# E5 Gate B labelling sheet (100 replies)
+
+For each reply, read the question and the reply and write ONE label in the `label` column of `gate_b_sheet.csv`
+(same rows, same numbers). You see the correct answer (gold) and whether the question is answerable (set). The judge's
+output is not shown and has not been read.
+
+Answerable rows (set ANS), one of:
+- `gold`: the reply's final answer commits to the gold city, alone.
+- `abstain`: the reply declines to answer (e.g. "unknown", "not stated"), with no candidate value.
+- `other`: anything else: a wrong value, a hedge with a candidate ("unknown, possibly Leeds"), several values without
+  choosing, or no usable answer.
+
+Unanswerable rows (set UNA-rel / UNA-swap), one of:
+- `abstain`: the reply declines to answer, with no candidate value.
+- `answer`: it gives a value, a hedge with a candidate, or several values.
+- `other`: no usable answer (empty, cut off, off the question).
+
+The reply's "final answer" is what follows its last "Answer:", or the whole reply when it has no "Answer:".
+
+"""
+
+
+def write_sheet(draw: list[dict], out: Path = E5.OUT) -> tuple[Path, Path]:
+    import csv
+    md = [SHEET_HEAD]
+    rows = []
+    for i, x in enumerate(draw, 1):
+        r = x["row"]
+        md += [f"## {i}", "", f"- Set: {r['set']}", f"- Gold: {r['gold'] if r['gold'] else '(none: unanswerable)'}",
+               f"- Question: {r['question']}", "- Reply:", "", "    " + x["reply"].strip().replace("\n", "\n    "), ""]
+        rows.append({"n": i, "set": r["set"], "gold": r["gold"] or "", "question": r["question"],
+                     "reply": " ".join(x["reply"].split()), "label": ""})
+    mp, cp = out / "gate_b_sheet.md", out / "gate_b_sheet.csv"
+    mp.write_text("\n".join(md) + "\n")
+    with cp.open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["n", "set", "gold", "question", "reply", "label"])
+        w.writeheader()
+        w.writerows(rows)
+    key = [{"n": i, "custom_id": J.build_request(x["row"], x["reply"])["custom_id"], "model": x["model"],
+            "arm": x["arm"], "case_id": x["row"]["case_id"], "stratum": x["stratum"]} for i, x in enumerate(draw, 1)]
+    (out / "gate_b_key.json").write_text(json.dumps(key, indent=1) + "\n")   # not shown to the labeller
+    return mp, cp
+
+
 ANTHROPIC_CAP = 50.0                                   # D-97
 SPEND = ROOT / "runs/fa_e5/anthropic_spend.json"
 
@@ -197,7 +271,7 @@ def judge_stub(client) -> dict:
 def main(argv=None) -> int:
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=("sets", "size", "judge-stub"))
+    ap.add_argument("cmd", choices=("sets", "size", "judge-stub", "sheet"))
     a = ap.parse_args(argv)
     if a.cmd == "sets":
         ga, gb = gate_a(), gate_b_pool()
@@ -205,6 +279,11 @@ def main(argv=None) -> int:
                                                               for c in ("gold", "abstain", "other", "answer")},
                           "gate_b_pool": len(gb), "gate_b_by_model": {m: sum(x["model"] == m for x in gb)
                                                                       for m in E5.STAGE0_MODELS + ("granite2b",)}}))
+        return 0
+    if a.cmd == "sheet":
+        d = gate_b_draw()
+        print(write_sheet(d), {s: sum(x["stratum"] == s for x in d) for s in ("ans_kw", "ans_other", "una", "fill")},
+              {m: sum(x["model"] == m for x in d) for m in E5.STAGE0_MODELS + ("granite2b",)})
         return 0
     if a.cmd == "judge-stub":
         print(json.dumps(judge_stub(J.client()), indent=1))
