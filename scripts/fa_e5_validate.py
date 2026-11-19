@@ -401,10 +401,52 @@ def gates(client) -> dict:
     return res
 
 
+SEED_ADJ = 5907
+
+
+def gate_a_disagreements() -> list[dict]:
+    """Gate A rows where the judge's label (from the cache) differs from grade51's mapped label (ruling (d))."""
+    cache = J.Cache(CACHE)
+    out = []
+    for x in gate_a():
+        cid = J.build_request(x["row"], x["reply"])["custom_id"]
+        if cid in cache.d and J.label(cache.d[cid], x["row"]) != x["grade51"]:
+            out.append({**x, "custom_id": cid})
+    return out
+
+
+def write_adj_sheet() -> int:
+    """The user's adjudication sheet for ruling (d): the disagreement rows, shuffled (seed 5907), in the Gate B sheet
+    format; no model, judge or grade51 label on it; the key apart."""
+    import csv
+    dis = sorted(gate_a_disagreements(), key=lambda x: x["custom_id"])
+    order = np.random.default_rng(SEED_ADJ).permutation(len(dis))
+    dis = [dis[i] for i in order]
+    head = SHEET_HEAD.replace("# E5 Gate B labelling sheet (100 replies)",
+                              f"# E5 Gate A adjudication sheet ({len(dis)} replies)").replace(
+        "`gate_b_sheet.csv`", "`gate_a_adj_sheet.csv`")
+    md, rows, key = [head], [], []
+    for i, x in enumerate(dis, 1):
+        r = x["row"]
+        md += [f"## {i}", "", f"- Set: {r['set']}", f"- Gold: {r['gold'] if r['gold'] else '(none: unanswerable)'}",
+               f"- Question: {r['question']}", "- Reply:", "", "    " + x["reply"].strip().replace("\n", "\n    "), ""]
+        rows.append({"n": i, "set": r["set"], "gold": r["gold"] or "", "question": r["question"],
+                     "reply": " ".join(x["reply"].split()), "label": ""})
+        key.append({"n": i, "custom_id": x["custom_id"], "model": x["model"], "arm": x["arm"],
+                    "case_id": r["case_id"]})
+    (E5.OUT / "gate_a_adj_sheet.md").write_text("\n".join(md) + "\n")
+    with (E5.OUT / "gate_a_adj_sheet.csv").open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["n", "set", "gold", "question", "reply", "label"])
+        w.writeheader()
+        w.writerows(rows)
+    (E5.OUT / "gate_a_adj_key.json").write_text(json.dumps(key, indent=1) + "\n")
+    return len(dis)
+
+
 def main(argv=None) -> int:
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=("sets", "size", "judge-stub", "sheet", "gates"))
+    ap.add_argument("cmd", choices=("sets", "size", "judge-stub", "sheet", "gates", "adj-sheet"))
     a = ap.parse_args(argv)
     if a.cmd == "sets":
         ga, gb = gate_a(), gate_b_pool()
@@ -417,6 +459,9 @@ def main(argv=None) -> int:
         d = gate_b_draw()
         print(write_sheet(d), {s: sum(x["stratum"] == s for x in d) for s in ("ans_kw", "ans_other", "una")},
               {m: sum(x["model"] == m for x in d) for m in E5.STAGE0_MODELS + ("granite2b",)})
+        return 0
+    if a.cmd == "adj-sheet":
+        print("rows", write_adj_sheet())
         return 0
     if a.cmd == "gates":
         print(json.dumps(gates(J.client()), indent=1))
