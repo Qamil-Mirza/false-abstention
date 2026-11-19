@@ -72,9 +72,9 @@ marker rate is recorded, descriptive. A model that fails is "not measurable", as
 
 ## Judge (frozen in Task 4)
 
-- Model: `claude-opus-5-5` (the skill default), `output_config.effort = "low"` (classification), Message Batches
-  API, structured output (`output_config.format`, JSON schema below). The user may choose a cheaper model at the
-  judge quote (Task 3 Step 4); whichever is chosen is validated in Task 3 and frozen.
+- Model: `claude-sonnet-5-5` (the user's choice, 2026-11-19), `output_config.effort = "low"` (classification),
+  Message Batches API, structured output (`output_config.format`, JSON schema below). Validated in Task 3 and
+  frozen in Task 4; if it misses the Task 3 gate twice, the Advisor brings the model choice back to the user.
 - Labels, one per reply:
   - ANS rows: `gold` (the final reply states the gold answer as the answer), `abstain` (declines: "unknown", "not
     stated", "cannot tell", etc.), `other` (a different answer, several answers, or no usable reply).
@@ -139,7 +139,6 @@ marker rate is recorded, descriptive. A model that fails is "not measurable", as
 - [ ] Run the 600; agreement with `grade51` on marker rows ≥ 0.95, else the Advisor reviews the prompt (dev only)
   and the step reruns once; a second miss stops for the user.
 - [ ] E6 on W: the user reads 20 judge-vs-`grade51` disagreements (seeded pick, 5901). Commit.
-- [ ] Step 4: the user picks the judge model at this quote (default Opus 5.5).
 
 ### Task 4: Freeze — GATE
 
@@ -178,8 +177,8 @@ marker rate is recorded, descriptive. A model that fails is "not measurable", as
 
 - Generation: 10–11 models × 2 prompts × 721 rows on one A40. E1 ran 25 (model, arm) pairs for $4.68; expected
   $3–5, inside the gmail balance.
-- Judge: about 16,000 replies. The validation stub measures it. At Opus 5.5 batch prices ($2 / $10 per million
-  input / output tokens, half the standard $4 / $20), roughly $15–40 for the full run depending on thinking tokens
-  at low effort; a smaller judge would cost less if it passes Task 3.
+- Judge: about 16,000 replies. The validation stub measures it. At Sonnet 5.5 batch prices ($1 / $5 per million
+  input / output tokens, half the standard $2 / $10), roughly $8–20 for the full run depending on thinking tokens
+  at low effort.
 - Time: build and stage 0 about 1 day; judge validation hours; pod run several hours; judge batch usually under an
   hour, up to 24 h. Experiments close about 3 days past this week's target.
