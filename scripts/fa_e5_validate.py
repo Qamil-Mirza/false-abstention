@@ -78,7 +78,7 @@ def gate_a() -> list[dict]:
 def gate_b_pool() -> list[dict]:
     """Markerless W replies: the validation pool of the five new models (P1, P2) and granite2b's E3 W dev replies."""
     out = []
-    pool = set(E5.pool_ids())
+    pool = set(E5.pool_ids()) | set(E5.FS.stage0_ids())     # Advisor ruling 2026-11-19: stage-0 replies added
     for m in E5.STAGE0_MODELS:
         for arm in E5.PROMPTS:
             rows = rows_by_arm(arm)
@@ -135,8 +135,9 @@ def size(client, sample: int = 120) -> dict:
     return res
 
 
-KEYWORDS = ("unknown", "not", "no information", "cannot", "can't", "unclear")
-N_B, B_ANS_KEY, B_ANS_OTHER = 100, 40, 25                 # + 35 UNA rows
+KEYWORDS = ("unknown", "not", "no information", "cannot", "can't", "unable", "unclear", "not mentioned",
+            "not specified", "not stated", "does not say", "isn't")          # sampling only; widened by the Advisor
+N_B, B_ANS_KEY, B_ANS_OTHER, GRANITE_CAP, B_ABSTAIN_TARGET = 100, 40, 25, 30, 25
 
 
 def _kw(text: str) -> bool:
@@ -145,25 +146,31 @@ def _kw(text: str) -> bool:
 
 
 def gate_b_draw() -> list[dict]:
-    """100 markerless W replies (seed 5902): 40 ANS rows that hit the keyword screen (oversampled abstentions, sampling
-    only), 25 other ANS rows, 35 UNA rows; each stratum drawn from the pool in sorted order by one rng."""
+    """100 markerless W replies (seed 5902). Strata: ANS rows that hit the keyword screen (likely abstentions;
+    sampling only), up to 40 and all of them if fewer; 25 other ANS rows; UNA rows for the rest. granite2b is capped at
+    30 rows on the sheet (Advisor ruling 2026-11-19). Each stratum is shuffled once by one rng and taken in that order,
+    skipping granite2b rows once the cap is reached."""
     pool = sorted({J.build_request(x["row"], x["reply"])["custom_id"]: x for x in gate_b_pool()}.items())
     strata = {"ans_kw": [x for _, x in pool if x["row"]["set"] == "ANS" and _kw(x["reply"])],
               "ans_other": [x for _, x in pool if x["row"]["set"] == "ANS" and not _kw(x["reply"])],
               "una": [x for _, x in pool if x["row"]["set"] != "ANS"]}
-    want = {"ans_kw": B_ANS_KEY, "ans_other": B_ANS_OTHER, "una": N_B - B_ANS_KEY - B_ANS_OTHER}
     rng = np.random.default_rng(SEED_B)
-    out = []
+    out, n_gr = [], 0
     for s in ("ans_kw", "ans_other", "una"):
-        xs = strata[s]
-        k = min(want[s], len(xs))
-        out += [dict(xs[i], stratum=s) for i in sorted(rng.choice(len(xs), k, replace=False))]
-    if len(out) < N_B:                                     # a short stratum is filled from the others, in order
-        rest = [x for s in ("ans_kw", "ans_other", "una") for x in strata[s] if x not in out]
-        out += [dict(rest[i], stratum="fill") for i in sorted(rng.choice(len(rest), N_B - len(out), replace=False))]
+        want = {"ans_kw": B_ANS_KEY, "ans_other": B_ANS_OTHER}.get(s, N_B - len(out))
+        got = 0
+        for i in rng.permutation(len(strata[s])):
+            x = strata[s][i]
+            if got >= want:
+                break
+            if x["model"] == "granite2b":
+                if n_gr >= GRANITE_CAP:
+                    continue
+                n_gr += 1
+            out.append(dict(x, stratum=s))
+            got += 1
     order = rng.permutation(len(out))                      # the sheet's order mixes strata and models
     return [out[i] for i in order]
-
 
 SHEET_HEAD = """# E5 Gate B labelling sheet (100 replies)
 
@@ -282,7 +289,7 @@ def main(argv=None) -> int:
         return 0
     if a.cmd == "sheet":
         d = gate_b_draw()
-        print(write_sheet(d), {s: sum(x["stratum"] == s for x in d) for s in ("ans_kw", "ans_other", "una", "fill")},
+        print(write_sheet(d), {s: sum(x["stratum"] == s for x in d) for s in ("ans_kw", "ans_other", "una")},
               {m: sum(x["model"] == m for x in d) for m in E5.STAGE0_MODELS + ("granite2b",)})
         return 0
     if a.cmd == "judge-stub":
