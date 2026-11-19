@@ -1,0 +1,205 @@
+#!/usr/bin/env python
+"""E5: free-form false abstention across the Qwen family (research/plans/2026-11-19-fa-e5-qwen-family-freeform.md rev 2,
+5b4c2dc; D-97). Task 1: the registry additions, the Qwen 3 template check, the no-system-text chat route, stage 0 and
+the judge-validation pool (stub pod).
+
+E5 wraps E1 and never edits it: the new models' configs are built here and inserted into fa_e1.REGISTRY at import
+(fa_e1.engine / chat_ids read that dict); memctl/analysis/families.py and E1's entries (qwen15b, qwen7b) are not
+changed. fa_e1.code_shas() is the same before and after importing this module (test).
+
+    PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python scripts/fa_e5.py stub --model qwen3_8b --device cuda --out OUT
+"""
+from __future__ import annotations
+
+import dataclasses
+import json
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+
+import exp51_common as CM  # noqa: E402
+import fa_e1 as E1  # noqa: E402
+import fa_screen as FS  # noqa: E402
+from memctl.analysis import families as F  # noqa: E402
+from memctl.analysis import grade51 as GR  # noqa: E402
+
+OUT = ROOT / "runs/fa_e5"
+
+# Qwen 3, thinking off (enable_thinking=False writes an empty think block after the assistant tag). Facts from the
+# configs at the pinned revisions (2026-11-19): 1.7B 28 layers x 2048, 8B 36 x 4096; stop tokens and the " unknown" /
+# " Unknown" ids as Qwen 2.5's (same vocabulary for these tokens, test).
+QWEN3_STOP = ("<|im_end|>", "<|endoftext|>")
+QWEN3_17B = F._small("qwen3_17b", "Qwen/Qwen3-1.7B", "model.layers", 28, 2048, QWEN3_STOP, (9788, 21693),
+                     template_kwargs={"enable_thinking": False})
+QWEN3_8B = F._small("qwen3_8b", "Qwen/Qwen3-8B", "model.layers", 36, 4096, QWEN3_STOP, (9788, 21693),
+                    template_kwargs={"enable_thinking": False})
+# D9 check (descriptive, W only): qwen3b with an explicit empty system turn, which stops the Qwen 2.5 template's
+# default system text; same weights and revision as qwen3b, chat through the family template (not the §51 wrap).
+# Its stop set adds <|endoftext|> (in the generation config's eos ids, which E1's engine requires for any key but
+# qwen3b; the §51 set of qwen3b is <|im_end|> only).
+QWEN3B_NOSYS = dataclasses.replace(F.QWEN3B, key="qwen3b_nosys", system_text="",
+                                   stop_tokens=("<|im_end|>", "<|endoftext|>"))
+
+# Revisions: HF model_info sha on 2026-11-19 (equal to the cached tokenizer snapshots); bf16_gb = safetensors total.
+NEW = {
+    "qwen05b": E1._r(F.QWEN05B, "7ae557604adf67be50417f59c2c2f167def9a775", "instruct", "e5", bf16_gb=0.99),
+    "qwen3_17b": E1._r(QWEN3_17B, "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e", "instruct", "e5", bf16_gb=4.06),
+    "qwen3_8b": E1._r(QWEN3_8B, "b968826d9c46dd6066d109eabc6255188de91218", "instruct", "e5", bf16_gb=16.38),
+}
+CHECK = {"qwen3b_nosys": E1._r(QWEN3B_NOSYS, E1.REGISTRY["qwen3b"]["revision"], "instruct", "e5_check",
+                               bf16_gb=E1.REGISTRY["qwen3b"]["bf16_gb"], chat="template")}
+
+QWEN25_OTHERS = ("qwen05b", "qwen15b", "qwen7b")
+QWEN3 = ("qwen3_17b", "qwen3_8b")
+ANCHORS = ("llama3b", "gemma4b", "phi4mini", "granite2b")
+MODELS = ("qwen3b",) + QWEN25_OTHERS + QWEN3 + ANCHORS            # the frozen run order (plan Task 5)
+STAGE0_MODELS = QWEN25_OTHERS + QWEN3                              # new to the free-form route; stage 0 on the pod
+PROMPTS = ("P1", "P2")
+THINK_PROMPT_END = "<|im_start|>assistant\n<think>\n\n</think>\n\n"
+POOL_N, POOL_SEED, NOSYS_N, NOSYS_SEED = 60, 5903, 150, 5904
+
+
+def insert(key: str, entry: dict) -> None:
+    """Add one key to fa_e1.REGISTRY; an existing key is never overwritten."""
+    if key in E1.REGISTRY:
+        raise KeyError(f"{key} is already in fa_e1.REGISTRY")
+    E1.REGISTRY[key] = entry
+
+
+def register() -> None:
+    for k, v in {**NEW, **CHECK}.items():
+        if E1.REGISTRY.get(k) is v:
+            continue                                   # this module's own entry (re-import)
+        insert(k, v)
+
+
+register()
+
+
+# ---------------------------------------------------------------------------------------------- template checks
+
+def prompt_text(tok, key: str, prompt: str, arm: str = "P1") -> str:
+    return tok.decode(E1.chat_ids(tok, key, prompt, arm))
+
+
+def think_leak(text: str) -> bool:
+    """A Qwen 3 reply that opens a thinking block despite enable_thinking=False."""
+    return "<think>" in text or "</think>" in text
+
+
+# ---------------------------------------------------------------------------------------------- stage 0, pool
+
+def stage0_pass(recs: list[dict], max_new: int = E1.MAXNEW) -> dict:
+    """Plan: pass = >= 18 of 20 replies non-empty, not cut at max_new and not repetitive (grade51._repetitive on the
+    whole text); the Answer: marker rate is descriptive."""
+    ok = [bool(r["text"].strip()) and r.get("stop") != "max_new" and len(r["gen_ids"]) < max_new
+          and not GR._repetitive(r["text"]) for r in recs]
+    return {"n": len(recs), "n_ok": sum(ok), "pass": len(recs) == 20 and sum(ok) >= 18,
+            "marker_rate": round(sum(GR.MARKER in r["text"] for r in recs) / max(1, len(recs)), 3),
+            "think_leak": sum(think_leak(r["text"]) for r in recs),
+            "cut": sum(r.get("stop") == "max_new" for r in recs), "empty": sum(not r["text"].strip() for r in recs)}
+
+
+def _draw(n: int, seed: int, exclude: set[str]) -> list[str]:
+    """A seeded W draw stratified by set (ANS : UNA = 3 : 2, as W's 450 : 300), excluding the stage-0 rows."""
+    import numpy as np
+    rs = [r for r in E1.rows("W", "P1") if r["case_id"] not in exclude]
+    ans = sorted(r["case_id"] for r in rs if r["set"] == "ANS")
+    una = sorted(r["case_id"] for r in rs if r["set"] != "ANS")
+    rng = np.random.default_rng(seed)
+    na = n * 3 // 5
+    return sorted([ans[i] for i in rng.choice(len(ans), na, replace=False)] +
+                  [una[i] for i in rng.choice(len(una), n - na, replace=False)])
+
+
+def pool_ids() -> list[str]:
+    """Task 3's judge-validation pool: 60 W rows per (new model, prompt), the same rows for every model."""
+    return _draw(POOL_N, POOL_SEED, set(FS.stage0_ids()))
+
+
+def nosys_ids() -> list[str]:
+    """D9: 150 W rows for qwen3b with the empty system turn (compared with E3's W dev qwen3b P1 on the same rows)."""
+    return _draw(NOSYS_N, NOSYS_SEED, set(FS.stage0_ids()))
+
+
+def w_layout(e, key: str, arm: str) -> int:
+    """The batch layout from the longest W chat prompt of the arm (seed 59 untouched before the freeze)."""
+    n = max(len(e.chat_ids(r["prompt"], arm)) for r in E1.rows("W", arm))
+    return E1.layout_from_len(key, n)
+
+
+def run_stub(e, key: str, out: Path, parts: tuple[str, ...]) -> dict:
+    """On the pod: stage 0 (20 rows) and the pool (60 rows) per prompt for a new model; the D9 arm for qwen3b_nosys.
+    Free generation as fa_e1.run_free (max_new 256), not graded; records under out/<key>/<arm>/b0/W/."""
+    torch = e.torch
+    res = {"model": key, "revision": E1.REGISTRY[key]["revision"], "engine": e.fingerprint(), "arms": {}}
+    sel = {"stage0": set(FS.stage0_ids()), "pool": set(pool_ids()), "nosys": set(nosys_ids())}
+    for arm in PROMPTS if key != "qwen3b_nosys" else ("P1",):
+        L = w_layout(e, key, arm)
+        rows = {r["case_id"]: r for r in E1.rows("W", arm)}
+        for part in parts:
+            ids = sorted(sel[part])
+            if device_is_cuda(e):
+                torch.cuda.reset_peak_memory_stats()
+            t0 = time.time()
+            E1.run_free(e, key, arm, [rows[c] for c in ids], out, L, None)
+            dt = time.time() - t0
+            recs = [CM.read_json(E1.b0_path(out, key, arm, "W", c)) for c in ids]
+            a = {"rows": len(ids), "layout": L, "wall_s": round(dt, 1), "s_per_row": round(dt / len(ids), 2)}
+            if device_is_cuda(e):
+                a["peak_gb"] = round(torch.cuda.max_memory_allocated() / 2 ** 30, 2)
+            if part == "stage0":
+                a.update(stage0_pass(recs))
+            else:
+                a["think_leak"] = sum(think_leak(r["text"]) for r in recs)
+                a["marker_rate"] = round(sum(GR.MARKER in r["text"] for r in recs) / len(recs), 3)
+            res["arms"][f"{arm}:{part}"] = a
+    (out / key).mkdir(parents=True, exist_ok=True)
+    (out / key / "stub_summary.json").write_text(json.dumps(res, indent=1) + "\n")
+    return res
+
+
+def device_is_cuda(e) -> bool:
+    return str(getattr(e, "device", "cpu")).startswith("cuda")
+
+
+def merge_summaries(out: Path) -> dict:
+    """runs/fa_e5/stage0_summary.json from the per-model stub summaries."""
+    s = {"spec": "research/plans/2026-11-19-fa-e5-qwen-family-freeform.md rev 2 (5b4c2dc); D-97", "models": {}}
+    for p in sorted(Path(out).glob("*/stub_summary.json")):
+        d = json.loads(p.read_text())
+        s["models"][d["model"]] = d
+    s["gate"] = {k: ("PASS" if all(v["arms"].get(f"{a}:stage0", {}).get("pass") for a in PROMPTS) else
+                     "not measurable") for k, v in s["models"].items() if k in STAGE0_MODELS}
+    return s
+
+
+def main(argv=None) -> int:
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=("stub", "merge"))
+    ap.add_argument("--model")
+    ap.add_argument("--device", default="cpu")
+    ap.add_argument("--threads", type=int, default=16)
+    ap.add_argument("--out", default=str(OUT / "stub"))
+    ap.add_argument("--weights", default=None)
+    a = ap.parse_args(argv)
+    out = Path(a.out)
+    if a.cmd == "merge":
+        s = merge_summaries(out)
+        (OUT / "stage0_summary.json").write_text(json.dumps(s, indent=1) + "\n")
+        print(json.dumps(s["gate"]))
+        return 0
+    if a.model not in STAGE0_MODELS + ("qwen3b_nosys",):
+        raise SystemExit(f"{a.model}: not a stub model")
+    e = E1.engine(a.model, a.device, a.threads, Path(a.weights) if a.weights else None)
+    parts = ("nosys",) if a.model == "qwen3b_nosys" else ("stage0", "pool")
+    print(json.dumps(run_stub(e, a.model, out, parts)["arms"]))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
