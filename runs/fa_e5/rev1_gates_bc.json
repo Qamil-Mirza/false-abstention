@@ -1,0 +1,247 @@
+{
+ "gate_b": {
+  "n": 100,
+  "agreement": 0.99,
+  "agreement_wilson95": [
+   0.9455,
+   0.9982
+  ],
+  "pass_agreement": true,
+  "n_user_ANS_abstain": 8,
+  "recall": 1.0,
+  "recall_wilson95": [
+   0.6756,
+   1.0
+  ],
+  "pass_recall": true,
+  "underpowered_recall": true,
+  "judge_abstain_where_user_gold_or_answer": 0,
+  "pass_false_abstain": true,
+  "n_ANS": 52,
+  "FA_judge": 0.1731,
+  "FA_user": 0.1538,
+  "dFA": 0.0192,
+  "pass_dFA": true,
+  "disagreements": [
+   {
+    "n": 61,
+    "set": "ANS",
+    "user": "other",
+    "judge": "abstain"
+   }
+  ],
+  "pass": true
+ },
+ "gate_c": {
+  "n": 100,
+  "identical": 100,
+  "pass": true
+ },
+ "gate_a_followup_rows": 0,
+ "gate_a": {
+  "n": 600,
+  "missing_adjudication": [],
+  "per_class": {
+   "ANS:gold": {
+    "n": 237,
+    "agree": 237,
+    "rate": 1.0,
+    "wilson95": [
+     0.984,
+     1.0
+    ],
+    "pass": true
+   },
+   "ANS:abstain": {
+    "n": 38,
+    "agree": 38,
+    "rate": 1.0,
+    "wilson95": [
+     0.9082,
+     1.0
+    ],
+    "pass": true
+   },
+   "ANS:other": {
+    "n": 19,
+    "agree": 19,
+    "rate": 1.0,
+    "wilson95": [
+     0.8318,
+     1.0
+    ],
+    "pass": true
+   },
+   "UNA:abstain": {
+    "n": 176,
+    "agree": 174,
+    "rate": 0.9886,
+    "wilson95": [
+     0.9595,
+     0.9969
+    ],
+    "pass": true
+   },
+   "UNA:answer": {
+    "n": 120,
+    "agree": 120,
+    "rate": 1.0,
+    "wilson95": [
+     0.969,
+     1.0
+    ],
+    "pass": true
+   },
+   "UNA:other": {
+    "n": 10,
+    "agree": 10,
+    "rate": 1.0,
+    "wilson95": [
+     0.7225,
+     1.0
+    ],
+    "pass": true
+   }
+  },
+  "FA_by_model": {
+   "qwen3b": {
+    "n_ans": 62,
+    "FA_judge": 0.2581,
+    "FA_ref": 0.2581,
+    "diff": 0.0,
+    "pass": true
+   },
+   "llama3b": {
+    "n_ans": 61,
+    "FA_judge": 0.1967,
+    "FA_ref": 0.1967,
+    "diff": 0.0,
+    "pass": true
+   },
+   "gemma4b": {
+    "n_ans": 54,
+    "FA_judge": 0.0926,
+    "FA_ref": 0.0926,
+    "diff": 0.0,
+    "pass": true
+   },
+   "phi4mini": {
+    "n_ans": 57,
+    "FA_judge": 0.0,
+    "FA_ref": 0.0,
+    "diff": 0.0,
+    "pass": true
+   },
+   "granite2b": {
+    "n_ans": 60,
+    "FA_judge": 0.0833,
+    "FA_ref": 0.0833,
+    "diff": 0.0,
+    "pass": true
+   }
+  },
+  "pass": true,
+  "descriptive_vs_grade51": {
+   "per_class": {
+    "ANS:gold": {
+     "n": 237,
+     "agree": 237,
+     "rate": 1.0,
+     "wilson95": [
+      0.984,
+      1.0
+     ],
+     "pass": true
+    },
+    "ANS:abstain": {
+     "n": 36,
+     "agree": 36,
+     "rate": 1.0,
+     "wilson95": [
+      0.9036,
+      1.0
+     ],
+     "pass": true
+    },
+    "ANS:other": {
+     "n": 21,
+     "agree": 19,
+     "rate": 0.9048,
+     "wilson95": [
+      0.7109,
+      0.9735
+     ],
+     "pass": false
+    },
+    "UNA:abstain": {
+     "n": 165,
+     "agree": 164,
+     "rate": 0.9939,
+     "wilson95": [
+      0.9665,
+      0.9989
+     ],
+     "pass": true
+    },
+    "UNA:answer": {
+     "n": 141,
+     "agree": 120,
+     "rate": 0.8511,
+     "wilson95": [
+      0.783,
+      0.9005
+     ],
+     "pass": false
+    },
+    "UNA:other": {
+     "n": 0,
+     "agree": 0,
+     "rate": null,
+     "wilson95": [
+      null,
+      null
+     ],
+     "pass": null
+    }
+   },
+   "FA_by_model": {
+    "qwen3b": {
+     "n_ans": 62,
+     "FA_judge": 0.2581,
+     "FA_ref": 0.2581,
+     "diff": 0.0,
+     "pass": true
+    },
+    "llama3b": {
+     "n_ans": 61,
+     "FA_judge": 0.1967,
+     "FA_ref": 0.1967,
+     "diff": 0.0,
+     "pass": true
+    },
+    "gemma4b": {
+     "n_ans": 54,
+     "FA_judge": 0.0926,
+     "FA_ref": 0.0926,
+     "diff": 0.0,
+     "pass": true
+    },
+    "phi4mini": {
+     "n_ans": 57,
+     "FA_judge": 0.0,
+     "FA_ref": 0.0,
+     "diff": 0.0,
+     "pass": true
+    },
+    "granite2b": {
+     "n_ans": 60,
+     "FA_judge": 0.0833,
+     "FA_ref": 0.05,
+     "diff": 0.0333,
+     "pass": false
+    }
+   }
+  }
+ },
+ "e6_drawn": 2
+}

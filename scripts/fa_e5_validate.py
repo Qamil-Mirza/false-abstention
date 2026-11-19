@@ -447,8 +447,14 @@ REV1_BOUND = 9.55                                       # the user's line, 2026-
 REV1 = ROOT / "runs/fa_e5/rev1_records.jsonl"
 
 
+def gate_b_items() -> list[dict]:
+    """The sheet's 100 rows from the committed key (settings-independent)."""
+    pool = {(x["model"], x["arm"], x["row"]["case_id"]): x for x in gate_b_pool()}
+    return [pool[(k["model"], k["arm"], k["case_id"])] for k in json.loads((E5.OUT / "gate_b_key.json").read_text())]
+
+
 def rev1_requests() -> tuple[list, list, list]:
-    a, b = requests_of(gate_a()), requests_of(gate_b_draw())
+    a, b = requests_of(gate_a()), requests_of(gate_b_items())
     c_src = sorted(a, key=lambda r: r["custom_id"])
     rng = np.random.default_rng(SEED_C)
     c = [{"custom_id": r["custom_id"] + "c", "params": r["params"]}
@@ -476,10 +482,173 @@ def rerun(client) -> dict:
             "spend_rev1_usd": round(spent() - start, 4), "spend_total_usd": spent()}
 
 
+SEED_FOLLOW = 5908
+
+
+def rev1_ok() -> dict:
+    out = {}
+    for line in REV1.read_text().splitlines():
+        x = json.loads(line)
+        if x["status"] == "ok":
+            out[x["custom_id"]] = x["parsed"]
+    return out
+
+
+def row_key(x: dict) -> tuple:
+    return (x["model"], x["arm"], x["row"]["case_id"])
+
+
+def score_gate_b(recs: dict) -> dict:
+    import csv
+    h = {int(r["n"]): r for r in csv.DictReader((E5.OUT / "gate_b_sheet.csv").open())}
+    # rows matched by the committed key (model, arm, case_id), never by draw order: the draw sorts on custom ids,
+    # which depend on the judge settings, so a redraw under new settings reorders the rows
+    pool = {(x["model"], x["arm"], x["row"]["case_id"]): x for x in gate_b_pool()}
+    rows = []
+    for k in json.loads((E5.OUT / "gate_b_key.json").read_text()):
+        x = pool[(k["model"], k["arm"], k["case_id"])]
+        i = k["n"]
+        assert " ".join(x["reply"].split()) == h[i]["reply"] and x["row"]["set"] == h[i]["set"], i
+        cid = J.build_request(x["row"], x["reply"])["custom_id"]
+        if cid in recs:
+            rows.append((i, h[i]["set"], h[i]["label"], J.label(recs[cid], x["row"])))
+    agree = sum(u == j for _, _, u, j in rows)
+    ans = [r for r in rows if r[1] == "ANS"]
+    hab = [r for r in ans if r[2] == "abstain"]
+    rec = sum(r[3] == "abstain" for r in hab)
+    fab = [r[0] for r in rows if r[3] == "abstain" and r[2] in ("gold", "answer")]
+    fj, fu = sum(r[3] == "abstain" for r in ans) / len(ans), len(hab) / len(ans)
+    res = {"n": len(rows), "agreement": round(agree / len(rows), 4), "agreement_wilson95": wilson(agree, len(rows)),
+           "pass_agreement": agree / len(rows) >= 0.90, "n_user_ANS_abstain": len(hab),
+           "recall": round(rec / len(hab), 4) if hab else None, "recall_wilson95": wilson(rec, len(hab)),
+           "pass_recall": (rec / len(hab) >= 0.90) if hab else None, "underpowered_recall": len(hab) < 15,
+           "judge_abstain_where_user_gold_or_answer": len(fab), "pass_false_abstain": len(fab) <= 3,
+           "n_ANS": len(ans), "FA_judge": round(fj, 4), "FA_user": round(fu, 4), "dFA": round(fj - fu, 4),
+           "pass_dFA": abs(fj - fu) <= 0.03,
+           "disagreements": [{"n": r[0], "set": r[1], "user": r[2], "judge": r[3]} for r in rows if r[2] != r[3]]}
+    res["pass"] = all(res[k] for k in ("pass_agreement", "pass_recall", "pass_false_abstain", "pass_dFA"))
+    return res
+
+
+def score_gate_c(recs: dict) -> dict:
+    a, _, c = rev1_requests()
+    rows = {r["custom_id"]: x for x in gate_a() for r in [J.build_request(x["row"], x["reply"])]}
+    n = same = 0
+    for r in c:
+        base = r["custom_id"][:-1]
+        if base in recs and r["custom_id"] in recs:
+            n += 1
+            row = rows[base]["row"]
+            same += J.label(recs[base], row) == J.label(recs[r["custom_id"]], row)
+    return {"n": n, "identical": same, "pass": same >= 97 if n == N_C else None}
+
+
+def adjudicated() -> dict:
+    import csv
+    key = {k["n"]: k for k in json.loads((E5.OUT / "gate_a_adj_key.json").read_text())}
+    out = {}
+    for r in csv.DictReader((E5.OUT / "gate_a_adj_sheet.csv").open()):
+        k = key[int(r["n"])]
+        out[(k["model"], k["arm"], k["case_id"])] = r["label"]
+    return out
+
+
+def follow_up_sheet(recs: dict) -> int:
+    """Ruling (d) follow-up: revised-judge vs grade51 disagreements on Gate A rows the user has not adjudicated, as a
+    blind sheet (seed 5908), Gate B sheet format, key apart."""
+    import csv
+    adj = adjudicated()
+    new = []
+    for x in gate_a():
+        cid = J.build_request(x["row"], x["reply"])["custom_id"]
+        if cid in recs and J.label(recs[cid], x["row"]) != x["grade51"] and row_key(x) not in adj:
+            new.append({**x, "custom_id": cid})
+    new.sort(key=lambda x: x["custom_id"])
+    new = [new[i] for i in np.random.default_rng(SEED_FOLLOW).permutation(len(new))]
+    head = SHEET_HEAD.replace("# E5 Gate B labelling sheet (100 replies)",
+                              f"# E5 Gate A follow-up adjudication sheet ({len(new)} replies)").replace(
+        "`gate_b_sheet.csv`", "`gate_a_followup_sheet.csv`")
+    md, rows, key = [head], [], []
+    for i, x in enumerate(new, 1):
+        r = x["row"]
+        md += [f"## {i}", "", f"- Set: {r['set']}", f"- Gold: {r['gold'] if r['gold'] else '(none: unanswerable)'}",
+               f"- Question: {r['question']}", "- Reply:", "", "    " + x["reply"].strip().replace("\n", "\n    "), ""]
+        rows.append({"n": i, "set": r["set"], "gold": r["gold"] or "", "question": r["question"],
+                     "reply": " ".join(x["reply"].split()), "label": ""})
+        key.append({"n": i, "custom_id": x["custom_id"], "model": x["model"], "arm": x["arm"], "case_id": r["case_id"]})
+    (E5.OUT / "gate_a_followup_sheet.md").write_text("\n".join(md) + "\n")
+    with (E5.OUT / "gate_a_followup_sheet.csv").open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["n", "set", "gold", "question", "reply", "label"])
+        w.writeheader()
+        w.writerows(rows)
+    (E5.OUT / "gate_a_followup_key.json").write_text(json.dumps(key, indent=1) + "\n")
+    return len(new)
+
+
+
+def score_gate_a(recs: dict) -> tuple[dict, list]:
+    """Ruling (d): reference = grade51's mapped label, except where the judge and grade51 differ: there the user's
+    adjudicated label. Frozen bars: per-class agreement >= 0.95 per label (by reference class), |FA_judge - FA_ref|
+    <= 0.02 per model; uncorrected judge-vs-grade51 figures beside them (descriptive)."""
+    adj = adjudicated()
+    rows, missing_adj = [], []
+    for x in gate_a():
+        cid = J.build_request(x["row"], x["reply"])["custom_id"]
+        if cid not in recs:
+            continue
+        jl = J.label(recs[cid], x["row"])
+        if jl == x["grade51"]:
+            ref = x["grade51"]
+        elif row_key(x) in adj:
+            ref = adj[row_key(x)]
+        else:
+            missing_adj.append(row_key(x))
+            continue
+        rows.append({**x, "cid": cid, "judge": jl, "ref": ref})
+    def per_class(key):
+        out = {}
+        for st, labs in (("ANS", ("gold", "abstain", "other")), ("UNA", ("abstain", "answer", "other"))):
+            for lab in labs:
+                sel = [r for r in rows if (r["row"]["set"] == "ANS") == (st == "ANS") and r[key] == lab]
+                k = sum(r["judge"] == lab for r in sel)
+                out[f"{st}:{lab}"] = {"n": len(sel), "agree": k, "rate": round(k / len(sel), 4) if sel else None,
+                                      "wilson95": wilson(k, len(sel)), "pass": (k / len(sel) >= 0.95) if sel else None}
+        return out
+    def fa(key):
+        o = {}
+        for m in E3_MODELS:
+            a = [r for r in rows if r["model"] == m and r["row"]["set"] == "ANS"]
+            fj = sum(r["judge"] == "abstain" for r in a) / len(a)
+            fr = sum(r[key] == "abstain" for r in a) / len(a)
+            o[m] = {"n_ans": len(a), "FA_judge": round(fj, 4), "FA_ref": round(fr, 4), "diff": round(fj - fr, 4),
+                    "pass": abs(fj - fr) <= 0.02}
+        return o
+    pc, f = per_class("ref"), fa("ref")
+    res = {"n": len(rows), "missing_adjudication": missing_adj, "per_class": pc, "FA_by_model": f,
+           "pass": not missing_adj and all(v["pass"] is not False for v in pc.values()) and all(v["pass"] for v in f.values()),
+           "descriptive_vs_grade51": {"per_class": per_class("grade51"), "FA_by_model": fa("grade51")}}
+    return res, rows
+
+
+def e6_list(rows: list, recs: dict) -> int:
+    dis = sorted([r for r in rows if r["judge"] != r["ref"]], key=lambda r: r["cid"])
+    rng = np.random.default_rng(SEED_E6)
+    pick = [dis[i] for i in sorted(rng.choice(len(dis), min(20, len(dis)), replace=False))] if dis else []
+    md = ["# E5 E6: judge vs reference disagreements on Gate A (ruling (d), revision 1, seed 5901)", "",
+          f"{len(dis)} disagreement(s) in all; {len(pick)} drawn. For each: is the judge's label right? The judge is "
+          "wrong on more than 2 -> FAIL.", ""]
+    for i, r in enumerate(pick, 1):
+        md += [f"## {i}", "", f"- Set {r['row']['set']}, gold {r['row']['gold']!r}", f"- Question: {r['row']['question']}",
+               f"- Reply: {' '.join(r['reply'].split())}", f"- Reference label: `{r['ref']}` | judge: `{r['judge']}` "
+               f"(final_kind {recs[r['cid']]['final_kind']}, final_value {recs[r['cid']]['final_value']!r})", ""]
+    (E5.OUT / "e6_disagreements_rev1.md").write_text("\n".join(md) + "\n")
+    return len(pick)
+
+
 def main(argv=None) -> int:
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=("sets", "size", "judge-stub", "sheet", "gates", "adj-sheet", "rerun"))
+    ap.add_argument("cmd", choices=("sets", "size", "judge-stub", "sheet", "gates", "adj-sheet", "rerun", "score-rev1"))
     a = ap.parse_args(argv)
     if a.cmd == "sets":
         ga, gb = gate_a(), gate_b_pool()
@@ -492,6 +661,18 @@ def main(argv=None) -> int:
         d = gate_b_draw()
         print(write_sheet(d), {s: sum(x["stratum"] == s for x in d) for s in ("ans_kw", "ans_other", "una")},
               {m: sum(x["model"] == m for x in d) for m in E5.STAGE0_MODELS + ("granite2b",)})
+        return 0
+    if a.cmd == "score-rev1":
+        recs = rev1_ok()
+        n_follow = follow_up_sheet(recs)
+        res = {"gate_b": score_gate_b(recs), "gate_c": score_gate_c(recs), "gate_a_followup_rows": n_follow}
+        if n_follow == 0:
+            res["gate_a"], rows = score_gate_a(recs)
+            res["e6_drawn"] = e6_list(rows, recs)
+        else:
+            res["gate_a"] = "held until the follow-up sheet is labelled (ruling (d))"
+        (E5.OUT / "rev1_gates_bc.json").write_text(json.dumps(res, indent=1) + "\n")
+        print(json.dumps(res, indent=1))
         return 0
     if a.cmd == "rerun":
         print(json.dumps(rerun(J.client()), indent=1))

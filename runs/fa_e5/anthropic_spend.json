@@ -36,7 +36,25 @@
    "usd": 0.1007,
    "input_tokens": 84354,
    "output_tokens": 3263
+  },
+  {
+   "name": "rev1_gates_abc",
+   "batch_id": "msgbatch_01BF8byseCbZxZ1hvwoT4SEG",
+   "n": 800,
+   "bound_usd": 4.7714,
+   "usd": 0.8115,
+   "input_tokens": 675434,
+   "output_tokens": 27208
+  },
+  {
+   "name": "rev1_gate_b_sheet_rows",
+   "batch_id": "msgbatch_016WszW5jWM5dDP85WjWzf7w",
+   "n": 65,
+   "bound_usd": 0.3865,
+   "usd": 0.0643,
+   "input_tokens": 53675,
+   "output_tokens": 2134
   }
  ],
- "total_usd": 0.8082
+ "total_usd": 1.684
 }
