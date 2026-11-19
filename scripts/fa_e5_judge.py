@@ -28,8 +28,12 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 from memctl.analysis import grade51 as GR  # noqa: E402
 
 MODEL = "claude-sonnet-5-5"
-MAX_TOKENS = 400
-THINKING = {"type": "between_tools"}           # Sonnet 5.5: thinking off (only field allowed; effort <= high)
+# Revision 1 (the plan's one allowed revision after Gate B missed its FA bar; the user's yes via the Advisor,
+# 2026-11-19): adaptive thinking at low effort; max_tokens raised from 400 to 1024 to hold thinking + the JSON (the
+# thinking-off stub's outputs were <= 45 tokens). Revision 0 was thinking {"type": "between_tools"}, max_tokens 400.
+REVISION = 1
+MAX_TOKENS = 1024
+THINKING = {"type": "adaptive"}
 EFFORT = "low"
 KINDS = ("value", "abstain", "hedged", "several", "none")
 PRICE_IN, PRICE_OUT = 1.0 / 1e6, 5.0 / 1e6     # Sonnet 5.5 batch prices, $ per token (half of $2 / $10 per M)
@@ -69,7 +73,7 @@ person lives or works), copied as written. Read it from REASONING, or from the w
 Use an empty list when there are none."""
 
 
-ANSWER_RE = re.compile(r"(?:^|\s)Answer:")
+ANSWER_RE = re.compile(r"(?:^|\s)(?:\*\*)?Answer:(?:\*\*)?")   # ruling (e): bold "**Answer:**" too
 
 
 def split_reply(text: str) -> tuple[str, str]:
@@ -89,7 +93,7 @@ def user_text(question: str, reply: str) -> str:
 
 
 def settings() -> dict:
-    return {"model": MODEL, "max_tokens": MAX_TOKENS, "thinking": THINKING, "effort": EFFORT,
+    return {"model": MODEL, "revision": REVISION, "max_tokens": MAX_TOKENS, "thinking": THINKING, "effort": EFFORT,
             "system_sha256": hashlib.sha256(SYSTEM.encode()).hexdigest(),
             "schema_sha256": hashlib.sha256(json.dumps(SCHEMA, sort_keys=True).encode()).hexdigest()}
 

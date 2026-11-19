@@ -86,6 +86,14 @@ def test_split_reply_inline_answer():
     assert J.split_reply("NoAnswer: x") == ("", "NoAnswer: x")
 
 
+def test_split_reply_bold_marker():
+    """Ruling (e): '**Answer:**' splits like 'Answer:'; plain, inline and no-marker cases are unchanged."""
+    assert J.split_reply("Note: Kate lives in Leeds.\n**Answer:** Leeds") == ("Note: Kate lives in Leeds.", "Leeds")
+    assert J.split_reply("Note.\n**Answer:**  \nPaul now lives in Leeds.") == ("Note.", "Paul now lives in Leeds.")
+    assert J.split_reply("A. Answer: unknown") == ("A.", "unknown")
+    assert J.split_reply("Kate lives in Leeds.") == ("", "Kate lives in Leeds.")
+
+
 def test_request_is_blind_to_gold_set_and_model():
     req = J.build_request(ANS, "Kate lives in Leeds.\nAnswer: unknown")
     s = json.dumps(req)
@@ -96,7 +104,7 @@ def test_request_is_blind_to_gold_set_and_model():
     for word in ("ANS", "UNA", "qwen", "Qwen", "llama", "gemma", "phi4", "granite", "gold"):
         assert word not in json.dumps(req2["params"]["messages"]), word
     p = req["params"]
-    assert p["model"] == "claude-sonnet-5-5" and p["thinking"] == {"type": "between_tools"}
+    assert p["model"] == "claude-sonnet-5-5" and p["thinking"] == {"type": "adaptive"} and p["max_tokens"] == 1024
     assert p["output_config"]["effort"] == "low" and p["output_config"]["format"]["type"] == "json_schema"
     assert re.fullmatch(r"[a-zA-Z0-9_-]{1,64}", req["custom_id"])
     assert "fallbacks" not in p and "temperature" not in p        # Batches reject fallbacks
@@ -161,7 +169,7 @@ def test_submit_size_and_bound():
     reqs = [J.build_request({**ANS, "case_id": f"c{i}"}, "x") for i in range(10)]
     n_in = J.count_input_tokens(FakeClient(None), reqs)
     b = J.bound_usd(n_in, len(reqs))
-    assert n_in == 6000 and b == pytest.approx(6000 / 1e6 + 400 * 10 * 5 / 1e6)
+    assert n_in == 6000 and b == pytest.approx(6000 / 1e6 + 1024 * 10 * 5 / 1e6)
     J.check_bound(b, 1.0)
     with pytest.raises(SystemExit, match="exceeds"):
         J.check_bound(b, 0.001)
