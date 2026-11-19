@@ -1,0 +1,15 @@
+{
+ "cap_usd": 50.0,
+ "batches": [
+  {
+   "name": "judge_stub_50",
+   "batch_id": "msgbatch_01FZQhx1LBCSMGRr63eB3XsR",
+   "n": 50,
+   "bound_usd": 0.1421,
+   "usd": 0.0504,
+   "input_tokens": 42050,
+   "output_tokens": 1661
+  }
+ ],
+ "total_usd": 0.0504
+}

@@ -218,6 +218,7 @@ def write_sheet(draw: list[dict], out: Path = E5.OUT) -> tuple[Path, Path]:
 
 ANTHROPIC_CAP = 50.0                                   # D-97
 SPEND = ROOT / "runs/fa_e5/anthropic_spend.json"
+CACHE = ROOT / "runs/fa_e5/judge_cache.jsonl"
 
 
 def spent() -> float:
@@ -258,6 +259,7 @@ def judge_stub(client) -> dict:
     items = {J.build_request(x["row"], x["reply"])["custom_id"]: x for x in gate_a()}
     reqs = sorted(requests_of(list(items.values())), key=lambda r: r["custom_id"])[:N_STUB]
     recs = run_batch(client, "judge_stub_50", reqs)
+    J.Cache(CACHE).put({r.custom_id: r for r in recs if r.status == "ok"})     # Gate A reuses these
     out = []
     for r in recs:
         x = items[r.custom_id]
@@ -275,10 +277,134 @@ def judge_stub(client) -> dict:
     return res
 
 
+VALIDATION_BOUND = 2.28                                  # the user's line, 2026-11-19
+SEED_C, SEED_E6 = 5906, 5901
+
+
+def judged(client, name: str, reqs: list[dict], use_cache: bool = True) -> dict:
+    """Judge reqs (skipping cached ones unless use_cache is False), one retry batch for failures; returns custom_id ->
+    Record (ok only) and writes ok records to the cache when use_cache."""
+    cache = J.Cache(CACHE)
+    todo = cache.todo(reqs) if use_cache else reqs
+    got = {}
+    if todo:
+        first = run_batch(client, name, todo)
+        retry = [r for r in todo if r["custom_id"] in {x.custom_id for x in first if x.status != "ok"}]
+        second = run_batch(client, name + "_retry", retry) if retry else None
+        ok, left = J.settle(first, second)
+        got.update(ok)
+        if left:
+            print(f"{name}: left out after retry: {len(left)}", flush=True)
+        if use_cache:
+            cache.put(ok)
+    if use_cache:
+        cache = J.Cache(CACHE)
+        for r in reqs:
+            if r["custom_id"] not in got and r["custom_id"] in cache.d:
+                got[r["custom_id"]] = J.Record(r["custom_id"], "ok", cache.d[r["custom_id"]])
+    return got
+
+
+def wilson(k: int, n: int, z: float = 1.96) -> list:
+    if n == 0:
+        return [None, None]
+    p = k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / d
+    return [round(c - h, 4), round(c + h, 4)]
+
+
+def gate_a_report(items: list[dict], recs: dict) -> dict:
+    rows = []
+    for x in items:
+        cid = J.build_request(x["row"], x["reply"])["custom_id"]
+        if cid in recs:
+            rows.append({**x, "judge": J.label(recs[cid].parsed, x["row"]), "cid": cid})
+    per_class = {}
+    for st, labs in (("ANS", ("gold", "abstain", "other")), ("UNA", ("abstain", "answer", "other"))):
+        for lab in labs:
+            sel = [r for r in rows if (r["row"]["set"] == "ANS") == (st == "ANS") and r["grade51"] == lab]
+            k = sum(r["judge"] == lab for r in sel)
+            per_class[f"{st}:{lab}"] = {"n": len(sel), "agree": k, "rate": round(k / len(sel), 4) if sel else None,
+                                        "wilson95": wilson(k, len(sel)), "pass": (k / len(sel) >= 0.95) if sel else None}
+    fa = {}
+    for m in E3_MODELS:
+        a = [r for r in rows if r["model"] == m and r["row"]["set"] == "ANS"]
+        fj = sum(r["judge"] == "abstain" for r in a) / len(a)
+        fg = sum(r["grade51"] == "abstain" for r in a) / len(a)
+        fa[m] = {"n_ans": len(a), "FA_judge": round(fj, 4), "FA_grade51": round(fg, 4), "diff": round(fj - fg, 4),
+                 "pass": abs(fj - fg) <= 0.02}
+    disagree = [r for r in rows if r["judge"] != r["grade51"]]
+    return {"n": len(rows), "n_left_out": len(items) - len(rows), "per_class": per_class, "FA_by_model": fa,
+            "pass": all(v["pass"] is not False for v in per_class.values()) and all(v["pass"] for v in fa.values()),
+            "n_disagree": len(disagree)}, rows
+
+
+def gates(client) -> dict:
+    import time
+    a_items, b_draw = gate_a(), gate_b_draw()
+    a_reqs, b_reqs = requests_of(a_items), requests_of(b_draw)
+    rng = np.random.default_rng(SEED_C)
+    c_src = sorted(a_reqs, key=lambda r: r["custom_id"])
+    c_pick = [c_src[i] for i in sorted(rng.choice(len(c_src), N_C, replace=False))]
+    c_reqs = [{"custom_id": r["custom_id"] + "c", "params": r["params"]} for r in c_pick]   # cache bypassed
+    cache = J.Cache(CACHE)
+    n_new = len(cache.todo(a_reqs)) + len(cache.todo(b_reqs)) + len(c_reqs)
+    stub = json.loads(SPEND.read_text())["batches"][0]
+    per = stub["usd"] / stub["n"]
+    proj = spent() + per * n_new * 1.2                    # +20% for retries and longer replies
+    print(f"projection: {n_new} new requests x ${per:.5f} x 1.2 + spent ${spent():.4f} = ${proj:.3f} "
+          f"(bound ${VALIDATION_BOUND})", flush=True)
+    if proj > VALIDATION_BOUND:
+        raise SystemExit("projected validation cost above the user's bound; stopping for the Advisor")
+    recs_a = judged(client, "gate_a", a_reqs)
+    recs_b = judged(client, "gate_b", b_reqs)
+    recs_c = judged(client, "gate_c", c_reqs, use_cache=False)
+    rep_a, rows_a = gate_a_report(a_items, recs_a)
+    # Gate C: identical labels on the twice-judged replies
+    by_id = {J.build_request(x["row"], x["reply"])["custom_id"]: x for x in a_items}
+    same = n_c = 0
+    for r in c_pick:
+        cid = r["custom_id"]
+        if cid in recs_a and cid + "c" in recs_c:
+            n_c += 1
+            row = by_id[cid]["row"]
+            same += J.label(recs_a[cid].parsed, row) == J.label(recs_c[cid + "c"].parsed, row)
+    rep_c = {"n": n_c, "identical": same, "pass": same >= 97 if n_c == N_C else None}
+    # Gate B: the judge's labels are kept apart until the user returns the sheet
+    key = json.loads((E5.OUT / "gate_b_key.json").read_text())
+    rows_b = {i + 1: x for i, x in enumerate(b_draw)}
+    hidden = []
+    for k in key:
+        x = rows_b[k["n"]]
+        cid = k["custom_id"]
+        hidden.append({"n": k["n"], "custom_id": cid,
+                       "judge": J.label(recs_b[cid].parsed, x["row"]) if cid in recs_b else None})
+    (E5.OUT / "gate_b_judge_HIDDEN.json").write_text(json.dumps(hidden, indent=1) + "\n")
+    # E6: 20 judge-vs-grade51 disagreements (seed 5901)
+    dis = sorted([r for r in rows_a if r["judge"] != r["grade51"]], key=lambda r: r["cid"])
+    rng6 = np.random.default_rng(SEED_E6)
+    pick = [dis[i] for i in sorted(rng6.choice(len(dis), min(20, len(dis)), replace=False))]
+    md = ["# E5 E6: 20 judge-vs-grade51 disagreements (Gate A, seed 5901)", "",
+          "For each: is the judge's label right? The judge is wrong on more than 2 -> FAIL.", ""]
+    for i, r in enumerate(pick, 1):
+        md += [f"## {i}. {r['model']} {r['arm']} {r['row']['case_id']}", "",
+               f"- Set {r['row']['set']}, gold {r['row']['gold']!r}", f"- Question: {r['row']['question']}",
+               f"- Reply: {' '.join(r['reply'].split())}", f"- grade51: `{r['grade51']}` | judge: `{r['judge']}` "
+               f"(final_kind {recs_a[r['cid']].parsed['final_kind']}, final_value {recs_a[r['cid']].parsed['final_value']!r})", ""]
+    (E5.OUT / "e6_disagreements.md").write_text("\n".join(md) + "\n")
+    res = {"gate_a": rep_a, "gate_c": rep_c, "gate_b": {"judged": sum(h["judge"] is not None for h in hidden),
+           "status": "waiting for the user's labels (judge labels kept apart)"},
+           "e6": {"n": len(pick), "file": "runs/fa_e5/e6_disagreements.md"}, "spend_total_usd": spent()}
+    (E5.OUT / "validation_report.json").write_text(json.dumps(res, indent=1) + "\n")
+    return res
+
+
 def main(argv=None) -> int:
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=("sets", "size", "judge-stub", "sheet"))
+    ap.add_argument("cmd", choices=("sets", "size", "judge-stub", "sheet", "gates"))
     a = ap.parse_args(argv)
     if a.cmd == "sets":
         ga, gb = gate_a(), gate_b_pool()
@@ -291,6 +417,9 @@ def main(argv=None) -> int:
         d = gate_b_draw()
         print(write_sheet(d), {s: sum(x["stratum"] == s for x in d) for s in ("ans_kw", "ans_other", "una")},
               {m: sum(x["model"] == m for x in d) for m in E5.STAGE0_MODELS + ("granite2b",)})
+        return 0
+    if a.cmd == "gates":
+        print(json.dumps(gates(J.client()), indent=1))
         return 0
     if a.cmd == "judge-stub":
         print(json.dumps(judge_stub(J.client()), indent=1))
