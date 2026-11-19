@@ -391,17 +391,71 @@ Gap shares at Qwen's Uns (u_m 0.023):
 - Decision: narrow to Qwen's own mechanism (E2, E3); Phi and Granite are not used as support.
 - Actual cost (gmail; SPEND rows 13–14): stub $0.152, run $4.678 (billing records).
 
-## §61. E2: Qwen heads for the push toward "unknown" (seed 57; running)
+## §61. E2: Qwen heads for the push toward "unknown" (seed 57; closed)
 
-Status: **running on the laptop ($0).** Plan `research/plans/2026-11-17-fa-e2-qwen-heads.md` rev 2 (87a09ae, 08e7ae4,
-496e345); contract §6a.4 and its second amendment (4916822). Freeze `runs/fa_e2/freeze.json` (b27df1e, sha b0be0c4d…),
-Advisor re-GATE PASS WITH FIXES (fixes applied). gen57 done 2026-11-18 02:31 PT; arms and total mode running. No
-seed-57 numbers are recorded here until the report and its review.
+Status: **closed 2026-11-19. Frozen verdict: "localised: the found heads (L28, L33) override the answer" (STATE F27,
+D-98).** Plan `research/plans/2026-11-17-fa-e2-qwen-heads.md` rev 2 (87a09ae, 08e7ae4, 496e345); contract §6a.4 and its
+second amendment (4916822). Freeze `runs/fa_e2/freeze.json` (b27df1e, sha b0be0c4d…). Result `results/fa_e2/` (b19f438),
+report sha c19579df…; fresh results review PASS; E6 read by the user ("Sure commit them", 2026-11-19).
 
-## §62. E3: prompt and evidence-position scenarios (W dev; running)
+**Before**
+- **Contract line:** H-override: is Qwen's false abstention a push by a few heads at the answer position, against
+  random heads, and does it act on false more than true abstentions?
+- **Result that would change the plan:** rule 1 FAIL → "not localised"; rule 2 FAIL → no override wording.
+- **Alternative it rules out:** a diffuse push (random heads of the same layers do as well) and a uniform push
+  (B1: S = 0, R = 1).
+- **Pre-registration:** the W finder chose L28h2 + L33h10 (k = 2) and four heads (k = 4) on 158 note-then-refuse W rows
+  before the freeze; seed 57 built a88f5c9 (730 rows); laptop fp32, $0.
 
-Status: **W dev running** on the gmail pod f2w14603bgyzcv (created 2026-11-18 12:40 PT, hard stop 23:34 PT, worst case
-$6.43; the first launch vg7nyqtfe2c0zm failed in 343 s on a missing bundle file, $0.049). Plan
-`research/plans/2026-11-17-fa-e3-scenarios.md` rev 2 (819d72e); pod files 8788703, 907e22e. Dev is for build checks,
-timing and the power check only; the E3 freeze and its GATE come before the seed-58 run, quoted separately. No W-dev
-numbers are recorded here.
+**Result** (710 FA / TA / C rows: FA 177, primary 152, TA 281, C 252; NM 4 excluded; B = 2,000 by base)
+
+| rule (k = 2) | zero-ablation | C-mean patching | all-row mean (descriptive) |
+|---|---|---|---|
+| 1: primary release (found vs max of 20 random) | 0.967<!-- src: results/fa_e2/report.json#/evaluation/rule1/zero/k2/found --> vs 0.112<!-- src: results/fa_e2/report.json#/evaluation/rule1/zero/k2/random_max --> | 0.178<!-- src: results/fa_e2/report.json#/evaluation/rule1/cmean/k2/found --> vs 0.046<!-- src: results/fa_e2/report.json#/evaluation/rule1/cmean/k2/random_max --> | 0.020<!-- src: results/fa_e2/report.json#/evaluation/rule1/meanall/k2/found --> vs 0.243<!-- src: results/fa_e2/report.json#/evaluation/rule1/meanall/k2/random_max --> |
+| verdict | PASS | PASS | FAIL |
+| 2: R = Δm(TA) / Δm(FA) | 0.441<!-- src: results/fa_e2/report.json#/evaluation/rule2/zero/R --> (upper bound 0.504<!-- src: results/fa_e2/report.json#/evaluation/rule2/zero/R_ub -->) | -0.267<!-- src: results/fa_e2/report.json#/evaluation/rule2/cmean/R --> | Δm(FA) ≥ 0 |
+| verdict | PASS | PASS | FAIL |
+
+- TA release under zero-ablation 0.064<!-- src: results/fa_e2/report.json#/arms/k2_found_zero/TA_release -->, C damage 0; k = 4 releases 0.993<!-- src: results/fa_e2/report.json#/arms/k4_found_zero/release_primary -->. B1 (a bias on "unknown", b ≤ 12) stays outside the found release. Amplify turns 0.798<!-- src: results/fa_e2/report.json#/amplify/found --> of C rows to "unknown". Total mode: 0.941<!-- src: results/fa_e2/report.json#/total_mode/k2_found/release_primary -->.
+- **Reading notes:** rule 2(b) under zero passes narrowly (upper bound ≈ 0.50 against 0.5) and zero-ablation also moves
+  TA margins; C-mean patching releases far less than zero-ablation, so the zero effect is not the natural size; under
+  C-mean R < 0 passes by the frozen text. The agent pair (L32h2 + L33h10) also releases 0.947 and shares L33h10 with the
+  found pair (no single-head seed-57 test). In E6 the TA rows show the heads push "unknown" over the note's proposed
+  answer without checking it: they override the note's answer; they do not reject wrong answers.
+
+**After**
+- Significance table changed? Yes: the H-override line reads PASS for Qwen 2.5 3B (D-98); Qwen-only.
+- Decision: continue to the write-up; why only Qwen goes to E5 (D-97).
+- Actual cost: $0 (laptop).
+
+## §62. E3: prompt and evidence-position scenarios (seed 58; closed)
+
+Status: **closed 2026-11-19 (STATE F28, D-98).** Plan `research/plans/2026-11-17-fa-e3-scenarios.md` rev 2 (819d72e).
+Freeze `runs/fa_e3/freeze.json` (a93d942, sha 0951aa1d…; GATE PASS WITH FIXES, fixes 9cf687c). W dev on gmail pod
+f2w14603bgyzcv (e1f34fd; power check ed5b301); seed 58 on gmail pod 6wxd8vtfzpt8h1 (c297e30). Result `results/fa_e3/`
+(a56b49d), report sha 4c06e05b…; fresh results review PASS; E6 read by the user ("E3 looks right").
+
+**Before**
+- **Contract line:** §6a.3 natural false abstention outside Qwen (gate), and Q1/Q5 condition effects (wording, option,
+  evidence position).
+- **Result that would change the plan:** a non-Qwen model passing the gate → its family enters E2; a wording condition
+  moving FA without Uns → evidence against pure placement for that model.
+- **Alternative it rules out:** that other families falsely abstain under some other prompt or evidence layout.
+- **Pre-registration:** 5 gated models × 8 conditions; the gate's W side was fixed before seed 58 (only Qwen passes on
+  W); Holm family 60; wording bands from the W power check.
+
+**Result** (B = 10,000, seed 5803; all 40 (model, condition) pairs complete)
+
+- Gate: only qwen3b passes (P1). Qwen FA at P1 0.400<!-- src: results/fa_e3/report.json#/models/qwen3b/P1/measures/FA/bw -->; every non-Qwen FA ≤ 0.030 under every condition.
+- Qwen contrasts (Holm-rejected): P0 − P1 FA -0.090<!-- src: results/fa_e3/report.json#/contrasts/qwen3b|P0-P1/FA/est -->; Pconf − P1 FA -0.176<!-- src: results/fa_e3/report.json#/contrasts/qwen3b|Pconf-P1/FA/est --> with Uns 0.060<!-- src: results/fa_e3/report.json#/contrasts/qwen3b|Pconf-P1/Uns/est -->; EVfront − EVblock FA -0.173<!-- src: results/fa_e3/report.json#/contrasts/qwen3b|EVfront-EVblock/FA/est -->; P2 − P1 FA -0.400<!-- src: results/fa_e3/report.json#/contrasts/qwen3b|P2-P1/FA/est -->. 14 of 60 tests rejected in all.
+- Wording rule: TRUE for qwen3b P0 (FA down, ΔUns inside ±0.034), FALSE for Pconf; no other model has a rejected ΔFA.
+  Across families: 0/5 for every contrast.
+- **Reading notes:** "against pure placement" applies to qwen3b P0 only; EVfront is a Q5 position effect confounded with
+  date order and distractor removal. Pconf lowers FA in Qwen and raises it in 0 of 5 models: a non-replication of
+  GRAB-RAG's reported conflict-check effect under our tasks. Outside Qwen the significant effects are all on Uns (largest
+  under P2). Pstrict − P1 FA in Qwen is not Holm-rejected. llama3b and phi4mini Pstrict bands rest on the 0.02 floor.
+
+**After**
+- Significance table changed? Yes for the gate (H-override Qwen-only, as fixed by W) and the Q1/Q5 condition lines (D-98).
+- Decision: continue to the write-up; E5 asks why only Qwen.
+- Actual cost (gmail; SPEND rows 15–17): first W-dev launch $0.049, W dev $3.805, seed 58 $3.798 (billing records).
