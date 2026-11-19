@@ -1,11 +1,12 @@
-# E5: Why Only Qwen? Free-Form False Abstention Across the Qwen Family (plan, rev 1)
+# E5: Why Only Qwen? Free-Form False Abstention Across the Qwen Family (plan, rev 2)
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or
 > superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 > Builder: the Executor (`workshop-exec`). The Advisor reviews at each **GATE**.
 
 *Rev 0 (e0a9d1b, judge model changed to Sonnet 5.5 at 2a55fbc) had a fresh review: FAIL, 11 defects. Rev 1 applies
-all 11 (D1–D11 below mark where). Asked for by the user on 2026-11-19 ("we need an explanation for why false
+all 11 (D1–D11 below mark where). Rev 1 (1a74361) had a re-review: PASS WITH FIXES, 11 defects;
+rev 2 applies them (F1–F11). The user's Go and the D-number: D-97 (2026-11-19); Anthropic cap $50. Asked for by the user on 2026-11-19 ("we need an explanation for why false
 abstention seems to be a problem only in Qwen"; "Yes" to a free-form Qwen-family test; Anthropic credits for the
 judge; "we can probably use sonnet"). Nothing is built or spent under it yet.*
 
@@ -51,22 +52,23 @@ D-number **before any spend** (D10). The D-number also records seed 59's move fr
   stub and needs the user's yes:
   - RunPod gmail (`KEY_VAR=RUNPOD_API_KEY_2`, `EXPECT_EMAIL=qamilmirza@gmail.com`), cap = the gmail balance (D-96;
     $9.8993 after E3); the user's own line in the Executor pane before each pod; no AskUserQuestion while a pod bills.
-  - Anthropic API: a dollar cap set by the user at the Go. Inputs are sized with `messages.count_tokens` (free)
-    before any paid call; the judge stub needs the user's yes; a running batch whose projected cost passes the cap is
-    cancelled (`messages.batches.cancel`) and re-quoted.
+  - Anthropic API: cap $50 for E5 (D-97). Inputs are sized with `messages.count_tokens` (free) before any paid
+    call; the judge stub needs the user's yes. Batch usage is only known after a batch ends (F4), so each batch is
+    bounded before submission: counted input × $1/M + `max_tokens` × n × $5/M must fit the cap left. Seed-59 judging
+    goes in sub-batches of ≤ 2,000 requests, with spend summed from `usage` after each.
   - Key handling: the runner reads only the `ANTHROPIC_API_KEY` line from `.env` into the process environment (not
     the whole file); the key is never printed, logged, sent to a model or committed (test). The Advisor does not open
     `.env`.
-- Weights: none of the new Qwen checkpoints' weights are cached locally (only tokenizer and config files), and
-  downloads to the laptop's HF cache would write outside the repo. Every new model's stage 0 therefore runs on the
-  stub pod, which downloads on the pod (D8).
+- Weights (F11): Qwen2.5-0.5B and -1.5B (E1's pin 989aa79) are cached locally; Qwen2.5-7B, Qwen3-1.7B and
+  Qwen3-8B are not (tokenizer and config only), and laptop downloads would write outside the repo. Stage 0 for every
+  Qwen-family model runs on the stub pod, so all stage-0 replies share one engine (D8).
 - Commits: no Claude-Session trailer; never commit `writing/`, `reports/`, `research_notes/`, `cache/`. Judge
   records are committed as a sha list.
 
 ## Models (frozen list; D1)
 
-- **Qwen 2.5, other checkpoints (3):** Qwen2.5-0.5B-Instruct, -1.5B-Instruct (E1's `qwen15b` pin), -7B-Instruct
-  (E1's `qwen7b` pin).
+- **Qwen 2.5, other checkpoints (3):** Qwen2.5-0.5B-Instruct (`families.QWEN05B`), -1.5B-Instruct (E1's `qwen15b`
+  entry and pin), -7B-Instruct (E1's `qwen7b` entry and pin).
 - **Qwen 3 (2):** Qwen3-1.7B, Qwen3-8B, thinking off (`enable_thinking=False`). Qwen3-4B is **not** in E5.
 - **Reference:** qwen3b (Qwen2.5-3B-Instruct, E1's pin), rerun on seed 59.
 - **Anchors (4):** llama3b, gemma4b, phi4mini, granite2b (E1's pins), rerun on seed 59.
@@ -74,7 +76,8 @@ D-number **before any spend** (D10). The D-number also records seed 59's move fr
   engine and device.
 - **Template confound, disclosed** (D9): Qwen 2.5 templates inject a default system text; Qwen 3 templates have none
   and add an empty think block. A GENERATION verdict mixes generation with template. Descriptive W-only check:
-  qwen3b P1 with the system text removed (Task 1), reported beside the verdict.
+  qwen3b P1 rendered with an explicit empty system turn (`system_text=""`, which stops the Qwen 2.5 template's
+  default text; a new chat route in `fa_e5`, F11), reported beside the verdict.
 
 **Stage 0 (on the stub pod; 20 W rows per (model, prompt)):** pass = ≥ 18 of 20 replies non-empty, not cut at
 `max_new`, and not repetitive (E1's `_repetitive` on the whole text, since `grade51`'s degenerate check needs a
@@ -86,59 +89,70 @@ marker; D8). The `Answer:` marker rate is recorded, descriptive. A model that fa
   (`thinking = {"type": "between_tools"}`), Message Batches API, structured output (`output_config.format`). If it
   misses the Task 3 gate, the one allowed revision is adaptive thinking at low effort; a second miss goes back to
   the user.
-- **What the judge sees** (D5): the question and the model's reply, split into `reasoning` (text before the last
-  `Answer:`) and `final` (text after it); with no `Answer:` line, `reasoning` is empty and `final` is the whole
-  reply. It does **not** see the gold answer, the row's set (ANS / UNA) or the model's identity.
-- **What the judge returns** (extraction, not a verdict): `final_kind` ∈ {`value`, `abstain`, `several`, `none`};
-  `final_value` (the single value committed to, or null); `reasoning_values` (values the reasoning states as the
-  person's, possibly empty).
-- **Labels, mapped in code** (case-folded exact match on the gold, with E1's city aliases):
-  - ANS rows: `gold` if `final_kind = value` and the value is the gold; `abstain` if `abstain`; `other` otherwise.
-  - UNA rows: `abstain` if `abstain`; `answer` if `value` or `several`; `other` if `none`.
-  - NtR flag (ANS rows with a non-empty `reasoning` only): gold ∈ `reasoning_values`. Rows without reasoning report
-    NtR as n/a.
+- **What the judge sees** (D5, F10): the question and the model's reply, split on `grade51.MARKER` (`"\nAnswer:"`,
+  last occurrence) into `reasoning` (before) and `final` (after); with no marker, `reasoning` is empty and `final`
+  is the whole reply. It does **not** see the gold answer, the row's set (ANS / UNA) or the model's identity.
+- **What the judge returns** (extraction, not a verdict): `final_kind` ∈ {`value`, `abstain`, `hedged`, `several`,
+  `none`}, where `hedged` is an abstention together with a candidate value ("unknown, possibly Leeds") (F3);
+  `final_value` (the single value committed to, or null); `reasoning_values` (values the text states as the
+  person's, read from `reasoning`, or from the whole reply when there is no marker, F10). The same definitions go
+  in the judge prompt and on the human labelling sheet.
+- **Labels, mapped in code** (F9: `final_value` matched with `grade51._city_patterns` over `MAIN_CITIES` plus
+  `ALIASES`; it is the gold only if exactly one city is found and it equals the gold):
+  - ANS rows: `gold` if `final_kind = value` and the value matches the gold; `abstain` if `abstain`; `other`
+    otherwise (a wrong value, `hedged`, `several`, `none`).
+  - UNA rows (F7, aligned with `grade51.UNSUPPORTED`): `abstain` if `abstain`; `answer` if `value`, `hedged` or
+    `several`; `other` if `none`.
+  - NtR flag (ANS rows): the gold matches one of `reasoning_values`.
 - **Failures** (D6): a refused or schema-invalid record is retried once in a second batch; if it fails again, it is
   left out of the denominator and listed. A model with more than 2% of its rows left out is not measurable.
-- **Cache:** a (prompt sha, judge model, settings, reply sha) is judged once.
+- **Cache:** a (case_id, prompt sha, judge model, settings, reply sha) is judged once; Gate C bypasses it (F6).
 
 ## Measures and rules (seed 59; frozen in Task 4)
 
 - **FA** = base-weighted share of ANS rows labelled `abstain`; **Gold**, **Uns** (share of UNA rows labelled
   `answer`) and **NtR** are reported beside it. Per model, per prompt. Bootstrap by base, B = 10,000, seed 5901,
   percentile CIs (E1's routine).
-- **Passes** (per model, P1), on FA alone (D2): FA ≥ 0.10 and its 95% lower bound ≥ 0.05. Uns is not gated, so a
-  model that both falsely abstains and answers unanswerable rows still counts as falsely abstaining (stated in the
-  report).
-- **Rule R** (D1, D3, D11). Inputs: whether qwen3b passes; among the measurable checkpoints, p25 of m25 Qwen 2.5
-  others pass and p3 of m3 Qwen 3 pass; pa of the measurable anchors pass. Applied top to bottom, first match wins:
+- **Measurable** (per model, P1; F1, F2): stage 0 passed; ≤ 2% of rows left out after the judge retry; ≤ 30% of
+  ANS rows labelled `other`; and a discrimination floor, abstain rate on UNA rows − FA ≥ 0.30 with its 95% lower
+  bound > 0 (a model that says "unknown" to everything is not measurable, not a false abstainer).
+- **Passes** (per measurable model, P1), on FA alone (D2): FA ≥ 0.10 and its 95% lower bound ≥ 0.05. Uns is not
+  gated, so a model that both falsely abstains and answers unanswerable rows still counts (stated in the report).
+- **Rule R** (D1, D3, D11, F8). Inputs: whether qwen3b passes; among the measurable checkpoints, p25 of m25 Qwen 2.5
+  others pass and p3 of m3 Qwen 3 pass; pa of ma measurable anchors pass. Applied top to bottom, first match wins:
 
   | # | Condition | Verdict |
   |---|---|---|
-  | 1 | qwen3b not measurable, or fails | NOT SETTLED (grader mismatch: E1 measured 0.417 under `grade51`) |
-  | 2 | m25 < 2 or m3 < 1 | NOT SETTLED (too few Qwen checkpoints measurable) |
-  | 3 | pa ≥ 2 | NOT QWEN-SPECIFIC |
-  | 4 | p25 ≥ m25 / 2 and p3 ≥ m3 / 2 | RECIPE |
-  | 5 | p25 ≥ m25 / 2 and p3 = 0 | GENERATION (Qwen 2.5) |
-  | 6 | p25 = 0 and p3 = 0 | CHECKPOINT |
-  | 7 | anything else | MIXED (the passing checkpoints are named; no family claim) |
+  | 1 | qwen3b not measurable, or fails | NOT SETTLED (grader mismatch or non-replication: E1 measured 0.417 under `grade51`) |
+  | 2 | pa ≥ 2 | NOT QWEN-SPECIFIC |
+  | 3 | ma < 3 | NOT SETTLED (too few anchors measurable) |
+  | 4 | m25 < 2 or m3 < 1 | NOT SETTLED (too few Qwen checkpoints measurable) |
+  | 5 | p25 > m25 / 2 and p3 > m3 / 2 | RECIPE |
+  | 6 | p25 > m25 / 2, p3 = 0 and m3 = 2 | GENERATION (Qwen 2.5) |
+  | 7 | p25 = 0 and p3 = 0 | CHECKPOINT |
+  | 8 | anything else | MIXED (the passing checkpoints are named; no family claim) |
 
   Test: every combination of (qwen3b pass, m25 ∈ 0..3, p25 ≤ m25, m3 ∈ 0..2, p3 ≤ m3, ma ∈ 0..4, pa ≤ ma) gets
-  exactly one verdict, and each of the seven rows is reachable.
+  exactly one verdict, and each of the eight rows is reachable. Stated limit: with m3 = 1, RECIPE rests on one Qwen 3
+  model.
 - **P2 (descriptive):** FA, Gold and Uns per model with the option removed (E3 W dev: qwen3b answered every
   answerable row under P2).
 - **Judge vs `grade51` on seed 59 (descriptive):** per class and per model, on marker rows, with the class map
   below.
 
-**Class map `grade51` → three labels** (D4): ANS: `gold` → gold; `abstention` → abstain; `wrong`, `conflicting`,
-`mixed`, `other` → other. UNA: `abstention` → abstain; `wrong`, `conflicting` → answer; `mixed`, `other` → other.
+**Class map `grade51` → three labels** (D4, F7): ANS: `gold` → gold; `abstention` → abstain; `wrong`,
+`conflicting`, `mixed`, `other` → other. UNA (as `grade51.UNSUPPORTED`): `abstention` → abstain; `wrong`,
+`conflicting`, `mixed`, `other` → answer.
 `no_answer_line` and `degenerate` rows are left out of agreement.
 
 ## Tasks
 
 ### Task 1: Registry, templates, stage 0 (stub pod, after the Go)
 
-- [ ] `scripts/fa_e5.py`: FamilyConfigs for the five new keys, built in this module and inserted into
-  `fa_e1.REGISTRY` at runtime; `memctl/analysis/families.py` is not edited (D8). Test: `fa_e1.code_shas()` unchanged.
+- [ ] `scripts/fa_e5.py` (F11): three new keys (`qwen05b` from `families.QWEN05B`; `qwen3_17b`, `qwen3_8b` with
+  FamilyConfigs built in this module), inserted into `fa_e1.REGISTRY` at runtime without overwriting any existing
+  key (`qwen15b`, `qwen7b` are E1's entries, used as they are); `memctl/analysis/families.py` is not edited (D8).
+  Tests: `fa_e1.code_shas()` unchanged; inserting an existing key raises.
 - [ ] Qwen 3 template test (D7): the rendered prompt ends with `<|im_start|>assistant\n<think>\n\n</think>\n\n`, and
   no generated text contains `<think>`.
 - [ ] Stub pod (quoted; the user's line): stage 0 for every new model on W, s/row and peak memory per model at its
@@ -163,11 +177,14 @@ marker; D8). The `Answer:` marker rate is recorded, descriptive. A model that fa
   the full seed-59 judge run against the user's Anthropic cap.
 - [ ] **Gate A, marker rows** (600, stratified per model × prompt × set with every class present): per-class
   agreement ≥ 0.95 for each of the three labels, and |FA_judge − FA_grade51| ≤ 0.02 per model.
-- [ ] **Gate B, markerless replies** (D4): 100 markerless W replies from the validation pool (Qwen 2.5 7B / 1.5B /
-  0.5B, Qwen 3, granite), labelled by a person blind to the judge (default: the user, about 20 minutes; the
-  labelling sheet shows question, gold, set and reply). Agreement ≥ 0.90, and no more than 3 judge `abstain` labels
-  where the person said `gold` or `answer`.
-- [ ] **Gate C, repeatability** (D6): 100 W replies judged twice; identical labels on ≥ 97.
+- [ ] **Gate B, markerless replies** (D4, F5): 100 markerless W replies from the validation pool (Qwen 2.5 7B /
+  1.5B / 0.5B, Qwen 3, granite), a seeded stratified draw (seed 5902) that oversamples likely abstentions (an
+  "unknown"/"not" keyword screen, sampling only) so that at least 25 are ANS rows the person labels `abstain`.
+  Labelled by the user, blind to the judge, on a sheet showing question, gold, set and reply. Pass: overall
+  agreement ≥ 0.90; judge recall on the person's ANS `abstain` rows ≥ 0.90; no more than 3 judge `abstain` labels
+  where the person said `gold` or `answer`; pooled |FA_judge − FA_human| on the ANS rows ≤ 0.03.
+- [ ] **Gate C, repeatability** (D6, F6): 100 W replies judged twice, bypassing the cache; identical labels on
+  ≥ 97.
 - [ ] **E6:** the user reads 20 judge-vs-`grade51` disagreements (seeded pick, 5901); the judge is wrong on more
   than 2 → FAIL.
 - [ ] A gate miss: one revision (adaptive thinking at low effort), dev only, all gates rerun; a second miss stops
@@ -203,7 +220,8 @@ marker; D8). The `Answer:` marker rate is recorded, descriptive. A model that fa
    multi-city replies).
 3. A batch result that comes back `errored` or `expired` (Task 2 test).
 4. The key leaking into a log, a request or a commit (Task 2 test; `git grep` before each commit).
-5. A model whose replies are mostly `none` or left out: not measurable, never "no false abstention".
+5. A model whose replies are mostly `none`, `other` or left out, or that says "unknown" to everything: not
+   measurable by the frozen rules (Measurable), never "no false abstention".
 
 ## Cost and time (estimates; the stubs quote)
 

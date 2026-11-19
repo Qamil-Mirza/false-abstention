@@ -696,3 +696,21 @@ the user has made the decision.
   pane before it is created. Gmail also funds self-doubt (its $25 cap of 2026-11-09); the two share one balance.
 - **Sources.** The user, Advisor pane, 2026-11-17 and 2026-11-18 (quoted above), and "Go on the record files"
   (2026-11-18); the Executor's E3 quote (8788703).
+
+## D-97 (2026-11-19) — E5 is added: free-form false abstention across the Qwen family, on seed 59
+
+- **What.** A new experiment past the contract's E1–E4, asking why false abstention shows up only in Qwen (Q1/Q3):
+  is it the Qwen post-training recipe, one Qwen generation, or one checkpoint? Plan:
+  `research/plans/2026-11-19-fa-e5-qwen-family-freeform.md` (rev 1 1a74361 PASS WITH FIXES on re-review; rev 2
+  applies the fixes). Six Qwen checkpoints (Qwen 2.5 0.5B, 1.5B, 3B, 7B; Qwen 3 1.7B, 8B with thinking off) and the
+  four anchor families, prompts P1 and P2, graded by a Claude judge (`claude-sonnet-5-5`) that does not need the
+  `Answer:` line, with E1's `grade51` beside it.
+- **Supersedes, in part, D-95.** D-95 said no new experiment would be added this week and seed 59 would stay sealed.
+  Seed 59 (reserved for the dropped E4, contract §6a.2) moves to E5 and is read once after E5's freeze. Experiments
+  now close about three days past this week's target.
+- **Spend.** Generation on gmail pods, inside the gmail balance (D-96), each quoted from a stub with the user's own
+  line in the Executor pane. The judge uses the user's Anthropic API credits, capped at $50 for E5; each judge spend
+  is quoted first and needs the user's yes.
+- **Sources.** The user, Advisor pane, 2026-11-19: "we need an explanation for why false abstention seems to be a
+  problem only in Qwen"; "Yes" (to the free-form Qwen-family plan); "you can use the credits I have with anthropic
+  for this"; "I think for these tasks we can probably use sonnet"; "Go on 1, the cap is $50 for anthropic credits".
