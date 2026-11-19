@@ -714,3 +714,22 @@ the user has made the decision.
 - **Sources.** The user, Advisor pane, 2026-11-19: "we need an explanation for why false abstention seems to be a
   problem only in Qwen"; "Yes" (to the free-form Qwen-family plan); "you can use the credits I have with anthropic
   for this"; "I think for these tasks we can probably use sonnet"; "Go on 1, the cap is $50 for anthropic credits".
+
+## D-98 (2026-11-19) — E2 and E3 are recorded as frozen; the mechanism claim is Qwen-only
+
+- **E2 (seed 57).** Frozen verdict: "localised: the found heads (L28, L33) override the answer (held-out, against
+  random heads)". Rules 1 and 2 PASS under zero-ablation and under C-mean patching; the all-row mean fails both
+  (descriptive). Recorded as F27. Wording for the paper: the heads "override the note's answer", not "reject wrong
+  answers" (E6), and not "late" (L28 < 29). The specificity pass is narrow (R 0.441, upper bound 0.504) and the
+  C-mean release (0.178) is far below the zero-ablation release (0.967); both are reported side by side.
+- **E3 (seed 58).** Only Qwen 2.5 3B passes the natural gate (P1); no condition makes another model falsely abstain.
+  Recorded as F28. Qwen's P0 contrast is the one result against pure placement (Qwen only); position effects are
+  Q5 only.
+- **Consequence (pre-registered, contract §2 "what would change the plan").** H-override stays Qwen-only: no
+  second-family head search is run. Together with E1's FAIL on H-placement (D-94), the paper's mechanism half is a
+  study of one model, with the other families as comparison. Whether the habit belongs to Qwen's recipe or to this
+  checkpoint is E5's question (D-97); the paper's final framing waits for E5.
+- **Checks.** Fresh results reviews PASS for both (rules recomputed from the per-row files under separate
+  bootstraps); the user read both sets of E6 samples ("Sure commit them"; "E3 looks right").
+- **Sources.** The user, Advisor pane, 2026-11-19: "Sure commit them", "E3 looks right. And yeah go on the record";
+  E2 b19f438 (report.json c19579df); E3 a56b49d (report.json 4c06e05b), run c297e30.
