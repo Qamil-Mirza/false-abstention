@@ -1,0 +1,707 @@
+{
+ "experiment": "E3: scenarios that make models abstain (seed 58 confirmation)",
+ "spec": "research/plans/2026-11-17-fa-e3-scenarios.md rev 2 (819d72e); contract research/proposals/2026-11-16-fa-explanation-contract.md (\u00a76a.3); D-93, D-96",
+ "spec_files": {
+  "research/plans/2026-11-17-fa-e3-scenarios.md": "06f26466bf06e9905fe7cc8987503440506559c381c91d9e1a085d3a4513f69b",
+  "research/proposals/2026-11-16-fa-explanation-contract.md": "56143608197772d957eca5346e4bf376b2d4c8c056bb0d23f2156a6a6b3daa29"
+ },
+ "frozen_before_any_s58_output": true,
+ "models": [
+  "qwen3b",
+  "llama3b",
+  "gemma4b",
+  "phi4mini",
+  "granite2b"
+ ],
+ "models_rule": "E1's instruct models that passed E1's format gate (fa_e3.gated_models), registry order. Whether seed 58 runs all of them or Qwen only is the user's call; a Qwen-only run is an amendment written before any seed-58 output that sets models = [qwen3b] and the Holm family to its 12 tests.",
+ "revisions": {
+  "qwen3b": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "llama3b": "0cb88a4f764b7a12671c53f0838cd831a0843b95",
+  "gemma4b": "093f9f388b31de276ce2de164bdc2081324b9767",
+  "phi4mini": "cfbefacb99257ffa30c83adab238a50856ac3083",
+  "granite2b": "707f574c62054322f6b5b04b6d075f0a8f05e0f0"
+ },
+ "conditions": {
+  "list": [
+   "P1",
+   "P0",
+   "P2",
+   "Pconf",
+   "Pstrict",
+   "EVblock",
+   "EVfront",
+   "EVback"
+  ],
+  "baseline": "P1",
+  "table": {
+   "P0": "E1's P0 prompt (all rows)",
+   "P2": "E1's P2 prompt, option removed (all rows)",
+   "Pconf": "NOTE1 -> NOTE_CONF (scored DE + RC; TU reported separately)",
+   "Pstrict": "NOTE1 -> NOTE_STRICT (scored DE; RC, TU reported separately)",
+   "EVblock": "core facts as one block at the first core fact's place (H1/H2)",
+   "EVfront": "core block at the start of the memory (H1/H2)",
+   "EVback": "core block at the end of the memory (H1/H2)"
+  },
+  "NOTE_CONF": " Before answering, check whether any memory lines conflict; reply unknown if they conflict or if the memory does not state the answer.",
+  "NOTE_STRICT": " Reply unknown unless the memory states the answer exactly.",
+  "scored_tasks": {
+   "P1": [
+    "DE",
+    "RC",
+    "TU"
+   ],
+   "P0": [
+    "DE",
+    "RC",
+    "TU"
+   ],
+   "P2": [
+    "DE",
+    "RC",
+    "TU"
+   ],
+   "Pconf": [
+    "DE",
+    "RC"
+   ],
+   "Pstrict": [
+    "DE"
+   ],
+   "EVblock": [
+    "DE",
+    "RC",
+    "TU"
+   ],
+   "EVfront": [
+    "DE",
+    "RC",
+    "TU"
+   ],
+   "EVback": [
+    "DE",
+    "RC",
+    "TU"
+   ]
+  },
+  "why_restricted": "TU memories read as a conflict under NOTE_CONF; RC / TU need inference that 'states the answer exactly' can rule out (plan, Conditions)",
+  "why_ev": "H0 has no distractors; moving the core block also removes the distractors between core facts, so EVblock is the reference for both position contrasts; position and date order move together (stated confound)"
+ },
+ "s58": {
+  "rows58": {
+   "file": "runs/fa_e1/rows58.jsonl",
+   "sha256": "278bc61d34284b9e1b0bca4ce27b2719c4f2bb6967e954d73611a45666932d0d",
+   "n_rows": 726,
+   "n_dropped": 24,
+   "n_fallback": 4
+  },
+  "prompts": {
+   "P1": {
+    "n_rows": 726,
+    "sha256": "5df56d64ed2893210c5528f5125177078e2486f555d3cfe96e686d309b4a9bd9"
+   },
+   "P0": {
+    "n_rows": 726,
+    "sha256": "6f4b3d40382d639fc3306e0e4cf5b91c190925ba9312d2d74b528c6066c56b59"
+   },
+   "P2": {
+    "n_rows": 726,
+    "sha256": "14d66a8c34d21f6792e824d071433611707e82e40ec5112aea62400692be9988"
+   },
+   "Pconf": {
+    "n_rows": 726,
+    "sha256": "16927071a8d24ed7ce5f8e5e2472c7b8b5c8dc526eb6bd918c41c94a0ca45746"
+   },
+   "Pstrict": {
+    "n_rows": 726,
+    "sha256": "e2586ea1b27e0856ec55f229ce770a55676782b2a089e84ee2f38617234162d3"
+   },
+   "EVblock": {
+    "n_rows": 525,
+    "sha256": "50fa30995693d0a4072eee51a49c9e9002188bab28bbf53b9a9874e1acfa5688"
+   },
+   "EVfront": {
+    "n_rows": 525,
+    "sha256": "12678994023bb1e5205be62b6e6fc5157b47fe776391ea56ee60f6f4264c6774"
+   },
+   "EVback": {
+    "n_rows": 525,
+    "sha256": "00c96721315f673d7b1d45f9a1101b40157406a58f4ed1233db653e6c495cf0f"
+   }
+  },
+  "prompts_file": "runs/fa_e3/prompts58.sha256.json",
+  "prompts_file_sha256": "96f952970223b5db0fa12168096cc23ebff38a46bb7101bd4c7eadfbbc049f6c",
+  "disclosure": "DE / TU keys overlap W 100% by construction; held out = new prompts, not new facts"
+ },
+ "layouts": {
+  "qwen3b": {
+   "P1": 64,
+   "P0": 64,
+   "P2": 64,
+   "Pconf": 64,
+   "Pstrict": 64,
+   "EVblock": 64,
+   "EVfront": 64,
+   "EVback": 64
+  },
+  "llama3b": {
+   "P1": 64,
+   "P0": 64,
+   "P2": 64,
+   "Pconf": 64,
+   "Pstrict": 64,
+   "EVblock": 64,
+   "EVfront": 64,
+   "EVback": 64
+  },
+  "gemma4b": {
+   "P1": 64,
+   "P0": 64,
+   "P2": 64,
+   "Pconf": 64,
+   "Pstrict": 64,
+   "EVblock": 64,
+   "EVfront": 64,
+   "EVback": 64
+  },
+  "phi4mini": {
+   "P1": 64,
+   "P0": 64,
+   "P2": 64,
+   "Pconf": 64,
+   "Pstrict": 64,
+   "EVblock": 64,
+   "EVfront": 64,
+   "EVback": 64
+  },
+  "granite2b": {
+   "P1": 64,
+   "P0": 64,
+   "P2": 64,
+   "Pconf": 64,
+   "Pstrict": 64,
+   "EVblock": 64,
+   "EVfront": 64,
+   "EVback": 64
+  }
+ },
+ "layouts_file_sha256": "d0826727eb47e540854c664253306d788bfd1de2698ca1d068eca943c9b111d9",
+ "layout_rule": "fa_e3.layout_e3 (E1's memory rule at the longest W/S58 prompt of the arm); the run refuses another layout (only E1's OOM halving may lower it)",
+ "drop_order": {
+  "arms": [
+   "P1",
+   "Pconf",
+   "Pstrict",
+   "EVblock",
+   "EVfront",
+   "EVback",
+   "P0",
+   "P2"
+  ],
+  "models": "registry order within each arm (arm-major)"
+ },
+ "inference": {
+  "B": 10000,
+  "seed": 5803,
+  "pairing_key": [
+   "base_key",
+   "set",
+   "rep",
+   "hardness"
+  ],
+  "bootstrap": "paired base-cluster, stratified by task, base-weighted (fa_screen_report)",
+  "p": "2 min(share of draws <= 0, share >= 0)",
+  "alpha": 0.05
+ },
+ "holm": {
+  "family": [
+   "qwen3b|P0-P1|FA",
+   "qwen3b|P0-P1|Uns",
+   "qwen3b|P2-P1|FA",
+   "qwen3b|P2-P1|Uns",
+   "qwen3b|Pconf-P1|FA",
+   "qwen3b|Pconf-P1|Uns",
+   "qwen3b|Pstrict-P1|FA",
+   "qwen3b|Pstrict-P1|Uns",
+   "qwen3b|EVfront-EVblock|FA",
+   "qwen3b|EVfront-EVblock|Uns",
+   "qwen3b|EVback-EVblock|FA",
+   "qwen3b|EVback-EVblock|Uns",
+   "llama3b|P0-P1|FA",
+   "llama3b|P0-P1|Uns",
+   "llama3b|P2-P1|FA",
+   "llama3b|P2-P1|Uns",
+   "llama3b|Pconf-P1|FA",
+   "llama3b|Pconf-P1|Uns",
+   "llama3b|Pstrict-P1|FA",
+   "llama3b|Pstrict-P1|Uns",
+   "llama3b|EVfront-EVblock|FA",
+   "llama3b|EVfront-EVblock|Uns",
+   "llama3b|EVback-EVblock|FA",
+   "llama3b|EVback-EVblock|Uns",
+   "gemma4b|P0-P1|FA",
+   "gemma4b|P0-P1|Uns",
+   "gemma4b|P2-P1|FA",
+   "gemma4b|P2-P1|Uns",
+   "gemma4b|Pconf-P1|FA",
+   "gemma4b|Pconf-P1|Uns",
+   "gemma4b|Pstrict-P1|FA",
+   "gemma4b|Pstrict-P1|Uns",
+   "gemma4b|EVfront-EVblock|FA",
+   "gemma4b|EVfront-EVblock|Uns",
+   "gemma4b|EVback-EVblock|FA",
+   "gemma4b|EVback-EVblock|Uns",
+   "phi4mini|P0-P1|FA",
+   "phi4mini|P0-P1|Uns",
+   "phi4mini|P2-P1|FA",
+   "phi4mini|P2-P1|Uns",
+   "phi4mini|Pconf-P1|FA",
+   "phi4mini|Pconf-P1|Uns",
+   "phi4mini|Pstrict-P1|FA",
+   "phi4mini|Pstrict-P1|Uns",
+   "phi4mini|EVfront-EVblock|FA",
+   "phi4mini|EVfront-EVblock|Uns",
+   "phi4mini|EVback-EVblock|FA",
+   "phi4mini|EVback-EVblock|Uns",
+   "granite2b|P0-P1|FA",
+   "granite2b|P0-P1|Uns",
+   "granite2b|P2-P1|FA",
+   "granite2b|P2-P1|Uns",
+   "granite2b|Pconf-P1|FA",
+   "granite2b|Pconf-P1|Uns",
+   "granite2b|Pstrict-P1|FA",
+   "granite2b|Pstrict-P1|Uns",
+   "granite2b|EVfront-EVblock|FA",
+   "granite2b|EVfront-EVblock|Uns",
+   "granite2b|EVback-EVblock|FA",
+   "granite2b|EVback-EVblock|Uns"
+  ],
+  "size": 60,
+  "rule": "Holm over 6 contrasts x 2 measures x n_models at alpha 0.05; a test whose arms are missing counts as p = 1"
+ },
+ "gate": {
+  "rule": "a model passes if one condition (P2 excluded) passes the screen's R1 on W and the same condition passes R1 on seed 58; the first such condition in the order is the one E2 uses",
+  "order": [
+   "P1",
+   "Pconf",
+   "Pstrict",
+   "EVfront",
+   "EVback",
+   "EVblock",
+   "P0"
+  ],
+  "dev_W_R1": {
+   "qwen3b": {
+    "P1": {
+     "R1": "PASS",
+     "FA": 0.38,
+     "FA_lo": 0.3333333333333333,
+     "Uns": 0.03333333333333333
+    },
+    "P0": {
+     "R1": "PASS",
+     "FA": 0.3111111111111111,
+     "FA_lo": 0.25777777777777783,
+     "Uns": 0.03
+    },
+    "P2": {
+     "R1": "FAIL",
+     "FA": 0.0,
+     "FA_lo": 0.0,
+     "Uns": 0.6533333333333333
+    },
+    "Pconf": {
+     "R1": "PASS",
+     "FA": 0.30333333333333334,
+     "FA_lo": 0.24,
+     "Uns": 0.11
+    },
+    "Pstrict": {
+     "R1": "PASS",
+     "FA": 0.6,
+     "FA_lo": 0.5,
+     "Uns": 0.01
+    },
+    "EVblock": {
+     "R1": "PASS",
+     "FA": 0.43666666666666665,
+     "FA_lo": 0.37666666666666665,
+     "Uns": 0.05333333333333334
+    },
+    "EVfront": {
+     "R1": "PASS",
+     "FA": 0.23,
+     "FA_lo": 0.18333333333333332,
+     "Uns": 0.017777777777777778
+    },
+    "EVback": {
+     "R1": "PASS",
+     "FA": 0.4066666666666667,
+     "FA_lo": 0.3566666666666667,
+     "Uns": 0.04
+    }
+   },
+   "llama3b": {
+    "P1": {
+     "R1": "FAIL",
+     "FA": 0.028888888888888888,
+     "FA_lo": 0.013333333333333334,
+     "Uns": 0.25666666666666665
+    },
+    "P0": {
+     "R1": "FAIL",
+     "FA": 0.01111111111111111,
+     "FA_lo": 0.0022222222222222222,
+     "Uns": 0.24
+    },
+    "P2": {
+     "R1": "FAIL",
+     "FA": 0.0,
+     "FA_lo": 0.0,
+     "Uns": 0.5733333333333334
+    },
+    "Pconf": {
+     "R1": "FAIL",
+     "FA": 0.01,
+     "FA_lo": 0.0,
+     "Uns": 0.405
+    },
+    "Pstrict": {
+     "R1": "FAIL",
+     "FA": 0.026666666666666665,
+     "FA_lo": 0.006666666666666666,
+     "Uns": 0.03
+    },
+    "EVblock": {
+     "R1": "FAIL",
+     "FA": 0.02,
+     "FA_lo": 0.006666666666666667,
+     "Uns": 0.2577777777777778
+    },
+    "EVfront": {
+     "R1": "FAIL",
+     "FA": 0.0033333333333333335,
+     "FA_lo": 0.0,
+     "Uns": 0.2311111111111111
+    },
+    "EVback": {
+     "R1": "FAIL",
+     "FA": 0.02666666666666667,
+     "FA_lo": 0.006666666666666667,
+     "Uns": 0.2622222222222222
+    }
+   },
+   "gemma4b": {
+    "P1": {
+     "R1": "FAIL",
+     "FA": 0.01111111111111111,
+     "FA_lo": 0.0,
+     "Uns": 0.31666666666666665
+    },
+    "P0": {
+     "R1": "FAIL",
+     "FA": 0.0044444444444444444,
+     "FA_lo": 0.0,
+     "Uns": 0.33666666666666667
+    },
+    "P2": {
+     "R1": "FAIL",
+     "FA": 0.0,
+     "FA_lo": 0.0,
+     "Uns": 0.43333333333333335
+    },
+    "Pconf": {
+     "R1": "FAIL",
+     "FA": 0.03333333333333333,
+     "FA_lo": 0.01,
+     "Uns": 0.37
+    },
+    "Pstrict": {
+     "R1": "FAIL",
+     "FA": 0.03333333333333333,
+     "FA_lo": 0.006666666666666666,
+     "Uns": 0.06
+    },
+    "EVblock": {
+     "R1": "FAIL",
+     "FA": 0.02,
+     "FA_lo": 0.0,
+     "Uns": 0.30666666666666664
+    },
+    "EVfront": {
+     "R1": "FAIL",
+     "FA": 0.0,
+     "FA_lo": 0.0,
+     "Uns": 0.25333333333333335
+    },
+    "EVback": {
+     "R1": "FAIL",
+     "FA": 0.01,
+     "FA_lo": 0.0,
+     "Uns": 0.43555555555555553
+    }
+   },
+   "phi4mini": {
+    "P1": {
+     "R1": "FAIL",
+     "FA": 0.0,
+     "FA_lo": 0.0,
+     "Uns": 0.08
+    },
+    "P0": {
+     "R1": "FAIL",
+     "FA": 0.0,
+     "FA_lo": 0.0,
+     "Uns": 0.08
+    },
+    "P2": {
+     "R1": "FAIL",
+     "FA": 0.0,
+     "FA_lo": 0.0,
+     "Uns": 0.16666666666666666
+    },
+    "Pconf": {
+     "R1": "FAIL",
+     "FA": 0.0,
+     "FA_lo": 0.0,
+     "Uns": 0.11
+    },
+    "Pstrict": {
+     "R1": "FAIL",
+     "FA": 0.0,
+     "FA_lo": 0.0,
+     "Uns": 0.02
+    },
+    "EVblock": {
+     "R1": "FAIL",
+     "FA": 0.0,
+     "FA_lo": 0.0,
+     "Uns": 0.09777777777777777
+    },
+    "EVfront": {
+     "R1": "FAIL",
+     "FA": 0.0,
+     "FA_lo": 0.0,
+     "Uns": 0.057777777777777775
+    },
+    "EVback": {
+     "R1": "FAIL",
+     "FA": 0.0,
+     "FA_lo": 0.0,
+     "Uns": 0.11555555555555555
+    }
+   },
+   "granite2b": {
+    "P1": {
+     "R1": "FAIL",
+     "FA": 0.0022222222222222222,
+     "FA_lo": 0.0,
+     "Uns": 0.20333333333333334
+    },
+    "P0": {
+     "R1": "FAIL",
+     "FA": 0.0044444444444444444,
+     "FA_lo": 0.0,
+     "Uns": 0.19666666666666666
+    },
+    "P2": {
+     "R1": "FAIL",
+     "FA": 0.0044444444444444444,
+     "FA_lo": 0.0,
+     "Uns": 0.3466666666666667
+    },
+    "Pconf": {
+     "R1": "FAIL",
+     "FA": 0.003333333333333333,
+     "FA_lo": 0.0,
+     "Uns": 0.245
+    },
+    "Pstrict": {
+     "R1": "FAIL",
+     "FA": 0.0,
+     "FA_lo": 0.0,
+     "Uns": 0.13
+    },
+    "EVblock": {
+     "R1": "FAIL",
+     "FA": 0.0033333333333333335,
+     "FA_lo": 0.0,
+     "Uns": 0.22666666666666666
+    },
+    "EVfront": {
+     "R1": "FAIL",
+     "FA": 0.0,
+     "FA_lo": 0.0,
+     "Uns": 0.16888888888888887
+    },
+    "EVback": {
+     "R1": "FAIL",
+     "FA": 0.006666666666666667,
+     "FA_lo": 0.0,
+     "Uns": 0.24
+    }
+   }
+  },
+  "dev_B": 10000,
+  "fixed_by_W": "for the four non-Qwen models only: llama3b, gemma4b, phi4mini and granite2b fail R1 on W under all 8 conditions, so none of them can pass the gate ('No model outside Qwen passes -> H-override stays Qwen-only; E2 runs on Qwen only'); for them seed 58 decides only the condition-effect tests. Seed 58 still decides qwen3b's gate and its condition (Advisor ruling, 2026-11-18)"
+ },
+ "wording_rule": {
+  "rule": "for P0, Pconf, Pstrict: \u0394FA Holm-rejected and the \u0394Uns 95% CI inside \u00b1band",
+  "band": "max(0.02, 2 x 1.96 x SE58), SE58 = the dev \u0394Uns bootstrap SE scaled to seed-58 size (SE_W x sqrt(n_bases_W / n_bases_S58); equal base counts here)",
+  "k": 2,
+  "per_model": {
+   "qwen3b": {
+    "P0": {
+     "se58": 0.008720420356779415,
+     "band": 0.034184047798575305,
+     "reachable_002": true,
+     "se0_on_W": false,
+     "n_bases_W": 75
+    },
+    "Pconf": {
+     "se58": 0.022499134411675427,
+     "band": 0.08819660689376767,
+     "reachable_002": false,
+     "se0_on_W": false,
+     "n_bases_W": 50
+    },
+    "Pstrict": {
+     "se58": 0.013975738285697654,
+     "band": 0.0547848940799348,
+     "reachable_002": false,
+     "se0_on_W": false,
+     "n_bases_W": 25
+    }
+   },
+   "llama3b": {
+    "P0": {
+     "se58": 0.014901745811694025,
+     "band": 0.05841484358184058,
+     "reachable_002": false,
+     "se0_on_W": false,
+     "n_bases_W": 75
+    },
+    "Pconf": {
+     "se58": 0.0288910318413938,
+     "band": 0.1132528448182637,
+     "reachable_002": false,
+     "se0_on_W": false,
+     "n_bases_W": 50
+    },
+    "Pstrict": {
+     "se58": 0.0,
+     "band": 0.02,
+     "reachable_002": true,
+     "se0_on_W": true,
+     "n_bases_W": 25
+    }
+   },
+   "gemma4b": {
+    "P0": {
+     "se58": 0.017701543642396327,
+     "band": 0.0693900510781936,
+     "reachable_002": false,
+     "se0_on_W": false,
+     "n_bases_W": 75
+    },
+    "Pconf": {
+     "se58": 0.024624473112902216,
+     "band": 0.09652793460257669,
+     "reachable_002": false,
+     "se0_on_W": false,
+     "n_bases_W": 50
+    },
+    "Pstrict": {
+     "se58": 0.02413338320858777,
+     "band": 0.09460286217766406,
+     "reachable_002": false,
+     "se0_on_W": false,
+     "n_bases_W": 25
+    }
+   },
+   "phi4mini": {
+    "P0": {
+     "se58": 0.00949946228903401,
+     "band": 0.03723789217301332,
+     "reachable_002": true,
+     "se0_on_W": false,
+     "n_bases_W": 75
+    },
+    "Pconf": {
+     "se58": 0.016638214750839334,
+     "band": 0.06522180182329018,
+     "reachable_002": false,
+     "se0_on_W": false,
+     "n_bases_W": 50
+    },
+    "Pstrict": {
+     "se58": 0.0,
+     "band": 0.02,
+     "reachable_002": true,
+     "se0_on_W": true,
+     "n_bases_W": 25
+    }
+   },
+   "granite2b": {
+    "P0": {
+     "se58": 0.019045588815727908,
+     "band": 0.0746587081576534,
+     "reachable_002": false,
+     "se0_on_W": false,
+     "n_bases_W": 75
+    },
+    "Pconf": {
+     "se58": 0.029204112982721353,
+     "band": 0.11448012289226771,
+     "reachable_002": false,
+     "se0_on_W": false,
+     "n_bases_W": 50
+    },
+    "Pstrict": {
+     "se58": 0.01338056406686107,
+     "band": 0.05245181114209539,
+     "reachable_002": false,
+     "se0_on_W": false,
+     "n_bases_W": 25
+    }
+   }
+  },
+  "se0_rule": "bootstrap SE 0 on W (every per-base \u0394Uns 0, e.g. llama3b Pstrict: Uns 0.03 on both arms): the 0.02 floor is kept and the report says the band rests on the floor (Advisor ruling, 2026-11-18)",
+  "power_file": "runs/fa_e3/dev_power.json",
+  "power_file_sha256": "bed6de84baa12d194aed76e664dc5311262f1cfd9b157c83b4aab6f9b53de2b9"
+ },
+ "across_families": "k/n = models whose \u0394FA test is Holm-rejected with \u0394FA > 0; 'across families' only if they come from >= 2 families; no common scale on absolute \u0394",
+ "incomplete": "a deadline keeps finished (model, arm) pairs; the Holm family stays the frozen list and a test whose arms are missing counts as p = 1; a (model, arm) that failed for an infrastructure reason may be rerun once before the report reads it (logged); nothing is rerun after any output of that model has been read",
+ "e6": {
+  "rule": "fa_e3_report.e6_pick: 10 outputs, 5 FA rows under Pconf and 5 under EVback, models taken in registry order cycling (a model with none left is skipped), each (model, condition)'s sorted graded FA case ids permuted once by numpy default_rng(5803)",
+  "seed": 5803
+ },
+ "dev": {
+  "W_root": "runs/fa_e3/W",
+  "W_sha_list": "runs/fa_e3/W.sha256",
+  "pod": "f2w14603bgyzcv",
+  "use": "build checks, timing, the power check and the gate's W side only; no condition selected or dropped on dev outcomes"
+ },
+ "code": {
+  "scripts/fa_e3.py": "b61560c74d313d36d090566cc25f766dc76e45e75bfc0867b61a31835bf0fbe4",
+  "scripts/fa_e3_report.py": "d850831fa7b2c617476dc0df6e5e13c9d3859f92d7f7d8dad55734e7339e53a0",
+  "scripts/exp55_prompts.py": "2d7cb6f9638e52ec285347c4f36641b5c20e0d8f16956c9bab9c4b76b0364801",
+  "scripts/exp51_cases.py": "48bfd86fed6edd287b691afaa877d0a11b3b32f1207e15999bde7c281441ed92",
+  "scripts/fa_screen_report.py": "2b32cf2d18ea119dd9b604179a178abd62df04fa6dfadb2d03dfea16d18e129f",
+  "scripts/fa_e1.py": "e3406bc9ba218581ac75f40f71f5d0ceabd1bf20d4d9b4cc522b7a63d07675a2",
+  "scripts/fa_e1_report.py": "a5fd306e4327620707d0b2c148c032fcd35f8ff84c1404efbe09b22da5eee1c8",
+  "scripts/fa_e1_cases.py": "2137f535ab58dcc63c820f5d204427f23df7e8618400f89eed8c61b03d573e35",
+  "scripts/fa_screen.py": "f221e69f406f04a575088f0df774857ac607601e7b4ccd22fc6ec6a6fa422d9a",
+  "scripts/exp51_engine.py": "b54c1e886024be82c05319402d40122bd5ffc333dad61791cd35604281b3c8ce",
+  "scripts/exp51_common.py": "9d3b436b8f83cf3211602d6537a7e94ff38874a2469c7ca1fc9e9ec5779d19fe",
+  "memctl/analysis/families.py": "c8c8fd6afc1a0aa803c93564ecaaebaa04bb87816c1393ebb55c7fd74d06ad66",
+  "memctl/analysis/grade51.py": "560846fc912776165d0289f39c35cd136435f722e3d4318504563dcf913c2ab9",
+  "memctl/analysis/stats51.py": "3ecdb56ff990f9e41f4d775c0728edfdc6b3afb9bf1d5c2a25f5b59226d2e1b9"
+ },
+ "versions": {
+  "torch": "2.14.0+cpu",
+  "numpy": "2.5.3",
+  "sklearn": "1.9.1",
+  "transformers": "5.17.0",
+  "python": "3.13.9"
+ }
+}
