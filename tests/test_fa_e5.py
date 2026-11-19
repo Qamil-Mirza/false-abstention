@@ -115,6 +115,20 @@ def test_merge_reports_cut_counts(tmp_path):
     (tmp_path / "qwen3_8b").mkdir()
     (tmp_path / "qwen3_8b" / "stub_summary.json").write_text(json.dumps(d))
     s = E5.merge_summaries(tmp_path)
-    assert s["gate"]["qwen3_8b"] == "not measurable"
+    assert s["gate"]["qwen3_8b"] == "not measurable" and s["stage0"]["qwen3_8b"] == {"P1": "FAIL", "P2": "PASS"}
     assert s["stage0_cuts"]["qwen3_8b"] == {"P1": {"cut": 3, "empty": 0, "think_leak": 0},
                                            "P2": {"cut": 1, "empty": 0, "think_leak": 0}}
+
+
+
+def test_stage0_repetition_on_final_span_and_p1_gate(tmp_path):
+    note = "Paul lives in Leeds. Kate lives in York. Alice lives in Derby. "
+    ok20 = [_rec(note + "Answer: Leeds")] * 20                          # 'lives in' x 3 in the note only
+    assert E5.stage0_pass(ok20)["pass"]
+    assert not E5.stage0_pass([_rec(note + "Answer: Leeds Leeds Leeds Leeds")] * 20)["pass"]
+    good = {"pass": True, "cut": 0, "empty": 0, "think_leak": 0}
+    d = {"model": "qwen15b", "arms": {"P1:stage0": good, "P2:stage0": {**good, "pass": False}}}
+    (tmp_path / "qwen15b").mkdir()
+    (tmp_path / "qwen15b" / "stub_summary.json").write_text(json.dumps(d))
+    s = E5.merge_summaries(tmp_path)
+    assert s["gate"]["qwen15b"] == "PASS" and s["p2_flagged"] == ["qwen15b"]

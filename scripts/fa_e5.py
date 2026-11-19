@@ -93,10 +93,13 @@ def think_leak(text: str) -> bool:
 # ---------------------------------------------------------------------------------------------- stage 0, pool
 
 def stage0_pass(recs: list[dict], max_new: int = E1.MAXNEW) -> dict:
-    """Plan: pass = >= 18 of 20 replies non-empty, not cut at max_new and not repetitive (grade51._repetitive on the
-    whole text); the Answer: marker rate is descriptive."""
+    """pass = >= 18 of 20 replies non-empty, not cut at max_new and not repetitive, with grade51._repetitive on the
+    FINAL span (fa_e5_judge.split_reply), as grade51 applies it (Advisor ruling (a), 2026-11-19: the plan's whole-text
+    check flagged ordinary fact-listing notes; a degenerate loop in the note is caught by the max_new cut). The
+    "\nAnswer:" marker rate is descriptive."""
+    import fa_e5_judge as J
     ok = [bool(r["text"].strip()) and r.get("stop") != "max_new" and len(r["gen_ids"]) < max_new
-          and not GR._repetitive(r["text"]) for r in recs]
+          and not GR._repetitive(J.split_reply(r["text"])[1]) for r in recs]
     return {"n": len(recs), "n_ok": sum(ok), "pass": len(recs) == 20 and sum(ok) >= 18,
             "marker_rate": round(sum(GR.MARKER in r["text"] for r in recs) / max(1, len(recs)), 3),
             "think_leak": sum(think_leak(r["text"]) for r in recs),
@@ -172,18 +175,36 @@ def merge_summaries(out: Path) -> dict:
     for p in sorted(Path(out).glob("*/stub_summary.json")):
         d = json.loads(p.read_text())
         s["models"][d["model"]] = d
-    s["gate"] = {k: ("PASS" if all(v["arms"].get(f"{a}:stage0", {}).get("pass") for a in PROMPTS) else
-                     "not measurable") for k, v in s["models"].items() if k in STAGE0_MODELS}
+    # Advisor ruling (b), 2026-11-19: stage 0 per (model, prompt); measurability on P1 only (the plan's Measurable
+    # line); a P2 stage-0 fail is flagged and P2 stays descriptive
+    s["stage0"] = {k: {a: ("PASS" if v["arms"].get(f"{a}:stage0", {}).get("pass") else "FAIL") for a in PROMPTS}
+                   for k, v in s["models"].items() if k in STAGE0_MODELS}
+    s["gate"] = {k: ("PASS" if g["P1"] == "PASS" else "not measurable") for k, g in s["stage0"].items()}
+    s["p2_flagged"] = sorted(k for k, g in s["stage0"].items() if g["P2"] != "PASS")
     # per model and prompt: stage-0 rows cut at max_new / empty / think-block leaks (a cut fails stage 0 by design)
     s["stage0_cuts"] = {k: {a: {f: v["arms"].get(f"{a}:stage0", {}).get(f) for f in ("cut", "empty", "think_leak")}
                             for a in PROMPTS} for k, v in s["models"].items() if k in STAGE0_MODELS}
     return s
 
 
+def rescore(out: Path) -> None:
+    """Recompute every model's stage-0 fields from its records on disk (no generation) and rewrite stub_summary."""
+    import fa_screen as FS_
+    for p in sorted(Path(out).glob("*/stub_summary.json")):
+        d = json.loads(p.read_text())
+        for arm in PROMPTS:
+            key = f"{arm}:stage0"
+            if key in d["arms"]:
+                recs = [CM.read_json(E1.b0_path(out, d["model"], arm, "W", c)) for c in FS_.stage0_ids()]
+                d["arms"][key].update(stage0_pass(recs))
+        d["rescored"] = "stage-0 fields recomputed under Advisor rulings (a)-(c), 2026-11-19"
+        p.write_text(json.dumps(d, indent=1) + "\n")
+
+
 def main(argv=None) -> int:
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=("stub", "merge"))
+    ap.add_argument("cmd", choices=("stub", "merge", "rescore"))
     ap.add_argument("--model")
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--threads", type=int, default=16)
@@ -191,6 +212,9 @@ def main(argv=None) -> int:
     ap.add_argument("--weights", default=None)
     a = ap.parse_args(argv)
     out = Path(a.out)
+    if a.cmd == "rescore":
+        rescore(out)
+        a.cmd = "merge"
     if a.cmd == "merge":
         s = merge_summaries(out)
         (OUT / "stage0_summary.json").write_text(json.dumps(s, indent=1) + "\n")

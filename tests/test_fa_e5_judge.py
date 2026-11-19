@@ -77,6 +77,15 @@ def test_split_reply_last_marker_and_none():
     assert J.split_reply("Kate lives in Leeds.") == ("", "Kate lives in Leeds.")
 
 
+def test_split_reply_inline_answer():
+    """Ruling (c): an inline ' Answer:' splits like '\nAnswer:'; a word ending in 'Answer:' does not."""
+    r, f = J.split_reply("The memory states that Paul lives in Cardiff. Answer: unknown")
+    assert r == "The memory states that Paul lives in Cardiff." and f == "unknown"
+    assert J.split_reply("Answer: Leeds") == ("", "Leeds")
+    assert J.split_reply("Note.\nAnswer: Leeds") == ("Note.", "Leeds")
+    assert J.split_reply("NoAnswer: x") == ("", "NoAnswer: x")
+
+
 def test_request_is_blind_to_gold_set_and_model():
     req = J.build_request(ANS, "Kate lives in Leeds.\nAnswer: unknown")
     s = json.dumps(req)

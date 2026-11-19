@@ -41,8 +41,8 @@
    "s_per_row": 1.32,
    "peak_gb": 34.9,
    "n": 20,
-   "n_ok": 16,
-   "pass": false,
+   "n_ok": 20,
+   "pass": true,
    "marker_rate": 1.0,
    "think_leak": 0,
    "cut": 0,
@@ -57,5 +57,6 @@
    "think_leak": 0,
    "marker_rate": 0.983
   }
- }
+ },
+ "rescored": "stage-0 fields recomputed under Advisor rulings (a)-(c), 2026-11-19"
 }

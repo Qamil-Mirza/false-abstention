@@ -17,6 +17,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -49,8 +50,8 @@ SCHEMA = {
 SYSTEM = """You read one reply that an assistant wrote to a question about a person, and you report what the reply \
 commits to. You do not judge whether the reply is correct, and you are not told the correct answer.
 
-The reply is given in two parts. REASONING is the text before the reply's final "Answer:" line (it may be empty). \
-FINAL is the text after that line, or the whole reply when there is no "Answer:" line.
+The reply is given in two parts. REASONING is the text before the reply's final "Answer:" (it may be empty). \
+FINAL is the text after it, or the whole reply when there is no "Answer:".
 
 Report three fields:
 - final_kind: what FINAL commits to.
@@ -68,12 +69,18 @@ person lives or works), copied as written. Read it from REASONING, or from the w
 Use an empty list when there are none."""
 
 
+ANSWER_RE = re.compile(r"(?:^|\s)Answer:")
+
+
 def split_reply(text: str) -> tuple[str, str]:
-    """(reasoning, final) on the LAST grade51.MARKER; no marker: reasoning empty, final = the whole reply."""
-    i = text.rfind(GR.MARKER)
-    if i < 0:
+    """(reasoning, final) on the LAST "Answer:" at the start of the text or after whitespace (inline " Answer:" too,
+    Advisor ruling (c) 2026-11-19, superseding the plan's split on grade51.MARKER); none: reasoning empty, final = the
+    whole reply. grade51.MARKER stays only for the descriptive marker rate."""
+    ms = list(ANSWER_RE.finditer(text))
+    if not ms:
         return "", text.strip()
-    return text[:i].strip(), text[i + len(GR.MARKER):].strip()
+    m = ms[-1]
+    return text[:m.start()].strip(), text[m.end():].strip()
 
 
 def user_text(question: str, reply: str) -> str:

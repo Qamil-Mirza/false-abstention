@@ -20,5 +20,6 @@
    "think_leak": 0,
    "marker_rate": 1.0
   }
- }
+ },
+ "rescored": "stage-0 fields recomputed under Advisor rulings (a)-(c), 2026-11-19"
 }

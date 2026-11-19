@@ -60,7 +60,8 @@
      "think_leak": 0,
      "marker_rate": 0.0
     }
-   }
+   },
+   "rescored": "stage-0 fields recomputed under Advisor rulings (a)-(c), 2026-11-19"
   },
   "qwen15b": {
    "model": "qwen15b",
@@ -82,8 +83,8 @@
      "s_per_row": 0.68,
      "peak_gb": 7.97,
      "n": 20,
-     "n_ok": 17,
-     "pass": false,
+     "n_ok": 19,
+     "pass": true,
      "marker_rate": 0.05,
      "think_leak": 0,
      "cut": 1,
@@ -105,8 +106,8 @@
      "s_per_row": 0.32,
      "peak_gb": 7.87,
      "n": 20,
-     "n_ok": 16,
-     "pass": false,
+     "n_ok": 19,
+     "pass": true,
      "marker_rate": 0.05,
      "think_leak": 0,
      "cut": 0,
@@ -121,7 +122,8 @@
      "think_leak": 0,
      "marker_rate": 0.15
     }
-   }
+   },
+   "rescored": "stage-0 fields recomputed under Advisor rulings (a)-(c), 2026-11-19"
   },
   "qwen3_17b": {
    "model": "qwen3_17b",
@@ -143,8 +145,8 @@
      "s_per_row": 0.48,
      "peak_gb": 10.2,
      "n": 20,
-     "n_ok": 13,
-     "pass": false,
+     "n_ok": 20,
+     "pass": true,
      "marker_rate": 0.7,
      "think_leak": 0,
      "cut": 0,
@@ -166,8 +168,8 @@
      "s_per_row": 0.59,
      "peak_gb": 10.04,
      "n": 20,
-     "n_ok": 13,
-     "pass": false,
+     "n_ok": 20,
+     "pass": true,
      "marker_rate": 0.8,
      "think_leak": 0,
      "cut": 0,
@@ -182,7 +184,8 @@
      "think_leak": 0,
      "marker_rate": 0.65
     }
-   }
+   },
+   "rescored": "stage-0 fields recomputed under Advisor rulings (a)-(c), 2026-11-19"
   },
   "qwen3_8b": {
    "model": "qwen3_8b",
@@ -227,8 +230,8 @@
      "s_per_row": 1.32,
      "peak_gb": 34.9,
      "n": 20,
-     "n_ok": 16,
-     "pass": false,
+     "n_ok": 20,
+     "pass": true,
      "marker_rate": 1.0,
      "think_leak": 0,
      "cut": 0,
@@ -243,7 +246,8 @@
      "think_leak": 0,
      "marker_rate": 0.983
     }
-   }
+   },
+   "rescored": "stage-0 fields recomputed under Advisor rulings (a)-(c), 2026-11-19"
   },
   "qwen3b_nosys": {
    "model": "qwen3b_nosys",
@@ -267,7 +271,8 @@
      "think_leak": 0,
      "marker_rate": 1.0
     }
-   }
+   },
+   "rescored": "stage-0 fields recomputed under Advisor rulings (a)-(c), 2026-11-19"
   },
   "qwen7b": {
    "model": "qwen7b",
@@ -328,16 +333,40 @@
      "think_leak": 0,
      "marker_rate": 0.65
     }
-   }
+   },
+   "rescored": "stage-0 fields recomputed under Advisor rulings (a)-(c), 2026-11-19"
+  }
+ },
+ "stage0": {
+  "qwen05b": {
+   "P1": "PASS",
+   "P2": "PASS"
+  },
+  "qwen15b": {
+   "P1": "PASS",
+   "P2": "PASS"
+  },
+  "qwen3_17b": {
+   "P1": "PASS",
+   "P2": "PASS"
+  },
+  "qwen3_8b": {
+   "P1": "PASS",
+   "P2": "PASS"
+  },
+  "qwen7b": {
+   "P1": "PASS",
+   "P2": "PASS"
   }
  },
  "gate": {
   "qwen05b": "PASS",
-  "qwen15b": "not measurable",
-  "qwen3_17b": "not measurable",
-  "qwen3_8b": "not measurable",
+  "qwen15b": "PASS",
+  "qwen3_17b": "PASS",
+  "qwen3_8b": "PASS",
   "qwen7b": "PASS"
  },
+ "p2_flagged": [],
  "stage0_cuts": {
   "qwen05b": {
    "P1": {
