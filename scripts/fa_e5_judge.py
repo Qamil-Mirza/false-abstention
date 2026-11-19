@@ -34,7 +34,7 @@ EFFORT = "low"
 KINDS = ("value", "abstain", "hedged", "several", "none")
 PRICE_IN, PRICE_OUT = 1.0 / 1e6, 5.0 / 1e6     # Sonnet 5.5 batch prices, $ per token (half of $2 / $10 per M)
 MAX_BATCH = 2000                               # seed-59 sub-batch size (plan)
-ENV_FILE = ROOT / ".env"
+ENV_FILE = Path(os.environ.get("ENV_FILE", "/home/qamil-mirza/Code/llm-memctl/.env"))   # the main checkout's, as selfdoubt/pod_key.sh
 
 SCHEMA = {
     "type": "object",
