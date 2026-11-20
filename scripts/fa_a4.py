@@ -208,7 +208,11 @@ def main(argv=None) -> int:
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--threads", type=int, default=16)
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--out", help="output root (default runs/fa_a4)")
     a = ap.parse_args(argv)
+    global OUT
+    if a.out:
+        OUT = Path(a.out)
     if a.cmd == "summary":
         recs = [json.loads(f.read_text()) for f in sorted((OUT / "rows").glob("*.json"))]
         res = {"plan": "research/plans/2026-11-19-fa-a1-a4-analyses.md (A4)", "data": "W only (E2's W base, P1)",

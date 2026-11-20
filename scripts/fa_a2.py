@@ -445,7 +445,12 @@ def main(argv=None) -> int:
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--threads", type=int, default=16)
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--out", help="output root (default runs/fa_a2)")
+    ap.add_argument("--weights", help="local weights dir (gated models on the pod)")
     a = ap.parse_args(argv)
+    global OUT
+    if a.out:
+        OUT = Path(a.out)
     if a.cmd == "summary":
         recs = [json.loads(f.read_text()) for f in sorted((OUT / "knock").glob("*.json"))]
         res = {"plan": "research/plans/2026-11-19-fa-a1-a4-analyses.md (A2)", "data": "W only",
@@ -457,7 +462,7 @@ def main(argv=None) -> int:
         print(json.dumps({"knock_rows": len(recs)}))
         return 0
     import fa_e1 as E1
-    e = E1.engine(a.model, a.device, a.threads)
+    e = E1.engine(a.model, a.device, a.threads, weights=Path(a.weights) if a.weights else None)
     t0 = time.time()
     n = stage_dla(e, a.model, a.limit) if a.cmd == "dla" else stage_knock(e, a.limit)
     print(json.dumps({"cmd": a.cmd, "model": a.model, "rows": n, "s": round(time.time() - t0, 1)}))
