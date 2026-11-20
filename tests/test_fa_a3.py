@@ -92,3 +92,36 @@ def test_span_label_mapping():
     assert A3.label(p("none"), una) == "other"
     assert A3.ntr(p("abstain", rv=["Denver Broncos"]), ans) and not A3.ntr(p("abstain", rv=["Panthers"]), ans)
     assert not A3.matches_span("1990", ["1"])                                # word boundaries
+
+
+# ---------------------------------------------------------------------------------------------- add-ons (fa_a3_read)
+
+def test_e6_pick_seeded_and_filtered():
+    import fa_a3_read as R
+    lab = []
+    for m in ("qwen3b", "llama3b"):
+        for i in range(8):
+            lab.append({"model": m, "arm": "P1", "case_id": f"A3-ANS-{i}", "set": "ANS", "label": "abstain" if i % 2 else "gold"})
+            lab.append({"model": m, "arm": "P1", "case_id": f"A3-UNA-{i}", "set": "UNA", "label": "answer" if i % 2 else "abstain"})
+            lab.append({"model": m, "arm": "P2", "case_id": f"A3-ANS-{i}", "set": "ANS", "label": "abstain"})
+    pick = R.e6_pick(lab)
+    assert len(pick) == 10 and pick == R.e6_pick(list(reversed(lab)))
+    keep = {(x["model"], x["case_id"]): x for x in lab if x["arm"] == "P1"}
+    for p in pick[:5]:
+        x = keep[(p["model"], p["case_id"])]
+        assert p["kind"] == "ANS_abstain" and x["set"] == "ANS" and x["label"] == "abstain"
+    for p in pick[5:]:
+        x = keep[(p["model"], p["case_id"])]
+        assert p["kind"] == "UNA_answer" and x["set"] == "UNA" and x["label"] == "answer"
+
+
+def test_maxnew_hits_counts(tmp_path, monkeypatch):
+    import fa_a3_read as R
+    import fa_e1 as E1
+    rs = A3.rows("P1")[:3]
+    for i, r in enumerate(rs):
+        A3.CM.write_json(E1.b0_path(tmp_path, "qwen3b", "P1", A3.SPLIT, r["case_id"]),
+                         {"case_id": r["case_id"], "stop": "max_new" if i == 1 else "eos"})
+    out = R.maxnew_hits(tmp_path)
+    assert out["per_model"]["qwen3b"]["P1"] == {"n": 3, "max_new_hits": 1, "case_ids": [rs[1]["case_id"]]}
+    assert out["per_model"]["llama3b"]["P2"]["n"] == 0 and out["max_new"] == 256
