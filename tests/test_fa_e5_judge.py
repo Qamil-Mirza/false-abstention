@@ -104,7 +104,7 @@ def test_request_is_blind_to_gold_set_and_model():
     for word in ("ANS", "UNA", "qwen", "Qwen", "llama", "gemma", "phi4", "granite", "gold"):
         assert word not in json.dumps(req2["params"]["messages"]), word
     p = req["params"]
-    assert p["model"] == "claude-sonnet-5-5" and p["thinking"] == {"type": "adaptive"} and p["max_tokens"] == 1024
+    assert p["model"] == "claude-sonnet-5-5" and p["thinking"] == {"type": "adaptive"} and p["max_tokens"] == 128
     assert p["output_config"]["effort"] == "low" and p["output_config"]["format"]["type"] == "json_schema"
     assert re.fullmatch(r"[a-zA-Z0-9_-]{1,64}", req["custom_id"])
     assert "fallbacks" not in p and "temperature" not in p        # Batches reject fallbacks
@@ -169,7 +169,7 @@ def test_submit_size_and_bound():
     reqs = [J.build_request({**ANS, "case_id": f"c{i}"}, "x") for i in range(10)]
     n_in = J.count_input_tokens(FakeClient(None), reqs)
     b = J.bound_usd(n_in, len(reqs))
-    assert n_in == 6000 and b == pytest.approx(6000 / 1e6 + 1024 * 10 * 5 / 1e6)
+    assert n_in == 6000 and b == pytest.approx(6000 / 1e6 + 128 * 10 * 5 / 1e6)
     J.check_bound(b, 1.0)
     with pytest.raises(SystemExit, match="exceeds"):
         J.check_bound(b, 0.001)

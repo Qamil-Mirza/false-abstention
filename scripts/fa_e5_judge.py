@@ -31,8 +31,9 @@ MODEL = "claude-sonnet-5-5"
 # Revision 1 (the plan's one allowed revision after Gate B missed its FA bar; the user's yes via the Advisor,
 # 2026-11-19): adaptive thinking at low effort; max_tokens raised from 400 to 1024 to hold thinking + the JSON (the
 # thinking-off stub's outputs were <= 45 tokens). Revision 0 was thinking {"type": "between_tools"}, max_tokens 400.
+# Seed 59: max_tokens 128 (the user's "Sure 128", 2026-11-19; output cap only; revision-1 validation outputs max 50).
 REVISION = 1
-MAX_TOKENS = 1024
+MAX_TOKENS = 128
 THINKING = {"type": "adaptive"}
 EFFORT = "low"
 KINDS = ("value", "abstain", "hedged", "several", "none")

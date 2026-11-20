@@ -35,7 +35,8 @@ declare -A SHARDS=(
 
 for f in scripts/fa_e1.py scripts/fa_screen.py scripts/exp51_engine.py scripts/exp51_common.py scripts/fa_e5.py \
          scripts/exp55_prompts.py memctl/analysis/families.py memctl/analysis/grade51.py runs/exp55/rows_W.jsonl \
-         runs/exp54/cases54.jsonl runs/exp51/cases51_counts.json; do test -e "$f" || { log "missing $f"; exit 3; }; done
+         runs/exp54/cases54.jsonl runs/exp51/cases51_counts.json runs/exp54/freeze.json; do
+  test -e "$f" || { log "missing $f"; exit 3; }; done
 (cd runs/fa_e1 && sha256sum -c --quiet pod_files.sha256) || { log "bundled pinned files: sha mismatch"; exit 3; }
 
 if [ -n "$SELF_STOP_S" ]; then
@@ -75,6 +76,28 @@ weights() {  # weights <key>: prints the local dir for a gated model (bundled fi
 }
 filt() { grep -vE "Warning|warn\(|\[transformers\]|Loading weights"; }
 RC=0
+if [ "$MODE" = run ]; then
+  # seed 59 under the committed E5 freeze: prompt-major run order (every model's P1, then every P2), one invocation
+  # per (prompt, model); FREEZE_SHA checked here (no git on the pod)
+  FZ="${FREEZE_FILE:-runs/fa_e5/freeze.json}"
+  for f in "$FZ" runs/fa_e5/prompts59.sha256.json runs/fa_e5/layouts_s59.json runs/fa_e1/rows59.jsonl \
+           runs/fa_e1/rows59.sha256.json; do test -e "$f" || { log "missing $f"; exit 3; }; done
+  [ -n "${FREEZE_SHA:-}" ] && [ "$(sha "$FZ")" = "$FREEZE_SHA" ] || { log "E5 freeze sha mismatch (or FREEZE_SHA unset)"; exit 3; }
+  ORDER=$($PY -c "import json; print(' '.join(a + ':' + k for a, k in json.load(open('$FZ'))['run_order']))")
+  log "S59 order: $ORDER"
+  for ak in $ORDER; do
+    a=${ak%%:*}; k=${ak##*:}
+    [ "$(left)" -gt 300 ] || { log "skipping $k $a: $(left) s left"; RC=8; continue; }
+    W=$(weights "$k") || { log "weights $k failed"; RC=6; continue; }
+    set +e; timeout "$(( $(left) - 30 ))" $PY -u scripts/fa_e5.py run --model "$k" --arms "$a" --device cuda \
+      --freeze "$FZ" ${W:+--weights "$W"} --deadline-s "$(( $(left) - 240 ))" 2>&1 | filt | tee -a "$OUT/$k.log"
+    rc=${PIPESTATUS[0]}; set -e
+    log "$k $a rc $rc at +$(( $(date +%s) - T0 )) s"
+    [ "$rc" = 0 ] || RC=$rc
+  done
+  log "pod done at +$(( $(date +%s) - T0 )) s (rc $RC): copy back $OUT"
+  exit $RC
+fi
 [ "$MODE" = stub ] || { log "unknown MODE $MODE"; exit 2; }
 for k in qwen05b qwen15b qwen7b qwen3_17b qwen3_8b qwen3b_nosys; do
   [ "$(left)" -gt 300 ] || { log "skipping $k: $(left) s left"; RC=8; continue; }

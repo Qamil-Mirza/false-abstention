@@ -1,0 +1,17 @@
+{
+ "split": "S59",
+ "conditions": {
+  "P1": {
+   "n_rows": 721,
+   "sha256": "b7b09b50bbf89fe46c1c71d8b3e07563fba3a9a7f2b5de542e4876d780a7949c"
+  },
+  "P2": {
+   "n_rows": 721,
+   "sha256": "87b47415d8816475188b572b378a0165d956c12e3975581f6e92abbe7401d46d"
+  }
+ },
+ "rows59": {
+  "sha256": "095369f8e46dc9c3ed7837a6d1284b33b16b47d31394ed9c5d8e5be98ab5a2af",
+  "n_rows": 721
+ }
+}

@@ -201,10 +201,126 @@ def rescore(out: Path) -> None:
         p.write_text(json.dumps(d, indent=1) + "\n")
 
 
+# ---------------------------------------------------------------------------------------------- Task 4-5: seed 59
+
+S59_ROOT = OUT / "S59"
+FREEZE = OUT / "freeze.json"
+LAYOUTS = OUT / "layouts_s59.json"
+PROMPTS59 = OUT / "prompts59.sha256.json"
+CODE_FILES = ("scripts/fa_e5.py", "scripts/fa_e5_judge.py", "scripts/fa_e5_report.py", "scripts/fa_e5_validate.py")
+RUN_ORDER = tuple((arm, k) for arm in PROMPTS for k in MODELS)   # prompt-major: every model's P1 before any P2
+
+
+def rows_s59(arm: str) -> list[dict]:
+    """Seed 59 (E5's held-out split): runs/fa_e1/rows59.jsonl (file sha asserted by read_split) with E1's arm prompt,
+    sorted by case id. Prompts only until the freeze."""
+    import fa_e1_cases as EC
+    rs = EC.read_split(59)
+    assert rs and all(r["split"] == "S59" for r in rs)
+    return sorted(({**r, "prompt": E1.arm_prompt(r["prompt"], arm)} for r in rs), key=lambda r: r["case_id"])
+
+
+def prompt_shas(conds=PROMPTS) -> dict:
+    import hashlib
+    out = {}
+    for c in conds:
+        rs = rows_s59(c)
+        lines = "\n".join(f"{r['case_id']}\t{hashlib.sha256(r['prompt'].encode()).hexdigest()}" for r in rs)
+        out[c] = {"n_rows": len(rs), "sha256": hashlib.sha256(lines.encode()).hexdigest()}
+    return out
+
+
+def layouts_file() -> dict:
+    """Per model and prompt: E1's memory rule at the longest chat prompt over W and seed 59 (prompts only; laptop)."""
+    lay, lmax = {}, {}
+    for k in MODELS:
+        tok = E1.load_tokenizer(k)
+        lay[k], lmax[k] = {}, {}
+        for arm in PROMPTS:
+            n = 0
+            for split_rows in (E1.rows("W", arm), rows_s59(arm)):
+                for _, i in sorted(((len(r["prompt"]), i) for i, r in enumerate(split_rows)), reverse=True)[:40]:
+                    n = max(n, len(E1.chat_ids(tok, k, split_rows[i]["prompt"], arm)))
+            lmax[k][arm], lay[k][arm] = n, E1.layout_from_len(k, n)
+    out = {"layouts": lay, "max_prompt_tokens": lmax,
+           "rule": "fa_e1.layout_from_len at the longest W / seed-59 chat prompt (40 longest texts per split); the stub "
+                   "measured peak GPU <= 35.8 GB at 64 on W; E1's OOM halving rule is the backstop"}
+    LAYOUTS.write_text(json.dumps(out, indent=1) + "\n")
+    return out
+
+
+def code_shas_e5() -> dict:
+    return {**{f: E1.sha_file(ROOT / f) for f in CODE_FILES}, **E1.code_shas()}
+
+
+def check_freeze_e5(fz_path, key: str | None = None, root: Path | None = None, arms=None, record: bool = True,
+                    committed: bool = True) -> tuple[dict, str]:
+    """The seed-59 run and report bind the freeze: present, committed and clean (in a repo; on the pod the pod
+    script checks FREEZE_SHA); code shas; rows59, prompts and layouts files; the model and its revision; the arms'
+    prompt shas recomputed equal. root/<key>/run_meta.json carries the freeze sha; a different one is refused."""
+    import subprocess
+    if not fz_path or not Path(fz_path).exists():
+        raise SystemExit("needs --freeze (the committed E5 freeze); no seed-59 output before the freeze")
+    if committed and (ROOT / ".git").exists():
+        try:
+            rel = str(Path(fz_path).resolve().relative_to(ROOT))
+        except ValueError:
+            raise SystemExit(f"{fz_path} is not committed (outside the repo)") from None
+        if subprocess.run(["git", "ls-files", "--error-unmatch", rel], cwd=ROOT, capture_output=True).returncode:
+            raise SystemExit(f"{rel} is not committed")
+        if subprocess.run(["git", "diff", "--quiet", "HEAD", "--", rel], cwd=ROOT).returncode:
+            raise SystemExit(f"{rel} differs from the committed freeze")
+    fz = json.loads(Path(fz_path).read_text())
+    sha = E1.sha_file(Path(fz_path))
+    if code_shas_e5() != fz["code"]:
+        raise SystemExit("code differs from the freeze's code shas")
+    if E1.sha_file(E1.OUT / "rows59.jsonl") != fz["s59"]["rows59"]["sha256"]:
+        raise SystemExit("rows59.jsonl differs from the freeze")
+    conds = tuple(arms) if arms else PROMPTS
+    if E1.sha_file(PROMPTS59) != fz["s59"]["prompts_file_sha256"] or \
+            prompt_shas(conds) != {c: fz["s59"]["prompts"][c] for c in conds}:
+        raise SystemExit("seed-59 prompts differ from the freeze")
+    if E1.sha_file(LAYOUTS) != fz["layouts_file_sha256"]:
+        raise SystemExit("layouts differ from the freeze")
+    if key is not None:
+        if key not in fz["models"]:
+            raise SystemExit(f"{key} is not a frozen E5 model")
+        if fz["revisions"][key] != E1.REGISTRY[key]["revision"]:
+            raise SystemExit(f"{key}: revision differs from the freeze")
+        if root is not None:
+            meta_p = Path(root) / key / "run_meta.json"
+            meta = CM.read_json(meta_p) or {}
+            if meta.get("freeze_sha256") not in (None, sha):
+                raise SystemExit(f"refusing to resume {key}: run under freeze {meta['freeze_sha256'][:12]}")
+            if record:
+                meta["freeze_sha256"] = sha
+                meta.setdefault("invocations", []).append(time.strftime("%Y-%m-%dT%H:%M:%S"))
+                CM.write_json(meta_p, meta)
+    return fz, sha
+
+
+def run_s59(e, key: str, arms: tuple, fz: dict, deadline: float | None = None) -> int:
+    """Seed-59 free generation (max_new 256, graded by grade51 for the descriptive agreement) at the frozen layouts;
+    resumable per row; DONE per arm when every row has a record."""
+    root = S59_ROOT
+    tc = CM.t_cities()
+    n = 0
+    for arm in arms:
+        rs = rows_s59(arm)
+        n += E1.run_free(e, key, arm, rs, root, fz["layouts"][key][arm], tc, deadline=deadline)
+        (root / key / arm).mkdir(parents=True, exist_ok=True)
+        if all(E1.b0_path(root, key, arm, "S59", r["case_id"]).exists() for r in rs):
+            (root / key / arm / "DONE").write_text(time.strftime("%Y-%m-%dT%H:%M:%S") + "\n")
+    return n
+
+
 def main(argv=None) -> int:
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=("stub", "merge", "rescore"))
+    ap.add_argument("cmd", choices=("stub", "merge", "rescore", "prompts59", "layouts", "run"))
+    ap.add_argument("--freeze", default=None)
+    ap.add_argument("--arms", default=None)
+    ap.add_argument("--deadline-s", type=float, default=None)
     ap.add_argument("--model")
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--threads", type=int, default=16)
@@ -212,6 +328,23 @@ def main(argv=None) -> int:
     ap.add_argument("--weights", default=None)
     a = ap.parse_args(argv)
     out = Path(a.out)
+    if a.cmd == "prompts59":
+        m = json.loads((E1.OUT / "rows59.sha256.json").read_text())
+        PROMPTS59.write_text(json.dumps({"split": "S59", "conditions": prompt_shas(),
+                                         "rows59": {k: m[k] for k in ("sha256", "n_rows")}}, indent=1) + "\n")
+        print(PROMPTS59.read_text())
+        return 0
+    if a.cmd == "layouts":
+        print(json.dumps(layouts_file()["layouts"]))
+        return 0
+    if a.cmd == "run":
+        arms = tuple(a.arms.split(",")) if a.arms else PROMPTS
+        check_freeze_e5(a.freeze, a.model, None, arms)               # refuse before any weights load
+        e = E1.engine(a.model, a.device, a.threads, Path(a.weights) if a.weights else None)
+        fz, _ = check_freeze_e5(a.freeze, a.model, S59_ROOT, arms)
+        dl = time.time() + a.deadline_s if a.deadline_s else None
+        print(f"{a.model}: {run_s59(e, a.model, arms, fz, dl)} rows")
+        return 0
     if a.cmd == "rescore":
         rescore(out)
         a.cmd = "merge"
