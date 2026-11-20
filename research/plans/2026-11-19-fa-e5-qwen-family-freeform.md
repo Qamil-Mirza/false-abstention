@@ -232,3 +232,28 @@ marker; D8). The `Answer:` marker rate is recorded, descriptive. A model that fa
   about $15 in total. If the gates force adaptive thinking (about 300 output tokens per call), about $35.
 - Time: build about 1 day; stub pod and judge validation about 1 day, including the user's 20-minute labelling;
   seed-59 pod several hours; judge batch usually under an hour, up to 24 h.
+
+## Freeze amendments (2026-11-19, all on dev before any seed-59 output; recorded in runs/fa_e5/freeze.json)
+
+The Advisor's rulings with the user's yes; the judge was validated under them.
+- **(a)** Stage-0 repetition check on the FINAL span (grade51 applies `_repetitive` to the answer span); the whole-text
+  check flagged ordinary fact-listing notes. A degenerate loop in the note is caught by the max_new cut.
+- **(b)** Stage 0 per (model, prompt); measurability on P1 only; a P2 stage-0 fail is flagged.
+- **(c)** The reply is split on the last "Answer:" at the start of the text or after whitespace (inline answers),
+  superseding F10's split on `grade51.MARKER`, which stays only for the descriptive marker rate.
+- **(d)** Gate A reference: grade51's mapped label, except where the judge and grade51 differ, where the user's hand
+  label is the reference (24 rows adjudicated; 0 new rows under revision 1). The uncorrected judge-vs-grade51 figures
+  are reported beside it as descriptive.
+- **(e)** The split also takes the bold "**Answer:**" (qwen15b, 10 of its 160 stub replies). The descriptive marker rate
+  stays grade51's and misses bold markers.
+- **(i)** The plan's one judge revision after Gate B missed its FA bar under revision 0 (|ΔFA| 0.0385): adaptive
+  thinking at low effort; prompt and schema unchanged. Under it Gates A, B and C pass.
+- **max_tokens 128** for seed 59 (the user's "Sure 128"): an output-cap-only change after validation at 1024; revision-1
+  outputs mean 34, p99 44, max 50, 0 max_tokens stops in 800. A max_tokens stop goes to the one retry batch; a second
+  stop leaves the row out and counts toward the ≤ 2% exclusion bar.
+- **Gate B:** redrawn before labelling (pool widened with stage-0 markerless replies, wider keyword screen, granite2b
+  capped at 30): 27 likely-abstain ANS rows. Recall was underpowered (8 user ANS abstain rows, < 15); the other three
+  bars decided. A draw-order bug (custom ids depend on judge settings) made the first revision-1 pass judge 35 of the
+  100 sheet rows; that score was discarded unreported and rows are matched by the committed key since.
+- **Anthropic bound for seed 59:** 14,420 requests, about 12.2M input tokens: $21.40 main, $42.80 with one full retry,
+  against the cap left ($50 − $1.684). Every sub-batch (≤ 2,000) is re-bounded against the cap left before submission.
