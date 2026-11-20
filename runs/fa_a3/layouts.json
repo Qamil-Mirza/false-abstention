@@ -1,0 +1,47 @@
+{
+ "layouts": {
+  "qwen3b": {
+   "P1": 64,
+   "P2": 64
+  },
+  "llama3b": {
+   "P1": 64,
+   "P2": 64
+  },
+  "gemma4b": {
+   "P1": 64,
+   "P2": 64
+  },
+  "phi4mini": {
+   "P1": 64,
+   "P2": 64
+  },
+  "granite2b": {
+   "P1": 64,
+   "P2": 64
+  }
+ },
+ "max_prompt_tokens": {
+  "qwen3b": {
+   "P1": 579,
+   "P2": 554
+  },
+  "llama3b": {
+   "P1": 537,
+   "P2": 512
+  },
+  "gemma4b": {
+   "P1": 561,
+   "P2": 537
+  },
+  "phi4mini": {
+   "P1": 502,
+   "P2": 477
+  },
+  "granite2b": {
+   "P1": 664,
+   "P2": 640
+  }
+ },
+ "rule": "fa_e1.layout_from_len at the longest A3 chat prompt"
+}
