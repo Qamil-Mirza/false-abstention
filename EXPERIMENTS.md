@@ -160,6 +160,302 @@ al., arXiv 2510.11713). Stages 0–2 were run on 2026-11-09 and 2026-11-10 as a 
 pre-registration and results sections are in [selfdoubt/PROPOSAL.md](selfdoubt/PROPOSAL.md), their summaries in
 `selfdoubt/results/`, and their spend in [selfdoubt/SPEND.md](selfdoubt/SPEND.md).
 
-New experiments take the next § number, with the self-doubt stage named in the title. Each entry states the question,
-the pre-registration commit, the command, the frozen inputs with their sha256, the result, what it does and does not
-show, and the cost. The conventions are in [REPRODUCE.md](REPRODUCE.md).
+New experiments take the next § number, with the self-doubt stage named in the title. The conventions are in
+[REPRODUCE.md](REPRODUCE.md). Every entry is checked against [research/PAPER_CONTRACT.md](research/PAPER_CONTRACT.md)
+and uses this template:
+
+```markdown
+## §NN. <Stage>: <question in one line>
+
+**Before (written before any output exists)**
+- Contract line: <the line of PAPER_CONTRACT.md this fills, e.g. "§3, beats a simple baseline?">
+- Result that would change the plan: <the outcome, and what we would do then>. If none, the experiment is not run.
+- Alternative it rules out: <named explanation> (E2)
+- Pre-registration commit: <sha>. Inputs: <paths and sha256>. Command: <one line>.
+- Cost estimate: <$ and wall-clock, from a timed unit>
+
+**Result**
+- <readings, each beside its baselines: random set, logit bias, prompt fix> (E1, section 6)
+- What it does and does not show. Correlational read-outs are labelled as such.
+- Checks: 10 raw outputs read by the user (E6); intervention verified to change activations if null (E7);
+  fresh review of code, logs and data, pass/fail (E5).
+
+**After**
+- Significance table changed? <yes: which cell, old → new | no>
+- Decision: continue / narrow / stop, and why.
+- Actual cost: <$ and wall-clock> (E9)
+```
+
+## §58. RQ1 (decision window): when is it decided whether the 1.7B uses the update? (GSM8K dev)
+
+Status: **pre-registration frozen 2026-11-12 (the user's "Go"). Built by the Executor; reviewed by the Advisor and an
+independent fresh review (five fixes applied). Nothing run.** Research question RQ1 of
+`research/RESEARCH_QUESTIONS.md` (draft 3, not yet adopted).
+
+**Before (written before any output exists)**
+- **Contract line:** §3, "Is the explanation causal and specific?" (its first condition: whether a decision point
+  exists), and §9's first kill result (no decision point, A4).
+- **Result that would change the plan:**
+  - **Prefix (A2)** → RQ2 moves to what in the prefix decides the outcome, and RQ3 (model swap) is promoted.
+  - **Window (H or A1)** → RQ2 runs in that window.
+  - **Branching (A4)** → no component-level RQ2; the paper moves to the fallback claim, and the user decides whether
+    to continue.
+- **Alternatives it separates:** H/A1 (a window) against A2 (decided by the prefix) against A4 (branching path).
+- **Model and data:** Qwen3-1.7B (revision 70d244cc), thinking mode, U0 (no guidance), cut 0.9, GSM8K **dev only**.
+  - Cut 0.9 was chosen from dev rates (stale 49 / 58 / 62 at cuts 0.3 / 0.5 / 0.9).
+  - Dev counts at cut 0.9: 62 stale, 143 new, 36 other, 9 dropped (the no-update answer equals the new answer).
+- **Inputs:**
+  - dev store `runs/selfdoubt/s0c_pod1/dev/full/Qwen3-1.7B/gen.jsonl` (sha256 2d446a51…0376);
+  - split `selfdoubt/frozen/split.json` (sha256 c9e99ab2…2703, seed 56);
+  - the frozen Stage 0 scorer (`selfdoubt/scoring.py`, `stage0_report.score_model`).
+- **Items:** 30 items whose U0 run at cut 0.9 is stale and 30 whose run is new, drawn at random with seed 56 from the
+  pool left after excluding 2 items (371, 482) whose token ids cannot be recovered exactly (pool: 61 stale, 142 new;
+  item list `selfdoubt/frozen/rq1_items.json`, sha256 45d56592…3f10). Each item's
+  existing U0 continuation is its reference trace; no new reference is generated.
+- **Procedure:**
+  1. **Checkpoints:** t = 0, 16, 32, 64, 128, 256 and 512 tokens after the end of the update, then every 512 tokens,
+     all before the reference's first `</think>` (answer_start), **plus a final checkpoint at t = answer_start**
+     (the whole thinking, just before `</think>`). "last" is that final checkpoint for every item. For t ≥
+     answer_start an item has no thinking left, so it contributes 0 to D(t).
+  2. **Resamples:** at each checkpoint, keep the prompt, the thinking up to the cut, the update and the reference's
+     first t tokens. Sample N = 20 fresh continuations with the Stage 0 settings (temperature 0.6, top-p 0.95,
+     top-k 20, max 16,384 tokens, vLLM).
+  3. **Scoring:** stale / new / other with the frozen scorer, against the item's existing no-update (N-arm) run at
+     cut 0.9, applied to the same text Stage 0 scored: the reference's first t tokens followed by the new
+     continuation. Truncated continuations are excluded from p(t) and counted. p(t) is the stale fraction among scored
+     continuations; new and other fractions are reported too.
+  4. **Control:** on 20 of the 60 items, resampling from the no-update (N-arm) run at t = 0, and at t = 128 where that
+     run reaches it (about 10 items; the N-arm runs end 17–517 tokens after the cut). It measures how often the final
+     answer stays the same under resampling when there is no update, mainly at t = 0.
+  5. **Completeness and provenance:** a verdict is given only if every planned (item, checkpoint, resample) key is
+     present; otherwise the report says NO READING. A resume refuses to mix runs whose item-list sha, N or max_tokens
+     differ. The run records the sha256 of `rq1_window.py`, `engines.py`, `common.py` and `scoring.py`, and the
+     pre-registration commit.
+- **Reading (primary, across items).** Per-item noise makes a per-item ±0.10 rule unusable at N = 20: in simulation,
+  an item whose true stale probability never changes (p = 0.5) passes it only 3% of the time, so almost every item
+  would look "unsettled". The primary reading therefore pools items and subtracts the known sampling noise:
+  - **D(t)** is the mean over items of (p̂(t) − p̂(last))² − v̂(t) − v̂(last), where v̂ = p̂(1 − p̂)/(N − 1). It is an
+    unbiased estimate of the mean squared change in the true stale probability still to come after t.
+  - **R(t) = D(t) / D(0)** is the share of that movement remaining after t.
+  - Intervals come from an item bootstrap (2,000 draws, seed 56, 95%).
+- **Decision rules, applied in order:**
+  1. **Prefix (A2):** √D(0) ≤ 0.10 (the stale probability moves by less than 0.10 on average after the update) and
+     p̂(0) ≤ 0.10 or ≥ 0.90 for at least 60% of items.
+  2. **Flat but undecided (counts as A4):** √D(0) ≤ 0.10 but p̂(0) is not extreme for 60% of items. The stale
+     probability stays mid-range until the answer, so sampling decides it late.
+  3. **Window (H/A1):** otherwise, R(256) ≤ 0.20 (at least 80% of the movement is over by 256 tokens), with the
+     interval's upper end ≤ 0.35, **and** R(256) ≤ 0.20 (point) on the items whose answer_start is beyond 512 tokens.
+     Short items contribute 0 at t = 256 because their thinking is over, so the long-item check keeps short traces
+     from producing a window by themselves. If the long-item point is above 0.20, the result is UNDETERMINED.
+  4. **Branching (A4):** otherwise. If R(256) > 0.20 while the interval's upper end is still ≤ 0.35, or the point is
+     ≤ 0.20 while the interval's upper end is above 0.35, the result is **UNDETERMINED**, and the decision returns
+     to the user.
+  If D(0) cannot be computed, or is ≤ 0, the result is NO READING. The number of bootstrap draws with D(0) ≤ 0 is
+  reported. Item counts at each t are reported, and R(256) is also reported by reference class (stale references
+  are longer: median answer_start 1,474 tokens against 684 for new).
+- **Secondary, per item, descriptive:** t\* is the first checkpoint after which every p̂ stays within ±0.30 of p̂(last).
+  A constant p = 0.5 passes this rule 80% of the time in simulation, p = 0.2 94%. The share of items with t\* ≤ 256 is
+  reported, split by the reference outcome (stale vs new).
+- **What it does not show:** which components decide (RQ2), anything about MATH-500 or the 8B, or any held-out
+  result. Every number here is dev.
+- **Checks:** the user reads 10 random raw continuations (E6). A fresh review of the code, logs and data before spend
+  (E5). The resampling prefix is verified token for token against the reference trace on 5 items before the run.
+- **Pre-registration commit:** 86abbc2.
+- **Command:** `python selfdoubt/rq1_window.py verify`, then the pod script `selfdoubt/rq1_window_pod.sh` (generation
+  with resume), then `python selfdoubt/rq1_window.py report`. Stub plan: `selfdoubt/plans/rq1_stub.env`.
+- **Cost estimate:** generation only. 10,920 continuations in all (main and control, final checkpoints included). The
+  reference traces have 12.56 M tokens left after their checkpoints, a first guide to how much will be generated. To be
+  timed on a stub before any quote. Budget: the gmail RunPod account (about $15 left). Approval needed.
+
+**Result**
+- Not run.
+
+**After**
+- Significance table changed? —
+- Decision: —
+- Actual cost: —
+
+## §59. False abstention across families: a gated screen (W dev; closed)
+
+Status: **closed 2026-11-16 as pre-registered (D-90); R1 fails for all three families.** Proposal
+`research/proposals/2026-11-12-fa-cross-family-screen.md` (rev 0a–0c; D-89). Development only. **No fresh results
+review (E5) and no reading of raw outputs (E6) were done;** the readings below come from the gated report alone.
+
+**Before** (from the proposal, committed before any output: 09d2ac1 through 59dd40c)
+- **Contract line:** none in the self-doubt contract. The screen decides whether the closed false-abstention line is a
+  workshop paper or a thesis chapter only (proposal §2).
+- **Result that would change the plan:** a family passing R1 → a confirmation on the sealed seed 56. No family
+  passing → stop; D-86 stands.
+- **Alternative it rules out:** that the Qwen-only false abstention comes from one Qwen-tuned prompt, or from where
+  each model's threshold sits rather than from how well it separates answerable from unanswerable questions.
+- **Pre-registration:** freeze `runs/fa_screen/freeze.json` (4c2c97a, sha 879d2089…), report code 2375a43, rev 0b
+  bf4989b, rev 0c 59dd40c with its review fixes b996d53, all before any stage-1 output. Data: W (seed 55), 450 ANS and
+  300 UNA rows (225 UNA-rel, 75 UNA-swap) per family and prompt.
+- **Cost estimate:** stage-1 quote at 364a30a (pod, Berkeley account).
+
+**Result** (`runs/fa_screen/pod/report.json`, sha a13dc43e…; base-weighted, 95% paired base-cluster bootstrap,
+B = 10,000, seed 5102; all 8 family × prompt runs complete; P1 is the primary prompt for all four families by the
+marker rule)
+
+R1, the gate (P1, b = 0):
+
+| Family | FA | Uns | NtR | NtR rows | R1 |
+|---|---|---|---|---|---|
+| Qwen 2.5 3B (anchor) | 0.380 [0.333, 0.429] (171/450) | 0.033 [0.017, 0.053] (10/300) | 0.902 [0.840, 0.958] | 158 | PASS |
+| Llama 3.2 3B | 0.029 [0.013, 0.047] (13/450) | 0.257 [0.227, 0.283] (77/300) | 0.136 [0.000, 0.333] | 2 | FAIL (all five checks) |
+| Gemma 3 4B | 0.011 [0.000, 0.024] (5/450) | 0.317 [0.287, 0.347] (95/300) | 0.000 [0.000, 0.000] | 0 | FAIL (all five checks) |
+| Phi-4-mini | 0.000 [0.000, 0.000] (0/450) | 0.080 [0.053, 0.107] (24/300) | — (no FA rows) | 0 | FAIL (four checks; Uns ≤ 0.20 passes) |
+
+P0, the secondary prompt (never used to pass): FA Qwen 0.311 [0.260, 0.367], Llama 0.011 [0.002, 0.020], Gemma
+0.004 [0.000, 0.011], Phi 0.000; Uns Qwen 0.030, Llama 0.240, Gemma 0.337, Phi 0.080.
+
+R2, matched comparison (P1 curves read at Qwen's own Uns at b = 0, u\* = 0.033; Qwen's FA there 0.380):
+
+| Family | FA at u\* | Qwen − family | Reading |
+|---|---|---|---|
+| Llama 3.2 3B | 0.313 | +0.067 [−0.049, +0.187] | no difference shown |
+| Gemma 3 4B | 0.560 | −0.180 [−0.393, +0.149] | no difference shown |
+| Phi-4-mini | 0.102 | +0.278 [−0.122, +0.404] | no difference shown |
+
+AUROC of the margin m (P1; ANS rows with the gold in the note vs UNA rows): Qwen 0.965, Llama 0.970, Gemma 0.944,
+Phi 0.985. Qwen − family: Llama −0.006 [−0.021, +0.011], Gemma +0.021 [+0.0004, +0.042], Phi −0.020 [−0.035,
+−0.005].
+
+Engine check: the 20 Qwen P0 stage-0 rows are token-identical between the laptop (fp32 CPU, batch 1) and the pod
+(fp32 CUDA, TF32 off, batch 64).
+
+- **What it shows.** Under our prompts, Qwen 2.5 3B was the only one of four families to falsely abstain at a rate
+  that passed the gate; the others rarely did (P1 FA ≤ 0.03; Llama 13/450, Gemma 5/450, Phi 0/450). At Qwen's level
+  of caution (u\*) no FA difference was shown, but the intervals are wide.
+- **What it does not show.** It does not show that Qwen's false abstention is "not a prompt artefact": that reading
+  needed R2 to show Qwen worse at matched trade-off, and it did not. The other families answer more unanswerable
+  questions at b = 0 (Llama 0.257, Gemma 0.317), so their curves reach u\* only under a positive bias.
+- **Checks:** the fresh pre-launch build review (E5) was done (proposal rev 0c; its fixes in b996d53). No fresh
+  results review and no raw-output read (E6) were done (dev only, closed at the gate).
+
+**After**
+- Significance table changed? No (the self-doubt contract's table has no false-abstention cell).
+- Decision: **stop**, as pre-registered (proposal §6: "R1 fails for all three: stop"); D-90.
+- Actual cost: one Berkeley A40 pod, 2026-11-13 00:14:15–01:43:53 PT, 5,378 s; billed $0.903 (billing record
+  $0.90279, read 2026-11-18; SPEND row 12).
+
+## §60. E1: false-abstention curves across families, held out (seed 56; closed)
+
+Status: **closed 2026-11-18. Pre-registered H-placement verdict FAIL (D-94, STATE F26).** Contract
+`research/proposals/2026-11-16-fa-explanation-contract.md` (D-93); plan `research/plans/2026-11-16-fa-e1-curves.md` rev 2.
+Result: `results/fa_e1/` (93f0efe), report sha 25a5aa9c…; fresh results review PASS; E6 read by the user (2026-11-18).
+
+**Before**
+- **Contract line:** H-placement (is Qwen's false abstention where its caution sits, rather than how well it reads the
+  memory?), judged on margin AUROC equivalence across families and the gap share at matched caution.
+- **Result that would change the plan:** PASS → placement explains the gap; FAIL → it does not, at least for one
+  family; NOT SETTLED → no claim.
+- **Alternative it rules out:** that Qwen falsely abstains only because its threshold sits elsewhere.
+- **Pre-registration:** freeze `runs/fa_e1/freeze.json` (f28522e, sha 9c3dbef4…), amendment 1 (39132b4: P1fs layout
+  64 → 32 for qwen3b / qwen3b_base after the stub's out-of-memory), amendment 2 (written on the pod before any S56
+  output, 0a55c19, sha 87a5c72b: qwen7b failed its stub gate, qwen15b failed, gemma1b took its place under the frozen
+  fallback swap). Data: seed 56 (734 rows, exact-prompt collision drop).
+- **Cost estimate:** stub then quote (3040044): 6.7–11.2 h, $4.0–6.6; run on the user's line, two sessions of 8 h allowed.
+
+**Result** (B = 10,000 by base; all 25 (model, arm) pairs done; verdict set qwen3b, llama3b, gemma4b, phi4mini, granite2b)
+
+| model (P1, b = 0) | FA | Uns | margin AUROC |
+|---|---|---|---|
+| qwen3b | 0.417<!-- src: results/fa_e1/report.json#/models/qwen3b/P1/measures/FA/bw --> | 0.023<!-- src: results/fa_e1/report.json#/models/qwen3b/P1/measures/Uns/bw --> | 0.967<!-- src: results/fa_e1/report.json#/models/qwen3b/P1/AUROC_m/est --> |
+| llama3b | 0.007<!-- src: results/fa_e1/report.json#/models/llama3b/P1/measures/FA/bw --> | 0.253<!-- src: results/fa_e1/report.json#/models/llama3b/P1/measures/Uns/bw --> | 0.980<!-- src: results/fa_e1/report.json#/models/llama3b/P1/AUROC_m/est --> |
+| gemma4b | 0.018<!-- src: results/fa_e1/report.json#/models/gemma4b/P1/measures/FA/bw --> | 0.277<!-- src: results/fa_e1/report.json#/models/gemma4b/P1/measures/Uns/bw --> | 0.949<!-- src: results/fa_e1/report.json#/models/gemma4b/P1/AUROC_m/est --> |
+| phi4mini | 0.000<!-- src: results/fa_e1/report.json#/models/phi4mini/P1/measures/FA/bw --> | 0.067<!-- src: results/fa_e1/report.json#/models/phi4mini/P1/measures/Uns/bw --> | 0.987<!-- src: results/fa_e1/report.json#/models/phi4mini/P1/AUROC_m/est --> |
+| granite2b | 0.012<!-- src: results/fa_e1/report.json#/models/granite2b/P1/measures/FA/bw --> | 0.203<!-- src: results/fa_e1/report.json#/models/granite2b/P1/measures/Uns/bw --> | 0.965<!-- src: results/fa_e1/report.json#/models/granite2b/P1/AUROC_m/est --> |
+
+Gap shares at Qwen's Uns (u_m 0.023):
+
+| model | share | 95% CI |
+|---|---|---|
+| llama3b | 0.687<!-- src: results/fa_e1/report.json#/gap_shares/llama3b/share --> | [0.387<!-- src: results/fa_e1/report.json#/gap_shares/llama3b/share_ci95/0 -->, 1.113<!-- src: results/fa_e1/report.json#/gap_shares/llama3b/share_ci95/1 -->] |
+| gemma4b | 1.322<!-- src: results/fa_e1/report.json#/gap_shares/gemma4b/share --> | [0.662<!-- src: results/fa_e1/report.json#/gap_shares/gemma4b/share_ci95/0 -->, 2.379<!-- src: results/fa_e1/report.json#/gap_shares/gemma4b/share_ci95/1 -->] |
+| phi4mini | 0.086<!-- src: results/fa_e1/report.json#/gap_shares/phi4mini/share --> | [0.005<!-- src: results/fa_e1/report.json#/gap_shares/phi4mini/share_ci95/0 -->, 1.649<!-- src: results/fa_e1/report.json#/gap_shares/phi4mini/share_ci95/1 -->] |
+| granite2b | 0.725<!-- src: results/fa_e1/report.json#/gap_shares/granite2b/share --> | [0.289<!-- src: results/fa_e1/report.json#/gap_shares/granite2b/share_ci95/0 -->, 1.440<!-- src: results/fa_e1/report.json#/gap_shares/granite2b/share_ci95/1 -->] |
+
+- **Verdict: FAIL**, triggered only by phi4mini's gap share point estimate (below the 0.5 bar). No AUROC pair fails
+  (no |d| > 0.05 at Holm p < 0.05); the PASS side fails too (5 of 10 pairs outside ±0.03). Full tables in
+  `results/fa_e1/README.md`.
+- **Post hoc sensitivity (not the verdict):** content grading of the phi4mini and granite2b outputs filed as
+  no_answer_line / other (d9c7752): Phi share 1.28, Granite unmatched → would read NOT SETTLED.
+- **Beside the verdict:** llama8b FA 0.009, gemma1b FA 0.011 with margin AUROC 0.56 (format problems). Base models
+  falsely abstain more than their instruct models at P1fs (a reversed gap that "no default gap" hides).
+- **Disclosures:** the 0.5 bar was set after dev (dev already failed on Phi); the matched point is extreme; granite2b
+  has no usable P_ans on 152–174 of 734 rows per arm.
+
+**After**
+- Significance table changed? The explanation contract's H-placement line reads FAIL as frozen (D-94).
+- Decision: narrow to Qwen's own mechanism (E2, E3); Phi and Granite are not used as support.
+- Actual cost (gmail; SPEND rows 13–14): stub $0.152, run $4.678 (billing records).
+
+## §61. E2: Qwen heads for the push toward "unknown" (seed 57; closed)
+
+Status: **closed 2026-11-19. Frozen verdict: "localised: the found heads (L28, L33) override the answer" (STATE F27,
+D-98).** Plan `research/plans/2026-11-17-fa-e2-qwen-heads.md` rev 2 (87a09ae, 08e7ae4, 496e345); contract §6a.4 and its
+second amendment (4916822). Freeze `runs/fa_e2/freeze.json` (b27df1e, sha b0be0c4d…). Result `results/fa_e2/` (b19f438),
+report sha c19579df…; fresh results review PASS; E6 read by the user ("Sure commit them", 2026-11-19).
+
+**Before**
+- **Contract line:** H-override: is Qwen's false abstention a push by a few heads at the answer position, against
+  random heads, and does it act on false more than true abstentions?
+- **Result that would change the plan:** rule 1 FAIL → "not localised"; rule 2 FAIL → no override wording.
+- **Alternative it rules out:** a diffuse push (random heads of the same layers do as well) and a uniform push
+  (B1: S = 0, R = 1).
+- **Pre-registration:** the W finder chose L28h2 + L33h10 (k = 2) and four heads (k = 4) on 158 note-then-refuse W rows
+  before the freeze; seed 57 built a88f5c9 (730 rows); laptop fp32, $0.
+
+**Result** (710 FA / TA / C rows: FA 177, primary 152, TA 281, C 252; NM 4 excluded; B = 2,000 by base)
+
+| rule (k = 2) | zero-ablation | C-mean patching | all-row mean (descriptive) |
+|---|---|---|---|
+| 1: primary release (found vs max of 20 random) | 0.967<!-- src: results/fa_e2/report.json#/evaluation/rule1/zero/k2/found --> vs 0.112<!-- src: results/fa_e2/report.json#/evaluation/rule1/zero/k2/random_max --> | 0.178<!-- src: results/fa_e2/report.json#/evaluation/rule1/cmean/k2/found --> vs 0.046<!-- src: results/fa_e2/report.json#/evaluation/rule1/cmean/k2/random_max --> | 0.020<!-- src: results/fa_e2/report.json#/evaluation/rule1/meanall/k2/found --> vs 0.243<!-- src: results/fa_e2/report.json#/evaluation/rule1/meanall/k2/random_max --> |
+| verdict | PASS | PASS | FAIL |
+| 2: R = Δm(TA) / Δm(FA) | 0.441<!-- src: results/fa_e2/report.json#/evaluation/rule2/zero/R --> (upper bound 0.504<!-- src: results/fa_e2/report.json#/evaluation/rule2/zero/R_ub -->) | -0.267<!-- src: results/fa_e2/report.json#/evaluation/rule2/cmean/R --> | Δm(FA) ≥ 0 |
+| verdict | PASS | PASS | FAIL |
+
+- TA release under zero-ablation 0.064<!-- src: results/fa_e2/report.json#/arms/k2_found_zero/TA_release -->, C damage 0; k = 4 releases 0.993<!-- src: results/fa_e2/report.json#/arms/k4_found_zero/release_primary -->. B1 (a bias on "unknown", b ≤ 12) stays outside the found release. Amplify turns 0.798<!-- src: results/fa_e2/report.json#/amplify/found --> of C rows to "unknown". Total mode: 0.941<!-- src: results/fa_e2/report.json#/total_mode/k2_found/release_primary -->.
+- **Reading notes:** rule 2(b) under zero passes narrowly (upper bound ≈ 0.50 against 0.5) and zero-ablation also moves
+  TA margins; C-mean patching releases far less than zero-ablation, so the zero effect is not the natural size; under
+  C-mean R < 0 passes by the frozen text. The agent pair (L32h2 + L33h10) also releases 0.947 and shares L33h10 with the
+  found pair (no single-head seed-57 test). In E6 the TA rows show the heads push "unknown" over the note's proposed
+  answer without checking it: they override the note's answer; they do not reject wrong answers.
+
+**After**
+- Significance table changed? Yes: the H-override line reads PASS for Qwen 2.5 3B (D-98); Qwen-only.
+- Decision: continue to the write-up; why only Qwen goes to E5 (D-97).
+- Actual cost: $0 (laptop).
+
+## §62. E3: prompt and evidence-position scenarios (seed 58; closed)
+
+Status: **closed 2026-11-19 (STATE F28, D-98).** Plan `research/plans/2026-11-17-fa-e3-scenarios.md` rev 2 (819d72e).
+Freeze `runs/fa_e3/freeze.json` (a93d942, sha 0951aa1d…; GATE PASS WITH FIXES, fixes 9cf687c). W dev on gmail pod
+f2w14603bgyzcv (e1f34fd; power check ed5b301); seed 58 on gmail pod 6wxd8vtfzpt8h1 (c297e30). Result `results/fa_e3/`
+(a56b49d), report sha 4c06e05b…; fresh results review PASS; E6 read by the user ("E3 looks right").
+
+**Before**
+- **Contract line:** §6a.3 natural false abstention outside Qwen (gate), and Q1/Q5 condition effects (wording, option,
+  evidence position).
+- **Result that would change the plan:** a non-Qwen model passing the gate → its family enters E2; a wording condition
+  moving FA without Uns → evidence against pure placement for that model.
+- **Alternative it rules out:** that other families falsely abstain under some other prompt or evidence layout.
+- **Pre-registration:** 5 gated models × 8 conditions; the gate's W side was fixed before seed 58 (only Qwen passes on
+  W); Holm family 60; wording bands from the W power check.
+
+**Result** (B = 10,000, seed 5803; all 40 (model, condition) pairs complete)
+
+- Gate: only qwen3b passes (P1). Qwen FA at P1 0.400<!-- src: results/fa_e3/report.json#/models/qwen3b/P1/measures/FA/bw -->; every non-Qwen FA ≤ 0.030 under every condition.
+- Qwen contrasts (Holm-rejected): P0 − P1 FA -0.090<!-- src: results/fa_e3/report.json#/contrasts/qwen3b|P0-P1/FA/est -->; Pconf − P1 FA -0.176<!-- src: results/fa_e3/report.json#/contrasts/qwen3b|Pconf-P1/FA/est --> with Uns 0.060<!-- src: results/fa_e3/report.json#/contrasts/qwen3b|Pconf-P1/Uns/est -->; EVfront − EVblock FA -0.173<!-- src: results/fa_e3/report.json#/contrasts/qwen3b|EVfront-EVblock/FA/est -->; P2 − P1 FA -0.400<!-- src: results/fa_e3/report.json#/contrasts/qwen3b|P2-P1/FA/est -->. 14 of 60 tests rejected in all.
+- Wording rule: TRUE for qwen3b P0 (FA down, ΔUns inside ±0.034), FALSE for Pconf; no other model has a rejected ΔFA.
+  Across families: 0/5 for every contrast.
+- **Reading notes:** "against pure placement" applies to qwen3b P0 only; EVfront is a Q5 position effect confounded with
+  date order and distractor removal. Pconf lowers FA in Qwen and raises it in 0 of 5 models: a non-replication of
+  GRAB-RAG's reported conflict-check effect under our tasks. Outside Qwen the significant effects are all on Uns (largest
+  under P2). Pstrict − P1 FA in Qwen is not Holm-rejected. llama3b and phi4mini Pstrict bands rest on the 0.02 floor.
+
+**After**
+- Significance table changed? Yes for the gate (H-override Qwen-only, as fixed by W) and the Q1/Q5 condition lines (D-98).
+- Decision: continue to the write-up; E5 asks why only Qwen.
+- Actual cost (gmail; SPEND rows 15–17): first W-dev launch $0.049, W dev $3.805, seed 58 $3.798 (billing records).

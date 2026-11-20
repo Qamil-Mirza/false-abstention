@@ -575,3 +575,161 @@ the user has made the decision.
   - Executor pane, 2026-11-11: "Go on the cleanup list, no push, D1–D9 yes".
   - The codex briefing: "The codex briefing can be archived" (to c6).
   - Record change: the user, Executor pane, 2026-11-11: "Go" (on D-87 and the pointer fixes, as presented by the Advisor).
+
+## D-88 (2026-11-12) — Self-doubt work runs under a paper contract: each experiment names the contract line it fills before running and says continue, narrow or stop after; no calendar gates
+
+- **What.** `research/PAPER_CONTRACT.md` and `research/RELATED_WORK.md` (PR #39, d6eeaf8) govern the self-doubt work.
+  - Every new EXPERIMENTS.md entry uses the §58 template: it names the contract line it fills, the result that would
+    change the plan and the alternative it rules out (before), and whether the significance table changed and a
+    continue / narrow / stop decision (after).
+  - Evidence rules E1–E9 apply: a causal test beside the three baselines for any mechanism claim; numbers and
+    references checked by `selfdoubt.check_numbers` and `selfdoubt.check_refs`; reviews read code, logs and data and
+    answer pass/fail; the user reads 10 raw outputs per headline number.
+  - `CLAUDE.md` at the repo root carries the short form, so every session loads it.
+  - The weekly cloud literature scan (trig_01CuU4qTtRJWfsviaetp34a3) now watches self-doubt and proposes ledger rows.
+- **No calendar gates.** The user dropped dated gates ("Pivoting could happen at any time"). The significance
+  question is asked after every result instead. The only fixed date is external: choose ARR (2027-01-04), ICML
+  (2027-01-22) or the workshop route by early January.
+- **Why.** The false-abstention line (§33–§57) ran about a month before anyone asked whether it mattered (D-86). A
+  literature review of AI research harnesses (`reports/AI research harness papers.md`, local) found that agent-run
+  research fails at judgement rather than coding, and that checks the agent cannot argue past are what help.
+- **Not decided here.** The central question and research questions (draft `research/RESEARCH_QUESTIONS.md`, which
+  replaces the three proposed on 2026-11-11 after an independent review) are not yet adopted.
+- **Sources.**
+  - The user, 2026-11-12: "yes go with option 1" (no calendar gates), "commit and push, open the PR" (PR #39), "now let's
+    make sure we're using this for the self-doubt research".
+  - Record change: the user, Advisor pane, 2026-11-12: "Go" (on D-88, §58, the OPEN_QUESTIONS SD-Q3 fix, the
+    EXPERIMENTS template, the REPRODUCE and PROPOSAL pointers, CLAUDE.md and the two research drafts).
+
+## D-89 (2026-11-12) — False-abstention line reopened for one gated cross-family screen; stage 1 on a pod
+
+- **What.** D-86 is amended: the false-abstention line is reopened for one experiment only, the cross-family screen
+  in `research/proposals/2026-11-12-fa-cross-family-screen.md` (Llama 3.2 3B, Gemma 3 4B, Phi-4-mini, with Qwen 2.5
+  3B as the anchor, on the W development split under the §55 P0 and P1 prompts, plus an answer-step bias curve). If
+  no family passes its gate (R1), the line closes again and the result goes into the thesis chapter. If one passes, a
+  confirmation on sealed seed 56 is proposed separately.
+- **Why.**
+  - Two of D-86's three reasons (F11 "strongest in Qwen", F22 "price of the option") rest on one prompt tuned on
+    Qwen 2.5 7B and on Qwen-only trade-off data; the screen removes that confound. The third (no component fix beats
+    a logit bias; F18, F19, F24) is untouched.
+  - A fresh review of the reopening story (2026-11-12, pass/fail) failed premises 1–4 as worded and recommended
+    "narrow": this screen only, stop if no family passes.
+  - The user wants to know whether the false-abstention work can be made workshop-ready (ICLR 2027 workshops,
+    about 1 Feb 2027).
+- **How.** Stage 0 (20 rows per family: format gate, timing, peak RSS) runs on the laptop at $0. Stage 1 runs on one
+  pod; it needs a quote, the account choice and the user's own line in the Executor pane before any pod is created.
+  The self-doubt work stays the priority for the January deadlines.
+- **Sources.** The user, Advisor pane, 2026-11-12: "Go on D-89, pod run, commit the proposal".
+
+## D-90 (2026-11-16) — The false-abstention cross-family screen closes as pre-registered: R1 fails for all three families
+
+- **What.** EXPERIMENTS §59 closes. Under the gate fixed in proposal §6 (FA ≥ 0.10 with lower bound ≥ 0.05, NtR ≥
+  0.50, ≥ 30 note-then-refuse rows, Uns ≤ 0.20; primary prompt P1, b = 0), Llama 3.2 3B, Gemma 3 4B and Phi-4-mini
+  all FAIL; Qwen 2.5 3B (the anchor) passes. The proposal's rule is "R1 fails for all three: stop". No confirmation on
+  seed 56 is proposed; seeds 56 and 57 stay sealed.
+- **R2 (matched comparison).** At Qwen's Uns at b = 0 (u\* = 0.033), FA Qwen − family: Llama +0.067 [−0.049,
+  +0.187], Gemma −0.180 [−0.393, +0.149], Phi +0.278 [−0.122, +0.404]; all "no difference shown". So the screen does
+  not support "not a prompt artefact" (that reading needed R2 to show Qwen worse).
+- **Wording for any summary:** "Under our prompts, Qwen 2.5 3B was the only one of four families to falsely abstain at
+  a rate that passed the gate; the others rarely did (FA ≤ 0.03). At Qwen's level of caution no difference was shown,
+  but the intervals are wide." (Corrected from "the only one … to falsely abstain" after the results review: Llama's
+  FA 0.029 [0.013, 0.047] excludes 0.)
+- **Scope.** Development only (W, seed 55). The pre-launch build review (E5, rev 0c) was done; no fresh results review
+  and no raw-output read (E6) were done; the screen stopped at its gate. A fresh review of the numbers in this record
+  against report.json was done before commit.
+- **Numbering.** D-89 on this branch (fa-cross-family) is the screen's reopening; on self-doubt-mechanism D-89 is the
+  §58 RQ1 record. D-90 is free on this branch; renumber at merge if needed.
+- **Sources.** The user, Executor pane, 2026-11-16: "Go: record D-90 (FA cross-family screen close-out), the F25
+  finding and the Berkeley SPEND row"; `runs/fa_screen/pod/report.json` (sha a13dc43e…); EXPERIMENTS §59.
+
+## D-93 (2026-11-16) — False abstention reopens as the ICLR 2027 workshop explanation paper, on the gmail account
+
+- **What.** The false-abstention line, closed for the cross-family screen by D-90, reopens as a new decision: a
+  workshop paper (ICLR 2027) that explains false abstention rather than fixing it. The plan is the contract
+  `research/proposals/2026-11-16-fa-explanation-contract.md` (draft 1, last edit 91e0a6f): central claim with two
+  halves (H-override, H-placement), experiments E1 → E3 → E2 → E4, each with its own pre-registration, quote and
+  review. Fixes (weight edits, steering, neuron sets) go to a later paper; the agent-edit audit stays paused.
+- **Account.** RunPod gmail account for this paper (the user's answer, contract §7). This decision approves no spend
+  and sets no cap: each experiment is quoted from a measured stub, and the user's own line is needed in the Executor
+  pane before any pod.
+- **Held-out data.** One fresh seed per experiment, read once per pre-registration: E1 seed 56, E2 seed 57, E3
+  confirmation seed 58, E4 seed 59. Design uses dev (W, seed 55) only. Every claim built on the screen's dev split is
+  labelled post hoc, since D-90 closed the screen under its own stopping rule.
+- **Numbering.** D-91 and D-92 are used on agent-edit-evals; D-93 is free on every branch. Renumber at merge if needed.
+- **Sources.** The user, Executor pane, 2026-11-16: "Go: reopen false abstention as the ICLR explanation paper on the
+  gmail account"; contract §7 (1193ead, 91e0a6f); D-90.
+
+## D-94 (2026-11-18) — E1 is recorded as a pre-registered H-placement FAIL, with the content-graded reading as a post hoc sensitivity
+
+- **What.** E1 of the explanation contract (cross-family trade-off curves, held-out seed 56) is recorded as STATE F26.
+  The frozen verdict is H-placement FAIL, triggered only by Phi-4-mini's gap share (point estimate 0.086, below the
+  0.5 bar). No AUROC pair fails; five of ten pairs are not inside ±0.03.
+- **Sensitivity.** At the user's request (2026-11-18: "Can you manually go through phi and granite and do the
+  grading"), every Phi-4-mini and Granite 2B P1 output that the frozen grader filed as no_answer_line or other was graded
+  by content (d9c7752). Phi's share becomes 1.28 and Granite cannot be matched (its Uns floor 0.100 is above Qwen's
+  0.023). That reading would be NOT SETTLED. It is post hoc and does not replace the frozen FAIL.
+- **Paper use.** The paper reports the pre-registered FAIL and says what it rests on. Phi and Granite are not used as
+  support for H-placement. No further experiment on Phi (the user, 2026-11-18: "this doesn't seem like a huge enough
+  thing for us to run ANOTHER experiment").
+- **Checks.** Fresh results review PASS (rules recomputed from the per-row files); the user read the ten frozen E6
+  samples and raised no grading error.
+- **Sources.** The user, Advisor pane, 2026-11-18: "Sure" (commit E1, 93f0efe) and "Go on the record files";
+  `results/fa_e1/report.json` (sha 25a5aa9c…); `results/fa_e1/README.md`; `runs/fa_e1/sensitivity/` (d9c7752).
+
+## D-95 (2026-11-18) — E4 is dropped as a new experiment; experiments close this week
+
+- **What.** E4 (when the model "knows", and real data) is not run. Its plan (c4c9da8) failed review: its readability
+  test could not fail, because E1's mid-depth probe already separates answerable from unanswerable rows in all five
+  families (AUROC 0.994–0.999). The paper answers Q4 from E1's committed probes and §55 (Qwen, LongMemEval folds 0–1),
+  labelled correlational and descriptive. Seed 59 stays sealed. Contract edit 547ff06.
+- **Close-out.** The user wants experiments closed by the end of this week (2026-11-18: "I want to close things out
+  experiment wise by end of this week"). E2 (seed 57, laptop) and E3 (W dev, then seed 58) finish; no new
+  experiment is added.
+- **Sources.** The user, Advisor pane, 2026-11-18: "Yeah drop E4, let's finish E3" and "Go on the record files".
+
+## D-96 (2026-11-18) — The explanation paper's gmail cap is the gmail account balance
+
+- **What.** D-93 set no cap. On 2026-11-17 the user set the paper's gmail cap at $12 ("I gave it $12"), covering E1–E4
+  pods. On 2026-11-18 the user added funds for E3 and set the cap to the account balance ("Yup let the current account
+  balance on gmail be the cap"). Balance at the E3 W-dev quote: $17.5355, 0 pods.
+- **Unchanged.** Every pod is still quoted from a measured stub, and the user's own line is needed in the Executor
+  pane before it is created. Gmail also funds self-doubt (its $25 cap of 2026-11-09); the two share one balance.
+- **Sources.** The user, Advisor pane, 2026-11-17 and 2026-11-18 (quoted above), and "Go on the record files"
+  (2026-11-18); the Executor's E3 quote (8788703).
+
+## D-97 (2026-11-19) — E5 is added: free-form false abstention across the Qwen family, on seed 59
+
+- **What.** A new experiment past the contract's E1–E4, asking why false abstention shows up only in Qwen (Q1/Q3):
+  is it the Qwen post-training recipe, one Qwen generation, or one checkpoint? Plan:
+  `research/plans/2026-11-19-fa-e5-qwen-family-freeform.md` (rev 1 1a74361 PASS WITH FIXES on re-review; rev 2
+  applies the fixes). Six Qwen checkpoints (Qwen 2.5 0.5B, 1.5B, 3B, 7B; Qwen 3 1.7B, 8B with thinking off) and the
+  four anchor families, prompts P1 and P2, graded by a Claude judge (`claude-sonnet-5-5`) that does not need the
+  `Answer:` line, with E1's `grade51` beside it.
+- **Supersedes, in part, D-95.** D-95 said no new experiment would be added this week and seed 59 would stay sealed.
+  Seed 59 (reserved for the dropped E4, contract §6a.2) moves to E5 and is read once after E5's freeze. Experiments
+  now close about three days past this week's target.
+- **Spend.** Generation on gmail pods, inside the gmail balance (D-96), each quoted from a stub with the user's own
+  line in the Executor pane. The judge uses the user's Anthropic API credits, capped at $50 for E5; each judge spend
+  is quoted first and needs the user's yes.
+- **Sources.** The user, Advisor pane, 2026-11-19: "we need an explanation for why false abstention seems to be a
+  problem only in Qwen"; "Yes" (to the free-form Qwen-family plan); "you can use the credits I have with anthropic
+  for this"; "I think for these tasks we can probably use sonnet"; "Go on 1, the cap is $50 for anthropic credits".
+
+## D-98 (2026-11-19) — E2 and E3 are recorded as frozen; the mechanism claim is Qwen-only
+
+- **E2 (seed 57).** Frozen verdict: "localised: the found heads (L28, L33) override the answer (held-out, against
+  random heads)". Rules 1 and 2 PASS under zero-ablation and under C-mean patching; the all-row mean fails both
+  (descriptive). Recorded as F27. Wording for the paper: the heads "override the note's answer", not "reject wrong
+  answers" (E6), and not "late" (L28 < 29). The specificity pass is narrow (R 0.441, upper bound 0.504) and the
+  C-mean release (0.178) is far below the zero-ablation release (0.967); both are reported side by side.
+- **E3 (seed 58).** Only Qwen 2.5 3B passes the natural gate (P1); no condition makes another model falsely abstain.
+  Recorded as F28. Qwen's P0 contrast is the one result against pure placement (Qwen only); position effects are
+  Q5 only.
+- **Consequence (pre-registered, contract §2 "what would change the plan").** H-override stays Qwen-only: no
+  second-family head search is run. Together with E1's FAIL on H-placement (D-94), the paper's mechanism half is a
+  study of one model, with the other families as comparison. Whether the habit belongs to Qwen's recipe or to this
+  checkpoint is E5's question (D-97); the paper's final framing waits for E5.
+- **Checks.** Fresh results reviews PASS for both (rules recomputed from the per-row files under separate
+  bootstraps); the user read both sets of E6 samples ("Sure commit them"; "E3 looks right").
+- **Sources.** The user, Advisor pane, 2026-11-19: "Sure commit them", "E3 looks right. And yeah go on the record";
+  E2 b19f438 (report.json c19579df); E3 a56b49d (report.json 4c06e05b), run c297e30.

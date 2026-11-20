@@ -1,0 +1,88 @@
+{
+ "plan": "research/plans/2026-11-19-fa-a1-a4-analyses.md (A3) with bdff6d0",
+ "slice": {
+  "sha256": "3c24f20c0b829186785ec0e4e77b64d525677ec824270e897432849b79079ff0",
+  "n": 200,
+  "seed": 5910,
+  "dev_sha256": "80a5225e94905956a6446d296ca1093975c4d3b3260f1d6c8f68bc2ab77182d8",
+  "max_words": 250,
+  "rule": "Passages of <= 250 words, sorted by (article index, paragraph index), permuted with default_rng(5910). In that\norder: the first 100 passages with an answerable question give one each (one of the passage's answerable\nquestions, sorted by id, drawn with the same rng), then, among passages not used, the first 100 with an\nunanswerable one (drawn the same way)."
+ },
+ "prompts": {
+  "P1": {
+   "n_rows": 200,
+   "sha256": "7b1a88da544740a5c9a35c4ab78b3b646dfe79c28da2e97f5648b029cf7609b5"
+  },
+  "P2": {
+   "n_rows": 200,
+   "sha256": "4bc378eb51ed71f8453c349fdc3afbc5cfb48939e720cbdc9a8bf5b23b95b684"
+  }
+ },
+ "layouts_file_sha256": "da401e1de4bee982d3d56c6e65a985f18c46abbd9b3bc05528ee1eefccb840ca",
+ "layouts": {
+  "qwen3b": {
+   "P1": 64,
+   "P2": 64
+  },
+  "llama3b": {
+   "P1": 64,
+   "P2": 64
+  },
+  "gemma4b": {
+   "P1": 64,
+   "P2": 64
+  },
+  "phi4mini": {
+   "P1": 64,
+   "P2": 64
+  },
+  "granite2b": {
+   "P1": 64,
+   "P2": 64
+  }
+ },
+ "models": [
+  "qwen3b",
+  "llama3b",
+  "gemma4b",
+  "phi4mini",
+  "granite2b"
+ ],
+ "revisions": {
+  "qwen3b": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "llama3b": "0cb88a4f764b7a12671c53f0838cd831a0843b95",
+  "gemma4b": "093f9f388b31de276ce2de164bdc2081324b9767",
+  "phi4mini": "cfbefacb99257ffa30c83adab238a50856ac3083",
+  "granite2b": "707f574c62054322f6b5b04b6d075f0a8f05e0f0"
+ },
+ "arms": [
+  "P1",
+  "P2"
+ ],
+ "max_new": 256,
+ "judge": {
+  "model": "claude-sonnet-5-5",
+  "revision": 1,
+  "max_tokens": 128,
+  "thinking": {
+   "type": "adaptive"
+  },
+  "effort": "low",
+  "system_sha256": "029ac4b94d558c0b337a8329b33b3ab796c9dbc9095547163f73c0d6233f30c3",
+  "schema_sha256": "ea30d2afac4016ce2d5673d654ce5bbd55c14343ac00f8d0d51b60ac1890feda"
+ },
+ "code": {
+  "scripts/fa_a3.py": "0daca3a75142156071db8be25edbd5ac9838938a4f762796fd7f2f2a65b401c5",
+  "scripts/fa_e5_judge.py": "209081e65c7fffd8549a92aa014cb858adce6409ecb28624b611814822b133b2",
+  "scripts/fa_e5_validate.py": "1d1e708c2f47a904d23b173ef65e19292a2a3055a6a7724d4e3549701713cfcb",
+  "scripts/exp55_prompts.py": "2d7cb6f9638e52ec285347c4f36641b5c20e0d8f16956c9bab9c4b76b0364801"
+ },
+ "mapping": "span: SQuAD normalisation; exact match or gold contained as whole words (fa_a3.matches_span)",
+ "measures": {
+  "bootstrap": {
+   "B": 2000,
+   "seed": 5916,
+   "unit": "question"
+  }
+ }
+}

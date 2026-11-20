@@ -1,0 +1,87 @@
+{
+ "layouts": {
+  "qwen3b": {
+   "P1": 64,
+   "P2": 64
+  },
+  "qwen05b": {
+   "P1": 64,
+   "P2": 64
+  },
+  "qwen15b": {
+   "P1": 64,
+   "P2": 64
+  },
+  "qwen7b": {
+   "P1": 32,
+   "P2": 32
+  },
+  "qwen3_17b": {
+   "P1": 64,
+   "P2": 64
+  },
+  "qwen3_8b": {
+   "P1": 16,
+   "P2": 16
+  },
+  "llama3b": {
+   "P1": 64,
+   "P2": 64
+  },
+  "gemma4b": {
+   "P1": 64,
+   "P2": 64
+  },
+  "phi4mini": {
+   "P1": 64,
+   "P2": 64
+  },
+  "granite2b": {
+   "P1": 64,
+   "P2": 64
+  }
+ },
+ "max_prompt_tokens": {
+  "qwen3b": {
+   "P1": 620,
+   "P2": 595
+  },
+  "qwen05b": {
+   "P1": 620,
+   "P2": 595
+  },
+  "qwen15b": {
+   "P1": 620,
+   "P2": 595
+  },
+  "qwen7b": {
+   "P1": 620,
+   "P2": 595
+  },
+  "qwen3_17b": {
+   "P1": 603,
+   "P2": 578
+  },
+  "qwen3_8b": {
+   "P1": 603,
+   "P2": 578
+  },
+  "llama3b": {
+   "P1": 539,
+   "P2": 514
+  },
+  "gemma4b": {
+   "P1": 616,
+   "P2": 592
+  },
+  "phi4mini": {
+   "P1": 506,
+   "P2": 481
+  },
+  "granite2b": {
+   "P1": 695,
+   "P2": 671
+  }
+ },
+ "rule": "fa_e1.layout_from_len at the longest W / seed-59 chat prompt (40 longest texts per split); the stub measured peak GPU <= 35.8 GB at 64 on W; E1's OOM halving rule is the backstop"
+}

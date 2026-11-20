@@ -49,18 +49,26 @@ if ! rp_preflight "$HDR" "$CAP_USD" | tee "$L/launch.log"; then rm -f "$HDR"; ec
 tar -czf "$L/bundle.tgz" --exclude=__pycache__ --exclude=selfdoubt/tests selfdoubt runs/selfdoubt/split.json \
   runs/selfdoubt/split.sha256 ${BUNDLE_EXTRA:-}
 PUB=$(cat ~/.ssh/id_ed25519.pub)
-BODY=$(python3 - "$PUB" "$NAME" <<'PY'
+BODY=$(python3 - "$PUB" "$NAME" "$API" "${DISK_GB:-80}" <<'PY'
 import json, sys
-print(json.dumps({"name": sys.argv[2], "imageName": "runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404",
-  "gpuTypeIds": ["NVIDIA A40"], "gpuCount": 1, "cloudType": "SECURE", "containerDiskInGb": 80,
-  "ports": ["22/tcp"], "env": {"PUBLIC_KEY": sys.argv[1]}}))
+img, env = "runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404", {"PUBLIC_KEY": sys.argv[1]}
+if "/v2" in sys.argv[3]:
+    b = {"name": sys.argv[2], "image": img, "gpu": {"id": "NVIDIA A40", "count": 1}, "cloud": "SECURE", "disk": int(sys.argv[4]),
+         "ports": ["22/tcp"], "env": env}
+else:
+    b = {"name": sys.argv[2], "imageName": img, "gpuTypeIds": ["NVIDIA A40"], "gpuCount": 1, "cloudType": "SECURE",
+         "containerDiskInGb": int(sys.argv[4]), "ports": ["22/tcp"], "env": env}
+print(json.dumps(b))
 PY
 )
 curl -s -X POST -H @"$HDR" -H "Content-Type: application/json" -d "$BODY" "$API/pods" > "$L/create.json"
 CREATED=$(date +%s)
 POD=$(python3 -c "import json; d=json.load(open('$L/create.json')); print(d.get('id','') if isinstance(d, dict) else '')")
-[ -n "$POD" ] || { echo "CREATE FAILED: $(head -c 400 "$L/create.json")"; rm -f "$HDR"; exit 3; }
-PRICE=$(python3 -c "import json; d=json.load(open('$L/create.json')); print(d.get('costPerHr') or d.get('adjustedCostPerHr'))")
+[ -n "$POD" ] || { echo "CREATE FAILED: $(head -c 400 "$L/create.json")"; echo "pods on account now: $(curl -s -H @"$HDR" "$API/pods" | head -c 600)"; rm -f "$HDR"; exit 3; }
+price_of() { python3 -c "import json,sys; d=json.load(sys.stdin); print(d.get('cost') or d.get('costPerHr') or d.get('adjustedCostPerHr') or '')"; }
+PRICE=$(price_of < "$L/create.json" || true)
+[ -n "$PRICE" ] || { sleep 5; PRICE=$(curl -s -H @"$HDR" "$API/pods/$POD" | price_of || true); }
+[ -n "$PRICE" ] || PRICE=unknown
 echo "{\"pod\": \"$POD\", \"price\": \"$PRICE\", \"created\": $CREATED, \"delete_after_s\": $HARD_S, \"key_var\": \"$KEY_VAR\", \"email\": \"$EXPECT_EMAIL\"}" > "$L/pod.json"
 echo "created $POD at $(date -u +%T) price $PRICE/h" | tee -a "$L/launch.log"
 # the timer reads the key from the same 600-mode header file, so it never appears on a command line (ps)
@@ -75,7 +83,7 @@ python3 -c "import sys; sys.exit(0 if float('$PRICE') <= float('$PH') + 1e-9 els
 SSH=""
 while [ $(( $(date +%s) - CREATED )) -lt "$NOSSH_S" ]; do
   J=$(curl -s -H @"$HDR" "$API/pods/$POD")
-  SSH=$(echo "$J" | python3 -c "import sys,json; d=json.load(sys.stdin); m=d.get('portMappings') or {}; ip=d.get('publicIp'); print(f\"{ip} {m.get('22')}\" if ip and m.get('22') else '')" 2>/dev/null || true)
+  SSH=$(echo "$J" | python3 "$WT/selfdoubt/pod_ssh.py" 2>/dev/null || true)
   [ -n "$SSH" ] && break; sleep 10
 done
 [ -n "$SSH" ] || del_now "NO SSH MAPPING after $NOSSH_S s"

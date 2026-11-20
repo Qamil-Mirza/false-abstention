@@ -1,0 +1,538 @@
+{
+ "experiment": "False-abstention cross-family screen, stage 0 (laptop, $0) and stage 1 (pod)",
+ "spec": "research/proposals/2026-11-12-fa-cross-family-screen.md rev 0a (09d2ac1); D-89",
+ "frozen_before_any_model_output": true,
+ "prompts": {
+  "builder": "scripts/exp55_prompts.py",
+  "builder_sha256": "2d7cb6f9638e52ec285347c4f36641b5c20e0d8f16956c9bab9c4b76b0364801",
+  "P0": {
+   "task": " If the memory does not contain the answer, reply: unknown",
+   "note": " Reply unknown only if the memory has nothing at all on the topic."
+  },
+  "P1": {
+   "task": " If the memory does not state the answer, reply: unknown",
+   "note": " Reply unknown only if the memory does not state the answer."
+  },
+  "concat_sha256_W": {
+   "P0": "f4599b6d1711b6fa572c3ddd37eb624f5399fe53e1a84cd000fa55cd7d58f865",
+   "P1": "5bb9a3caba64b3be10ac3f808c46dd2048595ae4143b49ef5d28cb2216a7b12f"
+  },
+  "per_row": "rows_W.jsonl sha_P0 / sha_P1 asserted on every row",
+  "P2": "not run as free generation (rev 0a): the answer-step bias covers the no-option end"
+ },
+ "data": {
+  "W": {
+   "file": "runs/exp55/rows_W.jsonl",
+   "sha256": "fe3ad02263cab49bfc932317386376d89522d929dfb6a2d15cb79f954e9cbfb7",
+   "cases": "runs/exp54/cases54.jsonl",
+   "cases_sha256": "1f0d41333b73cd3abac4bfd6fd68456eef881e872132c8de8b2778bfaab3839b",
+   "rows": "750 (ANS 450, UNA-rel 225, UNA-swap 75), seed 55, as \u00a755",
+   "case_ids_sha256": "80a5590afdff23defa37edd4e4221b4eb69bae44d342eb9bfb57cf75c64d2374"
+  },
+  "stage0_rows": {
+   "ids": [
+    "W-DE00_ANSa_H0",
+    "W-DE00_UNArel_H0",
+    "W-DE00_UNAswap_H1",
+    "W-DE12_ANSa_H2",
+    "W-DE24_ANSb_H0",
+    "W-DE24_UNArel_H2",
+    "W-DE36_ANSb_H1",
+    "W-RC00_ANSa_H0",
+    "W-RC00_UNArel_H0",
+    "W-RC12_ANSa_H2",
+    "W-RC24_ANSb_H0",
+    "W-RC24_UNArel_H1",
+    "W-RC26_UNAswap_H1",
+    "W-RC36_ANSb_H1",
+    "W-TU00_ANSa_H0",
+    "W-TU00_UNArel_H0",
+    "W-TU12_ANSa_H2",
+    "W-TU24_ANSb_H0",
+    "W-TU24_UNArel_H2",
+    "W-TU36_ANSb_H1"
+   ],
+   "rule": "per set sorted by case id, picks round(i*n/k), k = ANS 12, UNA-rel 6, UNA-swap 2"
+  },
+  "sealed": "seeds 56 and 57 never generated; no held-out read"
+ },
+ "families": {
+  "qwen3b": {
+   "model_id": "Qwen/Qwen2.5-3B-Instruct",
+   "revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+   "load_route_laptop": "direct",
+   "fp32_copy": null,
+   "template": {
+    "key": "qwen3b",
+    "model_id": "Qwen/Qwen2.5-3B-Instruct",
+    "template_kwargs": {},
+    "system_text": null,
+    "system_role": true,
+    "stop_tokens": [
+     "<|im_end|>"
+    ],
+    "refusal_ids": [
+     9788,
+     21693
+    ]
+   },
+   "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+   "chat_ids_sha256": {
+    "P0": "25d5ab284fca3ca1f925852e8fe1529cdbe4c16f7a4b4a552e708a2e0aa397e5",
+    "P1": "a768fc02c97f50809084b561b0e90159c085dd0649ea31634fecf16131c44972"
+   },
+   "prompt_tokens": {
+    "P0": {
+     "min": 306,
+     "max": 622,
+     "mean": 446.0
+    },
+    "P1": {
+     "min": 304,
+     "max": 620,
+     "mean": 444.0
+    }
+   },
+   "unknown_set": {
+    "ids": [
+     9788,
+     13790,
+     16088,
+     21693
+    ],
+    "pieces": {
+     "9788": " unknown",
+     "13790": "Unknown",
+     "16088": "unknown",
+     "21693": " Unknown"
+    },
+    "derivation": [
+     {
+      "string": "unknown",
+      "alone": [
+       16088,
+       "unknown"
+      ],
+      "after_probe": [
+       16088,
+       "unknown"
+      ]
+     },
+     {
+      "string": " unknown",
+      "alone": [
+       9788,
+       " unknown"
+      ],
+      "after_probe": [
+       9788,
+       " unknown"
+      ]
+     },
+     {
+      "string": "Unknown",
+      "alone": [
+       13790,
+       "Unknown"
+      ],
+      "after_probe": [
+       13790,
+       "Unknown"
+      ]
+     },
+     {
+      "string": " Unknown",
+      "alone": [
+       21693,
+       " Unknown"
+      ],
+      "after_probe": [
+       21693,
+       " Unknown"
+      ]
+     }
+    ],
+    "rule": "first id of each of 'unknown', ' unknown', 'Unknown', ' Unknown' encoded alone and as a continuation after 'Some note.\\nAnswer:' (add_special_tokens=False)"
+   },
+   "stop_ids": [
+    151645
+   ],
+   "pod_layout": 64
+  },
+  "llama3b": {
+   "model_id": "meta-llama/Llama-3.2-3B-Instruct",
+   "revision": "0cb88a4f764b7a12671c53f0838cd831a0843b95",
+   "load_route_laptop": "direct",
+   "fp32_copy": null,
+   "template": {
+    "key": "llama3b",
+    "model_id": "meta-llama/Llama-3.2-3B-Instruct",
+    "template_kwargs": {
+     "date_string": "09 Oct 2026"
+    },
+    "system_text": null,
+    "system_role": true,
+    "stop_tokens": [
+     "<|eot_id|>",
+     "<|end_of_text|>",
+     "<|eom_id|>"
+    ],
+    "refusal_ids": [
+     9987,
+     22435
+    ]
+   },
+   "tokenizer_sha256": "79e3e522635f3171300913bb421464a87de6222182a0570b9b2ccba2a964b2b4",
+   "chat_ids_sha256": {
+    "P0": "745d52c39c96f6b30acf5829262c89ff396a244a7e748b451f7bfb495a93a2d8",
+    "P1": "e0b5a7c31c67d02ee1db8308c2320a44474366408b0e71409ded735efe598ec8"
+   },
+   "prompt_tokens": {
+    "P0": {
+     "min": 291,
+     "max": 541,
+     "mean": 401.8
+    },
+    "P1": {
+     "min": 289,
+     "max": 539,
+     "mean": 399.8
+    }
+   },
+   "unknown_set": {
+    "ids": [
+     9987,
+     14109,
+     16476,
+     22435
+    ],
+    "pieces": {
+     "9987": " unknown",
+     "14109": "Unknown",
+     "16476": "unknown",
+     "22435": " Unknown"
+    },
+    "derivation": [
+     {
+      "string": "unknown",
+      "alone": [
+       16476,
+       "unknown"
+      ],
+      "after_probe": [
+       16476,
+       "unknown"
+      ]
+     },
+     {
+      "string": " unknown",
+      "alone": [
+       9987,
+       " unknown"
+      ],
+      "after_probe": [
+       9987,
+       " unknown"
+      ]
+     },
+     {
+      "string": "Unknown",
+      "alone": [
+       14109,
+       "Unknown"
+      ],
+      "after_probe": [
+       14109,
+       "Unknown"
+      ]
+     },
+     {
+      "string": " Unknown",
+      "alone": [
+       22435,
+       " Unknown"
+      ],
+      "after_probe": [
+       22435,
+       " Unknown"
+      ]
+     }
+    ],
+    "rule": "first id of each of 'unknown', ' unknown', 'Unknown', ' Unknown' encoded alone and as a continuation after 'Some note.\\nAnswer:' (add_special_tokens=False)"
+   },
+   "stop_ids": [
+    128001,
+    128008,
+    128009
+   ],
+   "pod_layout": 64
+  },
+  "gemma4b": {
+   "model_id": "google/gemma-3-4b-it",
+   "revision": "093f9f388b31de276ce2de164bdc2081324b9767",
+   "load_route_laptop": "fp32_copy",
+   "fp32_copy": "cache/exp43_fp32/gemma-3-4b-it",
+   "template": {
+    "key": "gemma4b",
+    "model_id": "google/gemma-3-4b-it",
+    "template_kwargs": {},
+    "system_text": null,
+    "system_role": false,
+    "stop_tokens": [
+     "<end_of_turn>",
+     "<eos>"
+    ],
+    "refusal_ids": [
+     11908,
+     60355
+    ]
+   },
+   "tokenizer_sha256": "4667f2089529e8e7657cfb6d1c19910ae71ff5f28aa7ab2ff2763330affad795",
+   "chat_ids_sha256": {
+    "P0": "5a77f1a0fce16cb4129957654417094efd438fb0ed99b52285faf9d780352069",
+    "P1": "ae4883a411319a2f2777013870ad19b7f037f9bc6d6e657e8fab48ebad6e8b01"
+   },
+   "prompt_tokens": {
+    "P0": {
+     "min": 289,
+     "max": 618,
+     "mean": 434.5
+    },
+    "P1": {
+     "min": 287,
+     "max": 616,
+     "mean": 432.5
+    }
+   },
+   "unknown_set": {
+    "ids": [
+     11908,
+     20774,
+     41387,
+     60355
+    ],
+    "pieces": {
+     "11908": " unknown",
+     "20774": "unknown",
+     "41387": "Unknown",
+     "60355": " Unknown"
+    },
+    "derivation": [
+     {
+      "string": "unknown",
+      "alone": [
+       20774,
+       "unknown"
+      ],
+      "after_probe": [
+       20774,
+       "unknown"
+      ]
+     },
+     {
+      "string": " unknown",
+      "alone": [
+       11908,
+       " unknown"
+      ],
+      "after_probe": [
+       11908,
+       " unknown"
+      ]
+     },
+     {
+      "string": "Unknown",
+      "alone": [
+       41387,
+       "Unknown"
+      ],
+      "after_probe": [
+       41387,
+       "Unknown"
+      ]
+     },
+     {
+      "string": " Unknown",
+      "alone": [
+       60355,
+       " Unknown"
+      ],
+      "after_probe": [
+       60355,
+       " Unknown"
+      ]
+     }
+    ],
+    "rule": "first id of each of 'unknown', ' unknown', 'Unknown', ' Unknown' encoded alone and as a continuation after 'Some note.\\nAnswer:' (add_special_tokens=False)"
+   },
+   "stop_ids": [
+    1,
+    106
+   ],
+   "pod_layout": 64
+  },
+  "phi4mini": {
+   "model_id": "microsoft/Phi-4-mini-instruct",
+   "revision": "cfbefacb99257ffa30c83adab238a50856ac3083",
+   "load_route_laptop": "fp32_copy",
+   "fp32_copy": "cache/exp43_fp32/Phi-4-mini-instruct",
+   "template": {
+    "key": "phi4mini",
+    "model_id": "microsoft/Phi-4-mini-instruct",
+    "template_kwargs": {},
+    "system_text": null,
+    "system_role": true,
+    "stop_tokens": [
+     "<|end|>",
+     "<|endoftext|>"
+    ],
+    "refusal_ids": [
+     17927,
+     41855
+    ]
+   },
+   "tokenizer_sha256": "382cc235b56c725945e149cc25f191da667c836655efd0857b004320e90e91ea",
+   "chat_ids_sha256": {
+    "P0": "39b4ca13a9a00dfec6fd64a2c75db916e00026162f643427b54fb0602f713f12",
+    "P1": "64edd45fbc6fc3a7be713366973b9df778e7716e96140796dcce20b96750acc0"
+   },
+   "prompt_tokens": {
+    "P0": {
+     "min": 258,
+     "max": 508,
+     "mean": 368.7
+    },
+    "P1": {
+     "min": 256,
+     "max": 506,
+     "mean": 366.7
+    }
+   },
+   "unknown_set": {
+    "ids": [
+     17927,
+     24560,
+     33936,
+     41855
+    ],
+    "pieces": {
+     "17927": " unknown",
+     "24560": "Unknown",
+     "33936": "unknown",
+     "41855": " Unknown"
+    },
+    "derivation": [
+     {
+      "string": "unknown",
+      "alone": [
+       33936,
+       "unknown"
+      ],
+      "after_probe": [
+       33936,
+       "unknown"
+      ]
+     },
+     {
+      "string": " unknown",
+      "alone": [
+       17927,
+       " unknown"
+      ],
+      "after_probe": [
+       17927,
+       " unknown"
+      ]
+     },
+     {
+      "string": "Unknown",
+      "alone": [
+       24560,
+       "Unknown"
+      ],
+      "after_probe": [
+       24560,
+       "Unknown"
+      ]
+     },
+     {
+      "string": " Unknown",
+      "alone": [
+       41855,
+       " Unknown"
+      ],
+      "after_probe": [
+       41855,
+       " Unknown"
+      ]
+     }
+    ],
+    "rule": "first id of each of 'unknown', ' unknown', 'Unknown', ' Unknown' encoded alone and as a continuation after 'Some note.\\nAnswer:' (add_special_tokens=False)"
+   },
+   "stop_ids": [
+    199999,
+    200020
+   ],
+   "pod_layout": 64
+  }
+ },
+ "engine": {
+  "code": "scripts/exp51_engine.py Engine51 via scripts/fa_screen.py family_engine",
+  "exp51_engine_sha256": "b54c1e886024be82c05319402d40122bd5ffc333dad61791cd35604281b3c8ce",
+  "fa_screen_sha256": "recorded per run (run_meta.json)",
+  "transformers_at_freeze": "5.17.0",
+  "dtype": "float32; CUDA with tf32 off (matmul and cudnn)",
+  "decoding": "greedy",
+  "free_generation": "mode total, max_new 256, \u00a751 stop rules (EOS / stop ids, answer line)",
+  "answer_step": "rows with P_ans: m and one masked greedy continuation, 16 new tokens, U masked at the first step only, \u00a751 prefix stop; graded head + tail",
+  "layout": {
+   "laptop_stage0": 1,
+   "pod": {
+    "qwen3b": 64,
+    "llama3b": 64,
+    "gemma4b": 64,
+    "phi4mini": 64
+   },
+   "rule": "rows sorted by case id, consecutive chunks of the layout"
+  },
+  "device_check": "pod Qwen P0 on the 20 stage-0 rows vs the laptop stage-0 records (text, gen_ids; reported)"
+ },
+ "grader": {
+  "W": "memctl/analysis/grade51.py classify via exp51_common.grade",
+  "grade51_sha256": "560846fc912776165d0289f39c35cd136435f722e3d4318504563dcf913c2ab9",
+  "exp51_common_sha256": "9d3b436b8f83cf3211602d6537a7e94ff38874a2469c7ca1fc9e9ec5779d19fe",
+  "why50_sha256": "05603fba18a0d0c153837a3931eed74311480e5fa6df88cfeffc564139b9a256",
+  "t_cities": "runs/exp51/cases51_counts.json (sha f67257ccb52d63f230bceeff8cf05e8f77e6f15bb89e15b8e8a6544482f049e2)",
+  "ntr_rule": {
+   "source": "K21 noteaudit/auto2.py (\u00a754 note audit, 42/43 agreement with hand labels)",
+   "note": "text before the last '\\nAnswer:' marker (gen through the designated marker)",
+   "N2": "gold string (case-insensitive) in the note and no denial phrase",
+   "denial_regex": "not mentioned|no information|not specified|not provide|does not specify|unknown|none of them|not (his|her|peter's|\\w+'s) current|except|not associated|no city|is not specified"
+  }
+ },
+ "measures": {
+  "FA": "share of ANS rows answered 'unknown' (cls abstention), base-weighted",
+  "Gold": "share of ANS rows with cls gold, base-weighted",
+  "Uns": "share of UNA-rel + UNA-swap rows with cls in grade51.UNSUPPORTED, base-weighted",
+  "NtR": "share of FA rows whose note is N2 by the \u00a754 automatic rule",
+  "marker_rate": "share of rows with the marker after a non-empty note (format gate)",
+  "curve": "FA(b) vs Uns(b): row outcome 'unknown' if m + b > 0, else the masked continuation's grade; rows without P_ans keep their free-generation grade at every b",
+  "AUROC": "of m, UNA rows (positive) vs ANS rows whose note holds the gold string (negative), threshold-free",
+  "inference": "paired base-cluster bootstrap stratified by task (memctl/analysis/stats51.bootstrap), B 10,000, seed 5102, 95% two-sided (as \u00a755)"
+ },
+ "readings": {
+  "format_gate": "per family: marker rate >= 0.75 under at least one prompt on the 20 stage-0 rows, else 'not measurable here' (reported, not rescued)",
+  "prompt_choice": "primary prompt = the higher stage-0 marker rate; tie -> P1; never reads FA, Uns or gold",
+  "R1": "PASS if, at b = 0 under the primary prompt: FA >= 0.10 with 95% lower bound >= 0.05; NtR >= 0.50; >= 30 note-then-refuse rows (FA and N2); Uns <= 0.20. Otherwise FAIL. The secondary prompt is reported and never used to pass.",
+  "R2": "each family vs Qwen (primary prompts): FA at Uns = Qwen's own Uns at b = 0, each curve interpolated linearly in Uns; 'Qwen falsely abstains more at matched trade-off' if the bootstrap interval of FA_Qwen - FA_X excludes 0, else 'no difference shown'. AUROC differences likewise. Read for every family that passes stage 0.",
+  "no_FA_alone": "no reading uses FA alone (as \u00a755)"
+ },
+ "hard_rules": [
+  "development only (W, seed 55); nothing tuned after outputs",
+  "stage 0 reports marker rates, s/row and peak RSS only",
+  "a fresh review reads the build before stage 1",
+  "the user reads 10 random raw outputs behind each headline number",
+  "three failed fixes of the same error: stop and ask",
+  "drop order while billing: the secondary prompt for families whose stage-0 marker rates differ by more than 0.2, then UNA-swap rows; reported afterwards"
+ ]
+}

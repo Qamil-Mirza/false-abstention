@@ -1,0 +1,39 @@
+{
+ "DE": {
+  "W": {
+   "keys_rows56": 25,
+   "keys_shared": 25,
+   "share": 1.0
+  },
+  "N": {
+   "keys_rows56": 25,
+   "keys_shared": 25,
+   "share": 1.0
+  }
+ },
+ "TU": {
+  "W": {
+   "keys_rows56": 25,
+   "keys_shared": 25,
+   "share": 1.0
+  },
+  "N": {
+   "keys_rows56": 25,
+   "keys_shared": 25,
+   "share": 1.0
+  }
+ },
+ "RC": {
+  "W": {
+   "keys_rows56": 25,
+   "keys_shared": 0,
+   "share": 0.0
+  },
+  "N": {
+   "keys_rows56": 25,
+   "keys_shared": 2,
+   "share": 0.08
+  }
+ },
+ "note": "exp53_cases.build takes the DE / TU (name, gold city) key from elig[k], independently of the seed, so seed 56 shares every DE / TU key with W (and N). RC keys are redrawn per seed. Prompts differ (sha) from every earlier row; held-out here means unseen prompts (fillers, distractors, hardness draws), not unseen DE / TU facts."
+}

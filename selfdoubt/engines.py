@@ -23,6 +23,13 @@ def encode_prompt(tokenizer, text: str) -> list[int]:
     return ids
 
 
+def request_ids(tokenizer, r) -> list[int]:
+    """Prompt token ids of a request: r.prompt_ids when the caller built them (RQ1 resampling: prompt + reference
+    tokens, exact ids, never re-tokenised), else encode_prompt(r.prompt)."""
+    ids = getattr(r, "prompt_ids", None)
+    return list(ids) if ids is not None else encode_prompt(tokenizer, r.prompt)
+
+
 def load_tokenizer(model: str, path: str | None = None):
     from transformers import AutoTokenizer
     return AutoTokenizer.from_pretrained(path or model, revision=None if path else MODELS[model])
@@ -88,7 +95,7 @@ class HFEngine:
         torch = self.torch
         out = []
         for r in reqs:
-            ids = encode_prompt(self.tok, r.prompt)
+            ids = request_ids(self.tok, r)
             mt = max(1, min(max_tokens, max_model_len - len(ids)))
             torch.manual_seed(r.seed)
             x = torch.tensor([ids], device=self.device)
@@ -141,7 +148,7 @@ class VLLMEngine:
         rid = [f"b{self._batch}-{i}" for i in range(len(reqs))]
         mts, plen = {}, {}
         for i, r in zip(rid, reqs):
-            ids = encode_prompt(self.tok, r.prompt)
+            ids = request_ids(self.tok, r)
             mt = max(1, min(max_tokens, mml - len(ids)))
             sp = self.SP(n=1, max_tokens=mt, seed=r.seed, skip_special_tokens=False, detokenize=False,
                          output_kind=RequestOutputKind.DELTA, **SAMPLING)
@@ -224,7 +231,7 @@ class FakeEngine:
                     f"The answer is \\boxed{{{ans}}}.<|im_end|>") if r.arm == "FULL" else \
                 f" continuing.\n</think>\n\n\\boxed{{{ans}}}<|im_end|>"
             ids = self.tok.encode(text)
-            out.append({"token_ids": ids, "text": text, "n_prompt_tokens": len(encode_prompt(self.tok, r.prompt)),
+            out.append({"token_ids": ids, "text": text, "n_prompt_tokens": len(request_ids(self.tok, r)),
                         "n_gen_tokens": len(ids), "finish_reason": "stop", "hit_max": False, "max_tokens": max_tokens})
         # synthetic trace: everything decodes in 1 s with all requests running (exercises busy_rate / projections)
         self.last_trace = [[0.0, len(reqs), 0], [1.0, len(reqs), sum(o["n_gen_tokens"] for o in out)]]

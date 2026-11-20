@@ -1,0 +1,7 @@
+Warning: Permanently added '[194.68.245.208]:22029' (ED25519) to the list of known hosts.
+exit=0 mode=run at 2026-11-20T05:48:21Z total_s=1541
+copied back 05:48:58
+deleted oaq4vjihcfklfu at 05:48:58 (lifetime 1631 s)
+hard-stop timer killed
+copied to main checkout
+pods after: 0 (RUNPOD_API_KEY_2)

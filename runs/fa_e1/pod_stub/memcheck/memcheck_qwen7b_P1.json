@@ -1,0 +1,12 @@
+{
+ "model": "qwen7b",
+ "arm": "P1",
+ "layout": 32,
+ "prompt_tokens": 620,
+ "seq_tokens": 876,
+ "max_allocated_gb": 39.77,
+ "max_reserved_gb": 41.41,
+ "total_gb": 44.42,
+ "forward_s": 23.34,
+ "ok": true
+}

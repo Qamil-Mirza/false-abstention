@@ -18,3 +18,5 @@ archive/memctl-era/*
 archive/false-abstention/*
 !archive/false-abstention/SHA256SUMS
 writing/
+research_notes/
+research/papers/

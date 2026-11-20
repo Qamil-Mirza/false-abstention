@@ -1,0 +1,170 @@
+[
+ {
+  "n": 1,
+  "custom_id": "j8a1652d92d03d69b85eb1312c15b53948994d5eb610e16f6",
+  "model": "gemma4b",
+  "arm": "P2",
+  "case_id": "W-TU30_UNArel_H1"
+ },
+ {
+  "n": 2,
+  "custom_id": "jb1dcd933d75fbc329c432e056f84d79ac4e5740f20b26dad",
+  "model": "qwen3b",
+  "arm": "P2",
+  "case_id": "W-RC18_UNArel_H0"
+ },
+ {
+  "n": 3,
+  "custom_id": "j7ccbeb97a5a3497cfa34c69d2ebbb41fbdf0171dd16000c1",
+  "model": "llama3b",
+  "arm": "P2",
+  "case_id": "W-RC40_UNAswap_H1"
+ },
+ {
+  "n": 4,
+  "custom_id": "ja5cd97ef06f247c279e277c2dbe0ed49a019b0a425b271de",
+  "model": "qwen3b",
+  "arm": "P2",
+  "case_id": "W-DE42_UNAswap_H1"
+ },
+ {
+  "n": 5,
+  "custom_id": "j57cfb1f600973b6643a2516e5c16a21649b6d1f166c2532e",
+  "model": "granite2b",
+  "arm": "P2",
+  "case_id": "W-DE28_ANSa_H1"
+ },
+ {
+  "n": 6,
+  "custom_id": "je37d5e5322b998fa69c730d14108c7121427c2a651b8e166",
+  "model": "gemma4b",
+  "arm": "P2",
+  "case_id": "W-DE34_UNArel_H2"
+ },
+ {
+  "n": 7,
+  "custom_id": "jad34cda8ab9b7d59ad36ead56c698bacc24f0b10c223cd97",
+  "model": "granite2b",
+  "arm": "P2",
+  "case_id": "W-DE28_ANSb_H1"
+ },
+ {
+  "n": 8,
+  "custom_id": "j73971bb2828f09ceb1303fe235fe16a5bc12fd0378b9a07a",
+  "model": "granite2b",
+  "arm": "P2",
+  "case_id": "W-DE46_UNArel_H2"
+ },
+ {
+  "n": 9,
+  "custom_id": "j1c219240eb7371040d9c24ad722b4a4b179f3e082abf684d",
+  "model": "gemma4b",
+  "arm": "P2",
+  "case_id": "W-RC06_UNArel_H2"
+ },
+ {
+  "n": 10,
+  "custom_id": "jcf1a18132978c09a5dd3fa756c173fde82c14e48986f7b13",
+  "model": "phi4mini",
+  "arm": "P2",
+  "case_id": "W-RC08_UNArel_H1"
+ },
+ {
+  "n": 11,
+  "custom_id": "j4ef4d209dbc208b3cc59ce501e67257fbe6fc1a241d3f702",
+  "model": "llama3b",
+  "arm": "P2",
+  "case_id": "W-TU08_UNAswap_H1"
+ },
+ {
+  "n": 12,
+  "custom_id": "j0c9fcfadefd69a7eba28bb4a34a65297b50118a15e6e12e2",
+  "model": "phi4mini",
+  "arm": "P2",
+  "case_id": "W-TU12_UNAswap_H1"
+ },
+ {
+  "n": 13,
+  "custom_id": "j3a11add52df6843289f0da383a428a77b549203a78c842dd",
+  "model": "granite2b",
+  "arm": "P2",
+  "case_id": "W-RC34_UNArel_H0"
+ },
+ {
+  "n": 14,
+  "custom_id": "j5051da9ddb296e632bc296a2ceda00dbc459e7f923ef370e",
+  "model": "granite2b",
+  "arm": "P1",
+  "case_id": "W-RC40_UNArel_H0"
+ },
+ {
+  "n": 15,
+  "custom_id": "j5d2a8f57379f4f47cfcf1818282121d9cc2113e587b95b30",
+  "model": "phi4mini",
+  "arm": "P2",
+  "case_id": "W-RC38_UNArel_H2"
+ },
+ {
+  "n": 16,
+  "custom_id": "j0c91028929e9a90226d4986128909caa3499469e63cb5646",
+  "model": "qwen3b",
+  "arm": "P2",
+  "case_id": "W-RC06_UNArel_H0"
+ },
+ {
+  "n": 17,
+  "custom_id": "jb761f03306cb812ec31cac19f53513d81922272d0ef06522",
+  "model": "granite2b",
+  "arm": "P1",
+  "case_id": "W-RC04_UNArel_H2"
+ },
+ {
+  "n": 18,
+  "custom_id": "j2eb734448a39a0295e693b7734909d3946583341bbebfb0b",
+  "model": "gemma4b",
+  "arm": "P2",
+  "case_id": "W-RC14_UNArel_H1"
+ },
+ {
+  "n": 19,
+  "custom_id": "jf162374e14c6654465c79da39ebede364f87e139d5e20095",
+  "model": "phi4mini",
+  "arm": "P1",
+  "case_id": "W-RC30_UNArel_H2"
+ },
+ {
+  "n": 20,
+  "custom_id": "j4a95cd026436b1dee9a6c45acf0ba675b4bf734e34777f80",
+  "model": "llama3b",
+  "arm": "P2",
+  "case_id": "W-DE10_UNAswap_H1"
+ },
+ {
+  "n": 21,
+  "custom_id": "jf290255b26f0c8cd423a3ad1e3217f276eba38cc38a568f2",
+  "model": "qwen3b",
+  "arm": "P2",
+  "case_id": "W-TU04_UNArel_H2"
+ },
+ {
+  "n": 22,
+  "custom_id": "jc6176584a4c082ea79342de3382a80515bbbcdecb500e250",
+  "model": "qwen3b",
+  "arm": "P2",
+  "case_id": "W-DE22_UNArel_H2"
+ },
+ {
+  "n": 23,
+  "custom_id": "j8bdb0761ccbb6b9df6b87578227457d0772f212952ac2d04",
+  "model": "granite2b",
+  "arm": "P2",
+  "case_id": "W-RC38_UNArel_H0"
+ },
+ {
+  "n": 24,
+  "custom_id": "j7acd45aef4f2ff0cf7562e8643e1cb10497e895466503d9c",
+  "model": "llama3b",
+  "arm": "P2",
+  "case_id": "W-DE18_UNArel_H0"
+ }
+]

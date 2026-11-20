@@ -1,0 +1,62 @@
+{
+ "model": "qwen3_8b",
+ "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+ "engine": {
+  "engine": "hf-5.17.0-torch-2.8.0+cu128-cuda-float32-notf32",
+  "model": "qwen3_8b",
+  "model_id": "Qwen/Qwen3-8B",
+  "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+  "weights": "/root/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+  "n_layers": 36,
+  "hidden": 4096
+ },
+ "arms": {
+  "P1:stage0": {
+   "rows": 20,
+   "layout": 16,
+   "wall_s": 25.0,
+   "s_per_row": 1.25,
+   "peak_gb": 35.1,
+   "n": 20,
+   "n_ok": 20,
+   "pass": true,
+   "marker_rate": 0.95,
+   "think_leak": 0,
+   "cut": 0,
+   "empty": 0
+  },
+  "P1:pool": {
+   "rows": 60,
+   "layout": 16,
+   "wall_s": 68.9,
+   "s_per_row": 1.15,
+   "peak_gb": 35.1,
+   "think_leak": 0,
+   "marker_rate": 0.95
+  },
+  "P2:stage0": {
+   "rows": 20,
+   "layout": 16,
+   "wall_s": 26.4,
+   "s_per_row": 1.32,
+   "peak_gb": 34.9,
+   "n": 20,
+   "n_ok": 20,
+   "pass": true,
+   "marker_rate": 1.0,
+   "think_leak": 0,
+   "cut": 0,
+   "empty": 0
+  },
+  "P2:pool": {
+   "rows": 60,
+   "layout": 16,
+   "wall_s": 67.2,
+   "s_per_row": 1.12,
+   "peak_gb": 34.9,
+   "think_leak": 0,
+   "marker_rate": 0.983
+  }
+ },
+ "rescored": "stage-0 fields recomputed under Advisor rulings (a)-(c), 2026-11-19"
+}

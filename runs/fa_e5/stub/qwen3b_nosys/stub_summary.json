@@ -1,0 +1,25 @@
+{
+ "model": "qwen3b_nosys",
+ "revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+ "engine": {
+  "engine": "hf-5.17.0-torch-2.8.0+cu128-cuda-float32-notf32",
+  "model": "qwen3b_nosys",
+  "model_id": "Qwen/Qwen2.5-3B-Instruct",
+  "revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "weights": "/root/.cache/huggingface/hub/models--Qwen--Qwen2.5-3B-Instruct/snapshots/aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "n_layers": 36,
+  "hidden": 2048
+ },
+ "arms": {
+  "P1:nosys": {
+   "rows": 150,
+   "layout": 64,
+   "wall_s": 59.4,
+   "s_per_row": 0.4,
+   "peak_gb": 20.14,
+   "think_leak": 0,
+   "marker_rate": 1.0
+  }
+ },
+ "rescored": "stage-0 fields recomputed under Advisor rulings (a)-(c), 2026-11-19"
+}

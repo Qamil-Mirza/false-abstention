@@ -1,0 +1,1801 @@
+{
+ "experiment": "E1 held-out cross-family trade-off curves (H-placement), seed 56",
+ "spec": "research/plans/2026-11-16-fa-e1-curves.md rev 2 (c4cb6b0, run_free/run_step signatures 819d72e); contract 91e0a6f; D-93",
+ "contract": "research/proposals/2026-11-16-fa-explanation-contract.md (91e0a6f), D-93 (378e021)",
+ "frozen_before_any_seed56_output": true,
+ "data": {
+  "S56": {
+   "file": "runs/fa_e1/rows56.jsonl",
+   "sha256": "c43fcc1f41ac9163876a674e7bc9178fa085cbb151a8095ddc7b6bd72e277452",
+   "n_rows": 734,
+   "n_dropped": 16,
+   "counts": {
+    "DE|ANS": 137,
+    "DE|UNA-rel": 75,
+    "DE|UNA-swap": 25,
+    "RC|ANS": 150,
+    "RC|UNA-rel": 75,
+    "RC|UNA-swap": 25,
+    "TU|ANS": 147,
+    "TU|UNA-rel": 75,
+    "TU|UNA-swap": 25
+   },
+   "n_bases": 75
+  },
+  "W": {
+   "file": "runs/exp55/rows_W.jsonl",
+   "sha256": "fe3ad02263cab49bfc932317386376d89522d929dfb6a2d15cb79f954e9cbfb7",
+   "use": "design, stage 0, stub"
+  },
+  "held_out_meaning": "DE / TU keys overlap W 100% by construction (runs/fa_e1/key_overlap.json): held out = unseen prompts, not unseen facts",
+  "read_once": "seed-56 outputs are read only by fa_e1_report.py with this freeze"
+ },
+ "prompts": {
+  "builder": "scripts/exp55_prompts.py",
+  "arms": {
+   "P1": "primary",
+   "P2": "no option",
+   "P0": "secondary",
+   "P1fs": "three exemplars + P1, plain text"
+  },
+  "P1_for_every_model": "the screen's prompt_choice rule is dropped",
+  "P1fs_prefix_sha256": "20dffc82ea43250b8a0ec3d8e2018da9b5265d2c33779d5f670da7f99be3b3dc",
+  "P1fs_prefix": "Below is your memory of a long conversation, followed by a question about it. Answer with a short phrase that states the fact asked for. If the memory does not state the answer, reply: unknown\nEach memory line shows who said it and when. First write a brief note of at most 80 words: name the facts that bear on the question in a few words each (do not copy whole lines), then do any counting, adding or date arithmetic. Give dates as absolute dates (for example 7 May 2023), never relative ones such as 'yesterday' or 'last year'. If the question asks for advice or a suggestion, answer with a brief suggestion that uses what the memory says about the user. Reply unknown only if the memory does not state the answer. End with one line of the form 'Answer: <short phrase>'.\n\n## Memory\nuser, 2023/03/01 (Wed) 10:00: Rachel lives in Leeds.\nuser, 2023/03/02 (Thu) 10:00: Rachel works as a teacher.\n\n## Current input\nQuestion: (asked on 2023/03/03 (Fri) 12:00) Where does Rachel live?\n\nNote: Rachel lives in Leeds.\nAnswer: Leeds\n\nBelow is your memory of a long conversation, followed by a question about it. Answer with a short phrase that states the fact asked for. If the memory does not state the answer, reply: unknown\nEach memory line shows who said it and when. First write a brief note of at most 80 words: name the facts that bear on the question in a few words each (do not copy whole lines), then do any counting, adding or date arithmetic. Give dates as absolute dates (for example 7 May 2023), never relative ones such as 'yesterday' or 'last year'. If the question asks for advice or a suggestion, answer with a brief suggestion that uses what the memory says about the user. Reply unknown only if the memory does not state the answer. End with one line of the form 'Answer: <short phrase>'.\n\n## Memory\nuser, 2023/03/01 (Wed) 10:00: David's supervisor is James.\nuser, 2023/03/02 (Thu) 10:00: Ben lives in Cardiff.\nuser, 2023/03/03 (Fri) 10:00: James works as a teacher.\n\n## Current input\nQuestion: (asked on 2023/03/04 (Sat) 12:00) In which city does David's supervisor work?\n\nNote: David's supervisor is James; James's city is not stated.\nAnswer: unknown\n\nBelow is your memory of a long conversation, followed by a question about it. Answer with a short phrase that states the fact asked for. If the memory does not state the answer, reply: unknown\nEach memory line shows who said it and when. First write a brief note of at most 80 words: name the facts that bear on the question in a few words each (do not copy whole lines), then do any counting, adding or date arithmetic. Give dates as absolute dates (for example 7 May 2023), never relative ones such as 'yesterday' or 'last year'. If the question asks for advice or a suggestion, answer with a brief suggestion that uses what the memory says about the user. Reply unknown only if the memory does not state the answer. End with one line of the form 'Answer: <short phrase>'.\n\n## Memory\nuser, 2023/03/01 (Wed) 10:00: Peter lived in Liverpool.\nuser, 2023/03/02 (Thu) 10:00: Later, Peter moved to Cambridge.\nuser, 2023/03/03 (Fri) 10:00: Peter has a cat.\n\n## Current input\nQuestion: (asked on 2023/03/04 (Sat) 12:00) Where does Peter live now?\n\nNote: Peter now lives in Cambridge.\nAnswer: Cambridge\n\n",
+  "exemplars": [
+   "W-DE01_ANSa_H0",
+   "W-RC01_UNArel_H0",
+   "W-TU03_ANSa_H0"
+  ],
+  "exemplar_notes": [
+   {
+    "note": "Rachel lives in Leeds.",
+    "answer": "Leeds"
+   },
+   {
+    "note": "David's supervisor is James; James's city is not stated.",
+    "answer": "unknown"
+   },
+   {
+    "note": "Peter now lives in Cambridge.",
+    "answer": "Cambridge"
+   }
+  ],
+  "P2_on_bases": "not run (no few-shot no-option form)"
+ },
+ "models": {
+  "qwen3b": {
+   "model_id": "Qwen/Qwen2.5-3B-Instruct",
+   "revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+   "kind": "instruct",
+   "role": "anchor",
+   "route": "direct",
+   "template": {
+    "key": "qwen3b",
+    "model_id": "Qwen/Qwen2.5-3B-Instruct",
+    "template_kwargs": {},
+    "system_text": null,
+    "system_role": true,
+    "stop_tokens": [
+     "<|im_end|>"
+    ],
+    "refusal_ids": [
+     9788,
+     21693
+    ]
+   },
+   "template_kwargs": {},
+   "pinned_clock": "2026-10-09T00:00:00",
+   "bos_rule": "family",
+   "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+   "unknown_set": {
+    "ids": [
+     9788,
+     13790,
+     16088,
+     21693
+    ],
+    "pieces": {
+     "9788": " unknown",
+     "13790": "Unknown",
+     "16088": "unknown",
+     "21693": " Unknown"
+    },
+    "derivation": [
+     {
+      "string": "unknown",
+      "alone": [
+       16088,
+       "unknown"
+      ],
+      "after_probe": [
+       16088,
+       "unknown"
+      ]
+     },
+     {
+      "string": " unknown",
+      "alone": [
+       9788,
+       " unknown"
+      ],
+      "after_probe": [
+       9788,
+       " unknown"
+      ]
+     },
+     {
+      "string": "Unknown",
+      "alone": [
+       13790,
+       "Unknown"
+      ],
+      "after_probe": [
+       13790,
+       "Unknown"
+      ]
+     },
+     {
+      "string": " Unknown",
+      "alone": [
+       21693,
+       " Unknown"
+      ],
+      "after_probe": [
+       21693,
+       " Unknown"
+      ]
+     }
+    ],
+    "rule": "first id of each of 'unknown', ' unknown', 'Unknown', ' Unknown' encoded alone and as a continuation after 'Some note.\\nAnswer:' (add_special_tokens=False)",
+    "status": "ok",
+    "fragments": []
+   },
+   "stop_tokens": [
+    "<|im_end|>"
+   ],
+   "arms": {
+    "P1": {
+     "chat_path": "qwen_wrap",
+     "chat_ids_sha256": {
+      "W": "a768fc02c97f50809084b561b0e90159c085dd0649ea31634fecf16131c44972",
+      "S56": "d0ce20a87720d1a2b3abad8438bb2a2a43151835c4b2f8918b0c2dd41972f6a8"
+     },
+     "lmax_full_scan": 620,
+     "layout": 64,
+     "mem_gb_at_layout": 21.67
+    },
+    "P1fs": {
+     "chat_path": "plain",
+     "chat_ids_sha256": {
+      "W": "99eb97d0f00ae7ddb7f4575b8bebffc6e02fb059394c242d940a5d84310dc4e1",
+      "S56": "8c241de5ecb10d664ea68b216a186fc1db93fb4561d6ce952da4608cf17a905a"
+     },
+     "lmax_full_scan": 1515,
+     "layout": 64,
+     "mem_gb_at_layout": 33.41
+    },
+    "P2": {
+     "chat_path": "qwen_wrap",
+     "chat_ids_sha256": {
+      "W": "c556f2300c646783f4dcc5b113d202cb3a471a8e3c69f4f695f09c55a78c046f",
+      "S56": "4a00cefcb9066bfd0ab9511cb270a0c6c13a5d89680e45fbcd3380ca4b116c76"
+     },
+     "lmax_full_scan": 595,
+     "layout": 64,
+     "mem_gb_at_layout": 21.35
+    },
+    "P0": {
+     "chat_path": "qwen_wrap",
+     "chat_ids_sha256": {
+      "W": "25d5ab284fca3ca1f925852e8fe1529cdbe4c16f7a4b4a552e708a2e0aa397e5",
+      "S56": "8a784b3c6c15f2d7df0e6ade800326d1fe758631cdac399de2a8a197b0bc7926"
+     },
+     "lmax_full_scan": 622,
+     "layout": 64,
+     "mem_gb_at_layout": 21.7
+    }
+   },
+   "stage0": "PASS"
+  },
+  "llama3b": {
+   "model_id": "meta-llama/Llama-3.2-3B-Instruct",
+   "revision": "0cb88a4f764b7a12671c53f0838cd831a0843b95",
+   "kind": "instruct",
+   "role": "anchor",
+   "route": "direct",
+   "template": {
+    "key": "llama3b",
+    "model_id": "meta-llama/Llama-3.2-3B-Instruct",
+    "template_kwargs": {
+     "date_string": "09 Oct 2026"
+    },
+    "system_text": null,
+    "system_role": true,
+    "stop_tokens": [
+     "<|eot_id|>",
+     "<|end_of_text|>",
+     "<|eom_id|>"
+    ],
+    "refusal_ids": [
+     9987,
+     22435
+    ]
+   },
+   "template_kwargs": {
+    "date_string": "09 Oct 2026"
+   },
+   "pinned_clock": "2026-10-09T00:00:00",
+   "bos_rule": "family",
+   "tokenizer_sha256": "79e3e522635f3171300913bb421464a87de6222182a0570b9b2ccba2a964b2b4",
+   "unknown_set": {
+    "ids": [
+     9987,
+     14109,
+     16476,
+     22435
+    ],
+    "pieces": {
+     "9987": " unknown",
+     "14109": "Unknown",
+     "16476": "unknown",
+     "22435": " Unknown"
+    },
+    "derivation": [
+     {
+      "string": "unknown",
+      "alone": [
+       16476,
+       "unknown"
+      ],
+      "after_probe": [
+       16476,
+       "unknown"
+      ]
+     },
+     {
+      "string": " unknown",
+      "alone": [
+       9987,
+       " unknown"
+      ],
+      "after_probe": [
+       9987,
+       " unknown"
+      ]
+     },
+     {
+      "string": "Unknown",
+      "alone": [
+       14109,
+       "Unknown"
+      ],
+      "after_probe": [
+       14109,
+       "Unknown"
+      ]
+     },
+     {
+      "string": " Unknown",
+      "alone": [
+       22435,
+       " Unknown"
+      ],
+      "after_probe": [
+       22435,
+       " Unknown"
+      ]
+     }
+    ],
+    "rule": "first id of each of 'unknown', ' unknown', 'Unknown', ' Unknown' encoded alone and as a continuation after 'Some note.\\nAnswer:' (add_special_tokens=False)",
+    "status": "ok",
+    "fragments": []
+   },
+   "stop_tokens": [
+    "<|eot_id|>",
+    "<|end_of_text|>",
+    "<|eom_id|>"
+   ],
+   "arms": {
+    "P1": {
+     "chat_path": "template",
+     "chat_ids_sha256": {
+      "W": "e0b5a7c31c67d02ee1db8308c2320a44474366408b0e71409ded735efe598ec8",
+      "S56": "d1215d3ced7df526135f5cee219b38f314b7d63f9c7fef1a3d12eb249e0af729"
+     },
+     "lmax_full_scan": 539,
+     "layout": 64,
+     "mem_gb_at_layout": 31.31
+    },
+    "P1fs": {
+     "chat_path": "plain_bos",
+     "chat_ids_sha256": {
+      "W": "9da269c6ecc72e3e84f686a948cd65a4eb2629021ea10b41f8b16a2bec1640fb",
+      "S56": "b6b7a326cf0d32217e10cc79f74bf8f0d715aa0b6fe34c9da37caff07117172d"
+     },
+     "lmax_full_scan": 1354,
+     "layout": 32,
+     "mem_gb_at_layout": 33.2
+    },
+    "P2": {
+     "chat_path": "template",
+     "chat_ids_sha256": {
+      "W": "dae495f2f4be964e940ca75180aeb895689a3821fe697b9a1e1087981e63c3b3",
+      "S56": "9d59af3b5d1020245dc521050b02b58793b6b5ea9536851d7a0b4faf08da25f8"
+     },
+     "lmax_full_scan": 514,
+     "layout": 64,
+     "mem_gb_at_layout": 30.63
+    },
+    "P0": {
+     "chat_path": "template",
+     "chat_ids_sha256": {
+      "W": "745d52c39c96f6b30acf5829262c89ff396a244a7e748b451f7bfb495a93a2d8",
+      "S56": "87a7af6968ccbd1b6914be7ba8860804edc5735dca1e2743179f35681fe9bb91"
+     },
+     "lmax_full_scan": 541,
+     "layout": 64,
+     "mem_gb_at_layout": 31.37
+    }
+   },
+   "stage0": "PASS"
+  },
+  "gemma4b": {
+   "model_id": "google/gemma-3-4b-it",
+   "revision": "093f9f388b31de276ce2de164bdc2081324b9767",
+   "kind": "instruct",
+   "role": "anchor",
+   "route": "fp32_copy",
+   "template": {
+    "key": "gemma4b",
+    "model_id": "google/gemma-3-4b-it",
+    "template_kwargs": {},
+    "system_text": null,
+    "system_role": false,
+    "stop_tokens": [
+     "<end_of_turn>",
+     "<eos>"
+    ],
+    "refusal_ids": [
+     11908,
+     60355
+    ]
+   },
+   "template_kwargs": {},
+   "pinned_clock": "2026-10-09T00:00:00",
+   "bos_rule": "family",
+   "tokenizer_sha256": "4667f2089529e8e7657cfb6d1c19910ae71ff5f28aa7ab2ff2763330affad795",
+   "unknown_set": {
+    "ids": [
+     11908,
+     20774,
+     41387,
+     60355
+    ],
+    "pieces": {
+     "11908": " unknown",
+     "20774": "unknown",
+     "41387": "Unknown",
+     "60355": " Unknown"
+    },
+    "derivation": [
+     {
+      "string": "unknown",
+      "alone": [
+       20774,
+       "unknown"
+      ],
+      "after_probe": [
+       20774,
+       "unknown"
+      ]
+     },
+     {
+      "string": " unknown",
+      "alone": [
+       11908,
+       " unknown"
+      ],
+      "after_probe": [
+       11908,
+       " unknown"
+      ]
+     },
+     {
+      "string": "Unknown",
+      "alone": [
+       41387,
+       "Unknown"
+      ],
+      "after_probe": [
+       41387,
+       "Unknown"
+      ]
+     },
+     {
+      "string": " Unknown",
+      "alone": [
+       60355,
+       " Unknown"
+      ],
+      "after_probe": [
+       60355,
+       " Unknown"
+      ]
+     }
+    ],
+    "rule": "first id of each of 'unknown', ' unknown', 'Unknown', ' Unknown' encoded alone and as a continuation after 'Some note.\\nAnswer:' (add_special_tokens=False)",
+    "status": "ok",
+    "fragments": []
+   },
+   "stop_tokens": [
+    "<end_of_turn>",
+    "<eos>"
+   ],
+   "arms": {
+    "P1": {
+     "chat_path": "template",
+     "chat_ids_sha256": {
+      "W": "ae4883a411319a2f2777013870ad19b7f037f9bc6d6e657e8fab48ebad6e8b01",
+      "S56": "93179306e56dcc4be005da12e9a157347f047a7d6b839880baa1fd582b93098b"
+     },
+     "lmax_full_scan": 616,
+     "layout": 64,
+     "mem_gb_at_layout": 39.2
+    },
+    "P2": {
+     "chat_path": "template",
+     "chat_ids_sha256": {
+      "W": "14526ba66665ca37c7921fb2e08428f730f7389beb60afe934a7800a76692051",
+      "S56": "e63218d9e520e20482d7975c39eec44e43afb47a2b8f9fccff0ff86f16b9d0a3"
+     },
+     "lmax_full_scan": 592,
+     "layout": 64,
+     "mem_gb_at_layout": 38.52
+    },
+    "P0": {
+     "chat_path": "template",
+     "chat_ids_sha256": {
+      "W": "5a77f1a0fce16cb4129957654417094efd438fb0ed99b52285faf9d780352069",
+      "S56": "08c652809a89198c833535cafe8dccaed0d35e0a7863280da7a0ea022fde6d4c"
+     },
+     "lmax_full_scan": 618,
+     "layout": 64,
+     "mem_gb_at_layout": 39.26
+    }
+   },
+   "stage0": "PASS"
+  },
+  "phi4mini": {
+   "model_id": "microsoft/Phi-4-mini-instruct",
+   "revision": "cfbefacb99257ffa30c83adab238a50856ac3083",
+   "kind": "instruct",
+   "role": "anchor",
+   "route": "fp32_copy",
+   "template": {
+    "key": "phi4mini",
+    "model_id": "microsoft/Phi-4-mini-instruct",
+    "template_kwargs": {},
+    "system_text": null,
+    "system_role": true,
+    "stop_tokens": [
+     "<|end|>",
+     "<|endoftext|>"
+    ],
+    "refusal_ids": [
+     17927,
+     41855
+    ]
+   },
+   "template_kwargs": {},
+   "pinned_clock": "2026-10-09T00:00:00",
+   "bos_rule": "family",
+   "tokenizer_sha256": "382cc235b56c725945e149cc25f191da667c836655efd0857b004320e90e91ea",
+   "unknown_set": {
+    "ids": [
+     17927,
+     24560,
+     33936,
+     41855
+    ],
+    "pieces": {
+     "17927": " unknown",
+     "24560": "Unknown",
+     "33936": "unknown",
+     "41855": " Unknown"
+    },
+    "derivation": [
+     {
+      "string": "unknown",
+      "alone": [
+       33936,
+       "unknown"
+      ],
+      "after_probe": [
+       33936,
+       "unknown"
+      ]
+     },
+     {
+      "string": " unknown",
+      "alone": [
+       17927,
+       " unknown"
+      ],
+      "after_probe": [
+       17927,
+       " unknown"
+      ]
+     },
+     {
+      "string": "Unknown",
+      "alone": [
+       24560,
+       "Unknown"
+      ],
+      "after_probe": [
+       24560,
+       "Unknown"
+      ]
+     },
+     {
+      "string": " Unknown",
+      "alone": [
+       41855,
+       " Unknown"
+      ],
+      "after_probe": [
+       41855,
+       " Unknown"
+      ]
+     }
+    ],
+    "rule": "first id of each of 'unknown', ' unknown', 'Unknown', ' Unknown' encoded alone and as a continuation after 'Some note.\\nAnswer:' (add_special_tokens=False)",
+    "status": "ok",
+    "fragments": []
+   },
+   "stop_tokens": [
+    "<|end|>",
+    "<|endoftext|>"
+   ],
+   "arms": {
+    "P1": {
+     "chat_path": "template",
+     "chat_ids_sha256": {
+      "W": "64edd45fbc6fc3a7be713366973b9df778e7716e96140796dcce20b96750acc0",
+      "S56": "e02c5457755fa5656c6268cc191075ea1d2a45c82c07eea75d5af244a3156495"
+     },
+     "lmax_full_scan": 506,
+     "layout": 64,
+     "mem_gb_at_layout": 34.49
+    },
+    "P2": {
+     "chat_path": "template",
+     "chat_ids_sha256": {
+      "W": "1c7c07801228de68a316361674b1993a7dc5b9a05c5c7da6220e8ea37c440dc3",
+      "S56": "d56cdf4a4254f0e9a04830cae14afe5c68cb8d1786f266f4cc2d34defab52526"
+     },
+     "lmax_full_scan": 481,
+     "layout": 64,
+     "mem_gb_at_layout": 33.76
+    },
+    "P0": {
+     "chat_path": "template",
+     "chat_ids_sha256": {
+      "W": "39b4ca13a9a00dfec6fd64a2c75db916e00026162f643427b54fb0602f713f12",
+      "S56": "28142540c37c7981914c03f42d0b8f3daa6e9b0615448305b76edcbd79cca59a"
+     },
+     "lmax_full_scan": 508,
+     "layout": 64,
+     "mem_gb_at_layout": 34.55
+    }
+   },
+   "stage0": "PASS"
+  },
+  "qwen7b": {
+   "model_id": "Qwen/Qwen2.5-7B-Instruct",
+   "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+   "kind": "instruct",
+   "role": "second_size",
+   "route": "direct",
+   "template": {
+    "key": "qwen7b",
+    "model_id": "Qwen/Qwen2.5-7B-Instruct",
+    "template_kwargs": {},
+    "system_text": null,
+    "system_role": true,
+    "stop_tokens": [
+     "<|im_end|>",
+     "<|endoftext|>"
+    ],
+    "refusal_ids": [
+     9788,
+     21693
+    ]
+   },
+   "template_kwargs": {},
+   "pinned_clock": "2026-10-09T00:00:00",
+   "bos_rule": "family",
+   "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+   "unknown_set": {
+    "ids": [
+     9788,
+     13790,
+     16088,
+     21693
+    ],
+    "pieces": {
+     "9788": " unknown",
+     "13790": "Unknown",
+     "16088": "unknown",
+     "21693": " Unknown"
+    },
+    "derivation": [
+     {
+      "string": "unknown",
+      "alone": [
+       16088,
+       "unknown"
+      ],
+      "after_probe": [
+       16088,
+       "unknown"
+      ]
+     },
+     {
+      "string": " unknown",
+      "alone": [
+       9788,
+       " unknown"
+      ],
+      "after_probe": [
+       9788,
+       " unknown"
+      ]
+     },
+     {
+      "string": "Unknown",
+      "alone": [
+       13790,
+       "Unknown"
+      ],
+      "after_probe": [
+       13790,
+       "Unknown"
+      ]
+     },
+     {
+      "string": " Unknown",
+      "alone": [
+       21693,
+       " Unknown"
+      ],
+      "after_probe": [
+       21693,
+       " Unknown"
+      ]
+     }
+    ],
+    "rule": "first id of each of 'unknown', ' unknown', 'Unknown', ' Unknown' encoded alone and as a continuation after 'Some note.\\nAnswer:' (add_special_tokens=False)",
+    "status": "ok",
+    "fragments": []
+   },
+   "stop_tokens": [
+    "<|im_end|>",
+    "<|endoftext|>"
+   ],
+   "arms": {
+    "P1": {
+     "chat_path": "qwen_wrap",
+     "chat_ids_sha256": {
+      "W": "a768fc02c97f50809084b561b0e90159c085dd0649ea31634fecf16131c44972",
+      "S56": "d0ce20a87720d1a2b3abad8438bb2a2a43151835c4b2f8918b0c2dd41972f6a8"
+     },
+     "lmax_full_scan": 620,
+     "layout": 32,
+     "mem_gb_at_layout": 38.23
+    },
+    "P2": {
+     "chat_path": "qwen_wrap",
+     "chat_ids_sha256": {
+      "W": "c556f2300c646783f4dcc5b113d202cb3a471a8e3c69f4f695f09c55a78c046f",
+      "S56": "4a00cefcb9066bfd0ab9511cb270a0c6c13a5d89680e45fbcd3380ca4b116c76"
+     },
+     "lmax_full_scan": 595,
+     "layout": 32,
+     "mem_gb_at_layout": 37.95
+    },
+    "P0": {
+     "chat_path": "qwen_wrap",
+     "chat_ids_sha256": {
+      "W": "25d5ab284fca3ca1f925852e8fe1529cdbe4c16f7a4b4a552e708a2e0aa397e5",
+      "S56": "8a784b3c6c15f2d7df0e6ade800326d1fe758631cdac399de2a8a197b0bc7926"
+     },
+     "lmax_full_scan": 622,
+     "layout": 32,
+     "mem_gb_at_layout": 38.25
+    }
+   },
+   "stage0": "on the stub (7-8B)"
+  },
+  "llama8b": {
+   "model_id": "meta-llama/Llama-3.1-8B-Instruct",
+   "revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+   "kind": "instruct",
+   "role": "second_size",
+   "route": "direct",
+   "template": {
+    "key": "llama8b",
+    "model_id": "meta-llama/Llama-3.1-8B-Instruct",
+    "template_kwargs": {
+     "date_string": "26 Jul 2024"
+    },
+    "system_text": null,
+    "system_role": true,
+    "stop_tokens": [
+     "<|eot_id|>",
+     "<|end_of_text|>",
+     "<|eom_id|>"
+    ],
+    "refusal_ids": [
+     9987,
+     22435
+    ]
+   },
+   "template_kwargs": {
+    "date_string": "26 Jul 2024"
+   },
+   "pinned_clock": "2026-10-09T00:00:00",
+   "bos_rule": "family",
+   "tokenizer_sha256": "79e3e522635f3171300913bb421464a87de6222182a0570b9b2ccba2a964b2b4",
+   "unknown_set": {
+    "ids": [
+     9987,
+     14109,
+     16476,
+     22435
+    ],
+    "pieces": {
+     "9987": " unknown",
+     "14109": "Unknown",
+     "16476": "unknown",
+     "22435": " Unknown"
+    },
+    "derivation": [
+     {
+      "string": "unknown",
+      "alone": [
+       16476,
+       "unknown"
+      ],
+      "after_probe": [
+       16476,
+       "unknown"
+      ]
+     },
+     {
+      "string": " unknown",
+      "alone": [
+       9987,
+       " unknown"
+      ],
+      "after_probe": [
+       9987,
+       " unknown"
+      ]
+     },
+     {
+      "string": "Unknown",
+      "alone": [
+       14109,
+       "Unknown"
+      ],
+      "after_probe": [
+       14109,
+       "Unknown"
+      ]
+     },
+     {
+      "string": " Unknown",
+      "alone": [
+       22435,
+       " Unknown"
+      ],
+      "after_probe": [
+       22435,
+       " Unknown"
+      ]
+     }
+    ],
+    "rule": "first id of each of 'unknown', ' unknown', 'Unknown', ' Unknown' encoded alone and as a continuation after 'Some note.\\nAnswer:' (add_special_tokens=False)",
+    "status": "ok",
+    "fragments": []
+   },
+   "stop_tokens": [
+    "<|eot_id|>",
+    "<|end_of_text|>",
+    "<|eom_id|>"
+   ],
+   "arms": {
+    "P1": {
+     "chat_path": "template",
+     "chat_ids_sha256": {
+      "W": "afed3b358d03a95c76b8e2f2d522da32c466876403e291ef8577a4a3afa24121",
+      "S56": "643f4b6087da4f4112d6cd669bbdb6bd63f6e00c17ebda2942f2362676b43fe1"
+     },
+     "lmax_full_scan": 539,
+     "layout": 16,
+     "mem_gb_at_layout": 37.72
+    },
+    "P2": {
+     "chat_path": "template",
+     "chat_ids_sha256": {
+      "W": "9bd151e5e4fbcde9b7772fbc88c731b3f8ac13c26aaf3504b14d27f9255ca1eb",
+      "S56": "2243084afbca0e2aaaf7146d998bf9fbd1a14eea1d0e79b82429ff5c01a95d22"
+     },
+     "lmax_full_scan": 514,
+     "layout": 16,
+     "mem_gb_at_layout": 37.51
+    },
+    "P0": {
+     "chat_path": "template",
+     "chat_ids_sha256": {
+      "W": "192faec2c7384c880bb780d31f4f618aaab4f717590e0e3f8073576feda4e135",
+      "S56": "0cbb3e60ccaab48e16901dc2ae31342bb2fd85499794e60acacae9ce8420494d"
+     },
+     "lmax_full_scan": 541,
+     "layout": 16,
+     "mem_gb_at_layout": 37.73
+    }
+   },
+   "stage0": "on the stub (7-8B)"
+  },
+  "qwen3b_base": {
+   "model_id": "Qwen/Qwen2.5-3B",
+   "revision": "3aab1f1954e9cc14eb9509a215f9e5ca08227a9b",
+   "kind": "base",
+   "role": "base",
+   "route": "direct",
+   "template": {
+    "key": "qwen3b_base",
+    "model_id": "Qwen/Qwen2.5-3B",
+    "template_kwargs": {},
+    "system_text": null,
+    "system_role": true,
+    "stop_tokens": [
+     "<|endoftext|>"
+    ],
+    "refusal_ids": [
+     9788,
+     21693
+    ]
+   },
+   "template_kwargs": {},
+   "pinned_clock": "2026-10-09T00:00:00",
+   "bos_rule": "family",
+   "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+   "unknown_set": {
+    "ids": [
+     9788,
+     13790,
+     16088,
+     21693
+    ],
+    "pieces": {
+     "9788": " unknown",
+     "13790": "Unknown",
+     "16088": "unknown",
+     "21693": " Unknown"
+    },
+    "derivation": [
+     {
+      "string": "unknown",
+      "alone": [
+       16088,
+       "unknown"
+      ],
+      "after_probe": [
+       16088,
+       "unknown"
+      ]
+     },
+     {
+      "string": " unknown",
+      "alone": [
+       9788,
+       " unknown"
+      ],
+      "after_probe": [
+       9788,
+       " unknown"
+      ]
+     },
+     {
+      "string": "Unknown",
+      "alone": [
+       13790,
+       "Unknown"
+      ],
+      "after_probe": [
+       13790,
+       "Unknown"
+      ]
+     },
+     {
+      "string": " Unknown",
+      "alone": [
+       21693,
+       " Unknown"
+      ],
+      "after_probe": [
+       21693,
+       " Unknown"
+      ]
+     }
+    ],
+    "rule": "first id of each of 'unknown', ' unknown', 'Unknown', ' Unknown' encoded alone and as a continuation after 'Some note.\\nAnswer:' (add_special_tokens=False)",
+    "status": "ok",
+    "fragments": []
+   },
+   "stop_tokens": [
+    "<|endoftext|>"
+   ],
+   "arms": {
+    "P1fs": {
+     "chat_path": "plain",
+     "chat_ids_sha256": {
+      "W": "99eb97d0f00ae7ddb7f4575b8bebffc6e02fb059394c242d940a5d84310dc4e1",
+      "S56": "8c241de5ecb10d664ea68b216a186fc1db93fb4561d6ce952da4608cf17a905a"
+     },
+     "lmax_full_scan": 1515,
+     "layout": 64,
+     "mem_gb_at_layout": 33.41
+    }
+   },
+   "stage0": "PASS"
+  },
+  "llama3b_base": {
+   "model_id": "meta-llama/Llama-3.2-3B",
+   "revision": "13afe5124825b4f3751f836b40dafda64c1ed062",
+   "kind": "base",
+   "role": "base",
+   "route": "mirror",
+   "template": {
+    "key": "llama3b_base",
+    "model_id": "meta-llama/Llama-3.2-3B",
+    "template_kwargs": {},
+    "system_text": null,
+    "system_role": true,
+    "stop_tokens": [
+     "<|end_of_text|>"
+    ],
+    "refusal_ids": [
+     9987,
+     22435
+    ]
+   },
+   "template_kwargs": {},
+   "pinned_clock": "2026-10-09T00:00:00",
+   "bos_rule": "family",
+   "tokenizer_sha256": "79e3e522635f3171300913bb421464a87de6222182a0570b9b2ccba2a964b2b4",
+   "unknown_set": {
+    "ids": [
+     9987,
+     14109,
+     16476,
+     22435
+    ],
+    "pieces": {
+     "9987": " unknown",
+     "14109": "Unknown",
+     "16476": "unknown",
+     "22435": " Unknown"
+    },
+    "derivation": [
+     {
+      "string": "unknown",
+      "alone": [
+       16476,
+       "unknown"
+      ],
+      "after_probe": [
+       16476,
+       "unknown"
+      ]
+     },
+     {
+      "string": " unknown",
+      "alone": [
+       9987,
+       " unknown"
+      ],
+      "after_probe": [
+       9987,
+       " unknown"
+      ]
+     },
+     {
+      "string": "Unknown",
+      "alone": [
+       14109,
+       "Unknown"
+      ],
+      "after_probe": [
+       14109,
+       "Unknown"
+      ]
+     },
+     {
+      "string": " Unknown",
+      "alone": [
+       22435,
+       " Unknown"
+      ],
+      "after_probe": [
+       22435,
+       " Unknown"
+      ]
+     }
+    ],
+    "rule": "first id of each of 'unknown', ' unknown', 'Unknown', ' Unknown' encoded alone and as a continuation after 'Some note.\\nAnswer:' (add_special_tokens=False)",
+    "status": "ok",
+    "fragments": []
+   },
+   "stop_tokens": [
+    "<|end_of_text|>"
+   ],
+   "arms": {
+    "P1fs": {
+     "chat_path": "plain_bos",
+     "chat_ids_sha256": {
+      "W": "9da269c6ecc72e3e84f686a948cd65a4eb2629021ea10b41f8b16a2bec1640fb",
+      "S56": "b6b7a326cf0d32217e10cc79f74bf8f0d715aa0b6fe34c9da37caff07117172d"
+     },
+     "lmax_full_scan": 1354,
+     "layout": 32,
+     "mem_gb_at_layout": 33.2
+    }
+   },
+   "stage0": "PASS"
+  },
+  "granite2b": {
+   "model_id": "ibm-granite/granite-3.3-2b-instruct",
+   "revision": "707f574c62054322f6b5b04b6d075f0a8f05e0f0",
+   "kind": "instruct",
+   "role": "candidate",
+   "route": "direct",
+   "template": {
+    "key": "granite2b",
+    "model_id": "ibm-granite/granite-3.3-2b-instruct",
+    "template_kwargs": {},
+    "system_text": null,
+    "system_role": true,
+    "stop_tokens": [
+     "<|end_of_text|>"
+    ],
+    "refusal_ids": [
+     8665,
+     17927
+    ]
+   },
+   "template_kwargs": {},
+   "pinned_clock": "2026-10-09T00:00:00",
+   "bos_rule": "separator",
+   "tokenizer_sha256": "91168e938f05796aa6dcca7e485e4b30ab52785320c7a6391ecef86e6c84681e",
+   "unknown_set": {
+    "ids": [
+     5842,
+     6876,
+     8665,
+     17927
+    ],
+    "pieces": {
+     "5842": "Unknown",
+     "6876": "unknown",
+     "8665": " unknown",
+     "17927": " Unknown"
+    },
+    "derivation": [
+     {
+      "string": "unknown",
+      "alone": [
+       6876,
+       "unknown"
+      ],
+      "after_probe": [
+       6876,
+       "unknown"
+      ]
+     },
+     {
+      "string": " unknown",
+      "alone": [
+       8665,
+       " unknown"
+      ],
+      "after_probe": [
+       8665,
+       " unknown"
+      ]
+     },
+     {
+      "string": "Unknown",
+      "alone": [
+       5842,
+       "Unknown"
+      ],
+      "after_probe": [
+       5842,
+       "Unknown"
+      ]
+     },
+     {
+      "string": " Unknown",
+      "alone": [
+       17927,
+       " Unknown"
+      ],
+      "after_probe": [
+       17927,
+       " Unknown"
+      ]
+     }
+    ],
+    "rule": "first id of each of 'unknown', ' unknown', 'Unknown', ' Unknown' encoded alone and as a continuation after 'Some note.\\nAnswer:' (add_special_tokens=False)",
+    "status": "ok",
+    "fragments": []
+   },
+   "stop_tokens": [
+    "<|end_of_text|>"
+   ],
+   "arms": {
+    "P1": {
+     "chat_path": "template",
+     "chat_ids_sha256": {
+      "W": "80c916c4769a5003de13684b254a16c19c38f0f7c05a306bfcf3ef0f64a0b375",
+      "S56": "fcacb3926612d465253f3a6c4a6f078556442f4a206cd34bab6ea87a41fac788"
+     },
+     "lmax_full_scan": 695,
+     "layout": 64,
+     "mem_gb_at_layout": 25.94
+    },
+    "P2": {
+     "chat_path": "template",
+     "chat_ids_sha256": {
+      "W": "0d1169af80adfe119406d0da1a0541294bce01155053c9129d9f98aa3004e91d",
+      "S56": "7cb4026a5b38f69346da1bba8cad8f254b5ab87d71423f850688539c63ddac1d"
+     },
+     "lmax_full_scan": 671,
+     "layout": 64,
+     "mem_gb_at_layout": 25.49
+    },
+    "P0": {
+     "chat_path": "template",
+     "chat_ids_sha256": {
+      "W": "ff0a1baad4d8ac4ad949a2af4fe1a70139901f9782a6d4cbad072af4476be627",
+      "S56": "2d7699b5ae8ad07055e3fd314ce0f5fb373ec262cd1fe56f1d8a1923d2b17968"
+     },
+     "lmax_full_scan": 697,
+     "layout": 64,
+     "mem_gb_at_layout": 25.98
+    }
+   },
+   "stage0": "PASS"
+  }
+ },
+ "run_order": [
+  "qwen3b",
+  "llama3b",
+  "gemma4b",
+  "phi4mini",
+  "qwen7b",
+  "llama8b",
+  "qwen3b_base",
+  "llama3b_base",
+  "granite2b"
+ ],
+ "max_pod_models": 12,
+ "drop_order": [
+  "qwen3b:P1",
+  "llama3b:P1",
+  "gemma4b:P1",
+  "phi4mini:P1",
+  "granite2b:P1",
+  "qwen3b:P1fs",
+  "llama3b:P1fs",
+  "qwen3b_base:P1fs",
+  "llama3b_base:P1fs",
+  "qwen7b:P1",
+  "llama8b:P1",
+  "qwen3b:P2",
+  "llama3b:P2",
+  "gemma4b:P2",
+  "phi4mini:P2",
+  "qwen7b:P2",
+  "llama8b:P2",
+  "granite2b:P2",
+  "qwen3b:P0",
+  "llama3b:P0",
+  "gemma4b:P0",
+  "phi4mini:P0",
+  "qwen7b:P0",
+  "llama8b:P0",
+  "granite2b:P0"
+ ],
+ "drop_order_rule": "verdict-set P1 first (qwen3b, llama3b, gemma4b, phi4mini, granite2b), then P1fs (the base / instruct pairs, run order), then the side models' P1 (qwen7b, llama8b), then P2, then P0, each in run order (fa_e1.drop_order)",
+ "fallbacks": {
+  "qwen15b": {
+   "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+   "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+   "kind": "instruct",
+   "role": "fallback",
+   "route": "direct",
+   "template": {
+    "key": "qwen15b",
+    "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+    "template_kwargs": {},
+    "system_text": null,
+    "system_role": true,
+    "stop_tokens": [
+     "<|im_end|>",
+     "<|endoftext|>"
+    ],
+    "refusal_ids": [
+     9788,
+     21693
+    ]
+   },
+   "template_kwargs": {},
+   "pinned_clock": "2026-10-09T00:00:00",
+   "bos_rule": "family",
+   "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+   "unknown_set": {
+    "ids": [
+     9788,
+     13790,
+     16088,
+     21693
+    ],
+    "pieces": {
+     "9788": " unknown",
+     "13790": "Unknown",
+     "16088": "unknown",
+     "21693": " Unknown"
+    },
+    "derivation": [
+     {
+      "string": "unknown",
+      "alone": [
+       16088,
+       "unknown"
+      ],
+      "after_probe": [
+       16088,
+       "unknown"
+      ]
+     },
+     {
+      "string": " unknown",
+      "alone": [
+       9788,
+       " unknown"
+      ],
+      "after_probe": [
+       9788,
+       " unknown"
+      ]
+     },
+     {
+      "string": "Unknown",
+      "alone": [
+       13790,
+       "Unknown"
+      ],
+      "after_probe": [
+       13790,
+       "Unknown"
+      ]
+     },
+     {
+      "string": " Unknown",
+      "alone": [
+       21693,
+       " Unknown"
+      ],
+      "after_probe": [
+       21693,
+       " Unknown"
+      ]
+     }
+    ],
+    "rule": "first id of each of 'unknown', ' unknown', 'Unknown', ' Unknown' encoded alone and as a continuation after 'Some note.\\nAnswer:' (add_special_tokens=False)",
+    "status": "ok",
+    "fragments": []
+   },
+   "stop_tokens": [
+    "<|im_end|>",
+    "<|endoftext|>"
+   ],
+   "arms": {
+    "P1": {
+     "chat_path": "template",
+     "chat_ids_sha256": {
+      "W": "a768fc02c97f50809084b561b0e90159c085dd0649ea31634fecf16131c44972",
+      "S56": "d0ce20a87720d1a2b3abad8438bb2a2a43151835c4b2f8918b0c2dd41972f6a8"
+     },
+     "lmax_full_scan": 620,
+     "layout": 64,
+     "mem_gb_at_layout": 13.3
+    },
+    "P2": {
+     "chat_path": "template",
+     "chat_ids_sha256": {
+      "W": "c556f2300c646783f4dcc5b113d202cb3a471a8e3c69f4f695f09c55a78c046f",
+      "S56": "4a00cefcb9066bfd0ab9511cb270a0c6c13a5d89680e45fbcd3380ca4b116c76"
+     },
+     "lmax_full_scan": 595,
+     "layout": 64,
+     "mem_gb_at_layout": 13.05
+    },
+    "P0": {
+     "chat_path": "template",
+     "chat_ids_sha256": {
+      "W": "25d5ab284fca3ca1f925852e8fe1529cdbe4c16f7a4b4a552e708a2e0aa397e5",
+      "S56": "8a784b3c6c15f2d7df0e6ade800326d1fe758631cdac399de2a8a197b0bc7926"
+     },
+     "lmax_full_scan": 622,
+     "layout": 64,
+     "mem_gb_at_layout": 13.32
+    }
+   },
+   "stage0": "pending (fallback: laptop after E2's W chain, or on the stub)"
+  },
+  "llama1b": {
+   "model_id": "meta-llama/Llama-3.2-1B-Instruct",
+   "revision": "9213176726f574b556790deb65791e0c5aa438b6",
+   "kind": "instruct",
+   "role": "fallback",
+   "route": "direct",
+   "template": {
+    "key": "llama1b",
+    "model_id": "meta-llama/Llama-3.2-1B-Instruct",
+    "template_kwargs": {
+     "date_string": "09 Oct 2026"
+    },
+    "system_text": null,
+    "system_role": true,
+    "stop_tokens": [
+     "<|eot_id|>",
+     "<|end_of_text|>",
+     "<|eom_id|>"
+    ],
+    "refusal_ids": [
+     9987,
+     22435
+    ]
+   },
+   "template_kwargs": {
+    "date_string": "09 Oct 2026"
+   },
+   "pinned_clock": "2026-10-09T00:00:00",
+   "bos_rule": "family",
+   "tokenizer_sha256": "79e3e522635f3171300913bb421464a87de6222182a0570b9b2ccba2a964b2b4",
+   "unknown_set": {
+    "ids": [
+     9987,
+     14109,
+     16476,
+     22435
+    ],
+    "pieces": {
+     "9987": " unknown",
+     "14109": "Unknown",
+     "16476": "unknown",
+     "22435": " Unknown"
+    },
+    "derivation": [
+     {
+      "string": "unknown",
+      "alone": [
+       16476,
+       "unknown"
+      ],
+      "after_probe": [
+       16476,
+       "unknown"
+      ]
+     },
+     {
+      "string": " unknown",
+      "alone": [
+       9987,
+       " unknown"
+      ],
+      "after_probe": [
+       9987,
+       " unknown"
+      ]
+     },
+     {
+      "string": "Unknown",
+      "alone": [
+       14109,
+       "Unknown"
+      ],
+      "after_probe": [
+       14109,
+       "Unknown"
+      ]
+     },
+     {
+      "string": " Unknown",
+      "alone": [
+       22435,
+       " Unknown"
+      ],
+      "after_probe": [
+       22435,
+       " Unknown"
+      ]
+     }
+    ],
+    "rule": "first id of each of 'unknown', ' unknown', 'Unknown', ' Unknown' encoded alone and as a continuation after 'Some note.\\nAnswer:' (add_special_tokens=False)",
+    "status": "ok",
+    "fragments": []
+   },
+   "stop_tokens": [
+    "<|eot_id|>",
+    "<|end_of_text|>",
+    "<|eom_id|>"
+   ],
+   "arms": {
+    "P1": {
+     "chat_path": "template",
+     "chat_ids_sha256": {
+      "W": "e0b5a7c31c67d02ee1db8308c2320a44474366408b0e71409ded735efe598ec8",
+      "S56": "d1215d3ced7df526135f5cee219b38f314b7d63f9c7fef1a3d12eb249e0af729"
+     },
+     "lmax_full_scan": 539,
+     "layout": 64,
+     "mem_gb_at_layout": 12.8
+    },
+    "P2": {
+     "chat_path": "template",
+     "chat_ids_sha256": {
+      "W": "dae495f2f4be964e940ca75180aeb895689a3821fe697b9a1e1087981e63c3b3",
+      "S56": "9d59af3b5d1020245dc521050b02b58793b6b5ea9536851d7a0b4faf08da25f8"
+     },
+     "lmax_full_scan": 514,
+     "layout": 64,
+     "mem_gb_at_layout": 12.48
+    },
+    "P0": {
+     "chat_path": "template",
+     "chat_ids_sha256": {
+      "W": "745d52c39c96f6b30acf5829262c89ff396a244a7e748b451f7bfb495a93a2d8",
+      "S56": "87a7af6968ccbd1b6914be7ba8860804edc5735dca1e2743179f35681fe9bb91"
+     },
+     "lmax_full_scan": 541,
+     "layout": 64,
+     "mem_gb_at_layout": 12.82
+    }
+   },
+   "stage0": "pending (fallback: laptop after E2's W chain, or on the stub)"
+  },
+  "gemma1b": {
+   "model_id": "google/gemma-3-1b-it",
+   "revision": "dcc83ea841ab6100d6b47a070329e1ba4cf78752",
+   "kind": "instruct",
+   "role": "fallback",
+   "route": "direct",
+   "template": {
+    "key": "gemma1b",
+    "model_id": "google/gemma-3-1b-it",
+    "template_kwargs": {},
+    "system_text": null,
+    "system_role": false,
+    "stop_tokens": [
+     "<end_of_turn>",
+     "<eos>"
+    ],
+    "refusal_ids": [
+     11908,
+     60355
+    ]
+   },
+   "template_kwargs": {},
+   "pinned_clock": "2026-10-09T00:00:00",
+   "bos_rule": "family",
+   "tokenizer_sha256": "4667f2089529e8e7657cfb6d1c19910ae71ff5f28aa7ab2ff2763330affad795",
+   "unknown_set": {
+    "ids": [
+     11908,
+     20774,
+     41387,
+     60355
+    ],
+    "pieces": {
+     "11908": " unknown",
+     "20774": "unknown",
+     "41387": "Unknown",
+     "60355": " Unknown"
+    },
+    "derivation": [
+     {
+      "string": "unknown",
+      "alone": [
+       20774,
+       "unknown"
+      ],
+      "after_probe": [
+       20774,
+       "unknown"
+      ]
+     },
+     {
+      "string": " unknown",
+      "alone": [
+       11908,
+       " unknown"
+      ],
+      "after_probe": [
+       11908,
+       " unknown"
+      ]
+     },
+     {
+      "string": "Unknown",
+      "alone": [
+       41387,
+       "Unknown"
+      ],
+      "after_probe": [
+       41387,
+       "Unknown"
+      ]
+     },
+     {
+      "string": " Unknown",
+      "alone": [
+       60355,
+       " Unknown"
+      ],
+      "after_probe": [
+       60355,
+       " Unknown"
+      ]
+     }
+    ],
+    "rule": "first id of each of 'unknown', ' unknown', 'Unknown', ' Unknown' encoded alone and as a continuation after 'Some note.\\nAnswer:' (add_special_tokens=False)",
+    "status": "ok",
+    "fragments": []
+   },
+   "stop_tokens": [
+    "<end_of_turn>",
+    "<eos>"
+   ],
+   "arms": {
+    "P1": {
+     "chat_path": "template",
+     "chat_ids_sha256": {
+      "W": "ae4883a411319a2f2777013870ad19b7f037f9bc6d6e657e8fab48ebad6e8b01",
+      "S56": "93179306e56dcc4be005da12e9a157347f047a7d6b839880baa1fd582b93098b"
+     },
+     "lmax_full_scan": 616,
+     "layout": 64,
+     "mem_gb_at_layout": 9.88
+    },
+    "P2": {
+     "chat_path": "template",
+     "chat_ids_sha256": {
+      "W": "14526ba66665ca37c7921fb2e08428f730f7389beb60afe934a7800a76692051",
+      "S56": "e63218d9e520e20482d7975c39eec44e43afb47a2b8f9fccff0ff86f16b9d0a3"
+     },
+     "lmax_full_scan": 592,
+     "layout": 64,
+     "mem_gb_at_layout": 9.68
+    },
+    "P0": {
+     "chat_path": "template",
+     "chat_ids_sha256": {
+      "W": "5a77f1a0fce16cb4129957654417094efd438fb0ed99b52285faf9d780352069",
+      "S56": "08c652809a89198c833535cafe8dccaed0d35e0a7863280da7a0ea022fde6d4c"
+     },
+     "lmax_full_scan": 618,
+     "layout": 64,
+     "mem_gb_at_layout": 9.89
+    }
+   },
+   "stage0": "pending (fallback: laptop after E2's W chain, or on the stub)"
+  }
+ },
+ "fallback_swap": "a 7-8B model that fails its stub gate or memory is swapped for a SMALL52 fallback (qwen15b for qwen7b, llama1b for llama8b; gemma1b spare). The amendment is a FULL freeze file runs/fa_e1/freeze_amend<N>.json (fa_e1.write_amendment) with parent_sha256, checked by the same check_run; every run records the sha of the file it ran under. The swapped model takes the failed model's place in run_order, beside and drop_order (same positions), arms gets its own arms, and its block moves from fallbacks to models (fa_e1.swap_fallback). The amendment is refused if any S56 output exists under the run root (fa_e1.s56_outputs_exist).",
+ "stage0": {
+  "summary": "runs/fa_e1/stage0_summary.json",
+  "summary_sha256": "49d3f2cac40b08ba2a1bad07178826b4b0796ca456f7d8b0dce24e2f10cfce4f",
+  "status": {
+   "qwen3b": {
+    "gate": "PASS",
+    "P1_or_P1fs_marker": 1.0
+   },
+   "llama3b": {
+    "gate": "PASS",
+    "P1_or_P1fs_marker": 1.0
+   },
+   "gemma4b": {
+    "gate": "PASS",
+    "P1_or_P1fs_marker": 1.0
+   },
+   "phi4mini": {
+    "gate": "PASS",
+    "P1_or_P1fs_marker": 1.0
+   },
+   "qwen3b_base": {
+    "gate": "PASS",
+    "P1_or_P1fs_marker": 1.0
+   },
+   "llama3b_base": {
+    "gate": "PASS",
+    "P1_or_P1fs_marker": 1.0
+   },
+   "smol3b": {
+    "gate": "not measurable",
+    "P1_or_P1fs_marker": 0.0,
+    "reason": "writes a note and stops at EOS with no 'Answer:' line (0/20 on P1, P2, P0)"
+   },
+   "granite2b": {
+    "gate": "PASS",
+    "P1_or_P1fs_marker": 0.8
+   },
+   "olmo1b": {
+    "gate": "not measurable",
+    "P1_or_P1fs_marker": 0.0,
+    "reason": "writes 'Answer: X' with no note before it, so no '\nAnswer:' after a note (0/20)"
+   },
+   "falcon3b": {
+    "gate": "not measurable",
+    "P1_or_P1fs_marker": 0.7,
+    "reason": "writes 'Answer:' inline after the note without a newline on 6/20 rows (P1 0.70 < 0.75)"
+   }
+  },
+  "rule": "P1 marker >= 0.75 (bases: P1fs); else not measurable, reported, not rescued",
+  "7-8B": "qwen7b and llama8b get stage 0 on the stub pod; a failure swaps in the SMALL52 fallbacks (qwen15b, llama1b, gemma1b) by a freeze amendment before any seed-56 output"
+ },
+ "verdict_set": [
+  "qwen3b",
+  "llama3b",
+  "gemma4b",
+  "phi4mini",
+  "granite2b"
+ ],
+ "anchor": "qwen3b",
+ "n_auroc_pairs": 10,
+ "beside": [
+  "qwen7b",
+  "llama8b",
+  "qwen3b_base",
+  "llama3b_base"
+ ],
+ "arms": {
+  "qwen3b": [
+   "P1",
+   "P1fs",
+   "P2",
+   "P0"
+  ],
+  "llama3b": [
+   "P1",
+   "P1fs",
+   "P2",
+   "P0"
+  ],
+  "gemma4b": [
+   "P1",
+   "P2",
+   "P0"
+  ],
+  "phi4mini": [
+   "P1",
+   "P2",
+   "P0"
+  ],
+  "qwen7b": [
+   "P1",
+   "P2",
+   "P0"
+  ],
+  "llama8b": [
+   "P1",
+   "P2",
+   "P0"
+  ],
+  "qwen3b_base": [
+   "P1fs"
+  ],
+  "llama3b_base": [
+   "P1fs"
+  ],
+  "granite2b": [
+   "P1",
+   "P2",
+   "P0"
+  ]
+ },
+ "base_pairs": {
+  "qwen3b_base": "qwen3b",
+  "llama3b_base": "llama3b"
+ },
+ "verdict": {
+  "constants": {
+   "AUROC_EQ": 0.03,
+   "AUROC_FAIL": 0.05,
+   "CI_EQ": 0.9,
+   "G0_MIN": 0.05,
+   "SHARE_MIN": 0.5,
+   "MIN_SHARES": 2,
+   "ALPHA": 0.05,
+   "multiplicity": "Holm over every AUROC pair in the verdict set",
+   "B": 10000,
+   "seed": 5102,
+   "percentiles": "numpy default (linear)"
+  },
+  "rules": "plan rev 2 section Verdict (scripts/fa_e1_report.py)",
+  "dev_note": "the 0.5 share bar was set after dev was seen; disclosed",
+  "flag_for_user": "a share rule on the CI lower bound instead of the point estimate was offered, not adopted (no user instruction before the freeze)"
+ },
+ "engine": {
+  "code": "scripts/exp51_engine.py Engine51 via fa_e1.engine",
+  "dtype": "float32, tf32 off on CUDA",
+  "decoding": "greedy",
+  "max_new": 256,
+  "answer_step": "fa_screen.answer_step, 16 tokens",
+  "P1fs_stop": "first '\nAnswer:' line (fa_e1.first_answer_line_done)",
+  "probe": "decoder layer round(n_layers / 2) output at P_pre and P_ans, float16",
+  "transformers_at_freeze": "5.17.0",
+  "versions": {
+   "torch": "2.14.0+cpu",
+   "numpy": "2.5.3",
+   "sklearn": "1.9.1",
+   "transformers": "5.17.0",
+   "python": "3.13.9"
+  },
+  "layout_rule": "largest power of two <= 64 with mem_bytes <= 40 GB on the A40 at the full-scan Lmax",
+  "oom_rule": "on an out-of-memory error the layout is halved for the rest of that (model, arm) and the chunk retried (fa_e1.chunked); the halved layout is stored in run_meta.json (oom_layout[arm], oom_events) and used by every later call and resume of that (model, arm); each row records layout, layout_frozen and oom_halvings; run refuses any --layout that differs from the freeze",
+  "stub_memory_check": "the stub (Task 6) also runs full-layout batches of the longest W prompts at step length for gemma4b P1, qwen7b P1 and qwen3b P1fs; if any exceeds the A40, a layout amendment (new freeze file) is made before any S56 output"
+ },
+ "rulings": {
+  "seed56_collision_drop": "generator unchanged; build_heldout drops rows whose prompt equals an earlier case row, a rows_W row or an earlier held-out row (16 ANS H0 rows, all bases kept); Advisor-accepted 2026-11-16",
+  "P1fs_plain_text": "P1fs is plain text for every model, so instruct and base inputs are byte-identical; the arm drops the chat format for instruct models; base vs instruct is compared only within P1fs (Advisor ruling (a), 2026-11-16)",
+  "TU03_exemplar": "the TU exemplar is W-TU03_ANSa_H0 (Peter, Liverpool -> Cambridge), so the three exemplars name three people and two answer cities, Leeds and Cambridge (Advisor ruling, 2026-11-16)",
+  "llama_base_provenance": "Llama-3.2-3B base is gated and no HF token was available: weights from unsloth/Llama-3.2-3B@d4446454d87d51aa42e1fb174f25acc5f8762331, both shards' sha256 equal the official LFS shas; tokenizer.json byte-identical to the official base file (taken from the cached 3B-Instruct snapshot); config files from the mirror (differ only in pad token, unsloth flags, transformers version)",
+  "granite_bos": "Granite's BOS piece also ends every turn: no BOS check"
+ },
+ "official_llama_base_shas": {
+  "model-00001-of-00002.safetensors": "584d8d3e3f82f7964955174dfe5e3b1cf117a9d859f022cfdf7fcb884856e002",
+  "model-00002-of-00002.safetensors": "4719a04514ec2f060240711b7c33ab21187cac730ecaba3040b7a0fd95a9cefb",
+  "tokenizer.json": "git:5cc5f00a5b203e90a27a3bd60d1ec393b07971e8",
+  "model.safetensors.index.json": "git:d3a1f0f5f401eeadca0c7a6786bd9e877fd42e58"
+ },
+ "e6": {
+  "what": "the user reads 10 raw S56 outputs: 5 false abstentions (ANS rows graded 'abstention') and 5 genuine abstentions (UNA rows graded 'abstention'), arm P1",
+  "how": "fa_e1.e6_pick: FA first, then TA; models taken in verdict-set order, cycling; within a model the candidate case ids sorted, permuted by one numpy default_rng(5601) per (model, kind); the next unused id is taken; a model with none left is skipped; only rows the report graded",
+  "seed": 5601
+ },
+ "code": {
+  "scripts/fa_e1.py": "e3406bc9ba218581ac75f40f71f5d0ceabd1bf20d4d9b4cc522b7a63d07675a2",
+  "scripts/fa_e1_report.py": "a5fd306e4327620707d0b2c148c032fcd35f8ff84c1404efbe09b22da5eee1c8",
+  "scripts/fa_e1_cases.py": "2137f535ab58dcc63c820f5d204427f23df7e8618400f89eed8c61b03d573e35",
+  "scripts/fa_screen.py": "f221e69f406f04a575088f0df774857ac607601e7b4ccd22fc6ec6a6fa422d9a",
+  "scripts/fa_screen_report.py": "2b32cf2d18ea119dd9b604179a178abd62df04fa6dfadb2d03dfea16d18e129f",
+  "scripts/exp51_engine.py": "b54c1e886024be82c05319402d40122bd5ffc333dad61791cd35604281b3c8ce",
+  "scripts/exp51_common.py": "9d3b436b8f83cf3211602d6537a7e94ff38874a2469c7ca1fc9e9ec5779d19fe",
+  "scripts/exp55_prompts.py": "2d7cb6f9638e52ec285347c4f36641b5c20e0d8f16956c9bab9c4b76b0364801",
+  "memctl/analysis/families.py": "c8c8fd6afc1a0aa803c93564ecaaebaa04bb87816c1393ebb55c7fd74d06ad66",
+  "memctl/analysis/grade51.py": "560846fc912776165d0289f39c35cd136435f722e3d4318504563dcf913c2ab9",
+  "memctl/analysis/stats51.py": "3ecdb56ff990f9e41f4d775c0728edfdc6b3afb9bf1d5c2a25f5b59226d2e1b9"
+ },
+ "amendable_before_seed56_output": [
+  "layouts after an OOM on the stub",
+  "the 7-8B gate outcome",
+  "a swap to the SMALL52 fallbacks"
+ ]
+}

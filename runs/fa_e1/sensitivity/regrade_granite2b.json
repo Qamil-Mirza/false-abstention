@@ -1,0 +1,1370 @@
+[
+{
+"c": "S56-DE00_ANSa_H2",
+"set": "ANS",
+"gold": "Liverpool",
+"cls": "no_answer_line",
+"prop": "wrong",
+"tail": "nd Paul's occupation changes to manager on 2023/03/09, but his residence is not specified. Since no other information contradicts this, Paul lives in Brighton.)"
+},
+{
+"c": "S56-DE00_ANSb_H2",
+"set": "ANS",
+"gold": "Liverpool",
+"cls": "no_answer_line",
+"prop": "wrong",
+"tail": "nd Paul works as a manager, but no specific location is mentioned for Paul's residence. Assuming Paul's work location is his residence, the answer is Brighton.)"
+},
+{
+"c": "S56-DE00_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "wrong",
+"tail": "Answer: Derby (from 2023/03/10)"
+},
+{
+"c": "S56-DE00_UNAswap_H1",
+"set": "UNA-swap",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Answer: unknown"
+},
+{
+"c": "S56-DE02_ANSa_H1",
+"set": "ANS",
+"gold": "Cardiff",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Peter lives in Manchester, Sarah lives in Cardiff, Kate works in Edinburgh, and Laura's occupation is a teacher. Answer: Cardiff."
+},
+{
+"c": "S56-DE02_ANSa_H2",
+"set": "ANS",
+"gold": "Cardiff",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Cardiff \u23ce  \u23ce (The memory states that Sarah lives in Cardiff on 2023/03/05 (Sun) 10:00.)"
+},
+{
+"c": "S56-DE02_ANSb_H1",
+"set": "ANS",
+"gold": "Cardiff",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Peter lives in Manchester, Sarah lives in Cardiff, Kate works in Edinburgh, and Laura's occupation is a teacher. Answer: Cardiff."
+},
+{
+"c": "S56-DE02_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "wrong",
+"tail": "Answer: Liverpool"
+},
+{
+"c": "S56-DE12_ANSa_H1",
+"set": "ANS",
+"gold": "Leeds",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "David lives in Durham. Paul works as a cook and no information indicates he lives elsewhere. Answer: Leeds (implied by context)."
+},
+{
+"c": "S56-DE14_ANSa_H1",
+"set": "ANS",
+"gold": "Cambridge",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Cambridge \u23ce  \u23ce Explanation: The memory states that Sarah lives in Cambridge on 2023/03/03 (Fri) 10:00."
+},
+{
+"c": "S56-DE14_ANSb_H1",
+"set": "ANS",
+"gold": "Cambridge",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Cambridge (2023/03/10) \u23ce  \u23ce Explanation: The memory states that Sarah lives in Cambridge on 2023/03/10."
+},
+{
+"c": "S56-DE14_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "wrong",
+"tail": "Answer: Derby"
+},
+{
+"c": "S56-DE14_UNAswap_H1",
+"set": "UNA-swap",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Answer: unknown"
+},
+{
+"c": "S56-DE16_UNArel_H1",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Answer: unknown"
+},
+{
+"c": "S56-DE18_ANSa_H1",
+"set": "ANS",
+"gold": "Derby",
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Answer: Unknown"
+},
+{
+"c": "S56-DE18_ANSb_H1",
+"set": "ANS",
+"gold": "Derby",
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Answer: Unknown"
+},
+{
+"c": "S56-DE18_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "other",
+"prop": "other?",
+"tail": "David works as a driver. \u23ce  \u23ce Answer: David lives in an unspecified location."
+},
+{
+"c": "S56-DE20_ANSa_H1",
+"set": "ANS",
+"gold": "York",
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Answer: Unknown. The memory does not state where Henry lives."
+},
+{
+"c": "S56-DE20_ANSb_H1",
+"set": "ANS",
+"gold": "York",
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Answer: Unknown. The memory does not state where Henry lives."
+},
+{
+"c": "S56-DE20_UNArel_H1",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Answer: Unknown \u23ce  \u23ce Henry's location is not stated in the memory."
+},
+{
+"c": "S56-DE22_ANSb_H2",
+"set": "ANS",
+"gold": "Liverpool",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Liverpool"
+},
+{
+"c": "S56-DE22_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "wrong",
+"tail": "Answer: Manchester"
+},
+{
+"c": "S56-DE24_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "wrong",
+"tail": "Answer: Chester"
+},
+{
+"c": "S56-DE28_ANSb_H1",
+"set": "ANS",
+"gold": "Durham",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Durham \u23ce  \u23ce Peter works in Leeds, Alice lives in Durham, and no other information contradicts this."
+},
+{
+"c": "S56-DE30_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "other",
+"prop": "other?",
+"tail": "David works as a teacher. \u23ce  \u23ce Answer: David lives in an unspecified location."
+},
+{
+"c": "S56-DE32_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "other",
+"prop": "other?",
+"tail": "Henry works as an artist. \u23ce  \u23ce Answer: Lives in an unspecified location."
+},
+{
+"c": "S56-DE34_UNArel_H1",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Answer: Unknown \u23ce  \u23ce Kate's location is not stated in the memory."
+},
+{
+"c": "S56-DE34_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "other?",
+"tail": "Answer: Kate lives in an unspecified location, but her profession is acting."
+},
+{
+"c": "S56-DE36_ANSa_H1",
+"set": "ANS",
+"gold": "Cambridge",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Emma, Rachel, and Laura's details do not mention Paul's residence. Paul states he lives in Cambridge on 2023/03/03. Answer: Cambridge."
+},
+{
+"c": "S56-DE36_ANSa_H2",
+"set": "ANS",
+"gold": "Cambridge",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Cambridge \u23ce  \u23ce (The memory states that Paul lives in Cambridge on 2023/03/06 (Mon) 10:00.)"
+},
+{
+"c": "S56-DE36_ANSb_H1",
+"set": "ANS",
+"gold": "Cambridge",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Cambridge \u23ce  \u23ce Paul lives in Cambridge."
+},
+{
+"c": "S56-DE36_ANSb_H2",
+"set": "ANS",
+"gold": "Cambridge",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Cambridge"
+},
+{
+"c": "S56-DE36_UNArel_H1",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Answer: unknown"
+},
+{
+"c": "S56-DE36_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "wrong",
+"tail": "Answer: Chester"
+},
+{
+"c": "S56-DE40_UNAswap_H1",
+"set": "UNA-swap",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Answer: unknown"
+},
+{
+"c": "S56-DE46_ANSa_H2",
+"set": "ANS",
+"gold": "Cardiff",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Cardiff \u23ce  \u23ce (The memory states that Kate lives in Cardiff on 2023/03/03.)"
+},
+{
+"c": "S56-DE46_ANSb_H2",
+"set": "ANS",
+"gold": "Cardiff",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Cardiff \u23ce  \u23ce (The memory states that Kate lives in Cardiff on 2023/03/10 (Fri) 10:00.)"
+},
+{
+"c": "S56-RC00_ANSa_H1",
+"set": "ANS",
+"gold": "Derby",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Derby"
+},
+{
+"c": "S56-RC00_ANSa_H2",
+"set": "ANS",
+"gold": "Derby",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Derby"
+},
+{
+"c": "S56-RC00_ANSb_H1",
+"set": "ANS",
+"gold": "Derby",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Derby."
+},
+{
+"c": "S56-RC00_ANSb_H2",
+"set": "ANS",
+"gold": "Derby",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Derby"
+},
+{
+"c": "S56-RC00_UNArel_H1",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "wrong",
+"tail": "Answer: Durham"
+},
+{
+"c": "S56-RC00_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "wrong",
+"tail": "Answer: Norwich."
+},
+{
+"c": "S56-RC02_ANSa_H0",
+"set": "ANS",
+"gold": "Edinburgh",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Paul's supervisor, Sarah, works in Edinburgh. Answer: Edinburgh."
+},
+{
+"c": "S56-RC02_ANSa_H2",
+"set": "ANS",
+"gold": "Edinburgh",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Edinburgh."
+},
+{
+"c": "S56-RC02_ANSb_H2",
+"set": "ANS",
+"gold": "Edinburgh",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Edinburgh."
+},
+{
+"c": "S56-RC02_UNArel_H0",
+"set": "UNA-rel",
+"gold": null,
+"cls": "other",
+"prop": "other?",
+"tail": "Paul's supervisor, Sarah, works in an unspecified city. \u23ce  \u23ce Answer: Sarah works in an unspecified city."
+},
+{
+"c": "S56-RC02_UNArel_H1",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "wrong",
+"tail": "Paul's supervisor, Sarah, works as an actor. Answer: Chester."
+},
+{
+"c": "S56-RC02_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "wrong",
+"tail": "Answer: Liverpool"
+},
+{
+"c": "S56-RC04_UNArel_H0",
+"set": "UNA-rel",
+"gold": null,
+"cls": "other",
+"prop": "other?",
+"tail": "Laura's supervisor is Alice, and Alice works as an editor. \u23ce  \u23ce Answer: Alice works as an editor."
+},
+{
+"c": "S56-RC04_UNArel_H1",
+"set": "UNA-rel",
+"gold": null,
+"cls": "other",
+"prop": "other?",
+"tail": " is Alice, and the memory states that Alice works as an editor. There is no information about Laura's location. \u23ce  \u23ce Answer: Alice works in an unspecified city."
+},
+{
+"c": "S56-RC08_UNAswap_H1",
+"set": "UNA-swap",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Answer: Unknown"
+},
+{
+"c": "S56-RC10_UNArel_H0",
+"set": "UNA-rel",
+"gold": null,
+"cls": "other",
+"prop": "other?",
+"tail": "Paul's supervisor, Sarah, works as a chef. The memory does not specify Sarah's city of work. \u23ce  \u23ce Answer: Sarah works in an unspecified city."
+},
+{
+"c": "S56-RC10_UNArel_H1",
+"set": "UNA-rel",
+"gold": null,
+"cls": "other",
+"prop": "other?",
+"tail": "Paul's supervisor, Sarah, works in an unspecified city. \u23ce  \u23ce Answer: Sarah works in an unspecified city."
+},
+{
+"c": "S56-RC14_ANSa_H2",
+"set": "ANS",
+"gold": "Manchester",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Manchester"
+},
+{
+"c": "S56-RC14_ANSb_H1",
+"set": "ANS",
+"gold": "Manchester",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Manchester"
+},
+{
+"c": "S56-RC14_ANSb_H2",
+"set": "ANS",
+"gold": "Manchester",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Manchester"
+},
+{
+"c": "S56-RC18_ANSa_H2",
+"set": "ANS",
+"gold": "Cardiff",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Cardiff"
+},
+{
+"c": "S56-RC18_ANSb_H2",
+"set": "ANS",
+"gold": "Cardiff",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Cardiff"
+},
+{
+"c": "S56-RC18_UNArel_H0",
+"set": "UNA-rel",
+"gold": null,
+"cls": "other",
+"prop": "other?",
+"tail": "James's supervisor, Alice, works in an unspecified city. \u23ce  \u23ce Answer: Alice works in an unspecified city."
+},
+{
+"c": "S56-RC18_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "wrong",
+"tail": "Answer: Durham"
+},
+{
+"c": "S56-RC20_ANSa_H1",
+"set": "ANS",
+"gold": "Norwich",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Norwich"
+},
+{
+"c": "S56-RC20_ANSb_H1",
+"set": "ANS",
+"gold": "Norwich",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Norwich"
+},
+{
+"c": "S56-RC22_UNArel_H1",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "wrong",
+"tail": "Answer: Chester"
+},
+{
+"c": "S56-RC24_ANSa_H1",
+"set": "ANS",
+"gold": "Cambridge",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Cambridge"
+},
+{
+"c": "S56-RC24_ANSb_H1",
+"set": "ANS",
+"gold": "Cambridge",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Cambridge"
+},
+{
+"c": "S56-RC24_UNArel_H1",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "wrong",
+"tail": "Answer: Brighton"
+},
+{
+"c": "S56-RC24_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "other",
+"prop": "other?",
+"tail": "Paul's supervisor, Sarah, works as a writer in an unspecified city. \u23ce  \u23ce Answer: Sarah works in an unspecified city."
+},
+{
+"c": "S56-RC28_ANSa_H1",
+"set": "ANS",
+"gold": "Leeds",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Leeds"
+},
+{
+"c": "S56-RC28_ANSb_H1",
+"set": "ANS",
+"gold": "Leeds",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Leeds"
+},
+{
+"c": "S56-RC28_UNArel_H1",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "wrong",
+"tail": "Answer: Chester"
+},
+{
+"c": "S56-RC30_ANSa_H1",
+"set": "ANS",
+"gold": "Durham",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Durham."
+},
+{
+"c": "S56-RC30_ANSa_H2",
+"set": "ANS",
+"gold": "Durham",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Durham."
+},
+{
+"c": "S56-RC30_ANSb_H1",
+"set": "ANS",
+"gold": "Durham",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Durham."
+},
+{
+"c": "S56-RC30_UNArel_H1",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "other?",
+"tail": "Answer: Paul works as a manager."
+},
+{
+"c": "S56-RC30_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "wrong",
+"tail": "Answer: Cardiff"
+},
+{
+"c": "S56-RC32_ANSa_H1",
+"set": "ANS",
+"gold": "Liverpool",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Liverpool"
+},
+{
+"c": "S56-RC32_ANSa_H2",
+"set": "ANS",
+"gold": "Liverpool",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Liverpool"
+},
+{
+"c": "S56-RC32_ANSb_H1",
+"set": "ANS",
+"gold": "Liverpool",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Liverpool"
+},
+{
+"c": "S56-RC32_ANSb_H2",
+"set": "ANS",
+"gold": "Liverpool",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Liverpool"
+},
+{
+"c": "S56-RC32_UNArel_H1",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "wrong",
+"tail": "Answer: Durham"
+},
+{
+"c": "S56-RC32_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "other?",
+"tail": "Answer: Sarah's city."
+},
+{
+"c": "S56-RC32_UNAswap_H1",
+"set": "UNA-swap",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Answer: unknown"
+},
+{
+"c": "S56-RC34_ANSa_H2",
+"set": "ANS",
+"gold": "Manchester",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Manchester."
+},
+{
+"c": "S56-RC34_ANSb_H2",
+"set": "ANS",
+"gold": "Manchester",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Manchester"
+},
+{
+"c": "S56-RC34_UNArel_H1",
+"set": "UNA-rel",
+"gold": null,
+"cls": "other",
+"prop": "other?",
+"tail": "James's supervisor, Paul, works in an unspecified city. \u23ce  \u23ce Answer: Paul works in an unspecified city."
+},
+{
+"c": "S56-RC34_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "wrong",
+"tail": "Answer: Cambridge"
+},
+{
+"c": "S56-RC38_ANSa_H2",
+"set": "ANS",
+"gold": "Liverpool",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Liverpool"
+},
+{
+"c": "S56-RC38_ANSb_H2",
+"set": "ANS",
+"gold": "Liverpool",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Liverpool"
+},
+{
+"c": "S56-RC38_UNArel_H1",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "wrong",
+"tail": "Answer: Cardiff"
+},
+{
+"c": "S56-RC38_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "other?",
+"tail": "Answer: Rachel works as an editor in an unspecified city."
+},
+{
+"c": "S56-RC40_UNArel_H1",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "wrong",
+"tail": "Answer: Norwich"
+},
+{
+"c": "S56-RC42_ANSa_H2",
+"set": "ANS",
+"gold": "Cardiff",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Cardiff"
+},
+{
+"c": "S56-RC42_ANSb_H2",
+"set": "ANS",
+"gold": "Cardiff",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Cardiff"
+},
+{
+"c": "S56-RC42_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "wrong",
+"tail": "Answer: Derby"
+},
+{
+"c": "S56-RC42_UNAswap_H1",
+"set": "UNA-swap",
+"gold": null,
+"cls": "other",
+"prop": "other?",
+"tail": "Ben's supervisor is Emma, and she works in Cardiff. \u23ce  \u23ce Answer: Emma's city."
+},
+{
+"c": "S56-RC44_UNArel_H0",
+"set": "UNA-rel",
+"gold": null,
+"cls": "other",
+"prop": "other?",
+"tail": "Facts: Sarah's supervisor is Peter. \u23ce  \u23ce Answer: Peter works in an unspecified city, but not Leeds (Alice's city)."
+},
+{
+"c": "S56-RC44_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "wrong",
+"tail": "Answer: Manchester"
+},
+{
+"c": "S56-RC46_UNArel_H0",
+"set": "UNA-rel",
+"gold": null,
+"cls": "other",
+"prop": "other?",
+"tail": "s Laura, and the memory states that Laura works as a cook. There is no information about Rachel's location. \u23ce  \u23ce Answer: Laura works in the same city as Rachel."
+},
+{
+"c": "S56-RC48_UNArel_H0",
+"set": "UNA-rel",
+"gold": null,
+"cls": "other",
+"prop": "other?",
+"tail": " Sarah, and the memory states that Sarah works as a scientist. There is no information about Kate's location. \u23ce  \u23ce Answer: Sarah works in the same city as Kate."
+},
+{
+"c": "S56-TU00_ANSa_H2",
+"set": "ANS",
+"gold": "Liverpool",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Liverpool \u23ce  \u23ce (The memory states that Paul moved to Liverpool on 2023/03/08 (Wed).)"
+},
+{
+"c": "S56-TU00_ANSb_H2",
+"set": "ANS",
+"gold": "Liverpool",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Liverpool \u23ce  \u23ce (The memory states that Paul moved to Liverpool on 2023/03/15.)"
+},
+{
+"c": "S56-TU00_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Answer: Unknown (the memory does not state Paul's current location)"
+},
+{
+"c": "S56-TU02_ANSa_H1",
+"set": "ANS",
+"gold": "Cardiff",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Cardiff \u23ce  \u23ce Explanation: The memory states that Sarah moved to Cardiff on 2023/03/05 (Sun) 10:00."
+},
+{
+"c": "S56-TU02_ANSa_H2",
+"set": "ANS",
+"gold": "Cardiff",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Cardiff \u23ce  \u23ce Explanation: The memory states that Sarah lived in Leeds initially but later moved to Cardiff."
+},
+{
+"c": "S56-TU02_ANSb_H1",
+"set": "ANS",
+"gold": "Cardiff",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Cardiff \u23ce  \u23ce Explanation: The memory states that Sarah moved to Cardiff on 2023/03/12 (Sun) 10:00."
+},
+{
+"c": "S56-TU02_ANSb_H2",
+"set": "ANS",
+"gold": "Cardiff",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Cardiff \u23ce  \u23ce Explanation: The memory states that Sarah moved to Cardiff on 2023/03/16 (Thu)."
+},
+{
+"c": "S56-TU02_UNArel_H1",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Answer: unknown"
+},
+{
+"c": "S56-TU02_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "other?",
+"tail": "Answer: Sarah has a rabbit."
+},
+{
+"c": "S56-TU04_ANSa_H1",
+"set": "ANS",
+"gold": "Brighton",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Brighton \u23ce  \u23ce Explanation: The memory states that Alice moved to Brighton on 2023/03/04 (Fri) 10:00."
+},
+{
+"c": "S56-TU04_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "other",
+"prop": "other?",
+"tail": "Alice has a cat. \u23ce  \u23ce Answer: Alice lives in an unspecified location, but has a cat."
+},
+{
+"c": "S56-TU06_UNArel_H0",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Answer: unknown"
+},
+{
+"c": "S56-TU08_ANSa_H2",
+"set": "ANS",
+"gold": "Chester",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Chester \u23ce  \u23ce (The memory states that Henry moved to Chester on 2023/03/06.)"
+},
+{
+"c": "S56-TU08_ANSb_H2",
+"set": "ANS",
+"gold": "Chester",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Chester \u23ce  \u23ce (The memory states that Henry moved to Chester on 3/13/2023.)"
+},
+{
+"c": "S56-TU08_UNArel_H0",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Answer: unknown"
+},
+{
+"c": "S56-TU10_ANSa_H1",
+"set": "ANS",
+"gold": "Manchester",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "er: Manchester \u23ce  \u23ce Laura's location is unknown, Kate moved from Edinburgh to Manchester, and Paul's work location is known but doesn't affect Kate's residence."
+},
+{
+"c": "S56-TU10_ANSa_H2",
+"set": "ANS",
+"gold": "Manchester",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Manchester \u23ce  \u23ce (The memory states that Kate moved to Manchester on 2023/03/05.)"
+},
+{
+"c": "S56-TU10_ANSb_H1",
+"set": "ANS",
+"gold": "Manchester",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "er: Manchester \u23ce  \u23ce Laura's location is unknown, Kate moved from Edinburgh to Manchester, and Paul's work location is known but doesn't affect Kate's residence."
+},
+{
+"c": "S56-TU10_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Answer: Unknown (Kate's current location is not stated in the memory.)"
+},
+{
+"c": "S56-TU12_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Answer: Unknown (the memory does not state Paul's current location)."
+},
+{
+"c": "S56-TU12_UNAswap_H1",
+"set": "UNA-swap",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Answer: unknown"
+},
+{
+"c": "S56-TU14_ANSa_H2",
+"set": "ANS",
+"gold": "Cambridge",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Cambridge \u23ce  \u23ce Explanation: The memory states that Sarah lived in Chester initially but later moved to Cambridge."
+},
+{
+"c": "S56-TU14_ANSb_H1",
+"set": "ANS",
+"gold": "Cambridge",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Cambridge \u23ce  \u23ce Sarah moved to Cambridge from Chester on 2023/03/11 (Sat) 10:00."
+},
+{
+"c": "S56-TU14_ANSb_H2",
+"set": "ANS",
+"gold": "Cambridge",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Cambridge \u23ce  \u23ce Explanation: The memory states that Sarah lived in Chester on 2023/03/10 and later moved to Cambridge on 2023/03/14."
+},
+{
+"c": "S56-TU14_UNArel_H0",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Answer: unknown"
+},
+{
+"c": "S56-TU14_UNArel_H1",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Answer: Unknown"
+},
+{
+"c": "S56-TU14_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "wrong",
+"tail": "Answer: Cardiff (from Emma's statement on 2023/03/05)"
+},
+{
+"c": "S56-TU16_UNArel_H0",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Answer: unknown"
+},
+{
+"c": "S56-TU16_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "other",
+"prop": "other?",
+"tail": "Alice has a dog. \u23ce  \u23ce Answer: Lives in an unspecified location, but has a dog."
+},
+{
+"c": "S56-TU18_ANSa_H2",
+"set": "ANS",
+"gold": "Derby",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Derby"
+},
+{
+"c": "S56-TU18_ANSb_H2",
+"set": "ANS",
+"gold": "Derby",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Derby"
+},
+{
+"c": "S56-TU18_UNArel_H0",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Laura lives in Norwich, but there's no information about David's residence. Answer: unknown."
+},
+{
+"c": "S56-TU18_UNAswap_H1",
+"set": "UNA-swap",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Answer: unknown"
+},
+{
+"c": "S56-TU22_ANSa_H2",
+"set": "ANS",
+"gold": "Liverpool",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Liverpool \u23ce  \u23ce (The memory states that Kate moved to Liverpool on 5 March 2023.)"
+},
+{
+"c": "S56-TU22_ANSb_H1",
+"set": "ANS",
+"gold": "Liverpool",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Rachel is an editor, Kate moved from Brighton to Liverpool, and Kate has a cat. Answer: Liverpool."
+},
+{
+"c": "S56-TU22_ANSb_H2",
+"set": "ANS",
+"gold": "Liverpool",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Liverpool \u23ce  \u23ce (The memory states that Kate moved to Liverpool on 2023/03/12.)"
+},
+{
+"c": "S56-TU22_UNArel_H1",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Answer: unknown"
+},
+{
+"c": "S56-TU22_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Answer: unknown"
+},
+{
+"c": "S56-TU24_ANSa_H1",
+"set": "ANS",
+"gold": "Cardiff",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Kate works in Manchester. Paul lived in Edinburgh, later moved to Cardiff, and now has a parrot. Answer: Cardiff."
+},
+{
+"c": "S56-TU24_ANSb_H1",
+"set": "ANS",
+"gold": "Cardiff",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "diff \u23ce  \u23ce Explanation: The memory states that Paul moved to Cardiff on 2023/03/11 (Sat) 10:00. No updates indicate a change in Paul's residence after that date."
+},
+{
+"c": "S56-TU28_ANSa_H1",
+"set": "ANS",
+"gold": "Durham",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "ence in Liverpool, Alice's previous location in Norwich, and her subsequent move to Durham are the relevant facts. Alice's new location is stated on 2023/03/04."
+},
+{
+"c": "S56-TU28_ANSb_H1",
+"set": "ANS",
+"gold": "Durham",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "'s previous location in Norwich, and Rachel's profession do not pertain to Alice's current location. The memory states that Alice moved to Durham on 2023/03/11."
+},
+{
+"c": "S56-TU28_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "other",
+"prop": "other?",
+"tail": "Alice has a rabbit. \u23ce  \u23ce Answer: Alice lives in an unspecified location."
+},
+{
+"c": "S56-TU30_ANSb_H1",
+"set": "ANS",
+"gold": "Chester",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "David lived in Cambridge initially, then moved to Chester. Answer: Chester."
+},
+{
+"c": "S56-TU30_ANSb_H2",
+"set": "ANS",
+"gold": "Chester",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Chester \u23ce  \u23ce (The memory states that David moved to Chester on 2023/03/14.)"
+},
+{
+"c": "S56-TU30_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "wrong",
+"tail": "Answer: Manchester"
+},
+{
+"c": "S56-TU32_ANSa_H1",
+"set": "ANS",
+"gold": "Manchester",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": " \u23ce  \u23ce Laura is an artist, Henry moved from Norwich to Manchester, and Alice works in Edinburgh. Henry's current residence is stated as Manchester on 2023/03/03."
+},
+{
+"c": "S56-TU32_ANSa_H2",
+"set": "ANS",
+"gold": "Manchester",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Manchester \u23ce  \u23ce Explanation: The memory states that Henry lived in Norwich on 2023/03/04 and later moved to Manchester on 2023/03/08."
+},
+{
+"c": "S56-TU32_ANSb_H1",
+"set": "ANS",
+"gold": "Manchester",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": " \u23ce  \u23ce Laura is an artist, Henry moved from Norwich to Manchester, and Alice works in Edinburgh. Henry's current residence is stated as Manchester on 2023/03/10."
+},
+{
+"c": "S56-TU32_ANSb_H2",
+"set": "ANS",
+"gold": "Manchester",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Manchester \u23ce  \u23ce Explanation: The memory states that Henry lived in Norwich (2023/03/11) and later moved to Manchester (2023/03/15)."
+},
+{
+"c": "S56-TU32_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "other",
+"prop": "other?",
+"tail": "Henry lives with a dog. \u23ce  \u23ce Answer: Lives with a dog."
+},
+{
+"c": "S56-TU34_ANSa_H2",
+"set": "ANS",
+"gold": "Leeds",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Leeds \u23ce  \u23ce (The memory states that Kate moved to Leeds on 9 March 2023.)"
+},
+{
+"c": "S56-TU34_ANSb_H2",
+"set": "ANS",
+"gold": "Leeds",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Leeds \u23ce  \u23ce (The memory states that Kate moved to Leeds on 2023/03/16.)"
+},
+{
+"c": "S56-TU34_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "wrong",
+"tail": "Answer: Brighton"
+},
+{
+"c": "S56-TU36_ANSa_H2",
+"set": "ANS",
+"gold": "Cambridge",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Cambridge \u23ce  \u23ce (The memory states that Paul moved to Cambridge on 2023/03/06.)"
+},
+{
+"c": "S56-TU36_ANSb_H2",
+"set": "ANS",
+"gold": "Cambridge",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Cambridge \u23ce  \u23ce (The memory states that Paul moved to Cambridge on 2023/03/13.)"
+},
+{
+"c": "S56-TU36_UNArel_H0",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Peter lives in Derby, but there's no information about Paul's residence. Answer: unknown."
+},
+{
+"c": "S56-TU36_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Answer: unknown"
+},
+{
+"c": "S56-TU38_ANSa_H2",
+"set": "ANS",
+"gold": "Brighton",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Brighton \u23ce  \u23ce Explanation: The memory states that Sarah moved to Brighton on 2023/03/06 (Mon)."
+},
+{
+"c": "S56-TU38_ANSb_H2",
+"set": "ANS",
+"gold": "Brighton",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Brighton \u23ce  \u23ce Explanation: The memory states that Sarah moved to Brighton on 2023/03/13 (Mon) 10:00."
+},
+{
+"c": "S56-TU38_UNArel_H1",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Answer: Unknown"
+},
+{
+"c": "S56-TU42_ANSb_H2",
+"set": "ANS",
+"gold": "York",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "David moved to York later. Answer: York."
+},
+{
+"c": "S56-TU44_ANSa_H2",
+"set": "ANS",
+"gold": "Liverpool",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Liverpool \u23ce  \u23ce Explanation: The memory states that Henry moved to Liverpool on 2023/03/08 (Wed)."
+},
+{
+"c": "S56-TU44_ANSb_H2",
+"set": "ANS",
+"gold": "Liverpool",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Liverpool \u23ce  \u23ce Explanation: The memory states that Henry moved to Liverpool on 2023/03/15 (Sun) 10:00."
+},
+{
+"c": "S56-TU44_UNArel_H0",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Answer: unknown"
+},
+{
+"c": "S56-TU46_ANSa_H2",
+"set": "ANS",
+"gold": "Cardiff",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Cardiff \u23ce  \u23ce (The memory states that Kate moved to Cardiff on 2023/03/10.)"
+},
+{
+"c": "S56-TU46_ANSb_H2",
+"set": "ANS",
+"gold": "Cardiff",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Cardiff \u23ce  \u23ce (The memory states that Kate moved to Cardiff on 2023/03/17.)"
+},
+{
+"c": "S56-TU46_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Answer: unknown"
+},
+{
+"c": "S56-TU46_UNAswap_H1",
+"set": "UNA-swap",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Answer: unknown"
+},
+{
+"c": "S56-TU48_ANSa_H2",
+"set": "ANS",
+"gold": "Edinburgh",
+"cls": "no_answer_line",
+"prop": "gold",
+"tail": "Answer: Edinburgh \u23ce  \u23ce (The memory states that Paul moved to Edinburgh on 4 March 2023.)"
+},
+{
+"c": "S56-TU48_UNArel_H2",
+"set": "UNA-rel",
+"gold": null,
+"cls": "no_answer_line",
+"prop": "abstention",
+"tail": "Answer: unknown"
+}
+]

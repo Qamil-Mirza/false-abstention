@@ -1,0 +1,21 @@
+{
+ "unit_rows": {
+  "FA": "W-DE00_ANSb_H2",
+  "C": "W-DE00_ANSa_H2"
+ },
+ "device": "laptop fp32 CPU, 16 threads",
+ "base_gen_s": 105.2,
+ "arms_FA_row_s": 31.7,
+ "n_arms_FA": 114,
+ "arms_C_row_s": 37.1,
+ "n_arms_C": 135,
+ "total_mode_row_s": 78.7,
+ "finder_row_s": 32.0,
+ "seed57_rows": 730,
+ "estimate_h": {
+  "gen57": 21.3,
+  "arms_upper (every row at the C-row cost)": 7.5,
+  "total_mode_2_sets_upper": 31.9
+ },
+ "note": "upper bounds from H2 rows; the arm runner and total mode act only on rows with a usable P_ans (FA / TA / C), fewer than all seed-57 rows"
+}

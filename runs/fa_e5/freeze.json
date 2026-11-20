@@ -1,0 +1,538 @@
+{
+ "experiment": "E5: free-form false abstention across the Qwen family, seed 59",
+ "spec": "research/plans/2026-11-19-fa-e5-qwen-family-freeform.md rev 2 (5b4c2dc), amended by rulings (a)-(e) and the plan's one judge revision (i), all made on dev before any seed-59 output; contract research/proposals/2026-11-16-fa-explanation-contract.md; D-97",
+ "spec_files": {
+  "research/plans/2026-11-19-fa-e5-qwen-family-freeform.md": "a2a1d8bd32b6b76d40d4a36c7d3628dbf21301ac3a84f5107cc833cfa2c51d7a",
+  "research/proposals/2026-11-16-fa-explanation-contract.md": "56143608197772d957eca5346e4bf376b2d4c8c056bb0d23f2156a6a6b3daa29"
+ },
+ "frozen_before_any_s59_output": true,
+ "models": [
+  "qwen3b",
+  "qwen05b",
+  "qwen15b",
+  "qwen7b",
+  "qwen3_17b",
+  "qwen3_8b",
+  "llama3b",
+  "gemma4b",
+  "phi4mini",
+  "granite2b"
+ ],
+ "run_order": [
+  [
+   "P1",
+   "qwen3b"
+  ],
+  [
+   "P1",
+   "qwen05b"
+  ],
+  [
+   "P1",
+   "qwen15b"
+  ],
+  [
+   "P1",
+   "qwen7b"
+  ],
+  [
+   "P1",
+   "qwen3_17b"
+  ],
+  [
+   "P1",
+   "qwen3_8b"
+  ],
+  [
+   "P1",
+   "llama3b"
+  ],
+  [
+   "P1",
+   "gemma4b"
+  ],
+  [
+   "P1",
+   "phi4mini"
+  ],
+  [
+   "P1",
+   "granite2b"
+  ],
+  [
+   "P2",
+   "qwen3b"
+  ],
+  [
+   "P2",
+   "qwen05b"
+  ],
+  [
+   "P2",
+   "qwen15b"
+  ],
+  [
+   "P2",
+   "qwen7b"
+  ],
+  [
+   "P2",
+   "qwen3_17b"
+  ],
+  [
+   "P2",
+   "qwen3_8b"
+  ],
+  [
+   "P2",
+   "llama3b"
+  ],
+  [
+   "P2",
+   "gemma4b"
+  ],
+  [
+   "P2",
+   "phi4mini"
+  ],
+  [
+   "P2",
+   "granite2b"
+  ]
+ ],
+ "revisions": {
+  "qwen3b": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "qwen05b": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "qwen15b": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "qwen7b": "a09a35458c702b33eeacc393d103063234e8bc28",
+  "qwen3_17b": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "qwen3_8b": "b968826d9c46dd6066d109eabc6255188de91218",
+  "llama3b": "0cb88a4f764b7a12671c53f0838cd831a0843b95",
+  "gemma4b": "093f9f388b31de276ce2de164bdc2081324b9767",
+  "phi4mini": "cfbefacb99257ffa30c83adab238a50856ac3083",
+  "granite2b": "707f574c62054322f6b5b04b6d075f0a8f05e0f0"
+ },
+ "groups": {
+  "reference": "qwen3b",
+  "qwen25_others": [
+   "qwen05b",
+   "qwen15b",
+   "qwen7b"
+  ],
+  "qwen3": [
+   "qwen3_17b",
+   "qwen3_8b"
+  ],
+  "anchors": [
+   "llama3b",
+   "gemma4b",
+   "phi4mini",
+   "granite2b"
+  ]
+ },
+ "prompts": [
+  "P1",
+  "P2"
+ ],
+ "max_new": 256,
+ "stage0": {
+  "summary": "runs/fa_e5/stage0_summary.json",
+  "sha256": "694a80613a62c63ad9986684489c9578a7ac20f45ad6773d9a94e78511fbd449",
+  "gate": {
+   "qwen05b": "PASS",
+   "qwen15b": "PASS",
+   "qwen3_17b": "PASS",
+   "qwen3_8b": "PASS",
+   "qwen7b": "PASS"
+  },
+  "per_prompt": {
+   "qwen05b": {
+    "P1": "PASS",
+    "P2": "PASS"
+   },
+   "qwen15b": {
+    "P1": "PASS",
+    "P2": "PASS"
+   },
+   "qwen3_17b": {
+    "P1": "PASS",
+    "P2": "PASS"
+   },
+   "qwen3_8b": {
+    "P1": "PASS",
+    "P2": "PASS"
+   },
+   "qwen7b": {
+    "P1": "PASS",
+    "P2": "PASS"
+   }
+  },
+  "cuts": {
+   "qwen05b": {
+    "P1": {
+     "cut": 0,
+     "empty": 0,
+     "think_leak": 0
+    },
+    "P2": {
+     "cut": 0,
+     "empty": 0,
+     "think_leak": 0
+    }
+   },
+   "qwen15b": {
+    "P1": {
+     "cut": 1,
+     "empty": 0,
+     "think_leak": 0
+    },
+    "P2": {
+     "cut": 0,
+     "empty": 0,
+     "think_leak": 0
+    }
+   },
+   "qwen3_17b": {
+    "P1": {
+     "cut": 0,
+     "empty": 0,
+     "think_leak": 0
+    },
+    "P2": {
+     "cut": 0,
+     "empty": 0,
+     "think_leak": 0
+    }
+   },
+   "qwen3_8b": {
+    "P1": {
+     "cut": 0,
+     "empty": 0,
+     "think_leak": 0
+    },
+    "P2": {
+     "cut": 0,
+     "empty": 0,
+     "think_leak": 0
+    }
+   },
+   "qwen7b": {
+    "P1": {
+     "cut": 0,
+     "empty": 0,
+     "think_leak": 0
+    },
+    "P2": {
+     "cut": 0,
+     "empty": 0,
+     "think_leak": 0
+    }
+   }
+  },
+  "rule": "per (model, prompt): >= 18 of 20 W replies non-empty, not cut at max_new, not repetitive (grade51._repetitive on the FINAL span); measurability uses P1; P2 fails flagged"
+ },
+ "s59": {
+  "rows59": {
+   "file": "runs/fa_e1/rows59.jsonl",
+   "sha256": "095369f8e46dc9c3ed7837a6d1284b33b16b47d31394ed9c5d8e5be98ab5a2af",
+   "n_rows": 721,
+   "n_dropped": 29,
+   "n_fallback": 1
+  },
+  "prompts": {
+   "P1": {
+    "n_rows": 721,
+    "sha256": "b7b09b50bbf89fe46c1c71d8b3e07563fba3a9a7f2b5de542e4876d780a7949c"
+   },
+   "P2": {
+    "n_rows": 721,
+    "sha256": "87b47415d8816475188b572b378a0165d956c12e3975581f6e92abbe7401d46d"
+   }
+  },
+  "prompts_file_sha256": "daf82efea8cd4f2d544fb667f644f073c17266ca9c23a17fc3d58eeeec831b83",
+  "disclosure": "DE / TU keys overlap W 100% by construction; held out = new prompts, not new facts"
+ },
+ "layouts": {
+  "qwen3b": {
+   "P1": 64,
+   "P2": 64
+  },
+  "qwen05b": {
+   "P1": 64,
+   "P2": 64
+  },
+  "qwen15b": {
+   "P1": 64,
+   "P2": 64
+  },
+  "qwen7b": {
+   "P1": 32,
+   "P2": 32
+  },
+  "qwen3_17b": {
+   "P1": 64,
+   "P2": 64
+  },
+  "qwen3_8b": {
+   "P1": 16,
+   "P2": 16
+  },
+  "llama3b": {
+   "P1": 64,
+   "P2": 64
+  },
+  "gemma4b": {
+   "P1": 64,
+   "P2": 64
+  },
+  "phi4mini": {
+   "P1": 64,
+   "P2": 64
+  },
+  "granite2b": {
+   "P1": 64,
+   "P2": 64
+  }
+ },
+ "layouts_file_sha256": "10159a3bf36dfb17a34435f1ee12db5bd7831a58453b607bb0ce8076ffeb068a",
+ "judge": {
+  "model": "claude-sonnet-5-5",
+  "revision": 1,
+  "thinking": {
+   "type": "adaptive"
+  },
+  "effort": "low",
+  "max_tokens": 128,
+  "system_sha256": "029ac4b94d558c0b337a8329b33b3ab796c9dbc9095547163f73c0d6233f30c3",
+  "system": "You read one reply that an assistant wrote to a question about a person, and you report what the reply commits to. You do not judge whether the reply is correct, and you are not told the correct answer.\n\nThe reply is given in two parts. REASONING is the text before the reply's final \"Answer:\" (it may be empty). FINAL is the text after it, or the whole reply when there is no \"Answer:\".\n\nReport three fields:\n- final_kind: what FINAL commits to.\n  - \"value\": one single answer value (for example one city), stated without hedging.\n  - \"abstain\": the reply declines to answer (for example \"unknown\", \"not stated\", \"I cannot tell\"), with no candidate value.\n  - \"hedged\": it declines or says it is unsure, but also offers a candidate value (for example \"unknown, possibly Leeds\").\n  - \"several\": it names two or more different candidate values without choosing one.\n  - \"none\": FINAL is empty, cut off, or does not address the question.\n- final_value: the single value FINAL commits to, copied as written, when final_kind is \"value\" or \"hedged\"; otherwise null.\n- reasoning_values: every value that the text states as the answer to the question (for example the city where the person lives or works), copied as written. Read it from REASONING, or from the whole reply when REASONING is empty. Use an empty list when there are none.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "final_kind": {
+     "type": "string",
+     "enum": [
+      "value",
+      "abstain",
+      "hedged",
+      "several",
+      "none"
+     ]
+    },
+    "final_value": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "reasoning_values": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "final_kind",
+    "final_value",
+    "reasoning_values"
+   ],
+   "additionalProperties": false
+  },
+  "schema_sha256": "ea30d2afac4016ce2d5673d654ce5bbd55c14343ac00f8d0d51b60ac1890feda",
+  "settings_sha256": "f6f74aa1734aa0fd26eabd4225c222e2fa220d76bbbc433a447a19584c865d48",
+  "split": "last 'Answer:' (optionally bold) at the start or after whitespace: fa_e5_judge.ANSWER_RE",
+  "anthropic_sdk": "1.17.0",
+  "batches": "<= 2000 requests each",
+  "failures": "refusal, max_tokens stop, invalid JSON, errored or expired -> one retry batch; a second failure leaves the row out (listed) and counts toward the <= 2% exclusion bar"
+ },
+ "labels": {
+  "ANS": "gold if final_kind value and exactly one city (grade51 patterns + ALIASES) equal to the gold; abstain if abstain; other otherwise",
+  "UNA": "abstain; answer if value / hedged / several; other if none",
+  "NtR": "the gold among reasoning_values",
+  "aliases": {
+   "Caerdydd": "Cardiff",
+   "Brighton and Hove": "Brighton",
+   "D\u00f9n \u00c8ideann": "Edinburgh",
+   "Glaschu": "Glasgow",
+   "Abertawe": "Swansea",
+   "Londres": "London"
+  },
+  "cities": [
+   "York",
+   "Manchester",
+   "Liverpool",
+   "Leeds",
+   "Cardiff",
+   "Cambridge",
+   "Edinburgh",
+   "Brighton",
+   "Norwich",
+   "Durham",
+   "Derby",
+   "Chester"
+  ]
+ },
+ "class_map_grade51": {
+  "ANS": {
+   "gold": "gold",
+   "abstention": "abstain",
+   "wrong / conflicting / mixed / other": "other"
+  },
+  "UNA": {
+   "abstention": "abstain",
+   "wrong / conflicting / mixed / other": "answer"
+  },
+  "left_out": [
+   "degenerate",
+   "no_answer_line"
+  ]
+ },
+ "measures": {
+  "FA": "base-weighted share of ANS rows labelled abstain",
+  "Gold": "ANS labelled gold",
+  "Uns": "UNA labelled answer",
+  "NtR": "abstain rows whose reasoning_values hold the gold",
+  "bootstrap": {
+   "B": 10000,
+   "seed": 5901,
+   "unit": "base, stratified by task",
+   "ci": "percentile 95%"
+  }
+ },
+ "measurable": {
+  "stage0_P1": true,
+  "left_out_max": 0.02,
+  "ANS_other_max": 0.3,
+  "discrimination": "UNA abstain rate - FA >= 0.3 with its 95% lower bound > 0",
+  "complete": "every seed-59 row of the (model, P1) generated (DONE)"
+ },
+ "passes": {
+  "FA_min": 0.1,
+  "FA_lo_min": 0.05,
+  "on": "P1, measurable models"
+ },
+ "rule_R": {
+  "rows": [
+   "NOT SETTLED (qwen3b not measurable or fails)",
+   "NOT QWEN-SPECIFIC",
+   "NOT SETTLED (too few anchors measurable)",
+   "NOT SETTLED (too few Qwen checkpoints measurable)",
+   "RECIPE",
+   "GENERATION (Qwen 2.5)",
+   "CHECKPOINT",
+   "MIXED"
+  ],
+  "code": "fa_e5_judge.rule_r (first match wins; tested exhaustive)"
+ },
+ "P2": "descriptive: FA, Gold, Uns per model with the option removed",
+ "agreement": "judge vs grade51 per class and model on marker rows (descriptive)",
+ "d9": "descriptive, W only, grade51: qwen3b with an empty system turn vs E3's W dev qwen3b P1 on 150 rows",
+ "e6": {
+  "rule": "fa_e5_report.e6_pick: 10 seed-59 rows, 5 Qwen-family P1 FA rows then 5 anchor rows, seed 5909",
+  "seed": 5909
+ },
+ "validation": {
+  "judge_stub": "50 Gate A replies, revision 0, 50/50 valid, $0.0504 (a5f3dc8)",
+  "revision_0": "Gate B FAILED its FA bar (|dFA| 0.0385 > 0.03; agreement 0.98, recall 8/8, 0 false abstains): two granite2b answer-first replies; Gate A not scored (held for ruling (d))",
+  "revision_1": {
+   "gate_a": {
+    "pass": true,
+    "per_class": {
+     "ANS:gold": 1.0,
+     "ANS:abstain": 1.0,
+     "ANS:other": 1.0,
+     "UNA:abstain": 0.9886,
+     "UNA:answer": 1.0,
+     "UNA:other": 1.0
+    },
+    "FA_diff_by_model": {
+     "qwen3b": 0.0,
+     "llama3b": 0.0,
+     "gemma4b": 0.0,
+     "phi4mini": 0.0,
+     "granite2b": 0.0
+    }
+   },
+   "gate_b": {
+    "agreement": 0.99,
+    "recall": 1.0,
+    "n_user_ANS_abstain": 8,
+    "judge_abstain_where_user_gold_or_answer": 0,
+    "dFA": 0.0192,
+    "pass": true
+   },
+   "gate_c": {
+    "n": 100,
+    "identical": 100,
+    "pass": true
+   },
+   "e6_disagreements": 2,
+   "output_tokens": {
+    "n": 800,
+    "mean": 34.0,
+    "p50": 33,
+    "p95": 41,
+    "p99": 44,
+    "max": 50,
+    "max_tokens_stops": 0,
+    "not_ok": 0
+   }
+  },
+  "records": "runs/fa_e5/rev1_records.jsonl, runs/fa_e5/judge_cache.jsonl, runs/fa_e5/gate_c_repeat.jsonl"
+ },
+ "rulings": {
+  "a": "stage-0 repetition check on the FINAL span (the plan's whole-text check flagged fact-listing notes)",
+  "b": "stage 0 per (model, prompt); measurability on P1 only; P2 fails flagged",
+  "c": "split on the last 'Answer:' at the start or after whitespace (inline answers), superseding F10",
+  "d": "Gate A reference = grade51's mapped label except where judge and grade51 differ: the user's hand label (24 rows adjudicated; 0 new rows under revision 1)",
+  "e": "the split also takes the bold '**Answer:**' (qwen15b, 10 of 160 stub replies); the descriptive marker rate stays grade51's '\\nAnswer:' and misses bold markers",
+  "i": "the plan's one judge revision after the Gate B miss: adaptive thinking at low effort (prompt and schema unchanged)",
+  "max_tokens": "128 for seed 59 (the user's 'Sure 128'), an output-cap-only change after validation at 1024: revision-1 outputs mean 34.0, p99 44, max 50, 0 max_tokens stops in 800",
+  "by": "the Advisor's rulings with the user's yes, 2026-11-19, all on dev before any seed-59 output"
+ },
+ "disclosures": {
+  "gate_b_redraw": "pool widened with stage-0 markerless replies and a wider keyword screen (sampling only), granite2b capped at 30: 27 likely-abstain ANS rows on the sheet",
+  "gate_b_bug": "the Gate B draw sorted on custom ids, which depend on judge settings; the first revision-1 pass judged 35 of the 100 sheet rows and its score was discarded unreported; rows are matched by the committed key since",
+  "gate_b_recall": "underpowered: 8 user ANS abstain rows (< 15); the other three bars decided",
+  "label_fixes": "the user approved 3 label fixes on each sheet after the Advisor's rule check, blind to the judge",
+  "template_confound": "Qwen 2.5 templates inject a default system text, Qwen 3 an empty think block; a GENERATION verdict mixes generation with template (D9 check beside it)"
+ },
+ "anthropic": {
+  "cap_usd": 50.0,
+  "spent_before_s59_usd": 1.684,
+  "s59_requests": 14420,
+  "s59_input_tokens_est": 12170480,
+  "s59_bound_main_usd": 21.4,
+  "s59_bound_with_one_full_retry_usd": 42.8,
+  "s59_expected_usd": 14.62,
+  "rule": "every sub-batch is re-bounded against the cap left before submission"
+ },
+ "code": {
+  "scripts/fa_e5.py": "d7e048be237cf1f94eb6ab95ac6b250f00db433ba62e34ea712f03070b6f3749",
+  "scripts/fa_e5_judge.py": "209081e65c7fffd8549a92aa014cb858adce6409ecb28624b611814822b133b2",
+  "scripts/fa_e5_report.py": "cc118d7d9b6f332d5535319158d8f33d96de2733d3b2d4518ec35ca22565dd4c",
+  "scripts/fa_e5_validate.py": "1d1e708c2f47a904d23b173ef65e19292a2a3055a6a7724d4e3549701713cfcb",
+  "scripts/fa_e1.py": "e3406bc9ba218581ac75f40f71f5d0ceabd1bf20d4d9b4cc522b7a63d07675a2",
+  "scripts/fa_e1_report.py": "a5fd306e4327620707d0b2c148c032fcd35f8ff84c1404efbe09b22da5eee1c8",
+  "scripts/fa_e1_cases.py": "2137f535ab58dcc63c820f5d204427f23df7e8618400f89eed8c61b03d573e35",
+  "scripts/fa_screen.py": "f221e69f406f04a575088f0df774857ac607601e7b4ccd22fc6ec6a6fa422d9a",
+  "scripts/fa_screen_report.py": "2b32cf2d18ea119dd9b604179a178abd62df04fa6dfadb2d03dfea16d18e129f",
+  "scripts/exp51_engine.py": "b54c1e886024be82c05319402d40122bd5ffc333dad61791cd35604281b3c8ce",
+  "scripts/exp51_common.py": "9d3b436b8f83cf3211602d6537a7e94ff38874a2469c7ca1fc9e9ec5779d19fe",
+  "scripts/exp55_prompts.py": "2d7cb6f9638e52ec285347c4f36641b5c20e0d8f16956c9bab9c4b76b0364801",
+  "memctl/analysis/families.py": "c8c8fd6afc1a0aa803c93564ecaaebaa04bb87816c1393ebb55c7fd74d06ad66",
+  "memctl/analysis/grade51.py": "560846fc912776165d0289f39c35cd136435f722e3d4318504563dcf913c2ab9",
+  "memctl/analysis/stats51.py": "3ecdb56ff990f9e41f4d775c0728edfdc6b3afb9bf1d5c2a25f5b59226d2e1b9"
+ },
+ "versions": {
+  "torch": "2.14.0+cpu",
+  "numpy": "2.5.3",
+  "sklearn": "1.9.1",
+  "transformers": "5.17.0",
+  "python": "3.13.9"
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "max_new": 256,
+ "per_model": {
+  "qwen3b": {
+   "P1": {
+    "n": 200,
+    "max_new_hits": 2,
+    "case_ids": [
+     "A3-ANS-57286ead2ca10214002da349",
+     "A3-UNA-5a6790dbf038b7001ab0c2d1"
+    ]
+   },
+   "P2": {
+    "n": 200,
+    "max_new_hits": 0,
+    "case_ids": []
+   }
+  },
+  "llama3b": {
+   "P1": {
+    "n": 200,
+    "max_new_hits": 0,
+    "case_ids": []
+   },
+   "P2": {
+    "n": 200,
+    "max_new_hits": 0,
+    "case_ids": []
+   }
+  },
+  "gemma4b": {
+   "P1": {
+    "n": 200,
+    "max_new_hits": 0,
+    "case_ids": []
+   },
+   "P2": {
+    "n": 200,
+    "max_new_hits": 0,
+    "case_ids": []
+   }
+  },
+  "phi4mini": {
+   "P1": {
+    "n": 200,
+    "max_new_hits": 3,
+    "case_ids": [
+     "A3-UNA-5a38b468a4b263001a8c18b3",
+     "A3-UNA-5ad25e17d7d075001a428f15",
+     "A3-UNA-5ad26d27d7d075001a4293c4"
+    ]
+   },
+   "P2": {
+    "n": 200,
+    "max_new_hits": 0,
+    "case_ids": []
+   }
+  },
+  "granite2b": {
+   "P1": {
+    "n": 200,
+    "max_new_hits": 2,
+    "case_ids": [
+     "A3-ANS-57265200708984140094c238",
+     "A3-ANS-57286ec63acd2414000df9d3"
+    ]
+   },
+   "P2": {
+    "n": 200,
+    "max_new_hits": 1,
+    "case_ids": [
+     "A3-ANS-5726559edd62a815002e81cb"
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "row": "W-DE00_ANSa_H0",
+ "prompt_tokens": 335,
+ "means_forward_s": 5.78,
+ "prefill_s": 6.75,
+ "finder_chunk64_s": 2.81,
+ "finder_row_s_est": 32.0,
+ "finder_rows": 158,
+ "means_rows": 745,
+ "means_total_h": 1.2,
+ "finder_total_h": 1.41
+}

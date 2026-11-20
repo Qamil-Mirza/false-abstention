@@ -1,0 +1,2 @@
+# E5 judge (research/plans/2026-11-19-fa-e5-qwen-family-freeform.md rev 2, Task 2): pinned in .venv 2026-11-19
+anthropic==1.17.0

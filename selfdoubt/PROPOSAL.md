@@ -1,8 +1,8 @@
 # Why reasoning models keep solving the old problem, and whether the fix is safe
 
 Status: proposal rev 2, 2026-11-08. Rev 1 was reviewed once (verdict REVISE, 6 blockers). Rev 2 fixes all of them;
-see "Changes after review" at the end. This is a separate project on branch `self-doubt-updates` and is not part
-of the thesis record. Nothing has been run.
+see "Changes after review" at the end. Written as a separate project on branch `self-doubt-updates`; it
+became the thesis on 2026-11-11 (below). Stages 0–2 have been run.
 
 **2026-11-11 (D-86, D-87):** this is now the thesis. The branch was merged into `cleanup-2026-11` at 762276d.
 Stages 0, 1 and 2 have been run; their results sections are below, and their summaries are in `selfdoubt/results/`.
@@ -10,6 +10,10 @@ Stages 0, 1 and 2 have been run; their results sections are below, and their sum
 Literature basis: `reports/Mechanisms of self doubt under updates.md` (local, gitignored) and
 `research_notes/Mechanisms of self doubt under updates/` (main checkout, untracked). Extended on 2026-11-11 by
 `reports/Self doubt mechanism research questions.md` and its notes folder (local, not committed).
+
+**2026-11-12:** new stages and amendments are checked against [research/PAPER_CONTRACT.md](../research/PAPER_CONTRACT.md):
+each names the contract line it fills and the result that would change the plan, and after each result the record
+says continue, narrow or stop. Entries use the template in EXPERIMENTS.md §58.
 
 Audience: Mihran Miroyan, co-first author of Wu, Miroyan et al., "Are Large Reasoning Models Interruptible?"
 (arXiv 2510.11713, ICML 2026). What is shared with him, and when, is decided later.

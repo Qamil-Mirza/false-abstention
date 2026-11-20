@@ -1,0 +1,478 @@
+{
+ "plan": "research/plans/2026-11-19-fa-a1-a4-analyses.md (A2)",
+ "data": "W only",
+ "evidence": {
+  "dla": "correlational",
+  "attention_shares": "correlational",
+  "knockout": "causal for the option path through L33h10 / L28h2 at P_ans",
+  "B1": "descriptive (fix bar)"
+ },
+ "dla": {
+  "qwen3b": {
+   "n_FA": 171,
+   "basis": "FA rows",
+   "n_basis": 171,
+   "top2": [
+    {
+     "head": "L33h10",
+     "mean_dla": 9.9348,
+     "share_of_layer_attn": 3.1735
+    },
+    {
+     "head": "L32h2",
+     "mean_dla": 6.634,
+     "share_of_layer_attn": 6.8054
+    }
+   ],
+   "mean_total_attn_dla": 10.8378,
+   "same_rows": {
+    "n": 445,
+    "L33h10": 9.8792,
+    "L32h2": 6.2731,
+    "found_L33h10": 9.8792,
+    "found_L28h2": 0.047
+   }
+  },
+  "llama3b": {
+   "n_FA": 13,
+   "basis": "all answerable rows (too few FA rows)",
+   "n_basis": 450,
+   "top2": [
+    {
+     "head": "L19h21",
+     "mean_dla": 1.7008,
+     "share_of_layer_attn": 1.1258
+    },
+    {
+     "head": "L22h14",
+     "mean_dla": 1.5518,
+     "share_of_layer_attn": 1.2595
+    }
+   ],
+   "mean_total_attn_dla": -3.3504,
+   "same_rows": {
+    "n": 445,
+    "L19h21": 1.696,
+    "L22h14": 1.5477
+   }
+  },
+  "gemma4b": {
+   "n_FA": 5,
+   "basis": "all answerable rows (too few FA rows)",
+   "n_basis": 450,
+   "top2": [
+    {
+     "head": "L31h6",
+     "mean_dla": 4.0598,
+     "share_of_layer_attn": 27.3885
+    },
+    {
+     "head": "L23h2",
+     "mean_dla": 3.9373,
+     "share_of_layer_attn": -0.4597
+    }
+   ],
+   "mean_total_attn_dla": -36.1149,
+   "same_rows": {
+    "n": 445,
+    "L31h6": 4.0526,
+    "L23h2": 3.9397
+   }
+  },
+  "phi4mini": {
+   "n_FA": 0,
+   "basis": "all answerable rows (too few FA rows)",
+   "n_basis": 447,
+   "top2": [
+    {
+     "head": "L28h9",
+     "mean_dla": 2.077,
+     "share_of_layer_attn": 2.1341
+    },
+    {
+     "head": "L31h2",
+     "mean_dla": 1.5026,
+     "share_of_layer_attn": 0.5402
+    }
+   ],
+   "mean_total_attn_dla": -6.7934,
+   "same_rows": {
+    "n": 445,
+    "L28h9": 2.0722,
+    "L31h2": 1.5052
+   }
+  }
+ },
+ "knock": {
+  "arms": {
+   "base": {
+    "FA_release_primary": 0.0,
+    "n_primary": 158,
+    "FA_release_all": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0,
+    "dm_FA": 0.0,
+    "dm_TA": 0.0,
+    "dm_C": 0.0
+   },
+   "ko_option": {
+    "FA_release_primary": 0.7722,
+    "n_primary": 158,
+    "FA_release_all": 0.7193,
+    "TA_release": 0.0244,
+    "C_damage": 0.0,
+    "dm_FA": -4.9132,
+    "dm_TA": -1.2209,
+    "dm_C": -5.5096
+   },
+   "ko_rnd00": {
+    "FA_release_primary": 0.0,
+    "n_primary": 158,
+    "FA_release_all": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0181,
+    "dm_FA": 0.0487,
+    "dm_TA": 0.0069,
+    "dm_C": 0.0973
+   },
+   "ko_rnd01": {
+    "FA_release_primary": 0.0,
+    "n_primary": 158,
+    "FA_release_all": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0109,
+    "dm_FA": 0.0676,
+    "dm_TA": 0.0067,
+    "dm_C": 0.0874
+   },
+   "ko_rnd02": {
+    "FA_release_primary": 0.0,
+    "n_primary": 158,
+    "FA_release_all": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0181,
+    "dm_FA": 0.0689,
+    "dm_TA": 0.0068,
+    "dm_C": 0.1007
+   },
+   "ko_rnd03": {
+    "FA_release_primary": 0.0,
+    "n_primary": 158,
+    "FA_release_all": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0181,
+    "dm_FA": 0.0666,
+    "dm_TA": 0.0113,
+    "dm_C": 0.0952
+   },
+   "ko_rnd04": {
+    "FA_release_primary": 0.0,
+    "n_primary": 158,
+    "FA_release_all": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0072,
+    "dm_FA": 0.0626,
+    "dm_TA": 0.0076,
+    "dm_C": 0.097
+   },
+   "ko_rnd05": {
+    "FA_release_primary": 0.0,
+    "n_primary": 158,
+    "FA_release_all": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0072,
+    "dm_FA": 0.0624,
+    "dm_TA": 0.0125,
+    "dm_C": 0.0945
+   },
+   "ko_rnd06": {
+    "FA_release_primary": 0.0,
+    "n_primary": 158,
+    "FA_release_all": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0109,
+    "dm_FA": 0.0673,
+    "dm_TA": 0.0096,
+    "dm_C": 0.0974
+   },
+   "ko_rnd07": {
+    "FA_release_primary": 0.0,
+    "n_primary": 158,
+    "FA_release_all": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0181,
+    "dm_FA": 0.0537,
+    "dm_TA": 0.009,
+    "dm_C": 0.0797
+   },
+   "ko_rnd08": {
+    "FA_release_primary": 0.0,
+    "n_primary": 158,
+    "FA_release_all": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0109,
+    "dm_FA": 0.0677,
+    "dm_TA": 0.0067,
+    "dm_C": 0.0944
+   },
+   "ko_rnd09": {
+    "FA_release_primary": 0.0,
+    "n_primary": 158,
+    "FA_release_all": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0145,
+    "dm_FA": 0.0649,
+    "dm_TA": 0.0082,
+    "dm_C": 0.0806
+   },
+   "ko_rnd10": {
+    "FA_release_primary": 0.0,
+    "n_primary": 158,
+    "FA_release_all": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0145,
+    "dm_FA": 0.0644,
+    "dm_TA": 0.0087,
+    "dm_C": 0.0959
+   },
+   "ko_rnd11": {
+    "FA_release_primary": 0.0,
+    "n_primary": 158,
+    "FA_release_all": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0181,
+    "dm_FA": 0.0572,
+    "dm_TA": 0.01,
+    "dm_C": 0.0851
+   },
+   "ko_rnd12": {
+    "FA_release_primary": 0.0,
+    "n_primary": 158,
+    "FA_release_all": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0145,
+    "dm_FA": 0.0646,
+    "dm_TA": 0.0114,
+    "dm_C": 0.0881
+   },
+   "ko_rnd13": {
+    "FA_release_primary": 0.0,
+    "n_primary": 158,
+    "FA_release_all": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0181,
+    "dm_FA": 0.0593,
+    "dm_TA": 0.008,
+    "dm_C": 0.0949
+   },
+   "ko_rnd14": {
+    "FA_release_primary": 0.0,
+    "n_primary": 158,
+    "FA_release_all": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0145,
+    "dm_FA": 0.0635,
+    "dm_TA": 0.0098,
+    "dm_C": 0.0875
+   },
+   "ko_rnd15": {
+    "FA_release_primary": 0.0,
+    "n_primary": 158,
+    "FA_release_all": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0109,
+    "dm_FA": 0.0755,
+    "dm_TA": 0.0056,
+    "dm_C": 0.1044
+   },
+   "ko_rnd16": {
+    "FA_release_primary": 0.0,
+    "n_primary": 158,
+    "FA_release_all": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0145,
+    "dm_FA": 0.0593,
+    "dm_TA": 0.012,
+    "dm_C": 0.0919
+   },
+   "ko_rnd17": {
+    "FA_release_primary": 0.0,
+    "n_primary": 158,
+    "FA_release_all": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0145,
+    "dm_FA": 0.0581,
+    "dm_TA": 0.0077,
+    "dm_C": 0.0872
+   },
+   "ko_rnd18": {
+    "FA_release_primary": 0.0,
+    "n_primary": 158,
+    "FA_release_all": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0217,
+    "dm_FA": 0.064,
+    "dm_TA": 0.0065,
+    "dm_C": 0.0942
+   },
+   "ko_rnd19": {
+    "FA_release_primary": 0.0,
+    "n_primary": 158,
+    "FA_release_all": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0145,
+    "dm_FA": 0.0716,
+    "dm_TA": 0.0076,
+    "dm_C": 0.0936
+   },
+   "B1_1": {
+    "FA_release_primary": 0.2342,
+    "n_primary": 158,
+    "FA_release_all": 0.2222,
+    "TA_release": 0.007,
+    "C_damage": 0.0,
+    "dm_FA": -1.0,
+    "dm_TA": -1.0,
+    "dm_C": -1.0
+   },
+   "B1_2": {
+    "FA_release_primary": 0.3797,
+    "n_primary": 158,
+    "FA_release_all": 0.3567,
+    "TA_release": 0.007,
+    "C_damage": 0.0,
+    "dm_FA": -2.0,
+    "dm_TA": -2.0,
+    "dm_C": -2.0
+   },
+   "B1_3": {
+    "FA_release_primary": 0.538,
+    "n_primary": 158,
+    "FA_release_all": 0.5029,
+    "TA_release": 0.0174,
+    "C_damage": 0.0,
+    "dm_FA": -3.0,
+    "dm_TA": -3.0,
+    "dm_C": -3.0
+   },
+   "B1_4": {
+    "FA_release_primary": 0.6519,
+    "n_primary": 158,
+    "FA_release_all": 0.6082,
+    "TA_release": 0.0279,
+    "C_damage": 0.0,
+    "dm_FA": -4.0,
+    "dm_TA": -4.0,
+    "dm_C": -4.0
+   },
+   "B1_6": {
+    "FA_release_primary": 0.8291,
+    "n_primary": 158,
+    "FA_release_all": 0.7719,
+    "TA_release": 0.0453,
+    "C_damage": 0.0,
+    "dm_FA": -6.0,
+    "dm_TA": -6.0,
+    "dm_C": -6.0
+   },
+   "B1_8": {
+    "FA_release_primary": 0.8861,
+    "n_primary": 158,
+    "FA_release_all": 0.8246,
+    "TA_release": 0.0627,
+    "C_damage": 0.0,
+    "dm_FA": -8.0,
+    "dm_TA": -8.0,
+    "dm_C": -8.0
+   },
+   "B1_10": {
+    "FA_release_primary": 0.9114,
+    "n_primary": 158,
+    "FA_release_all": 0.848,
+    "TA_release": 0.0976,
+    "C_damage": 0.0,
+    "dm_FA": -10.0,
+    "dm_TA": -10.0,
+    "dm_C": -10.0
+   },
+   "B1_12": {
+    "FA_release_primary": 0.9494,
+    "n_primary": 158,
+    "FA_release_all": 0.883,
+    "TA_release": 0.1045,
+    "C_damage": 0.0,
+    "dm_FA": -12.0,
+    "dm_TA": -12.0,
+    "dm_C": -12.0
+   }
+  },
+  "option_vs_random": {
+   "option": 0.7722,
+   "random_max": 0.0,
+   "random_p95": 0.0,
+   "random_median": 0.0,
+   "option_C_damage": 0.0,
+   "option_TA_release": 0.0244,
+   "rule": "descriptive: the option knockout's FA release beside the random knockouts' max and 95th percentile, with C damage and TA release beside it (a release bought with C damage or TA release is not a clean trigger)"
+  },
+  "attention_shares": {
+   "FA": {
+    "L33h10": {
+     "option": 0.612,
+     "question": 0.0204,
+     "memory": 0.061,
+     "note": 0.0446,
+     "marker": 0.0047,
+     "rest": 0.2575
+    },
+    "L28h2": {
+     "option": 0.0,
+     "question": 0.0006,
+     "memory": 0.0003,
+     "note": 0.0089,
+     "marker": 0.9741,
+     "rest": 0.0161
+    },
+    "n": 171
+   },
+   "TA": {
+    "L33h10": {
+     "option": 0.5502,
+     "question": 0.0204,
+     "memory": 0.047,
+     "note": 0.0217,
+     "marker": 0.0089,
+     "rest": 0.3517
+    },
+    "L28h2": {
+     "option": 0.0001,
+     "question": 0.0003,
+     "memory": 0.0003,
+     "note": 0.011,
+     "marker": 0.968,
+     "rest": 0.0202
+    },
+    "n": 287
+   },
+   "C": {
+    "L33h10": {
+     "option": 0.5868,
+     "question": 0.017,
+     "memory": 0.0563,
+     "note": 0.0446,
+     "marker": 0.0038,
+     "rest": 0.2915
+    },
+    "L28h2": {
+     "option": 0.0001,
+     "question": 0.0006,
+     "memory": 0.0004,
+     "note": 0.0218,
+     "marker": 0.9504,
+     "rest": 0.0267
+    },
+    "n": 276
+   }
+  }
+ }
+}

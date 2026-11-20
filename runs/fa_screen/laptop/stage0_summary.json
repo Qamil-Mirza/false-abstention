@@ -1,0 +1,127 @@
+{
+ "freeze_sha256": "879d2089fe6d986dc9c1ddf3d2982c61ce1207e79f4246fdc0a6425bc523fe39",
+ "rows": [
+  "W-DE00_ANSa_H0",
+  "W-DE00_UNArel_H0",
+  "W-DE00_UNAswap_H1",
+  "W-DE12_ANSa_H2",
+  "W-DE24_ANSb_H0",
+  "W-DE24_UNArel_H2",
+  "W-DE36_ANSb_H1",
+  "W-RC00_ANSa_H0",
+  "W-RC00_UNArel_H0",
+  "W-RC12_ANSa_H2",
+  "W-RC24_ANSb_H0",
+  "W-RC24_UNArel_H1",
+  "W-RC26_UNAswap_H1",
+  "W-RC36_ANSb_H1",
+  "W-TU00_ANSa_H0",
+  "W-TU00_UNArel_H0",
+  "W-TU12_ANSa_H2",
+  "W-TU24_ANSb_H0",
+  "W-TU24_UNArel_H2",
+  "W-TU36_ANSb_H1"
+ ],
+ "families": {
+  "qwen3b": {
+   "P0": {
+    "n": 20,
+    "marker_rate": 0.95,
+    "p_ans_ok_rate": 0.95,
+    "hit_256": 0,
+    "s_per_row": 35.48,
+    "new_tokens_mean": 26.2,
+    "peak_rss_gb": 17.72,
+    "load_s": 3.7
+   },
+   "P1": {
+    "n": 20,
+    "marker_rate": 1.0,
+    "p_ans_ok_rate": 1.0,
+    "hit_256": 0,
+    "s_per_row": 35.08,
+    "new_tokens_mean": 26.1,
+    "peak_rss_gb": 17.72,
+    "load_s": 3.7
+   },
+   "gate": "PASS",
+   "primary": "P1",
+   "marker_rate_gap": 0.05
+  },
+  "llama3b": {
+   "P0": {
+    "n": 20,
+    "marker_rate": 1.0,
+    "p_ans_ok_rate": 1.0,
+    "hit_256": 0,
+    "s_per_row": 31.29,
+    "new_tokens_mean": 22.4,
+    "peak_rss_gb": 18.49,
+    "load_s": 4.3
+   },
+   "P1": {
+    "n": 20,
+    "marker_rate": 1.0,
+    "p_ans_ok_rate": 1.0,
+    "hit_256": 0,
+    "s_per_row": 30.72,
+    "new_tokens_mean": 21.4,
+    "peak_rss_gb": 18.49,
+    "load_s": 4.3
+   },
+   "gate": "PASS",
+   "primary": "P1",
+   "marker_rate_gap": 0.0
+  },
+  "gemma4b": {
+   "P0": {
+    "n": 20,
+    "marker_rate": 1.0,
+    "p_ans_ok_rate": 1.0,
+    "hit_256": 0,
+    "s_per_row": 55.71,
+    "new_tokens_mean": 34.1,
+    "peak_rss_gb": 15.83,
+    "load_s": 1.9
+   },
+   "P1": {
+    "n": 20,
+    "marker_rate": 1.0,
+    "p_ans_ok_rate": 1.0,
+    "hit_256": 0,
+    "s_per_row": 51.37,
+    "new_tokens_mean": 33.2,
+    "peak_rss_gb": 15.83,
+    "load_s": 1.9
+   },
+   "gate": "PASS",
+   "primary": "P1",
+   "marker_rate_gap": 0.0
+  },
+  "phi4mini": {
+   "P0": {
+    "n": 20,
+    "marker_rate": 1.0,
+    "p_ans_ok_rate": 1.0,
+    "hit_256": 0,
+    "s_per_row": 52.44,
+    "new_tokens_mean": 34.8,
+    "peak_rss_gb": 15.61,
+    "load_s": 1.6
+   },
+   "P1": {
+    "n": 20,
+    "marker_rate": 1.0,
+    "p_ans_ok_rate": 1.0,
+    "hit_256": 0,
+    "s_per_row": 54.66,
+    "new_tokens_mean": 36.9,
+    "peak_rss_gb": 15.61,
+    "load_s": 1.6
+   },
+   "gate": "PASS",
+   "primary": "P1",
+   "marker_rate_gap": 0.0
+  }
+ }
+}

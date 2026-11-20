@@ -27,6 +27,6 @@ curl -s -X DELETE -H @"$HDR" "$API/pods/$POD" >> "$L/wait.log" 2>&1
 echo "deleted $POD at $(date -u +%T) (lifetime $(( $(date +%s) - CREATED )) s)" >> "$L/wait.log"
 T=$(cat $L/hardstop.pid); { kill -- -"$T" 2>/dev/null || kill "$T" 2>/dev/null; } && echo "hard-stop timer killed" >> "$L/wait.log"
 [ "$(cd "$MAIN" && pwd -P)" = "$(pwd -P)" ] || { mkdir -p "$MAIN/$OUTREL" && cp -a "$OUTREL/." "$MAIN/$OUTREL/" && echo "copied to main checkout" >> "$L/wait.log"; }
-n=$(curl -s -H @"$HDR" "$API/pods" | python3 -c "import sys,json; print(len(json.load(sys.stdin)))")
+n=$(curl -s -H @"$HDR" "$API/pods" | python3 -c "import sys,json; d=json.load(sys.stdin); print(len(d['pods'] if isinstance(d, dict) else d))")
 rm -f "$HDR"
 echo "pods after: $n ($KEY_VAR)" >> "$L/wait.log"; echo "WAIT DONE pods_after=$n"
