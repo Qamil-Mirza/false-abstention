@@ -37,7 +37,7 @@ SEED, SPLIT = 60, "S60"
 EC.SPLIT_NAME.setdefault(SEED, SPLIT)          # runtime only; fa_e1_cases.py is not edited
 ROWS60 = E1.OUT / "rows60.jsonl"
 S60_ROOT = OUT / "S60"
-STAGE0_ROOT = OUT / "stage0"
+STAGE0_ROOT = S60_ROOT / "_stage0"          # inside the pod's copy-back dir (OUTREL = runs/fa_e7/S60)
 FREEZE = OUT / "freeze.json"
 LAYOUTS = OUT / "layouts.json"
 JUDGE = OUT / "S60_judge.jsonl"
