@@ -1,0 +1,5 @@
+a3_00: batch msgbatch_01Q5VjM7jJhWce3DpJ525SyY submitted, 2000 requests, bound $3.026
+a3_00: ended; ok 1991, retry 9, $2.1756
+a3_00_retry: batch msgbatch_01CFQqUJQyQMWFFqTUcherTx submitted, 9 requests, bound $0.014
+a3_00_retry: ended; ok 0, retry 9, $0.0143
+{"requests": 2000, "retry": 9, "a3_usd": 2.1899, "spend_total_usd": 18.4047}
