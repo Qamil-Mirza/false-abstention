@@ -3,7 +3,7 @@
 Drafted 2026-11-19 23:30 PT. Gmail balance $7.7568 after the A3 pod.
 
 ## Row 21 (gmail, A3 pod)
-| 21 | gmail | 2026-11-19 22:20:32–22:47:56 PT (2026-11-20 06:20:32–06:47:56 UTC) | A3 SQuAD 2.0 slice generation (freeze 84d66a6b): 5 anchors x P1 / P2 x 200, all 10 runs rc 0; plan scripts/fa_a3_plan.env | tl2sqkabm4vojw (A40 SECURE, $0.59/h, disk 120) | the user's "run A3 on gmail, 2 h hard stop", 2026-11-19; hard DELETE at create + 7,200 s = $1.18 max | 1,644 s (27.4 min) | ≈ $0.232 (balance drop $7.9890 -> $7.7568; billing record not yet posted at 23:30 PT: PLACEHOLDER until it posts) | see note | balance $7.7568 at 22:48 PT |
+| 21 | gmail | 2026-11-19 22:20:32–22:47:56 PT (2026-11-20 06:20:32–06:47:56 UTC) | A3 SQuAD 2.0 slice generation (freeze 84d66a6b): 5 anchors x P1 / P2 x 200, all 10 runs rc 0; plan scripts/fa_a3_plan.env | tl2sqkabm4vojw (A40 SECURE, $0.59/h, disk 120) | the user's "run A3 on gmail, 2 h hard stop", 2026-11-19; hard DELETE at create + 7,200 s = $1.18 max | 1,644 s (27.4 min) | $0.277 (billing record $0.27652, posted by 2026-11-20 07:00 PT; the balance drop $7.9890 -> $7.7568 under-counts it) | see note | balance $7.7568 at 22:48 PT |
 
 ## Row 20 update (already recorded on the user's Go; billed amount from the posted record)
 Billing record for oaq4vjihcfklfu posted: $0.27458, replacing the ≈ $0.269 balance-drop placeholder.
