@@ -1,0 +1,26 @@
+01:03:58 fa_e5 pod; mode run; run budget 17725 s; self-stop 17875 s
+01:03:58 self-stop watchdog armed at +17875 s
+NVIDIA A40, 49140 MiB, 595.112.07
+01:04:20 install done at +22 s
+01:04:20 S59 order: P1:qwen3b P1:qwen05b P1:qwen15b P1:qwen7b P1:qwen3_17b P1:qwen3_8b P1:llama3b P1:gemma4b P1:phi4mini P1:granite2b P2:qwen3b P2:qwen05b P2:qwen15b P2:qwen7b P2:qwen3_17b P2:qwen3_8b P2:llama3b P2:gemma4b P2:phi4mini P2:granite2b
+01:12:06 qwen3b P1 rc 0 at +488 s
+01:13:23 qwen05b P1 rc 0 at +565 s
+01:18:32 qwen15b P1 rc 0 at +874 s
+01:27:24 qwen7b P1 rc 0 at +1406 s
+01:34:05 qwen3_17b P1 rc 0 at +1807 s
+01:47:55 qwen3_8b P1 rc 0 at +2637 s
+01:52:56 llama3b P1 rc 0 at +2938 s
+02:01:42 gemma4b P1 rc 0 at +3464 s
+02:09:10 phi4mini P1 rc 0 at +3912 s
+02:16:59 granite2b P1 rc 0 at +4381 s
+02:24:15 qwen3b P2 rc 0 at +4817 s
+02:25:26 qwen05b P2 rc 0 at +4888 s
+02:31:49 qwen15b P2 rc 0 at +5271 s
+02:40:34 qwen7b P2 rc 0 at +5796 s
+02:45:20 qwen3_17b P2 rc 0 at +6082 s
+02:59:35 qwen3_8b P2 rc 0 at +6937 s
+03:03:49 llama3b P2 rc 0 at +7190 s
+03:11:07 gemma4b P2 rc 0 at +7629 s
+03:17:14 phi4mini P2 rc 0 at +7996 s
+03:27:32 granite2b P2 rc 0 at +8614 s
+03:27:32 pod done at +8614 s (rc 0): copy back runs/fa_e5/S59
