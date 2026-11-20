@@ -54,7 +54,79 @@
    "usd": 0.0643,
    "input_tokens": 53675,
    "output_tokens": 2134
+  },
+  {
+   "name": "s59_00",
+   "batch_id": "msgbatch_01MfrfhECMPZsxpaTkYkTNUT",
+   "n": 2000,
+   "bound_usd": 2.932,
+   "usd": 1.9866,
+   "input_tokens": 1652028,
+   "output_tokens": 66907
+  },
+  {
+   "name": "s59_01",
+   "batch_id": "msgbatch_01MT8AJA1F6qPwctVwpf8BhB",
+   "n": 2000,
+   "bound_usd": 2.9777,
+   "usd": 2.0429,
+   "input_tokens": 1697702,
+   "output_tokens": 69041
+  },
+  {
+   "name": "s59_02",
+   "batch_id": "msgbatch_01AhCVFK2DnVLKTb8Bnxruox",
+   "n": 2000,
+   "bound_usd": 2.9694,
+   "usd": 2.0324,
+   "input_tokens": 1689354,
+   "output_tokens": 68617
+  },
+  {
+   "name": "s59_03",
+   "batch_id": "msgbatch_015J71U8EswJSn8btvjLr5Yy",
+   "n": 2000,
+   "bound_usd": 2.9643,
+   "usd": 2.0314,
+   "input_tokens": 1684331,
+   "output_tokens": 69414
+  },
+  {
+   "name": "s59_04",
+   "batch_id": "msgbatch_0112rifRAz8bg4hNf1ebvEKh",
+   "n": 2000,
+   "bound_usd": 2.9531,
+   "usd": 2.0131,
+   "input_tokens": 1673121,
+   "output_tokens": 67988
+  },
+  {
+   "name": "s59_05",
+   "batch_id": "msgbatch_0196QRSz9BG7jRJmpr2u3woE",
+   "n": 2000,
+   "bound_usd": 2.9874,
+   "usd": 2.0507,
+   "input_tokens": 1707426,
+   "output_tokens": 68651
+  },
+  {
+   "name": "s59_06",
+   "batch_id": "msgbatch_01N8oDZzdmVdKJTD6SrXHeZF",
+   "n": 2000,
+   "bound_usd": 2.9775,
+   "usd": 2.0421,
+   "input_tokens": 1697543,
+   "output_tokens": 68920
+  },
+  {
+   "name": "s59_07",
+   "batch_id": "msgbatch_01PzNwM2qQbmjL5cVeJPDwqw",
+   "n": 330,
+   "bound_usd": 0.486,
+   "usd": 0.3316,
+   "input_tokens": 274774,
+   "output_tokens": 11368
   }
  ],
- "total_usd": 1.684
+ "total_usd": 16.2148
 }

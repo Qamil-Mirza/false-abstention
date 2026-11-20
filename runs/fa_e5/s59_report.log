@@ -1,0 +1,31 @@
+{
+ "verdict": "NOT SETTLED (too few Qwen checkpoints measurable)",
+ "inputs": {
+  "qwen3b_pass": true,
+  "m25": 1,
+  "p25": 0,
+  "m3": 2,
+  "p3": 0,
+  "ma": 4,
+  "pa": 0
+ },
+ "measurable": {
+  "qwen25_others": [
+   "qwen7b"
+  ],
+  "qwen3": [
+   "qwen3_17b",
+   "qwen3_8b"
+  ],
+  "anchors": [
+   "llama3b",
+   "gemma4b",
+   "phi4mini",
+   "granite2b"
+  ]
+ },
+ "passing_checkpoints": [
+  "qwen3b"
+ ],
+ "limits": "with m3 = 1, RECIPE rests on one Qwen 3 model; Uns is not gated (a model that both falsely abstains and answers unanswerable rows still counts)"
+}
