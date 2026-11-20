@@ -88,7 +88,8 @@ the trigger lies elsewhere (the note, the question).
    non-option prompt tokens in the same heads (seed 5911) and (b) no intervention. Measures as E2: FA release (primary:
    note-then-refuse), TA release (UNA rows that stop abstaining), C damage, and mean Δm on FA / TA / C rows (dm_C beside
    dm_FA, as the fresh reviewer asked). Rule (descriptive, not a frozen verdict): the knockout's FA release beside the
-   random knockouts' maximum and 95th percentile.
+   random knockouts' maximum and 95th percentile, with C damage and TA release reported beside it in the same
+   table (a knockout that releases FA by also damaging correct answers or true abstentions is not a clean trigger).
 4. **Logit-bias curve, descriptive only:** E2's B1 grid on the same rows, beside the knockout, as the fix bar.
 
 **Tests:** per-family head DLA sums to the layer's attention DLA (≤ 1e-4); the option-token span located exactly on P1
@@ -132,7 +133,7 @@ quote after E5's judge run.
 (what the override acts on).
 **Result that would change the paper:** if "unknown" survives a clean, correct note in Qwen's own words-slot, the
 override acts on the question / option context, not on the note's content; if a clean note removes it, the note's
-content (its hedges, extra cities, dates) drives the override, which A1.1 then names.
+content (its hedges, extra cities, dates) drives the push toward "unknown", which A1.1 then names.
 **Alternative it rules out:** that Qwen falsely abstains because its own note is muddled (a reading failure) rather
 than because the answer step overrides a correct reading.
 
