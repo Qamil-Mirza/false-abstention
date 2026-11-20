@@ -65,6 +65,20 @@ def test_wrong_note(rows):
         assert A4.wrong_note(r) == (n, src)                     # seeded per row
 
 
+def test_wrong_city_is_a_city(rows):
+    """Every wrong note names a real city (memory or the case's named pool), at least 3 letters, never gold."""
+    from memctl.analysis import grade51 as GR
+    srcs = set()
+    for x in rows:
+        r = x["row"]
+        c, src = A4.wrong_city(r)
+        srcs.add(src)
+        assert c in GR.MAIN_CITIES and len(c) >= 3 and c != r["gold"], (r["case_id"], c)
+        if src == "pool":
+            assert c not in r["cities_in_prompt"]
+    assert srcs == {"memory", "pool"}
+
+
 def test_twins(rows):
     base = A4.H.w_base()
     by = {}

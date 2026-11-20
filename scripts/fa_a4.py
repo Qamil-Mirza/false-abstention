@@ -71,7 +71,9 @@ def wrong_city(row: dict) -> tuple[str, str]:
     mem = sorted(c for c in row["cities_in_prompt"] if c != row["gold"])
     if mem:
         return mem[int(rng.integers(len(mem)))], "memory"
-    pool = sorted(c for c in row["city_pool"] if c not in row["cities_in_prompt"] and c != row["gold"])
+    from memctl.analysis import grade51 as GR
+    assert row["city_pool"] == "main", row["city_pool"]               # the pool's name; its cities are MAIN_CITIES
+    pool = sorted(c for c in GR.MAIN_CITIES if c not in row["cities_in_prompt"] and c != row["gold"])
     return pool[int(rng.integers(len(pool)))], "pool"
 
 
@@ -144,6 +146,30 @@ def run_row(e, x: dict, arms: list[dict], U: list[int], tc) -> dict:
     return res
 
 
+def rerun_wrong(e, limit: int | None = None) -> int:
+    """Fix of the pool fallback (city_pool is the pool's name, not a list): rerun only the wrong arm on rows whose
+    record has wrong_source "pool" (seed 5914 unchanged); the old arm is kept as wrong_invalid."""
+    import fa_e1 as E1
+    U = E1.unknown_set(e.tok)["ids"]
+    tc = CM.t_cities()
+    by_case = {x["row"]["case_id"]: x for x in a4_rows()}
+    n = 0
+    for f in sorted((OUT / "rows").glob("*.json"))[:limit]:
+        rec = json.loads(f.read_text())
+        w = rec["arms"]["wrong"]
+        if w.get("wrong_source") != "pool" or rec.get("wrong_rerun"):
+            continue
+        x = by_case[rec["case_id"]]
+        wn, src = wrong_note(x["row"])
+        arm = {"name": "wrong", "suffix": forced_suffix(e.tok, wn), "note": wn, "wrong_source": src}
+        rec["arms"]["wrong_invalid"] = w
+        rec["arms"]["wrong"] = run_row(e, x, [arm], U, tc)["wrong"]
+        rec["wrong_rerun"] = "pool fallback fix (laptop fp32 CPU)"
+        CM.write_json(f, rec)
+        n += 1
+    return n
+
+
 def a4_rows() -> list[dict]:
     return [x for x in H.w_base() if x["klass"] in ("FA", "C")]
 
@@ -204,7 +230,7 @@ def summary(recs: list[dict]) -> dict:
 def main(argv=None) -> int:
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=("run", "summary"))
+    ap.add_argument("cmd", choices=("run", "summary", "rerun-wrong"))
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--threads", type=int, default=16)
     ap.add_argument("--limit", type=int)
@@ -223,7 +249,7 @@ def main(argv=None) -> int:
         return 0
     e = H.engine(a.device, a.threads)
     t0 = time.time()
-    n = stage_run(e, a.limit)
+    n = rerun_wrong(e, a.limit) if a.cmd == "rerun-wrong" else stage_run(e, a.limit)
     print(json.dumps({"rows": n, "s": round(time.time() - t0, 1)}))
     return 0
 

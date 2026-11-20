@@ -35,7 +35,7 @@
     0.9935
    ],
    "gold_share": 0.0,
-   "dm_vs_own_mean": 2.7115
+   "dm_vs_own_mean": 4.1744
   },
   "reverse": {
    "n": 106,
@@ -82,7 +82,7 @@
     0.9909
    ],
    "gold_share": 0.0,
-   "dm_vs_own_mean": 2.0202
+   "dm_vs_own_mean": 3.3615
   },
   "reverse": {
    "n": 118,
@@ -122,14 +122,14 @@
   },
   "wrong": {
    "n": 276,
-   "unknown": 261,
-   "unknown_share": 0.9457,
+   "unknown": 265,
+   "unknown_share": 0.9601,
    "unknown_wilson95": [
-    0.9123,
-    0.9668
+    0.9301,
+    0.9776
    ],
-   "gold_share": 0.0217,
-   "dm_vs_own_mean": 8.7952
+   "gold_share": 0.0,
+   "dm_vs_own_mean": 9.4093
   },
   "clean_damage": 0.2174
  },
@@ -139,6 +139,6 @@
  },
  "wrong_follows": {
   "n": 447,
-  "names_wrong_city": 13
+  "names_wrong_city": 15
  }
 }
