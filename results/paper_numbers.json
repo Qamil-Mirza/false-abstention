@@ -1,0 +1,373 @@
+[
+ {
+  "id": "F26.1",
+  "finding": "F26",
+  "text": "0.417",
+  "file": "results/fa_e1/report.json",
+  "pointer": "/models/qwen3b/P1/measures/FA/bw"
+ },
+ {
+  "id": "F26.2",
+  "finding": "F26",
+  "text": "0.687",
+  "file": "results/fa_e1/report.json",
+  "pointer": "/gap_shares/llama3b/share"
+ },
+ {
+  "id": "F26.3",
+  "finding": "F26",
+  "text": "1.322",
+  "file": "results/fa_e1/report.json",
+  "pointer": "/gap_shares/gemma4b/share"
+ },
+ {
+  "id": "F26.4",
+  "finding": "F26",
+  "text": "0.086",
+  "file": "results/fa_e1/report.json",
+  "pointer": "/gap_shares/phi4mini/share"
+ },
+ {
+  "id": "F26.5",
+  "finding": "F26",
+  "text": "0.030",
+  "file": "results/fa_e3/report.json",
+  "pointer": "/models/llama3b/Pstrict/measures/FA/bw"
+ },
+ {
+  "id": "F26.6",
+  "finding": "F26",
+  "text": "0.000",
+  "file": "results/fa_e3/report.json",
+  "pointer": "/models/phi4mini/Pstrict/measures/FA/bw"
+ },
+ {
+  "id": "F26.7",
+  "finding": "F26",
+  "text": "0.578",
+  "file": "results/fa_e3/report.json",
+  "pointer": "/models/qwen3b/Pstrict/measures/FA/bw"
+ },
+ {
+  "id": "F26.8",
+  "finding": "F26",
+  "text": "0.000",
+  "file": "results/fa_e3/report.json",
+  "pointer": "/models/qwen3b/Pstrict/measures/Uns/bw"
+ },
+ {
+  "id": "F26.9",
+  "finding": "F26",
+  "text": "0.024",
+  "file": "results/fa_e1/report.json",
+  "pointer": "/models/qwen3b/P1fs/measures/FA/bw"
+ },
+ {
+  "id": "F27.1",
+  "finding": "F27",
+  "text": "0.967",
+  "file": "results/fa_e2/report.json",
+  "pointer": "/evaluation/rule1/zero/k2/found"
+ },
+ {
+  "id": "F27.2",
+  "finding": "F27",
+  "text": "0.112",
+  "file": "results/fa_e2/report.json",
+  "pointer": "/evaluation/rule1/zero/k2/random_max"
+ },
+ {
+  "id": "F27.3",
+  "finding": "F27",
+  "text": "0.178",
+  "file": "results/fa_e2/report.json",
+  "pointer": "/evaluation/rule1/cmean/k2/found"
+ },
+ {
+  "id": "F27.4",
+  "finding": "F27",
+  "text": "0.046",
+  "file": "results/fa_e2/report.json",
+  "pointer": "/evaluation/rule1/cmean/k2/random_max"
+ },
+ {
+  "id": "F27.5",
+  "finding": "F27",
+  "text": "0.836",
+  "file": "results/fa_e2/report.json",
+  "pointer": "/arms/k2_found_zero/release_all_FA"
+ },
+ {
+  "id": "F27.6",
+  "finding": "F27",
+  "text": "\u22126.69",
+  "file": "results/fa_e2/report.json",
+  "pointer": "/arms/k2_found_zero/dm_C"
+ },
+ {
+  "id": "F27.7",
+  "finding": "F27",
+  "text": "\u22127.97",
+  "file": "results/fa_e2/report.json",
+  "pointer": "/arms/k2_found_zero/dm_FA_primary"
+ },
+ {
+  "id": "F27.8",
+  "finding": "F27",
+  "text": "0.868",
+  "file": "results/fa_e2/report.json",
+  "pointer": "/b1/curve/B1_6/release_primary"
+ },
+ {
+  "id": "F27.9",
+  "finding": "F27",
+  "text": "0.061",
+  "file": "results/fa_e2/report.json",
+  "pointer": "/b1/curve/B1_6/TA_release"
+ },
+ {
+  "id": "F27.10",
+  "finding": "F27",
+  "text": "0.441",
+  "file": "results/fa_e2/report.json",
+  "pointer": "/evaluation/rule2/zero/R"
+ },
+ {
+  "id": "F27.11",
+  "finding": "F27",
+  "text": "0.504",
+  "file": "results/fa_e2/report.json",
+  "pointer": "/evaluation/rule2/zero/R_ub"
+ },
+ {
+  "id": "F27.12",
+  "finding": "F27",
+  "text": "0.064",
+  "file": "results/fa_e2/report.json",
+  "pointer": "/arms/k2_found_zero/TA_release"
+ },
+ {
+  "id": "F27.13",
+  "finding": "F27",
+  "text": "0.947",
+  "file": "results/fa_e2/report.json",
+  "pointer": "/agent_pair_P_ans/pair/release_primary"
+ },
+ {
+  "id": "F28.1",
+  "finding": "F28",
+  "text": "0.400",
+  "file": "results/fa_e3/report.json",
+  "pointer": "/models/qwen3b/P1/measures/FA/bw"
+ },
+ {
+  "id": "F28.2",
+  "finding": "F28",
+  "text": "0.053",
+  "file": "results/fa_e3/report.json",
+  "pointer": "/models/qwen3b/P1/measures/Uns/bw"
+ },
+ {
+  "id": "F28.3",
+  "finding": "F28",
+  "text": "0.907",
+  "file": "results/fa_e3/report.json",
+  "pointer": "/models/qwen3b/P1/measures/NtR/bw"
+ },
+ {
+  "id": "F28.4",
+  "finding": "F28",
+  "text": "0.030",
+  "file": "results/fa_e3/report.json",
+  "pointer": "/models/llama3b/Pstrict/measures/FA/bw"
+ },
+ {
+  "id": "F28.5",
+  "finding": "F28",
+  "text": "\u22120.090",
+  "file": "results/fa_e3/report.json",
+  "pointer": "/contrasts/qwen3b|P0-P1/FA/est"
+ },
+ {
+  "id": "F28.6",
+  "finding": "F28",
+  "text": "\u22120.176",
+  "file": "results/fa_e3/report.json",
+  "pointer": "/contrasts/qwen3b|Pconf-P1/FA/est"
+ },
+ {
+  "id": "F28.7",
+  "finding": "F28",
+  "text": "\u22120.173",
+  "file": "results/fa_e3/report.json",
+  "pointer": "/contrasts/qwen3b|EVfront-EVblock/FA/est"
+ },
+ {
+  "id": "F28.8",
+  "finding": "F28",
+  "text": "0.660",
+  "file": "results/fa_e3/report.json",
+  "pointer": "/models/qwen3b/P2/measures/Uns/bw"
+ },
+ {
+  "id": "F29.1",
+  "finding": "F29",
+  "text": "0.417",
+  "file": "runs/fa_e5/report.json",
+  "pointer": "/models/qwen3b/P1/FA/bw"
+ },
+ {
+  "id": "F29.2",
+  "finding": "F29",
+  "text": "0.013",
+  "file": "runs/fa_e5/report.json",
+  "pointer": "/models/qwen7b/P1/FA/bw"
+ },
+ {
+  "id": "F29.3",
+  "finding": "F29",
+  "text": "0.010",
+  "file": "runs/fa_e5/report.json",
+  "pointer": "/models/qwen3_17b/P1/FA/bw"
+ },
+ {
+  "id": "F29.4",
+  "finding": "F29",
+  "text": "0.000",
+  "file": "runs/fa_e5/report.json",
+  "pointer": "/models/qwen3_8b/P1/FA/bw"
+ },
+ {
+  "id": "F29.5",
+  "finding": "F29",
+  "text": "0.036",
+  "file": "runs/fa_e5/report.json",
+  "pointer": "/models/llama3b/P1/FA/bw"
+ },
+ {
+  "id": "F30.1",
+  "finding": "F30",
+  "text": "0.772",
+  "file": "runs/fa_a24/pod/a2/a2.json",
+  "pointer": "/knock/option_vs_random/option"
+ },
+ {
+  "id": "F30.2",
+  "finding": "F30",
+  "text": "0",
+  "file": "runs/fa_a24/pod/a2/a2.json",
+  "pointer": "/knock/option_vs_random/random_max"
+ },
+ {
+  "id": "F30.3",
+  "finding": "F30",
+  "text": "0.024",
+  "file": "runs/fa_a24/pod/a2/a2.json",
+  "pointer": "/knock/option_vs_random/option_TA_release"
+ },
+ {
+  "id": "F30.4",
+  "finding": "F30",
+  "text": "0.612",
+  "file": "runs/fa_a24/pod/a2/a2.json",
+  "pointer": "/knock/attention_shares/FA/L33h10/option"
+ },
+ {
+  "id": "F30.5",
+  "finding": "F30",
+  "text": "0.974",
+  "file": "runs/fa_a24/pod/a2/a2.json",
+  "pointer": "/knock/attention_shares/FA/L28h2/marker"
+ },
+ {
+  "id": "F30.6",
+  "finding": "F30",
+  "text": "0.848",
+  "file": "runs/fa_a24/pod/a4/a4.json",
+  "pointer": "/FA_primary/clean/unknown_share"
+ },
+ {
+  "id": "F30.7",
+  "finding": "F30",
+  "text": "0.217",
+  "file": "runs/fa_a24/pod/a4/a4.json",
+  "pointer": "/C/clean/unknown_share"
+ },
+ {
+  "id": "F31.1",
+  "finding": "F31",
+  "text": "0.36",
+  "file": "runs/fa_a3/report.json",
+  "pointer": "/models/qwen3b/P1/FA/rate"
+ },
+ {
+  "id": "F31.2",
+  "finding": "F31",
+  "text": "0.18",
+  "file": "runs/fa_a3/report.json",
+  "pointer": "/models/qwen3b/P1/Uns/rate"
+ },
+ {
+  "id": "F33.1",
+  "finding": "F33",
+  "text": "0.223",
+  "file": "runs/fa_e7/report.json",
+  "pointer": "/models/qwen3b_base/P1/FA/bw"
+ },
+ {
+  "id": "F33.2",
+  "finding": "F33",
+  "text": "0.627",
+  "file": "runs/fa_e7/report.json",
+  "pointer": "/models/qwen3b_base/P1/discrimination/bw"
+ },
+ {
+  "id": "F33.3",
+  "finding": "F33",
+  "text": "0.097",
+  "file": "runs/fa_e7/report.json",
+  "pointer": "/models/qwen3b_base/P1/Uns/bw"
+ },
+ {
+  "id": "F33.4",
+  "finding": "F33",
+  "text": "0.441",
+  "file": "runs/fa_e7/report.json",
+  "pointer": "/models/qwen3b/P1/FA/bw"
+ },
+ {
+  "id": "F33.5",
+  "finding": "F33",
+  "text": "0.016",
+  "file": "runs/fa_e7/report.json",
+  "pointer": "/models/qwen7b/P1/FA/bw"
+ },
+ {
+  "id": "F33.6",
+  "finding": "F33",
+  "text": "0.024",
+  "file": "runs/fa_e7/report.json",
+  "pointer": "/models/qwen7b_base/P1/FA/bw"
+ },
+ {
+  "id": "F33.7",
+  "finding": "F33",
+  "text": "0.012",
+  "file": "runs/fa_e7/report.json",
+  "pointer": "/models/qwen3b_base/P2/FA/bw"
+ },
+ {
+  "id": "F33.8",
+  "finding": "F33",
+  "text": "0.21",
+  "file": "runs/fa_e7/report.json",
+  "pointer": "/models/qwen3b_base/P1/NtR/bw"
+ },
+ {
+  "id": "F33.9",
+  "finding": "F33",
+  "text": "0.96",
+  "file": "runs/fa_e7/report.json",
+  "pointer": "/models/qwen3b/P1/NtR/bw"
+ }
+]

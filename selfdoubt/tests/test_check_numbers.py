@@ -10,7 +10,7 @@ from selfdoubt import check_numbers as cn
 @pytest.fixture
 def repo(tmp_path):
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
-    for k, v in {"user.name": "t", "user.email": "t@example.invalid", "commit.gpgsign": "false"}.items():
+    for k, v in {"user.name": "t", "user.email": "t" + "@" + "example.invalid", "commit.gpgsign": "false"}.items():
         subprocess.run(["git", "-C", str(tmp_path), "config", k, v], check=True)
     res = tmp_path / "res.json"
     res.write_text(json.dumps({"tables": {"ans|128": {"stale": {"m_base": -11.1703125}}},

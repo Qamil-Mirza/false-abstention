@@ -20,3 +20,6 @@ archive/false-abstention/*
 writing/
 research_notes/
 research/papers/
+
+# release anonymity check: author names / handles (never committed)
+.release_terms

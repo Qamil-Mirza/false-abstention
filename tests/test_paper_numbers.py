@@ -22,3 +22,10 @@ def test_every_number_resolves_and_matches():
 def test_headline_ids():
     by = {n["id"]: n for n in P.numbers()}
     assert by["F27.1"]["text"] == "0.967" and by["F33.1"]["text"] == "0.223" and by["F33.4"]["text"] == "0.441"
+
+
+def test_manifest_matches_state():
+    import json
+    if not P.STATE.exists():
+        return
+    assert json.loads(P.MANIFEST.read_text()) == P.numbers(), "run scripts/paper_numbers.py --write"

@@ -29,6 +29,8 @@ def test_verify_freezes_detects_edit(tmp_path):
     pinned = [p for p, _ in V.pins(fz) if (ROOT / p).exists()]
     (tmp_path / "runs/fa_e7").mkdir(parents=True)
     shutil.copy(ROOT / fz_rel, tmp_path / fz_rel)
+    if (ROOT / "REPIN.md").exists():                       # the release tree's re-pins
+        shutil.copy(ROOT / "REPIN.md", tmp_path / "REPIN.md")
     for p in pinned:
         (tmp_path / p).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / p, tmp_path / p)
