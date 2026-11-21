@@ -1,0 +1,100 @@
+{
+ "DE": {
+  "W": {
+   "keys_rows60": 25,
+   "keys_shared": 25,
+   "share": 1.0
+  },
+  "N": {
+   "keys_rows60": 25,
+   "keys_shared": 25,
+   "share": 1.0
+  },
+  "S56": {
+   "keys_rows60": 25,
+   "keys_shared": 25,
+   "share": 1.0
+  },
+  "S57": {
+   "keys_rows60": 25,
+   "keys_shared": 25,
+   "share": 1.0
+  },
+  "S58": {
+   "keys_rows60": 25,
+   "keys_shared": 25,
+   "share": 1.0
+  },
+  "S59": {
+   "keys_rows60": 25,
+   "keys_shared": 25,
+   "share": 1.0
+  }
+ },
+ "TU": {
+  "W": {
+   "keys_rows60": 25,
+   "keys_shared": 25,
+   "share": 1.0
+  },
+  "N": {
+   "keys_rows60": 25,
+   "keys_shared": 25,
+   "share": 1.0
+  },
+  "S56": {
+   "keys_rows60": 25,
+   "keys_shared": 25,
+   "share": 1.0
+  },
+  "S57": {
+   "keys_rows60": 25,
+   "keys_shared": 25,
+   "share": 1.0
+  },
+  "S58": {
+   "keys_rows60": 25,
+   "keys_shared": 25,
+   "share": 1.0
+  },
+  "S59": {
+   "keys_rows60": 25,
+   "keys_shared": 25,
+   "share": 1.0
+  }
+ },
+ "RC": {
+  "W": {
+   "keys_rows60": 25,
+   "keys_shared": 1,
+   "share": 0.04
+  },
+  "N": {
+   "keys_rows60": 25,
+   "keys_shared": 0,
+   "share": 0.0
+  },
+  "S56": {
+   "keys_rows60": 25,
+   "keys_shared": 0,
+   "share": 0.0
+  },
+  "S57": {
+   "keys_rows60": 25,
+   "keys_shared": 0,
+   "share": 0.0
+  },
+  "S58": {
+   "keys_rows60": 25,
+   "keys_shared": 0,
+   "share": 0.0
+  },
+  "S59": {
+   "keys_rows60": 25,
+   "keys_shared": 0,
+   "share": 0.0
+  }
+ },
+ "prompt_collisions_56_59": 0,
+ "note": "Per task, the share of rows56's effective keys that also occur in W (rows_W's cases) and in N (cases53). Written DE / TU keys are shared by construction (as seeds 56-59)."
+}

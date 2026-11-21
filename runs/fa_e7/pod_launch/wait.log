@@ -1,0 +1,7 @@
+Warning: Permanently added '[194.68.245.195]:22103' (ED25519) to the list of known hosts.
+exit=0 mode=run at 2026-11-20T20:49:57Z total_s=3825
+copied back 20:50:28
+deleted jry3tgvcns36ug at 20:50:28 (lifetime 3882 s)
+hard-stop timer killed
+copied to main checkout
+pods after: 0 (RUNPOD_API_KEY_2)

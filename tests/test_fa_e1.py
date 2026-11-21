@@ -62,7 +62,8 @@ def test_existing_configs_unchanged():
 
 
 def test_registry_shape():
-    R = E.REGISTRY
+    # E1's own keys: later experiments (E5, E7) add theirs to the same dict at import (roles e5 / e5_check / e7)
+    R = {k: v for k, v in E.REGISTRY.items() if v["role"] not in ("e5", "e5_check", "e7")}
     assert {"qwen3b", "llama3b", "gemma4b", "phi4mini"} <= set(R)
     assert {k for k, v in R.items() if v["kind"] == "base"} == {"qwen3b_base", "llama3b_base"}
     assert {k for k, v in R.items() if v["role"] == "second_size"} == {"qwen7b", "llama8b"}

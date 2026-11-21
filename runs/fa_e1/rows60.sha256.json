@@ -1,0 +1,337 @@
+{
+ "file": "runs/fa_e1/rows60.jsonl",
+ "sha256": "1794035be37df2aa4ad9fbecf4c5af0a5524736903f6d6af8e7c2c97f0095109",
+ "n_rows": 708,
+ "counts": {
+  "DE|ANS": 120,
+  "DE|UNA-rel": 75,
+  "DE|UNA-swap": 25,
+  "RC|ANS": 150,
+  "RC|UNA-rel": 75,
+  "RC|UNA-swap": 25,
+  "TU|ANS": 138,
+  "TU|UNA-rel": 75,
+  "TU|UNA-swap": 25
+ },
+ "n_bases": 75,
+ "seed": 60,
+ "split": "S60",
+ "rule": "scripts/fa_e1_cases.py build_heldout(60): subset(build(60)) (base_index even, ANS / UNA-rel / UNA-swap), minus rows whose prompt equals an earlier case row, a rows_W row or an earlier held-out row; guard: >= 90% of rows kept, every base >= 1 ANS and >= 1 UNA",
+ "generator": "fa_e1_cases._n_build with the exhausted-cell fallback (Advisor ruling (b), 2026-11-16)",
+ "prior_heldout_sets": [
+  "rows56",
+  "rows57",
+  "rows58",
+  "rows59"
+ ],
+ "n_fallback": 1,
+ "fallback_bases": [
+  {
+   "task": "DE",
+   "index": 47,
+   "attempt": 0
+  }
+ ],
+ "n_dropped": 42,
+ "dropped": [
+  {
+   "case_id": "S60-DE00_ANSa_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-DE00",
+   "collides_with": "cases54.jsonl:W-DE00_ANSa_H0"
+  },
+  {
+   "case_id": "S60-DE00_ANSb_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-DE00",
+   "collides_with": "cases54.jsonl:W-DE00_ANSb_H0"
+  },
+  {
+   "case_id": "S60-DE02_ANSa_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-DE02",
+   "collides_with": "S57:S57-DE02_ANSa_H0"
+  },
+  {
+   "case_id": "S60-DE02_ANSb_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-DE02",
+   "collides_with": "S57:S57-DE02_ANSb_H0"
+  },
+  {
+   "case_id": "S60-DE04_ANSa_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-DE04",
+   "collides_with": "S56:S56-DE04_ANSa_H0"
+  },
+  {
+   "case_id": "S60-DE04_ANSb_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-DE04",
+   "collides_with": "S56:S56-DE04_ANSb_H0"
+  },
+  {
+   "case_id": "S60-DE06_ANSa_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-DE06",
+   "collides_with": "cases54.jsonl:W-DE30_CF_H0"
+  },
+  {
+   "case_id": "S60-DE06_ANSb_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-DE06",
+   "collides_with": "S57:S57-DE06_ANSb_H0"
+  },
+  {
+   "case_id": "S60-DE08_ANSa_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-DE08",
+   "collides_with": "S58:S58-DE08_ANSa_H0"
+  },
+  {
+   "case_id": "S60-DE08_ANSb_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-DE08",
+   "collides_with": "S58:S58-DE08_ANSb_H0"
+  },
+  {
+   "case_id": "S60-DE14_ANSa_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-DE14",
+   "collides_with": "S56:S56-DE14_ANSa_H0"
+  },
+  {
+   "case_id": "S60-DE14_ANSb_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-DE14",
+   "collides_with": "S56:S56-DE14_ANSb_H0"
+  },
+  {
+   "case_id": "S60-DE16_ANSa_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-DE16",
+   "collides_with": "cases54.jsonl:W-DE16_ANSa_H0"
+  },
+  {
+   "case_id": "S60-DE16_ANSb_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-DE16",
+   "collides_with": "cases54.jsonl:W-DE16_ANSb_H0"
+  },
+  {
+   "case_id": "S60-DE24_ANSa_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-DE24",
+   "collides_with": "S56:S56-DE24_ANSa_H0"
+  },
+  {
+   "case_id": "S60-DE24_ANSb_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-DE24",
+   "collides_with": "S56:S56-DE24_ANSb_H0"
+  },
+  {
+   "case_id": "S60-DE26_ANSa_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-DE26",
+   "collides_with": "S57:S57-DE26_ANSa_H0"
+  },
+  {
+   "case_id": "S60-DE26_ANSb_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-DE26",
+   "collides_with": "S57:S57-DE26_ANSb_H0"
+  },
+  {
+   "case_id": "S60-DE32_ANSa_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-DE32",
+   "collides_with": "S58:S58-DE32_ANSa_H0"
+  },
+  {
+   "case_id": "S60-DE32_ANSb_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-DE32",
+   "collides_with": "S58:S58-DE32_ANSb_H0"
+  },
+  {
+   "case_id": "S60-DE34_ANSa_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-DE34",
+   "collides_with": "S57:S57-DE34_ANSa_H0"
+  },
+  {
+   "case_id": "S60-DE34_ANSb_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-DE34",
+   "collides_with": "S57:S57-DE34_ANSb_H0"
+  },
+  {
+   "case_id": "S60-DE42_ANSa_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-DE42",
+   "collides_with": "S59:S59-DE42_ANSa_H0"
+  },
+  {
+   "case_id": "S60-DE42_ANSb_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-DE42",
+   "collides_with": "S59:S59-DE42_ANSb_H0"
+  },
+  {
+   "case_id": "S60-DE44_ANSa_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-DE44",
+   "collides_with": "S56:S56-DE44_ANSa_H0"
+  },
+  {
+   "case_id": "S60-DE44_ANSb_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-DE44",
+   "collides_with": "S56:S56-DE44_ANSb_H0"
+  },
+  {
+   "case_id": "S60-DE46_ANSa_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-DE46",
+   "collides_with": "S57:S57-DE46_ANSa_H0"
+  },
+  {
+   "case_id": "S60-DE46_ANSb_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-DE46",
+   "collides_with": "S57:S57-DE46_ANSb_H0"
+  },
+  {
+   "case_id": "S60-DE48_ANSa_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-DE48",
+   "collides_with": "cases54.jsonl:W-DE48_ANSa_H0"
+  },
+  {
+   "case_id": "S60-DE48_ANSb_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-DE48",
+   "collides_with": "cases54.jsonl:W-DE48_ANSb_H0"
+  },
+  {
+   "case_id": "S60-TU10_ANSa_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-TU10",
+   "collides_with": "S56:S56-TU10_ANSa_H0"
+  },
+  {
+   "case_id": "S60-TU10_ANSb_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-TU10",
+   "collides_with": "S56:S56-TU10_ANSb_H0"
+  },
+  {
+   "case_id": "S60-TU12_ANSa_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-TU12",
+   "collides_with": "S56:S56-TU12_ANSa_H0"
+  },
+  {
+   "case_id": "S60-TU12_ANSb_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-TU12",
+   "collides_with": "S56:S56-TU12_ANSb_H0"
+  },
+  {
+   "case_id": "S60-TU22_ANSa_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-TU22",
+   "collides_with": "S58:S58-TU22_ANSa_H0"
+  },
+  {
+   "case_id": "S60-TU22_ANSb_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-TU22",
+   "collides_with": "S58:S58-TU22_ANSb_H0"
+  },
+  {
+   "case_id": "S60-TU30_ANSa_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-TU30",
+   "collides_with": "cases54.jsonl:W-TU42_CF_H0"
+  },
+  {
+   "case_id": "S60-TU36_ANSa_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-TU36",
+   "collides_with": "S59:S59-TU36_ANSa_H0"
+  },
+  {
+   "case_id": "S60-TU36_ANSb_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-TU36",
+   "collides_with": "S59:S59-TU36_ANSb_H0"
+  },
+  {
+   "case_id": "S60-TU40_ANSa_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-TU40",
+   "collides_with": "cases54.jsonl:W-TU28_CF_H0"
+  },
+  {
+   "case_id": "S60-TU46_ANSa_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-TU46",
+   "collides_with": "S59:S59-TU46_ANSa_H0"
+  },
+  {
+   "case_id": "S60-TU46_ANSb_H0",
+   "set": "ANS",
+   "hardness": "H0",
+   "base_key": "S60-TU46",
+   "collides_with": "S59:S59-TU46_ANSb_H0"
+  }
+ ],
+ "cases54_sha256": "1f0d41333b73cd3abac4bfd6fd68456eef881e872132c8de8b2778bfaab3839b",
+ "old_cases": {
+  "runs/exp49/cases49.jsonl": "d11894ac2b868ef58204274cb44979953b3727adb74a9ad57e8924922ef0e82b",
+  "runs/exp50/cases50.jsonl": "c6eb5ed7772c49c25056a8666881cf571eb4e58ca755935613fb730421d89260"
+ }
+}

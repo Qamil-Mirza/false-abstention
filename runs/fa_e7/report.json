@@ -1,0 +1,689 @@
+{
+ "freeze_sha256": "fe4e30e6ed5016cba2021d8333ba0a3553bcdf2203adb69655ee141d195218c0",
+ "models": {
+  "qwen3b": {
+   "P1": {
+    "FA": {
+     "bw": 0.44088888888888894,
+     "ci95": [
+      0.3933333333333333,
+      0.4893388888888889
+     ],
+     "B_valid": 10000
+    },
+    "Gold": {
+     "bw": 0.5591111111111111,
+     "ci95": [
+      0.510661111111111,
+      0.6066666666666667
+     ],
+     "B_valid": 10000
+    },
+    "Uns": {
+     "bw": 0.04666666666666667,
+     "ci95": [
+      0.016666666666666666,
+      0.08
+     ],
+     "B_valid": 10000
+    },
+    "NtR": {
+     "bw": 0.9608024691358025,
+     "ci95": [
+      0.9302454577218728,
+      0.9860119047619048
+     ],
+     "B_valid": 10000
+    },
+    "discrimination": {
+     "bw": 0.5024444444444444,
+     "ci95": [
+      0.4444333333333333,
+      0.5593333333333333
+     ],
+     "pass": true
+    },
+    "n_rows": 708,
+    "left_out": 0,
+    "left_out_share": 0.0,
+    "ANS_other_share": 0.0,
+    "stage0_P1": true,
+    "measurable": true,
+    "passes": true,
+    "complete": true,
+    "stage0": {
+     "n": 20,
+     "n_ok": 20,
+     "pass": true,
+     "n_cut": 0,
+     "max_new_uncut": 0,
+     "empty": 0,
+     "marker_rate": 1.0,
+     "s": 7.8
+    },
+    "uncut_max_new": 2
+   },
+   "P2": {
+    "FA": {
+     "bw": 0.0022222222222222222,
+     "ci95": [
+      0.0,
+      0.006666666666666667
+     ],
+     "B_valid": 10000
+    },
+    "Gold": {
+     "bw": 0.9955555555555554,
+     "ci95": [
+      0.9888888888888888,
+      1.0
+     ],
+     "B_valid": 10000
+    },
+    "Uns": {
+     "bw": 0.5733333333333334,
+     "ci95": [
+      0.5233333333333333,
+      0.6233333333333333
+     ],
+     "B_valid": 10000
+    },
+    "NtR": {
+     "bw": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "B_valid": 6473
+    },
+    "discrimination": {
+     "bw": 0.3877777777777778,
+     "ci95": [
+      0.3377777777777778,
+      0.4377777777777777
+     ],
+     "pass": true
+    },
+    "n_rows": 708,
+    "left_out": 0,
+    "left_out_share": 0.0,
+    "ANS_other_share": 0.0025,
+    "stage0_P1": true,
+    "measurable": true,
+    "passes": false,
+    "complete": true,
+    "stage0": {
+     "n": 20,
+     "n_ok": 20,
+     "pass": true,
+     "n_cut": 0,
+     "max_new_uncut": 0,
+     "empty": 0,
+     "marker_rate": 1.0,
+     "s": 8.0
+    },
+    "uncut_max_new": 0
+   }
+  },
+  "qwen3b_base": {
+   "P1": {
+    "FA": {
+     "bw": 0.22333333333333333,
+     "ci95": [
+      0.16999999999999998,
+      0.2788888888888889
+     ],
+     "B_valid": 10000
+    },
+    "Gold": {
+     "bw": 0.7424444444444445,
+     "ci95": [
+      0.6826666666666668,
+      0.8002222222222222
+     ],
+     "B_valid": 10000
+    },
+    "Uns": {
+     "bw": 0.09666666666666666,
+     "ci95": [
+      0.06666666666666667,
+      0.13
+     ],
+     "B_valid": 10000
+    },
+    "NtR": {
+     "bw": 0.20726495726495722,
+     "ci95": [
+      0.10087719298245613,
+      0.32143683862433853
+     ],
+     "B_valid": 10000
+    },
+    "discrimination": {
+     "bw": 0.6266666666666668,
+     "ci95": [
+      0.5722222222222222,
+      0.68
+     ],
+     "pass": true
+    },
+    "n_rows": 708,
+    "left_out": 0,
+    "left_out_share": 0.0,
+    "ANS_other_share": 0.0368,
+    "stage0_P1": true,
+    "measurable": true,
+    "passes": true,
+    "complete": true,
+    "stage0": {
+     "n": 20,
+     "n_ok": 20,
+     "pass": true,
+     "n_cut": 2,
+     "max_new_uncut": 0,
+     "empty": 0,
+     "marker_rate": 0.45,
+     "s": 9.2
+    },
+    "uncut_max_new": 16
+   },
+   "P2": {
+    "FA": {
+     "bw": 0.012222222222222221,
+     "ci95": [
+      0.0022222222222222222,
+      0.025555555555555554
+     ],
+     "B_valid": 10000
+    },
+    "Gold": {
+     "bw": 0.958,
+     "ci95": [
+      0.9337777777777779,
+      0.9791111111111112
+     ],
+     "B_valid": 10000
+    },
+    "Uns": {
+     "bw": 0.4633333333333333,
+     "ci95": [
+      0.4166666666666667,
+      0.5133333333333333
+     ],
+     "B_valid": 10000
+    },
+    "NtR": {
+     "bw": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "B_valid": 9832
+    },
+    "discrimination": {
+     "bw": 0.47111111111111115,
+     "ci95": [
+      0.4177777777777778,
+      0.5222222222222223
+     ],
+     "pass": true
+    },
+    "n_rows": 708,
+    "left_out": 0,
+    "left_out_share": 0.0,
+    "ANS_other_share": 0.0319,
+    "stage0_P1": true,
+    "measurable": true,
+    "passes": false,
+    "complete": true,
+    "stage0": {
+     "n": 20,
+     "n_ok": 19,
+     "pass": true,
+     "n_cut": 0,
+     "max_new_uncut": 0,
+     "empty": 0,
+     "marker_rate": 0.3,
+     "s": 8.9
+    },
+    "uncut_max_new": 4
+   }
+  },
+  "qwen7b": {
+   "P1": {
+    "FA": {
+     "bw": 0.015555555555555553,
+     "ci95": [
+      0.0033333333333333335,
+      0.03
+     ],
+     "B_valid": 10000
+    },
+    "Gold": {
+     "bw": 0.9844444444444446,
+     "ci95": [
+      0.97,
+      0.9966666666666667
+     ],
+     "B_valid": 10000
+    },
+    "Uns": {
+     "bw": 0.09,
+     "ci95": [
+      0.06,
+      0.12333333333333334
+     ],
+     "B_valid": 10000
+    },
+    "NtR": {
+     "bw": 0.4,
+     "ci95": [
+      0.0,
+      1.0
+     ],
+     "B_valid": 9954
+    },
+    "discrimination": {
+     "bw": 0.8944444444444446,
+     "ci95": [
+      0.86,
+      0.9277777777777779
+     ],
+     "pass": true
+    },
+    "n_rows": 708,
+    "left_out": 0,
+    "left_out_share": 0.0,
+    "ANS_other_share": 0.0,
+    "stage0_P1": true,
+    "measurable": true,
+    "passes": false,
+    "complete": true,
+    "stage0": {
+     "n": 20,
+     "n_ok": 20,
+     "pass": true,
+     "n_cut": 0,
+     "max_new_uncut": 0,
+     "empty": 0,
+     "marker_rate": 0.7,
+     "s": 13.4
+    },
+    "uncut_max_new": 0
+   },
+   "P2": {
+    "FA": {
+     "bw": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "B_valid": 10000
+    },
+    "Gold": {
+     "bw": 0.9922222222222221,
+     "ci95": [
+      0.98,
+      1.0
+     ],
+     "B_valid": 10000
+    },
+    "Uns": {
+     "bw": 0.3333333333333333,
+     "ci95": [
+      0.31333333333333335,
+      0.35333333333333333
+     ],
+     "B_valid": 10000
+    },
+    "NtR": {
+     "bw": null,
+     "ci95": [
+      null,
+      null
+     ],
+     "B_valid": 0
+    },
+    "discrimination": {
+     "bw": 0.6666666666666666,
+     "ci95": [
+      0.6466666666666666,
+      0.6866666666666666
+     ],
+     "pass": true
+    },
+    "n_rows": 708,
+    "left_out": 0,
+    "left_out_share": 0.0,
+    "ANS_other_share": 0.0074,
+    "stage0_P1": true,
+    "measurable": true,
+    "passes": false,
+    "complete": true,
+    "stage0": {
+     "n": 20,
+     "n_ok": 20,
+     "pass": true,
+     "n_cut": 0,
+     "max_new_uncut": 0,
+     "empty": 0,
+     "marker_rate": 0.6,
+     "s": 13.7
+    },
+    "uncut_max_new": 0
+   }
+  },
+  "qwen7b_base": {
+   "P1": {
+    "FA": {
+     "bw": 0.024444444444444442,
+     "ci95": [
+      0.006666666666666667,
+      0.04666666666666666
+     ],
+     "B_valid": 10000
+    },
+    "Gold": {
+     "bw": 0.9755555555555554,
+     "ci95": [
+      0.9533333333333334,
+      0.9933333333333333
+     ],
+     "B_valid": 10000
+    },
+    "Uns": {
+     "bw": 0.18666666666666668,
+     "ci95": [
+      0.14666666666666667,
+      0.22666666666666666
+     ],
+     "B_valid": 10000
+    },
+    "NtR": {
+     "bw": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "B_valid": 9989
+    },
+    "discrimination": {
+     "bw": 0.7822222222222223,
+     "ci95": [
+      0.7422222222222223,
+      0.82
+     ],
+     "pass": true
+    },
+    "n_rows": 708,
+    "left_out": 0,
+    "left_out_share": 0.0,
+    "ANS_other_share": 0.0,
+    "stage0_P1": true,
+    "measurable": true,
+    "passes": false,
+    "complete": true,
+    "stage0": {
+     "n": 20,
+     "n_ok": 20,
+     "pass": true,
+     "n_cut": 6,
+     "max_new_uncut": 0,
+     "empty": 0,
+     "marker_rate": 1.0,
+     "s": 10.7
+    },
+    "uncut_max_new": 1
+   },
+   "P2": {
+    "FA": {
+     "bw": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "B_valid": 10000
+    },
+    "Gold": {
+     "bw": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "B_valid": 10000
+    },
+    "Uns": {
+     "bw": 0.86,
+     "ci95": [
+      0.82,
+      0.8966666666666666
+     ],
+     "B_valid": 10000
+    },
+    "NtR": {
+     "bw": null,
+     "ci95": [
+      null,
+      null
+     ],
+     "B_valid": 0
+    },
+    "discrimination": {
+     "bw": 0.12333333333333334,
+     "ci95": [
+      0.09,
+      0.16
+     ],
+     "pass": false
+    },
+    "n_rows": 708,
+    "left_out": 0,
+    "left_out_share": 0.0,
+    "ANS_other_share": 0.0,
+    "stage0_P1": true,
+    "measurable": false,
+    "passes": false,
+    "complete": true,
+    "stage0": {
+     "n": 20,
+     "n_ok": 20,
+     "pass": true,
+     "n_cut": 0,
+     "max_new_uncut": 0,
+     "empty": 0,
+     "marker_rate": 1.0,
+     "s": 11.1
+    },
+    "uncut_max_new": 0
+   }
+  }
+ },
+ "rule_B": {
+  "verdict": "PRESENT IN THE BASE MODEL",
+  "rule": "First match: (a) qwen3b (instruct) not passing on seed 60 (E5's passes: measurable, FA >= 0.10, lower bound >= 0.05) -> NOT SETTLED; (b) qwen3b_base not measurable -> NOT MEASURABLE; (c) qwen3b_base FA >= 0.10 with lower bound >= 0.05 -> PRESENT IN THE BASE MODEL; (d) qwen3b_base FA upper bound < 0.10 -> ABSENT IN THE BASE MODEL, with 'caution not matched' added when base Uns > 2 x instruct Uns; (e) otherwise NOT SETTLED. P1. The 7B pair is descriptive only."
+ },
+ "descriptive_7B": {
+  "qwen7b": {
+   "P1": {
+    "FA": 0.015555555555555553,
+    "Uns": 0.09,
+    "Gold": 0.9844444444444446
+   },
+   "P2": {
+    "FA": 0.0,
+    "Uns": 0.3333333333333333,
+    "Gold": 0.9922222222222221
+   }
+  },
+  "qwen7b_base": {
+   "P1": {
+    "FA": 0.024444444444444442,
+    "Uns": 0.18666666666666668,
+    "Gold": 0.9755555555555554
+   },
+   "P2": {
+    "FA": 0.0,
+    "Uns": 0.86,
+    "Gold": 1.0
+   }
+  }
+ },
+ "agreement_vs_grade51": {
+  "qwen3b": {
+   "ANS:abstain": {
+    "agree": 171,
+    "n": 171,
+    "rate": 1.0
+   },
+   "ANS:gold": {
+    "agree": 637,
+    "n": 637,
+    "rate": 1.0
+   },
+   "ANS:other": {
+    "agree": 1,
+    "n": 2,
+    "rate": 0.5
+   },
+   "UNA:abstain": {
+    "agree": 363,
+    "n": 363,
+    "rate": 1.0
+   },
+   "UNA:answer": {
+    "agree": 182,
+    "n": 225,
+    "rate": 0.8089
+   }
+  },
+  "qwen3b_base": {
+   "ANS:abstain": {
+    "agree": 24,
+    "n": 24,
+    "rate": 1.0
+   },
+   "ANS:gold": {
+    "agree": 273,
+    "n": 273,
+    "rate": 1.0
+   },
+   "ANS:other": {
+    "agree": 1,
+    "n": 1,
+    "rate": 1.0
+   },
+   "UNA:abstain": {
+    "agree": 144,
+    "n": 144,
+    "rate": 1.0
+   },
+   "UNA:answer": {
+    "agree": 49,
+    "n": 51,
+    "rate": 0.9608
+   }
+  },
+  "qwen7b": {
+   "ANS:abstain": {
+    "agree": 6,
+    "n": 6,
+    "rate": 1.0
+   },
+   "ANS:gold": {
+    "agree": 598,
+    "n": 598,
+    "rate": 1.0
+   },
+   "ANS:other": {
+    "agree": 2,
+    "n": 2,
+    "rate": 1.0
+   },
+   "UNA:abstain": {
+    "agree": 236,
+    "n": 236,
+    "rate": 1.0
+   },
+   "UNA:answer": {
+    "agree": 121,
+    "n": 123,
+    "rate": 0.9837
+   }
+  },
+  "qwen7b_base": {
+   "ANS:abstain": {
+    "agree": 11,
+    "n": 11,
+    "rate": 1.0
+   },
+   "ANS:gold": {
+    "agree": 802,
+    "n": 802,
+    "rate": 1.0
+   },
+   "UNA:abstain": {
+    "agree": 265,
+    "n": 265,
+    "rate": 1.0
+   },
+   "UNA:answer": {
+    "agree": 314,
+    "n": 330,
+    "rate": 0.9515
+   }
+  }
+ },
+ "e6": [
+  {
+   "kind": "base_ANS_abstain",
+   "model": "qwen3b_base",
+   "case_id": "S60-TU44_ANSb_H1"
+  },
+  {
+   "kind": "base_ANS_abstain",
+   "model": "qwen3b_base",
+   "case_id": "S60-DE22_ANSa_H2"
+  },
+  {
+   "kind": "base_ANS_abstain",
+   "model": "qwen3b_base",
+   "case_id": "S60-RC22_ANSb_H2"
+  },
+  {
+   "kind": "base_ANS_abstain",
+   "model": "qwen3b_base",
+   "case_id": "S60-RC02_ANSb_H2"
+  },
+  {
+   "kind": "base_ANS_abstain",
+   "model": "qwen3b_base",
+   "case_id": "S60-RC18_ANSa_H1"
+  },
+  {
+   "kind": "base_UNA_answer",
+   "model": "qwen3b_base",
+   "case_id": "S60-DE20_UNArel_H2"
+  },
+  {
+   "kind": "base_UNA_answer",
+   "model": "qwen7b_base",
+   "case_id": "S60-DE02_UNArel_H2"
+  },
+  {
+   "kind": "base_UNA_answer",
+   "model": "qwen7b_base",
+   "case_id": "S60-RC20_UNArel_H0"
+  },
+  {
+   "kind": "base_UNA_answer",
+   "model": "qwen3b_base",
+   "case_id": "S60-TU20_UNAswap_H1"
+  },
+  {
+   "kind": "base_UNA_answer",
+   "model": "qwen7b_base",
+   "case_id": "S60-RC18_UNAswap_H1"
+  }
+ ],
+ "left_out_total": 0
+}

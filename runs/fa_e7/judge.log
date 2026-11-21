@@ -1,0 +1,7 @@
+e7_00: batch msgbatch_01Y89rtHmUL7BC31qFod4rzg submitted, 2000 requests, bound $2.973
+e7_00: ended; ok 2000, retry 0, $2.0394
+e7_01: batch msgbatch_01LLErYcJC41okUFisVHgcSL submitted, 2000 requests, bound $2.966
+e7_01: ended; ok 2000, retry 0, $2.0329
+e7_02: batch msgbatch_01AVyf9QoN8zDyyQ59D3w96X submitted, 1574 requests, bound $2.303
+e7_02: ended; ok 1574, retry 0, $1.5710
+{"requests": 5574, "e7_usd": 5.6433, "spend_total_usd": 24.048}
