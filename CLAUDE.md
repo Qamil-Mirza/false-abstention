@@ -10,7 +10,7 @@ The live project is the false-abstention workshop paper (ICLR 2027 workshop; rec
 **After any result**, say whether it changes the contract's significance table, and recommend continue, narrow or
 stop. The user decides.
 
-**Evidence rules (the contract's §6), in short:**
+**Evidence rules, in short:**
 - A mechanism claim needs a patching or ablation result against the explanation bars (random sets of the same kind
   and size, sham positions, same-answer donors, the no-intervention baseline; the FA contract's E2 uses 20
   size-matched random sets). A logit bias and the prompt fix are bars only for a proposed fix, not for an explanation.
