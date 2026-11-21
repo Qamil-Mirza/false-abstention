@@ -1,0 +1,107 @@
+{
+ "layouts": {
+  "qwen3b": {
+   "P1": 64,
+   "P0": 64,
+   "P2": 64,
+   "Pconf": 64,
+   "Pstrict": 64,
+   "EVblock": 64,
+   "EVfront": 64,
+   "EVback": 64
+  },
+  "llama3b": {
+   "P1": 64,
+   "P0": 64,
+   "P2": 64,
+   "Pconf": 64,
+   "Pstrict": 64,
+   "EVblock": 64,
+   "EVfront": 64,
+   "EVback": 64
+  },
+  "gemma4b": {
+   "P1": 64,
+   "P0": 64,
+   "P2": 64,
+   "Pconf": 64,
+   "Pstrict": 64,
+   "EVblock": 64,
+   "EVfront": 64,
+   "EVback": 64
+  },
+  "phi4mini": {
+   "P1": 64,
+   "P0": 64,
+   "P2": 64,
+   "Pconf": 64,
+   "Pstrict": 64,
+   "EVblock": 64,
+   "EVfront": 64,
+   "EVback": 64
+  },
+  "granite2b": {
+   "P1": 64,
+   "P0": 64,
+   "P2": 64,
+   "Pconf": 64,
+   "Pstrict": 64,
+   "EVblock": 64,
+   "EVfront": 64,
+   "EVback": 64
+  }
+ },
+ "max_prompt_tokens": {
+  "qwen3b": {
+   "P1": 620,
+   "P0": 622,
+   "P2": 595,
+   "Pconf": 633,
+   "Pstrict": 618,
+   "EVblock": 620,
+   "EVfront": 620,
+   "EVback": 620
+  },
+  "llama3b": {
+   "P1": 539,
+   "P0": 541,
+   "P2": 514,
+   "Pconf": 552,
+   "Pstrict": 537,
+   "EVblock": 539,
+   "EVfront": 539,
+   "EVback": 539
+  },
+  "gemma4b": {
+   "P1": 616,
+   "P0": 618,
+   "P2": 592,
+   "Pconf": 629,
+   "Pstrict": 614,
+   "EVblock": 616,
+   "EVfront": 616,
+   "EVback": 616
+  },
+  "phi4mini": {
+   "P1": 506,
+   "P0": 508,
+   "P2": 481,
+   "Pconf": 519,
+   "Pstrict": 504,
+   "EVblock": 506,
+   "EVfront": 506,
+   "EVback": 506
+  },
+  "granite2b": {
+   "P1": 695,
+   "P0": 697,
+   "P2": 671,
+   "Pconf": 709,
+   "Pstrict": 693,
+   "EVblock": 695,
+   "EVfront": 695,
+   "EVback": 695
+  }
+ },
+ "rule": "fa_e3.layout_e3 (E1's memory rule at the longest W/S58 prompt of the arm)"
+}

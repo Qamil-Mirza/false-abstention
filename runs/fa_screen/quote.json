@@ -1,0 +1,56 @@
+{
+ "inputs": {
+  "s55_free_s_per_row_qwen": 0.529,
+  "s55_step_s_per_row_qwen": 0.259,
+  "stage0_cpu_s_per_row": {
+   "qwen3b": 35.28,
+   "llama3b": 31.0,
+   "gemma4b": 53.54,
+   "phi4mini": 53.55
+  },
+  "scale_vs_qwen": {
+   "qwen3b": 1.0,
+   "llama3b": 0.879,
+   "gemma4b": 1.518,
+   "phi4mini": 1.518
+  },
+  "rows_per_family": "750 W x 2 prompts free (256) + answer step on rows with P_ans"
+ },
+ "generation_s": {
+  "qwen3b": 1183,
+  "llama3b": 1039,
+  "gemma4b": 1795,
+  "phi4mini": 1795
+ },
+ "generation_total_s": 5812,
+ "overhead_s": {
+  "install_s": 120,
+  "launch_ssh_s": 60,
+  "pass1_weights_load_s": 600,
+  "pass2_load_s": 200,
+  "copy_back_s": 240
+ },
+ "central": {
+  "s": 7032,
+  "h": 1.95,
+  "usd": 1.15
+ },
+ "ceiling": {
+  "rule": "generation x 1.4 + overhead + 300 s",
+  "s": 9657,
+  "h": 2.68,
+  "usd": 1.58
+ },
+ "hard_stop": {
+  "HARD_S": 9600,
+  "h": 2.67,
+  "usd": 1.57,
+  "usd_with_disk": 1.6
+ },
+ "usd_per_hour": 0.59,
+ "caveats": [
+  "GPU rates are \u00a755's Qwen rates scaled by laptop CPU time per row; not measured on a GPU for Llama/Gemma/Phi",
+  "the hard stop is about the ceiling (not ceiling x 1.25) to stay under the first account's ~$1.68; P1 runs first for every family, so a stop costs P0 rows",
+  "weights: Qwen/Phi from HF at pinned revisions; Llama/Gemma shards from unsloth mirrors, sha256-checked equal to the pinned gated files"
+ ]
+}

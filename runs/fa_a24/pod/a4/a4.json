@@ -1,0 +1,144 @@
+{
+ "plan": "research/plans/2026-11-19-fa-a1-a4-analyses.md (A4)",
+ "data": "W only (E2's W base, P1)",
+ "evidence": "causal for the note slot (teacher-forced, against own note and the wrong-note control)",
+ "FA_primary": {
+  "n": 158,
+  "own": {
+   "n": 158,
+   "unknown": 158,
+   "unknown_share": 1.0,
+   "unknown_wilson95": [
+    0.9763,
+    1.0
+   ],
+   "gold_share": 0.0,
+   "dm_vs_own_mean": 0.0
+  },
+  "clean": {
+   "n": 158,
+   "unknown": 134,
+   "unknown_share": 0.8481,
+   "unknown_wilson95": [
+    0.7839,
+    0.8958
+   ],
+   "gold_share": 0.1519,
+   "dm_vs_own_mean": -0.925
+  },
+  "wrong": {
+   "n": 158,
+   "unknown": 155,
+   "unknown_share": 0.981,
+   "unknown_wilson95": [
+    0.9457,
+    0.9935
+   ],
+   "gold_share": 0.0,
+   "dm_vs_own_mean": 4.1744
+  },
+  "reverse": {
+   "n": 106,
+   "unknown": 67,
+   "unknown_share": 0.6321,
+   "unknown_wilson95": [
+    0.5372,
+    0.7178
+   ],
+   "gold_share": 0.3679,
+   "dm_vs_own_mean": -1.733
+  }
+ },
+ "FA_all": {
+  "n": 171,
+  "own": {
+   "n": 171,
+   "unknown": 171,
+   "unknown_share": 1.0,
+   "unknown_wilson95": [
+    0.978,
+    1.0
+   ],
+   "gold_share": 0.0,
+   "dm_vs_own_mean": 0.0
+  },
+  "clean": {
+   "n": 171,
+   "unknown": 142,
+   "unknown_share": 0.8304,
+   "unknown_wilson95": [
+    0.7671,
+    0.8792
+   ],
+   "gold_share": 0.1696,
+   "dm_vs_own_mean": -1.7886
+  },
+  "wrong": {
+   "n": 171,
+   "unknown": 167,
+   "unknown_share": 0.9766,
+   "unknown_wilson95": [
+    0.9414,
+    0.9909
+   ],
+   "gold_share": 0.0,
+   "dm_vs_own_mean": 3.3615
+  },
+  "reverse": {
+   "n": 118,
+   "unknown": 74,
+   "unknown_share": 0.6271,
+   "unknown_wilson95": [
+    0.5372,
+    0.7091
+   ],
+   "gold_share": 0.3729,
+   "dm_vs_own_mean": -2.8557
+  }
+ },
+ "C": {
+  "n": 276,
+  "own": {
+   "n": 276,
+   "unknown": 0,
+   "unknown_share": 0.0,
+   "unknown_wilson95": [
+    0.0,
+    0.0137
+   ],
+   "gold_share": 1.0,
+   "dm_vs_own_mean": 0.0
+  },
+  "clean": {
+   "n": 276,
+   "unknown": 60,
+   "unknown_share": 0.2174,
+   "unknown_wilson95": [
+    0.1728,
+    0.2698
+   ],
+   "gold_share": 0.7826,
+   "dm_vs_own_mean": 1.4474
+  },
+  "wrong": {
+   "n": 276,
+   "unknown": 265,
+   "unknown_share": 0.9601,
+   "unknown_wilson95": [
+    0.9301,
+    0.9776
+   ],
+   "gold_share": 0.0,
+   "dm_vs_own_mean": 9.4093
+  },
+  "clean_damage": 0.2174
+ },
+ "own_reproduces_base": {
+  "n": 447,
+  "agree": 447
+ },
+ "wrong_follows": {
+  "n": 447,
+  "names_wrong_city": 15
+ }
+}

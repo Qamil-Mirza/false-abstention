@@ -1,0 +1,24 @@
+{
+ "gate_a": {
+  "n_requests": 600,
+  "sampled": 120,
+  "mean_input_tokens": 509.4
+ },
+ "gate_b_pool": {
+  "n_requests": 573,
+  "sampled": 120,
+  "mean_input_tokens": 494.8
+ },
+ "count_tokens_output_config_check": {
+  "plain": 489,
+  "with_output_config_and_thinking": 826
+ },
+ "per_request_input_used": 846.4,
+ "bounds_usd": {
+  "judge_stub_50": 0.142,
+  "gate_a_600": 1.708,
+  "gate_b_100": 0.283,
+  "gate_c_100": 0.285,
+  "validation_total": 2.276
+ }
+}

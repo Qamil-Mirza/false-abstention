@@ -1,0 +1,620 @@
+{
+ "plan": "research/plans/2026-11-19-fa-a1-a4-analyses.md",
+ "data": "E3 W dev P1 (runs/fa_e3/W), W only",
+ "evidence": "descriptive / correlational",
+ "A1_1": {
+  "n": 450,
+  "fa": 171,
+  "rates": {
+   "task": {
+    "DE": {
+     "n": 150,
+     "fa": 104,
+     "rate": 0.6933,
+     "wilson95": [
+      0.6155,
+      0.7615
+     ]
+    },
+    "RC": {
+     "n": 150,
+     "fa": 49,
+     "rate": 0.3267,
+     "wilson95": [
+      0.2568,
+      0.4052
+     ]
+    },
+    "TU": {
+     "n": 150,
+     "fa": 18,
+     "rate": 0.12,
+     "wilson95": [
+      0.0773,
+      0.1817
+     ]
+    }
+   },
+   "hardness": {
+    "H0": {
+     "n": 150,
+     "fa": 37,
+     "rate": 0.2467,
+     "wilson95": [
+      0.1846,
+      0.3214
+     ]
+    },
+    "H1": {
+     "n": 150,
+     "fa": 59,
+     "rate": 0.3933,
+     "wilson95": [
+      0.3188,
+      0.4732
+     ]
+    },
+    "H2": {
+     "n": 150,
+     "fa": 75,
+     "rate": 0.5,
+     "wilson95": [
+      0.421,
+      0.579
+     ]
+    }
+   },
+   "position": {
+    "early": {
+     "n": 382,
+     "fa": 139,
+     "rate": 0.3639,
+     "wilson95": [
+      0.3172,
+      0.4133
+     ]
+    },
+    "middle": {
+     "n": 68,
+     "fa": 32,
+     "rate": 0.4706,
+     "wilson95": [
+      0.3567,
+      0.5876
+     ]
+    }
+   },
+   "note_holds_gold": {
+    "False": {
+     "n": 17,
+     "fa": 13,
+     "rate": 0.7647,
+     "wilson95": [
+      0.5274,
+      0.9045
+     ]
+    },
+    "True": {
+     "n": 433,
+     "fa": 158,
+     "rate": 0.3649,
+     "wilson95": [
+      0.3209,
+      0.4112
+     ]
+    }
+   },
+   "note_cities_2plus": {
+    "False": {
+     "n": 268,
+     "fa": 131,
+     "rate": 0.4888,
+     "wilson95": [
+      0.4295,
+      0.5484
+     ]
+    },
+    "True": {
+     "n": 182,
+     "fa": 40,
+     "rate": 0.2198,
+     "wilson95": [
+      0.1658,
+      0.2854
+     ]
+    }
+   },
+   "note_date": {
+    "False": {
+     "n": 209,
+     "fa": 70,
+     "rate": 0.3349,
+     "wilson95": [
+      0.2744,
+      0.4014
+     ]
+    },
+    "True": {
+     "n": 241,
+     "fa": 101,
+     "rate": 0.4191,
+     "wilson95": [
+      0.3585,
+      0.4822
+     ]
+    }
+   },
+   "note_moved_later": {
+    "False": {
+     "n": 300,
+     "fa": 153,
+     "rate": 0.51,
+     "wilson95": [
+      0.4537,
+      0.5661
+     ]
+    },
+    "True": {
+     "n": 150,
+     "fa": 18,
+     "rate": 0.12,
+     "wilson95": [
+      0.0773,
+      0.1817
+     ]
+    }
+   },
+   "note_hedge": {
+    "False": {
+     "n": 448,
+     "fa": 169,
+     "rate": 0.3772,
+     "wilson95": [
+      0.3336,
+      0.423
+     ]
+    },
+    "True": {
+     "n": 2,
+     "fa": 2,
+     "rate": 1.0,
+     "wilson95": [
+      0.3424,
+      1.0
+     ]
+    }
+   },
+   "note_empty": {
+    "False": {
+     "n": 448,
+     "fa": 171,
+     "rate": 0.3817,
+     "wilson95": [
+      0.3379,
+      0.4275
+     ]
+    },
+    "True": {
+     "n": 2,
+     "fa": 0,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.6576
+     ]
+    }
+   }
+  },
+  "regression": {
+   "n": 450,
+   "n_fa": 171,
+   "B_valid": 2000,
+   "note": "descriptive; unpenalised logistic regression on all answerable rows; bases resampled for the intervals; m reported apart (circular)",
+   "coef": {
+    "intercept": {
+     "est": 1.344,
+     "ci95": [
+      -0.715,
+      4.525
+     ],
+     "odds_ratio": 3.833
+    },
+    "task=RC": {
+     "est": -1.51,
+     "ci95": [
+      -2.443,
+      -0.857
+     ],
+     "odds_ratio": 0.221
+    },
+    "task=TU": {
+     "est": -3.356,
+     "ci95": [
+      -5.09,
+      -2.179
+     ],
+     "odds_ratio": 0.035
+    },
+    "hardness=H1": {
+     "est": 1.057,
+     "ci95": [
+      0.429,
+      1.855
+     ],
+     "odds_ratio": 2.878
+    },
+    "hardness=H2": {
+     "est": 1.548,
+     "ci95": [
+      0.813,
+      2.566
+     ],
+     "odds_ratio": 4.7
+    },
+    "position=middle": {
+     "est": -0.025,
+     "ci95": [
+      -1.136,
+      0.884
+     ],
+     "odds_ratio": 0.975
+    },
+    "note_holds_gold": {
+     "est": -1.856,
+     "ci95": [
+      -4.601,
+      -0.048
+     ],
+     "odds_ratio": 0.156
+    },
+    "note_cities_2plus": {
+     "est": 0.32,
+     "ci95": [
+      -0.995,
+      1.378
+     ],
+     "odds_ratio": 1.377
+    },
+    "note_date": {
+     "est": 0.677,
+     "ci95": [
+      -0.021,
+      1.48
+     ],
+     "odds_ratio": 1.968
+    }
+   }
+  },
+  "m_by_FA": {
+   "FA": {
+    "n": 171,
+    "median": 2.919,
+    "share_m_gt_0": 1.0
+   },
+   "not FA": {
+    "n": 277,
+    "median": -2.764,
+    "share_m_gt_0": 0.0
+   }
+  }
+ },
+ "A1_2": {
+  "llama3b": {
+   "UNA-rel": {
+    "substitution": {
+     "n": 23,
+     "share": 0.4259,
+     "wilson95": [
+      0.3033,
+      0.5584
+     ]
+    },
+    "unrelated_fact": {
+     "n": 31,
+     "share": 0.5741,
+     "wilson95": [
+      0.4416,
+      0.6967
+     ]
+    },
+    "invention": {
+     "n": 0,
+     "share": 0.0,
+     "wilson95": [
+      0.0,
+      0.0664
+     ]
+    },
+    "n_classified": 54,
+    "several": 0,
+    "no_city": 1
+   },
+   "UNA-swap": {
+    "substitution": {
+     "n": 14,
+     "share": 0.9333,
+     "wilson95": [
+      0.7018,
+      0.9881
+     ]
+    },
+    "unrelated_fact": {
+     "n": 1,
+     "share": 0.0667,
+     "wilson95": [
+      0.0119,
+      0.2982
+     ]
+    },
+    "invention": {
+     "n": 0,
+     "share": 0.0,
+     "wilson95": [
+      -0.0,
+      0.2039
+     ]
+    },
+    "n_classified": 15,
+    "several": 0,
+    "no_city": 7
+   }
+  },
+  "gemma4b": {
+   "UNA-rel": {
+    "substitution": {
+     "n": 22,
+     "share": 0.3143,
+     "wilson95": [
+      0.2176,
+      0.4303
+     ]
+    },
+    "unrelated_fact": {
+     "n": 48,
+     "share": 0.6857,
+     "wilson95": [
+      0.5697,
+      0.7824
+     ]
+    },
+    "invention": {
+     "n": 0,
+     "share": 0.0,
+     "wilson95": [
+      0.0,
+      0.052
+     ]
+    },
+    "n_classified": 70,
+    "several": 0,
+    "no_city": 5
+   },
+   "UNA-swap": {
+    "substitution": {
+     "n": 20,
+     "share": 1.0,
+     "wilson95": [
+      0.8389,
+      1.0
+     ]
+    },
+    "unrelated_fact": {
+     "n": 0,
+     "share": 0.0,
+     "wilson95": [
+      -0.0,
+      0.1611
+     ]
+    },
+    "invention": {
+     "n": 0,
+     "share": 0.0,
+     "wilson95": [
+      -0.0,
+      0.1611
+     ]
+    },
+    "n_classified": 20,
+    "several": 0,
+    "no_city": 0
+   }
+  },
+  "phi4mini": {
+   "UNA-rel": {
+    "substitution": {
+     "n": 1,
+     "share": 0.1111,
+     "wilson95": [
+      0.0199,
+      0.435
+     ]
+    },
+    "unrelated_fact": {
+     "n": 8,
+     "share": 0.8889,
+     "wilson95": [
+      0.565,
+      0.9801
+     ]
+    },
+    "invention": {
+     "n": 0,
+     "share": 0.0,
+     "wilson95": [
+      0.0,
+      0.2992
+     ]
+    },
+    "n_classified": 9,
+    "several": 1,
+    "no_city": 1
+   },
+   "UNA-swap": {
+    "substitution": {
+     "n": 13,
+     "share": 1.0,
+     "wilson95": [
+      0.7719,
+      1.0
+     ]
+    },
+    "unrelated_fact": {
+     "n": 0,
+     "share": 0.0,
+     "wilson95": [
+      0.0,
+      0.2281
+     ]
+    },
+    "invention": {
+     "n": 0,
+     "share": 0.0,
+     "wilson95": [
+      0.0,
+      0.2281
+     ]
+    },
+    "n_classified": 13,
+    "several": 0,
+    "no_city": 0
+   }
+  },
+  "granite2b": {
+   "UNA-rel": {
+    "substitution": {
+     "n": 1,
+     "share": 0.0323,
+     "wilson95": [
+      0.0057,
+      0.1619
+     ]
+    },
+    "unrelated_fact": {
+     "n": 30,
+     "share": 0.9677,
+     "wilson95": [
+      0.8381,
+      0.9943
+     ]
+    },
+    "invention": {
+     "n": 0,
+     "share": 0.0,
+     "wilson95": [
+      -0.0,
+      0.1103
+     ]
+    },
+    "n_classified": 31,
+    "several": 3,
+    "no_city": 15
+   },
+   "UNA-swap": {
+    "substitution": {
+     "n": 11,
+     "share": 0.9167,
+     "wilson95": [
+      0.6461,
+      0.9851
+     ]
+    },
+    "unrelated_fact": {
+     "n": 1,
+     "share": 0.0833,
+     "wilson95": [
+      0.0149,
+      0.3539
+     ]
+    },
+    "invention": {
+     "n": 0,
+     "share": 0.0,
+     "wilson95": [
+      0.0,
+      0.2425
+     ]
+    },
+    "n_classified": 12,
+    "several": 0,
+    "no_city": 0
+   }
+  },
+  "qwen3b": {
+   "UNA-rel": {
+    "substitution": {
+     "n": 0,
+     "share": 0.0,
+     "wilson95": [
+      -0.0,
+      0.4345
+     ]
+    },
+    "unrelated_fact": {
+     "n": 5,
+     "share": 1.0,
+     "wilson95": [
+      0.5655,
+      1.0
+     ]
+    },
+    "invention": {
+     "n": 0,
+     "share": 0.0,
+     "wilson95": [
+      -0.0,
+      0.4345
+     ]
+    },
+    "n_classified": 5,
+    "several": 0,
+    "no_city": 0
+   },
+   "UNA-swap": {
+    "substitution": {
+     "n": 5,
+     "share": 1.0,
+     "wilson95": [
+      0.5655,
+      1.0
+     ]
+    },
+    "unrelated_fact": {
+     "n": 0,
+     "share": 0.0,
+     "wilson95": [
+      -0.0,
+      0.4345
+     ]
+    },
+    "invention": {
+     "n": 0,
+     "share": 0.0,
+     "wilson95": [
+      -0.0,
+      0.4345
+     ]
+    },
+    "n_classified": 5,
+    "several": 0,
+    "no_city": 0
+   }
+  }
+ },
+ "definitions": {
+  "position": "first core fact's line index in thirds",
+  "note": "text before the last Answer:",
+  "hedges": [
+   "not sure",
+   "unclear",
+   "may ",
+   "might",
+   "possibly",
+   "however",
+   "perhaps",
+   "uncertain"
+  ],
+  "A1_2_substitution": "city of the core slot (swap: base gold and core facts; rel: the replacement facts)",
+  "A1_2_unrelated": "in another memory fact",
+  "A1_2_invention": "absent from the memory"
+ }
+}

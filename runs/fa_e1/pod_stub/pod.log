@@ -1,0 +1,13 @@
+22:45:19 fa_e1 pod; mode stub; freeze runs/fa_e1/freeze.json; run budget 5147 s; self-stop 5297 s
+22:45:19 self-stop watchdog armed at +5297 s
+NVIDIA A40, 46068 MiB, 595.112.07
+22:45:49 install done at +30 s
+22:48:32 stage0 qwen7b rc 0 at +193 s
+22:53:42 stage0 llama8b rc 0 at +503 s
+22:55:06 memcheck gemma4b P1 rc 0 (nonzero = over the A40 at the frozen layout: amend before any S56 output)
+22:56:05 memcheck qwen7b P1 rc 0 (nonzero = over the A40 at the frozen layout: amend before any S56 output)
+22:56:43 memcheck qwen3b P1fs rc 1 (nonzero = over the A40 at the frozen layout: amend before any S56 output)
+22:57:39 stub run granite2b P1 rc 0 at +740 s
+22:58:46 stub run llama8b P1 rc 0 at +807 s
+22:59:56 stub run qwen3b_base P1fs rc 0 at +877 s
+22:59:56 pod done at +877 s (rc 0): copy back runs/fa_e1/pod_stub

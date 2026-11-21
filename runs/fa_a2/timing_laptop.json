@@ -1,0 +1,27 @@
+{
+ "device": "laptop fp32 CPU, 16 threads",
+ "a4_FA_row_s": 25.9,
+ "a4_FA_arms": 4,
+ "a4_FA_prompt_tok": 587,
+ "a4_C_row_s": 22.3,
+ "a4_C_arms": 3,
+ "a4_C_prompt_tok": 587,
+ "a2_dla_row_s_qwen": 12.1,
+ "a2_shares_row_s": 13.4,
+ "a2_knock_row_s": 23.9,
+ "a2_knock_arms": 30,
+ "counts": {
+  "a4_FA": 171,
+  "a4_C": 276,
+  "a4_FA_with_twin": 118,
+  "a2_knock_rows": 734,
+  "a2_dla_rows_qwen": 745
+ },
+ "a2_dla_row_s_llama": 6.1,
+ "dla_rows": {
+  "qwen3b": 745,
+  "llama3b": 747,
+  "gemma4b": 750,
+  "phi4mini": 733
+ }
+}

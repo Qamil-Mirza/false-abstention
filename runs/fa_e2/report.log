@@ -1,0 +1,13 @@
+{
+ "verdict": "localised: the found heads (L28, L33) override the answer (held-out, against random heads)",
+ "rule1_k2": {
+  "zero": "PASS",
+  "cmean": "PASS",
+  "meanall": "FAIL"
+ },
+ "rule2_k2": {
+  "zero": "PASS",
+  "cmean": "PASS",
+  "meanall": "FAIL"
+ }
+}

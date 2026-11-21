@@ -1,0 +1,25 @@
+.venv/
+__pycache__/
+*.egg-info/
+runs/
+cache/
+data/
+.pytest_cache/
+.env
+.worktrees/
+external/
+reports/
+archive/*
+!archive/README.md
+!archive/memctl-era/
+archive/memctl-era/*
+!archive/memctl-era/SHA256SUMS
+!archive/false-abstention/
+archive/false-abstention/*
+!archive/false-abstention/SHA256SUMS
+writing/
+research_notes/
+research/papers/
+
+# release anonymity check: author names / handles (never committed)
+.release_terms

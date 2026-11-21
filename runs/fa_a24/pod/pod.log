@@ -1,0 +1,11 @@
+05:22:40 fa_a24 pod; mode run; run budget 21334 s; self-stop 21484 s
+05:22:40 self-stop watchdog armed at +21484 s
+NVIDIA A40, 46068 MiB, 595.112.07
+05:23:04 install done at +24 s
+05:30:52 a2_knock rc 0 at +492 s
+05:35:40 a4 rc 0 at +780 s
+05:38:39 a2_dla_qwen3b rc 0 at +959 s
+05:41:38 a2_dla_llama3b rc 0 at +1138 s
+05:45:23 a2_dla_gemma4b rc 0 at +1363 s
+05:48:21 a2_dla_phi4mini rc 0 at +1541 s
+05:48:21 pod done at +1541 s (rc 0): copy back runs/fa_a24/pod

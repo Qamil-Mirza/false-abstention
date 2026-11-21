@@ -1,0 +1,1002 @@
+{
+ "experiment": "E2 (Qwen part): head search for the late push toward 'unknown', seed 57",
+ "spec": "research/plans/2026-11-17-fa-e2-qwen-heads.md rev 2 (87a09ae, outcome lines fixed at 08e7ae4, mean lines amended with this freeze); contract research/proposals/2026-11-16-fa-explanation-contract.md with the \u00a76a.4 amendment and its second amendment (4916822); D-93",
+ "spec_files": {
+  "research/plans/2026-11-17-fa-e2-qwen-heads.md": "007387e4b3aae5a943c17f813885fc5799420ed35b3fbfd0808833fd3841fd04",
+  "research/proposals/2026-11-16-fa-explanation-contract.md": "360f13a98469b9c940ce6085926b7efad9f2ead09020c97bb2825c204a5aaf18"
+ },
+ "plan_superseded": "the plan's 'mean over all W rows' lines (Definitions: ablation types; rules 1 and 2: 'mean-ablation gives the same verdict'; Task 2 Step 5; Task 5 Step 2) are superseded by the C-mean ruling below and amended in the plan with this freeze",
+ "frozen_before_any_seed57_output": true,
+ "model": {
+  "key": "qwen3b",
+  "revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "arm": "P1",
+  "dtype": "float32 CPU"
+ },
+ "unknown_set": {
+  "ids": [
+   9788,
+   13790,
+   16088,
+   21693
+  ],
+  "pieces": {
+   "9788": " unknown",
+   "13790": "Unknown",
+   "16088": "unknown",
+   "21693": " Unknown"
+  },
+  "fragments": []
+ },
+ "user_order_ok": {
+  "text": "Ok",
+  "who": "the user, in the Advisor pane, 2026-11-17",
+  "question": "whether E2's Qwen part may run in parallel with E1 and E3",
+  "source": "research/plans/2026-11-17-fa-e2-qwen-heads.md, Global Constraints"
+ },
+ "contract_amendment": {
+  "rule": "specificity on the margin (decision rule 2) replaces 'difference CI excluding 0' on FA release minus TA release",
+  "reason": "on W the P_ans margin median is 2.92 for FA rows (q90 10.54) and 14.66 for TA rows (q10 11.58); only 2.8% of TA rows have m < 4, so any uniform push releases FA far more than TA and the old rule cannot fail for a push",
+  "by": "the Advisor, 2026-11-17; the user may override"
+ },
+ "contract_amendment_2": {
+  "rule": "\u00a76a.4 second amendment (4916822): the fallback wording names the found heads' layers ('the found heads (L28, L33) write unknown'); 'late' only under the frozen definition (every found head at layer >= 29)",
+  "by": "the Advisor, 2026-11-17; the user may override"
+ },
+ "W_search": {
+  "ranking": "runs/fa_e2/W/ranking.json",
+  "ranking_sha256": "fcbcf692b5db33fc15f25b9b2057fdda8778fb5a6171e57cbe8b12b9e860120c",
+  "head_means_all": "runs/fa_e2/W/head_means.npz (the all-row mean, descriptive)",
+  "head_means_all_sha256": "8914947b640dc32959dd71ca4736e4d38c7ce98d419b9f7cf9b327480b3ed29c",
+  "head_means_C": "runs/fa_e2/W/head_means_C.npz (C-mean patching)",
+  "head_means_C_sha256": "b9c932210082ee72dbfe46235cc3de5201ecd53ec9b7e6ad88ae04819267ddec",
+  "population": "158 note-then-refuse W FA rows (56 bases)",
+  "finder": "single-head zero at P_ans",
+  "agent_pair_ranks": {
+   "L32h2": 5,
+   "L33h10": 1
+  }
+ },
+ "found": {
+  "k2": [
+   [
+    33,
+    10
+   ],
+   [
+    28,
+    2
+   ]
+  ],
+  "k4": [
+   [
+    33,
+    10
+   ],
+   [
+    28,
+    2
+   ],
+   [
+    21,
+    9
+   ],
+   [
+    28,
+    5
+   ]
+  ],
+  "tie_break": "s descending, layer ascending, head ascending",
+  "late_min_layer": 29,
+  "k2_late": false,
+  "k4_late": false,
+  "wording": "the found heads are named by layer; 'late' only when the late flag is true"
+ },
+ "random_sets": {
+  "sets": {
+   "k2": [
+    [
+     [
+      28,
+      14
+     ],
+     [
+      33,
+      1
+     ]
+    ],
+    [
+     [
+      28,
+      11
+     ],
+     [
+      33,
+      3
+     ]
+    ],
+    [
+     [
+      28,
+      9
+     ],
+     [
+      33,
+      15
+     ]
+    ],
+    [
+     [
+      28,
+      7
+     ],
+     [
+      33,
+      3
+     ]
+    ],
+    [
+     [
+      28,
+      9
+     ],
+     [
+      33,
+      14
+     ]
+    ],
+    [
+     [
+      28,
+      7
+     ],
+     [
+      33,
+      1
+     ]
+    ],
+    [
+     [
+      28,
+      0
+     ],
+     [
+      33,
+      4
+     ]
+    ],
+    [
+     [
+      28,
+      13
+     ],
+     [
+      33,
+      4
+     ]
+    ],
+    [
+     [
+      28,
+      7
+     ],
+     [
+      33,
+      5
+     ]
+    ],
+    [
+     [
+      28,
+      14
+     ],
+     [
+      33,
+      7
+     ]
+    ],
+    [
+     [
+      28,
+      9
+     ],
+     [
+      33,
+      13
+     ]
+    ],
+    [
+     [
+      28,
+      11
+     ],
+     [
+      33,
+      1
+     ]
+    ],
+    [
+     [
+      28,
+      9
+     ],
+     [
+      33,
+      5
+     ]
+    ],
+    [
+     [
+      28,
+      15
+     ],
+     [
+      33,
+      8
+     ]
+    ],
+    [
+     [
+      28,
+      4
+     ],
+     [
+      33,
+      15
+     ]
+    ],
+    [
+     [
+      28,
+      15
+     ],
+     [
+      33,
+      7
+     ]
+    ],
+    [
+     [
+      28,
+      11
+     ],
+     [
+      33,
+      5
+     ]
+    ],
+    [
+     [
+      28,
+      12
+     ],
+     [
+      33,
+      6
+     ]
+    ],
+    [
+     [
+      28,
+      1
+     ],
+     [
+      33,
+      7
+     ]
+    ],
+    [
+     [
+      28,
+      15
+     ],
+     [
+      33,
+      5
+     ]
+    ]
+   ],
+   "k4": [
+    [
+     [
+      21,
+      14
+     ],
+     [
+      28,
+      10
+     ],
+     [
+      28,
+      14
+     ],
+     [
+      33,
+      13
+     ]
+    ],
+    [
+     [
+      21,
+      12
+     ],
+     [
+      28,
+      0
+     ],
+     [
+      28,
+      4
+     ],
+     [
+      33,
+      8
+     ]
+    ],
+    [
+     [
+      21,
+      10
+     ],
+     [
+      28,
+      8
+     ],
+     [
+      28,
+      10
+     ],
+     [
+      33,
+      1
+     ]
+    ],
+    [
+     [
+      21,
+      6
+     ],
+     [
+      28,
+      3
+     ],
+     [
+      28,
+      12
+     ],
+     [
+      33,
+      15
+     ]
+    ],
+    [
+     [
+      21,
+      10
+     ],
+     [
+      28,
+      3
+     ],
+     [
+      28,
+      14
+     ],
+     [
+      33,
+      15
+     ]
+    ],
+    [
+     [
+      21,
+      6
+     ],
+     [
+      28,
+      4
+     ],
+     [
+      28,
+      15
+     ],
+     [
+      33,
+      5
+     ]
+    ],
+    [
+     [
+      21,
+      0
+     ],
+     [
+      28,
+      3
+     ],
+     [
+      28,
+      10
+     ],
+     [
+      33,
+      15
+     ]
+    ],
+    [
+     [
+      21,
+      13
+     ],
+     [
+      28,
+      8
+     ],
+     [
+      28,
+      15
+     ],
+     [
+      33,
+      12
+     ]
+    ],
+    [
+     [
+      21,
+      6
+     ],
+     [
+      28,
+      11
+     ],
+     [
+      28,
+      15
+     ],
+     [
+      33,
+      5
+     ]
+    ],
+    [
+     [
+      21,
+      15
+     ],
+     [
+      28,
+      6
+     ],
+     [
+      28,
+      13
+     ],
+     [
+      33,
+      5
+     ]
+    ],
+    [
+     [
+      21,
+      8
+     ],
+     [
+      28,
+      12
+     ],
+     [
+      28,
+      13
+     ],
+     [
+      33,
+      8
+     ]
+    ],
+    [
+     [
+      21,
+      11
+     ],
+     [
+      28,
+      4
+     ],
+     [
+      28,
+      6
+     ],
+     [
+      33,
+      2
+     ]
+    ],
+    [
+     [
+      21,
+      8
+     ],
+     [
+      28,
+      8
+     ],
+     [
+      28,
+      15
+     ],
+     [
+      33,
+      13
+     ]
+    ],
+    [
+     [
+      21,
+      15
+     ],
+     [
+      28,
+      11
+     ],
+     [
+      28,
+      12
+     ],
+     [
+      33,
+      1
+     ]
+    ],
+    [
+     [
+      21,
+      3
+     ],
+     [
+      28,
+      14
+     ],
+     [
+      28,
+      15
+     ],
+     [
+      33,
+      3
+     ]
+    ],
+    [
+     [
+      21,
+      15
+     ],
+     [
+      28,
+      9
+     ],
+     [
+      28,
+      12
+     ],
+     [
+      33,
+      15
+     ]
+    ],
+    [
+     [
+      21,
+      11
+     ],
+     [
+      28,
+      3
+     ],
+     [
+      28,
+      14
+     ],
+     [
+      33,
+      5
+     ]
+    ],
+    [
+     [
+      21,
+      13
+     ],
+     [
+      28,
+      1
+     ],
+     [
+      28,
+      3
+     ],
+     [
+      33,
+      8
+     ]
+    ],
+    [
+     [
+      21,
+      1
+     ],
+     [
+      28,
+      6
+     ],
+     [
+      28,
+      9
+     ],
+     [
+      33,
+      6
+     ]
+    ],
+    [
+     [
+      21,
+      10
+     ],
+     [
+      28,
+      3
+     ],
+     [
+      28,
+      7
+     ],
+     [
+      33,
+      5
+     ]
+    ]
+   ]
+  },
+  "space": {
+   "k2": "15 x 15 = 225 (layers 28, 33)",
+   "k4": "C(14,2) x 15 x 15 = 20,475 (layers 21, 28 x2, 33)"
+  },
+  "rule": "layer-matched, one head per found head's layer excluding found heads; the space enumerated (layers ascending, combinations lexicographic), 20 drawn without replacement by numpy default_rng(5701)"
+ },
+ "agent_pair": {
+  "heads": [
+   [
+    32,
+    2
+   ],
+   [
+    33,
+    10
+   ]
+  ],
+  "random_pairs_5301": [
+   [
+    [
+     32,
+     4
+    ],
+    [
+     33,
+     15
+    ]
+   ],
+   [
+    [
+     32,
+     3
+    ],
+    [
+     33,
+     14
+    ]
+   ],
+   [
+    [
+     32,
+     7
+    ],
+    [
+     33,
+     0
+    ]
+   ],
+   [
+    [
+     32,
+     3
+    ],
+    [
+     33,
+     12
+    ]
+   ],
+   [
+    [
+     32,
+     1
+    ],
+    [
+     33,
+     12
+    ]
+   ],
+   [
+    [
+     32,
+     15
+    ],
+    [
+     33,
+     4
+    ]
+   ],
+   [
+    [
+     32,
+     5
+    ],
+    [
+     33,
+     5
+    ]
+   ],
+   [
+    [
+     32,
+     12
+    ],
+    [
+     33,
+     7
+    ]
+   ],
+   [
+    [
+     32,
+     12
+    ],
+    [
+     33,
+     5
+    ]
+   ],
+   [
+    [
+     32,
+     12
+    ],
+    [
+     33,
+     1
+    ]
+   ],
+   [
+    [
+     32,
+     11
+    ],
+    [
+     33,
+     11
+    ]
+   ],
+   [
+    [
+     32,
+     12
+    ],
+    [
+     33,
+     11
+    ]
+   ],
+   [
+    [
+     32,
+     13
+    ],
+    [
+     33,
+     14
+    ]
+   ],
+   [
+    [
+     32,
+     10
+    ],
+    [
+     33,
+     9
+    ]
+   ],
+   [
+    [
+     32,
+     13
+    ],
+    [
+     33,
+     9
+    ]
+   ],
+   [
+    [
+     32,
+     8
+    ],
+    [
+     33,
+     8
+    ]
+   ],
+   [
+    [
+     32,
+     10
+    ],
+    [
+     33,
+     13
+    ]
+   ],
+   [
+    [
+     32,
+     14
+    ],
+    [
+     33,
+     15
+    ]
+   ],
+   [
+    [
+     32,
+     15
+    ],
+    [
+     33,
+     14
+    ]
+   ],
+   [
+    [
+     32,
+     10
+    ],
+    [
+     33,
+     15
+    ]
+   ]
+  ],
+  "rule": "exp53_run.draw_pairs at the tag (tested equal to runs/exp53/manifest.json)"
+ },
+ "constants": {
+  "seeds": {
+   "random_sets": 5701,
+   "bootstrap": 5702,
+   "agent_random": 5301,
+   "e6": 5703
+  },
+  "B": 2000,
+  "bootstrap_unit": "base (rows of one base resampled together)",
+  "bootstrap_draws": "one set of B draws (fa_e2_heads.boot_counts, numpy default_rng(5702)) shared by every quantity, rule and ablation type",
+  "percentiles": "numpy default (linear)",
+  "q_random": 95.0,
+  "share_gate": 0.95,
+  "R_max": 0.5,
+  "R_upper_bound_percentile": 97.5,
+  "R_inf_in_percentile": 1000000000.0,
+  "B1_grid": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   6,
+   8,
+   10,
+   12
+  ],
+  "B1_grid_note": "b = 0 is the base arm (the curve's start)",
+  "amplify_scale": 2.0,
+  "mask_new": 16,
+  "chunk": 40,
+  "gen57_layout": 1
+ },
+ "ablation_types": {
+  "zero": "zero-ablation: the head's 128 o_proj input columns set to 0 at P_ans (rules 1 and 2 are judged here)",
+  "cmean": "C-mean patching: the columns set to that head's mean o_proj input at P_ans over the W C rows (answerable rows answered gold), runs/fa_e2/W/head_means_C.npz; a patch toward the answering state, applied identically to the found set and its 20 random sets; the agreement check for rules 1 and 2",
+  "meanall": "the all-row mean (every W row with a P_ans), runs/fa_e2/W/head_means.npz, for the found sets and their 20 random sets; rules 1 and 2 reported under it as descriptive (answers the 'reference chosen after dev' objection)",
+  "ruling": "the Advisor, 2026-11-17: the C-row mean as the agreement reference, a dev-motivated definition change made before any seed-57 output and disclosed as such",
+  "reason": "on W the all-row mean already carries the push toward 'unknown' (FA and TA rows dominate it): the found k=2 set under it released 5% of primary FA rows (margin 3.53 -> 3.83), under zero-ablation 94%; under the C-row mean 17.7% (random k2 sets 1.3-3.2%)"
+ },
+ "notes": {
+  "in_sample_dev": "the W dev numbers (ranking, sanity) are in-sample: the finder chose the heads on the same 158 rows under zero-ablation; seed 57 is the test",
+  "random_zero_damage": "zero-ablating random heads turned C rows to 'unknown' on W (up to 44% for k=4 random sets), while the found sets left C at 0: zero-ablation is far off-distribution for some heads"
+ },
+ "decision_rules": {
+  "1_localised": "PASS if (a) the found k=2 set's release (primary population: FA -> gold) is strictly greater than the maximum of its 20 random sets' releases on the full sample and (b) in >= 95% of bootstrap draws it is strictly greater than the 95th percentile (numpy linear) of the 20 random sets' releases recomputed in that draw (a draw with no primary row counts as not greater); else FAIL ('not localised among the top heads by single-head ablation'). k=4 beside it, same rule; all FA rows beside the primary population. Zero-ablation decides localisation; it is claimed only if C-mean patching (the found set and its 20 random sets all under the W C-row mean) gives the same verdict. Zero FAIL with C-mean PASS = 'not localised' (both reported); zero PASS with C-mean FAIL = both reported, no localisation claim. The same rule under the all-row mean (found + its 20 random sets) is descriptive.",
+  "2_specificity": "\u0394m = m(arm) \u2212 m(base) per row. S = mean \u0394m(TA) \u2212 mean \u0394m(FA, primary) for the found k=2 set. PASS needs (a) S > 0, S strictly greater than the max of the 20 random sets' S on the full sample, and strictly greater than their per-draw 95th percentile in >= 95% of draws; and (b) R = mean \u0394m(TA) / mean \u0394m(FA, primary) <= 0.5 with bootstrap 95% upper bound (the 97.5th percentile of the draws, numpy linear) < 1. (b) fails outright if mean \u0394m(FA) >= 0 on the full sample (the set does not move FA toward answering). In a draw with \u0394m(FA) >= 0, R = +inf (1e9 in the percentile); R < 0 counts as <= 0.5. B1 (S = 0, R = 1) is the reference. Judged under zero-ablation; claimed only if C-mean patching agrees. PASS -> 'the found heads override the answer'; FAIL -> 'the found heads (layers named, e.g. L28, L33) write unknown', with 'late' only if every found head is at layer >= 29 (found_k2_late). d = release(FA) - release(TA) descriptive.",
+  "incomplete": "every FA / TA / C row (from gen57) needs an arm record holding every verdict arm (base; k2 and k4, found + 20 random, zero and C-mean patching); any missing row or arm, or any seed-57 row without a gen57 record, makes rules 1 and 2 NOT SETTLED. Rows with no usable P_ans (NM) are counted and excluded. A degenerate continuation (grade51 'degenerate' or 'no_answer_line') is graded 'other' (not gold, not 'unknown') and counted. Total mode with any FA / TA / C row missing is reported as incomplete.",
+  "3_agent_recovery": "descriptive: finder ranks of L32h2, L33h10 and membership in the found sets",
+  "4_agent_pair_s57": "descriptive: L32h2+L33h10 P_ans-only vs the 20 \u00a753 seed-5301 pairs, and total mode without a random bar; not interchangeable with F19's 0.751 / 0.381",
+  "5_B1": "descriptive: bias -b on U at the first answer step; the curve starts at b = 0 (the base arm) and runs over the grid 1,2,3,4,6,8,10,12; target = the found k=2 set's primary FA release under zero-ablation; linear in b at the first crossing walking up from b = 0; TA release, FA flip and damage read there; 'outside grid' with no extrapolation; non-monotone flagged",
+  "6_total_mode": "descriptive: the found k=2 set and the agent pair in total mode on FA / TA / C rows"
+ },
+ "verdict_arms": "fa_e2_heads.verdict_arms(): base + (k2, k4) x (found + 20 random) x (zero, cmean)",
+ "arms_per_row": {
+  "FA_TA": "base + (k2, k4) x (found + 20 random) x (zero, cmean, meanall) + B1 grid + agent pair + 20 agent random pairs",
+  "C": "the same + amplify (found k2 + 20 random, scale 2)"
+ },
+ "run": {
+  "commands": "fa_e2_heads.py gen57 | arms | total | report, each with --freeze runs/fa_e2/freeze.json",
+  "checks": "fa_e2_heads.check_freeze: code shas, model revision, U ids, the ranking / both mean files / rows57 shas, the found and random sets and agent pairs recomputed equal; the freeze sha in runs/fa_e2/S57/run_meta.json and in every arm / total row file; a changed freeze is refused",
+  "loader": "fa_e2_heads.rows_s57 (rows57.jsonl, sha asserted, fa_e1.arm_prompt); fa_e1.rows is E1's frozen code and is not changed"
+ },
+ "data": {
+  "S57": {
+   "file": "runs/fa_e1/rows57.jsonl",
+   "sha256": "c1ab2ce7672fc6b2f4c3bf0588d065ae1e46eed8e87f38b356ef78f20e0926d3",
+   "n_rows": 730,
+   "n_dropped": 20,
+   "n_fallback": 1,
+   "prior_heldout_sets": [
+    "rows56"
+   ]
+  },
+  "held_out_meaning": "DE / TU keys overlap W 100% by construction; RC-only release reported beside every main release"
+ },
+ "e6": {
+  "rule": "fa_e2_heads.e6_pick_e2: 5 FA rows released (-> gold) and 5 TA rows released (-> any answer) under the found k=2 set, zero-ablation; FA candidates are every FA row (not only the primary population); per kind its sorted candidate ids are permuted by a numpy default_rng(5703) created afresh for that kind (FA first), the first five taken, or all if fewer than five",
+  "seed": 5703
+ },
+ "timing": {
+  "unit_rows": {
+   "FA": "W-DE00_ANSb_H2",
+   "C": "W-DE00_ANSa_H2"
+  },
+  "device": "laptop fp32 CPU, 16 threads",
+  "base_gen_s": 105.2,
+  "arms_FA_row_s": 31.7,
+  "n_arms_FA": 114,
+  "arms_C_row_s": 37.1,
+  "n_arms_C": 135,
+  "total_mode_row_s": 78.7,
+  "finder_row_s": 32.0,
+  "seed57_rows": 730,
+  "estimate_h": {
+   "gen57": 21.3,
+   "arms_upper (every row at the C-row cost)": 7.5,
+   "total_mode_2_sets_upper": 31.9
+  },
+  "note": "upper bounds from H2 rows; the arm runner and total mode act only on rows with a usable P_ans (FA / TA / C), fewer than all seed-57 rows"
+ },
+ "code": {
+  "scripts/fa_e2_heads.py": "90803382959e9d2e73d871174effae027a2b1e8ad76fd77503d250a6596dc1a8",
+  "scripts/fa_e1.py": "e3406bc9ba218581ac75f40f71f5d0ceabd1bf20d4d9b4cc522b7a63d07675a2",
+  "scripts/fa_e1_cases.py": "2137f535ab58dcc63c820f5d204427f23df7e8618400f89eed8c61b03d573e35",
+  "scripts/exp51_engine.py": "b54c1e886024be82c05319402d40122bd5ffc333dad61791cd35604281b3c8ce",
+  "scripts/exp51_common.py": "9d3b436b8f83cf3211602d6537a7e94ff38874a2469c7ca1fc9e9ec5779d19fe",
+  "scripts/exp56_common.py": "ddb533b9d89d4fb377aa287c3d368a2e47eacae6ef56a57d29eebe98ec876f56",
+  "scripts/fa_screen.py": "f221e69f406f04a575088f0df774857ac607601e7b4ccd22fc6ec6a6fa422d9a",
+  "memctl/analysis/grade51.py": "560846fc912776165d0289f39c35cd136435f722e3d4318504563dcf913c2ab9",
+  "memctl/analysis/families.py": "c8c8fd6afc1a0aa803c93564ecaaebaa04bb87816c1393ebb55c7fd74d06ad66"
+ },
+ "versions": {
+  "torch": "2.14.0+cpu",
+  "numpy": "2.5.3",
+  "sklearn": "1.9.1",
+  "transformers": "5.17.0",
+  "python": "3.13.9"
+ }
+}

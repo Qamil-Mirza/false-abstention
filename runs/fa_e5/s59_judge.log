@@ -1,0 +1,20 @@
+s59_00: batch msgbatch_01MfrfhECMPZsxpaTkYkTNUT submitted, 2000 requests, bound $2.932
+s59_00: ended; ok 2000, retry 0, $1.9866
+s59_01: batch msgbatch_01MT8AJA1F6qPwctVwpf8BhB submitted, 2000 requests, bound $2.978
+s59_01: ended; ok 2000, retry 0, $2.0429
+s59_02: batch msgbatch_01AhCVFK2DnVLKTb8Bnxruox submitted, 2000 requests, bound $2.969
+s59_02: ended; ok 2000, retry 0, $2.0324
+s59_03: batch msgbatch_015J71U8EswJSn8btvjLr5Yy submitted, 2000 requests, bound $2.964
+s59_03: ended; ok 2000, retry 0, $2.0314
+s59_04: batch msgbatch_0112rifRAz8bg4hNf1ebvEKh submitted, 2000 requests, bound $2.953
+s59_04: ended; ok 2000, retry 0, $2.0131
+s59_05: batch msgbatch_0196QRSz9BG7jRJmpr2u3woE submitted, 2000 requests, bound $2.987
+s59_05: ended; ok 2000, retry 0, $2.0507
+s59_06: batch msgbatch_01N8oDZzdmVdKJTD6SrXHeZF submitted, 2000 requests, bound $2.978
+s59_06: ended; ok 2000, retry 0, $2.0421
+s59_07: batch msgbatch_01PzNwM2qQbmjL5cVeJPDwqw submitted, 330 requests, bound $0.486
+s59_07: ended; ok 330, retry 0, $0.3316
+{
+ "requests": 14330,
+ "spend_total_usd": 16.2148
+}

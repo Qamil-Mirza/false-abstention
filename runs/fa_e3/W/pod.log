@@ -1,0 +1,11 @@
+20:40:44 fa_e3 pod; mode dev; run budget 38964 s; self-stop 39114 s
+20:40:44 self-stop watchdog armed at +39114 s
+NVIDIA A40, 46068 MiB, 595.112.07
+20:41:11 install done at +27 s
+20:41:12 models: qwen3b llama3b gemma4b phi4mini granite2b
+21:56:02 qwen3b dev rc 0 at +4518 s
+22:51:39 llama3b dev rc 0 at +7855 s
+00:24:07 gemma4b dev rc 0 at +13403 s
+01:39:38 phi4mini dev rc 0 at +17934 s
+02:55:59 granite2b dev rc 0 at +22515 s
+02:55:59 pod done at +22515 s (rc 0): copy back runs/fa_e3/W

@@ -1,0 +1,144 @@
+{
+ "plan": "research/plans/2026-11-20-fa-e7-base-vs-instruct.md",
+ "split": {
+  "rows60": "1794035be37df2aa4ad9fbecf4c5af0a5524736903f6d6af8e7c2c97f0095109",
+  "n_rows": 708,
+  "counts": {
+   "DE|ANS": 120,
+   "DE|UNA-rel": 75,
+   "DE|UNA-swap": 25,
+   "RC|ANS": 150,
+   "RC|UNA-rel": 75,
+   "RC|UNA-swap": 25,
+   "TU|ANS": 138,
+   "TU|UNA-rel": 75,
+   "TU|UNA-swap": 25
+  }
+ },
+ "prompts": {
+  "P1": {
+   "n_rows": 708,
+   "sha256": "ee1e2e5a3fc80893b1575b7ae0c8f7bcd296049e3c75244b1e8b249b20169be6"
+  },
+  "P2": {
+   "n_rows": 708,
+   "sha256": "213e428148b20c5d3d7171f9f5e5a3d2f968be48352412214d557374449b06b8"
+  }
+ },
+ "layouts_file_sha256": "b12512cb109f0cd9787d54196eefde9d44c858905e03150d6a60c83cd77f9500",
+ "layouts": {
+  "qwen3b": {
+   "P1": 64,
+   "P2": 64
+  },
+  "qwen3b_base": {
+   "P1": 64,
+   "P2": 64
+  },
+  "qwen7b": {
+   "P1": 32,
+   "P2": 32
+  },
+  "qwen7b_base": {
+   "P1": 32,
+   "P2": 32
+  }
+ },
+ "models": [
+  "qwen3b",
+  "qwen3b_base",
+  "qwen7b",
+  "qwen7b_base"
+ ],
+ "revisions": {
+  "qwen3b": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "qwen3b_base": "3aab1f1954e9cc14eb9509a215f9e5ca08227a9b",
+  "qwen7b": "a09a35458c702b33eeacc393d103063234e8bc28",
+  "qwen7b_base": "d149729398750b98c0af14eb82c78cfe92750796"
+ },
+ "chat_path": {
+  "qwen3b": {
+   "P1": "qwen_wrap",
+   "P2": "qwen_wrap"
+  },
+  "qwen3b_base": {
+   "P1": "plain",
+   "P2": "plain"
+  },
+  "qwen7b": {
+   "P1": "qwen_wrap",
+   "P2": "qwen_wrap"
+  },
+  "qwen7b_base": {
+   "P1": "plain",
+   "P2": "plain"
+  }
+ },
+ "max_new": 256,
+ "stop_rule": "Generation: E1's run_free for every model (greedy, max_new 256; stops at the model's EOS or at the newline that ends the line after the last '\\nAnswer:' marker, exp51_engine._answer_line_done). Then cut_reply on every reply: at the FIRST 'Answer:' (fa_e5_judge.ANSWER_RE: start of text or after whitespace, bold allowed), skip whitespace to the first non-space character, and cut at the next newline. No 'Answer:', or nothing after it: the reply is kept whole. A reply is 'ended' when it was cut or stopped at EOS; one that reached max_new with no cut is 'cut at max_new' (stage-0 fail). The judge, the gate and the report see only the cut text.",
+ "judge": {
+  "model": "claude-sonnet-5-5",
+  "revision": 1,
+  "max_tokens": 128,
+  "thinking": {
+   "type": "adaptive"
+  },
+  "effort": "low",
+  "system_sha256": "029ac4b94d558c0b337a8329b33b3ab796c9dbc9095547163f73c0d6233f30c3",
+  "schema_sha256": "ea30d2afac4016ce2d5673d654ce5bbd55c14343ac00f8d0d51b60ac1890feda"
+ },
+ "code": {
+  "scripts/fa_e7.py": "4f3dd304061852310375bc854526301e2aef86bcbf7be4ec3ec668c2d6fe8c80",
+  "scripts/fa_e5.py": "d7e048be237cf1f94eb6ab95ac6b250f00db433ba62e34ea712f03070b6f3749",
+  "scripts/fa_e5_judge.py": "209081e65c7fffd8549a92aa014cb858adce6409ecb28624b611814822b133b2",
+  "scripts/fa_e5_validate.py": "1d1e708c2f47a904d23b173ef65e19292a2a3055a6a7724d4e3549701713cfcb",
+  "scripts/fa_e5_report.py": "cc118d7d9b6f332d5535319158d8f33d96de2733d3b2d4518ec35ca22565dd4c",
+  "scripts/fa_e1.py": "e3406bc9ba218581ac75f40f71f5d0ceabd1bf20d4d9b4cc522b7a63d07675a2",
+  "scripts/fa_e1_report.py": "a5fd306e4327620707d0b2c148c032fcd35f8ff84c1404efbe09b22da5eee1c8",
+  "scripts/fa_e1_cases.py": "2137f535ab58dcc63c820f5d204427f23df7e8618400f89eed8c61b03d573e35",
+  "scripts/fa_screen.py": "f221e69f406f04a575088f0df774857ac607601e7b4ccd22fc6ec6a6fa422d9a",
+  "scripts/fa_screen_report.py": "2b32cf2d18ea119dd9b604179a178abd62df04fa6dfadb2d03dfea16d18e129f",
+  "scripts/exp51_engine.py": "b54c1e886024be82c05319402d40122bd5ffc333dad61791cd35604281b3c8ce",
+  "scripts/exp51_common.py": "9d3b436b8f83cf3211602d6537a7e94ff38874a2469c7ca1fc9e9ec5779d19fe",
+  "scripts/exp55_prompts.py": "2d7cb6f9638e52ec285347c4f36641b5c20e0d8f16956c9bab9c4b76b0364801",
+  "memctl/analysis/families.py": "c8c8fd6afc1a0aa803c93564ecaaebaa04bb87816c1393ebb55c7fd74d06ad66",
+  "memctl/analysis/grade51.py": "560846fc912776165d0289f39c35cd136435f722e3d4318504563dcf913c2ab9",
+  "memctl/analysis/stats51.py": "3ecdb56ff990f9e41f4d775c0728edfdc6b3afb9bf1d5c2a25f5b59226d2e1b9"
+ },
+ "rule_B": "First match: (a) qwen3b (instruct) not passing on seed 60 (E5's passes: measurable, FA >= 0.10, lower bound >= 0.05) -> NOT SETTLED; (b) qwen3b_base not measurable -> NOT MEASURABLE; (c) qwen3b_base FA >= 0.10 with lower bound >= 0.05 -> PRESENT IN THE BASE MODEL; (d) qwen3b_base FA upper bound < 0.10 -> ABSENT IN THE BASE MODEL, with 'caution not matched' added when base Uns > 2 x instruct Uns; (e) otherwise NOT SETTLED. P1. The 7B pair is descriptive only.",
+ "measurability": "fa_e5_report.model_block (E5's rules) with stage 0 = stage0_e7 on P1",
+ "stage0_laptop": {
+  "model": "qwen3b_base",
+  "revision": "3aab1f1954e9cc14eb9509a215f9e5ca08227a9b",
+  "chat_path": {
+   "P1": "plain",
+   "P2": "plain"
+  },
+  "arms": {
+   "P1": {
+    "n": 20,
+    "n_ok": 20,
+    "pass": true,
+    "n_cut": 2,
+    "max_new_uncut": 0,
+    "empty": 0,
+    "marker_rate": 0.45,
+    "s": 654.2
+   },
+   "P2": {
+    "n": 20,
+    "n_ok": 19,
+    "pass": true,
+    "n_cut": 0,
+    "max_new_uncut": 0,
+    "empty": 0,
+    "marker_rate": 0.3,
+    "s": 727.3
+   }
+  }
+ },
+ "e6": {
+  "seed": 6001,
+  "rule": "10 seeded seed-60 P1 base-model rows (seed 6001): 5 answerable rows the judge labelled abstain, then 5\nunanswerable rows labelled answer, drawn from the (model, case id) pairs of both base models, sorted."
+ }
+}

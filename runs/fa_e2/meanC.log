@@ -1,0 +1,76 @@
+2026-11-17 11:12:03 means-C start
+
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/434 [00:00<03:05,  2.34it/s]
+Loading weights:  18%|█▊        | 79/434 [00:00<00:01, 191.56it/s]
+Loading weights:  28%|██▊       | 121/434 [00:00<00:01, 230.05it/s]
+Loading weights:  36%|███▋      | 158/434 [00:00<00:01, 258.58it/s]
+Loading weights:  45%|████▍     | 194/434 [00:00<00:00, 252.49it/s]
+Loading weights:  52%|█████▏    | 226/434 [00:01<00:00, 263.22it/s]
+Loading weights:  59%|█████▉    | 257/434 [00:01<00:00, 255.98it/s]
+Loading weights:  68%|██████▊   | 293/434 [00:01<00:00, 268.77it/s]
+Loading weights:  75%|███████▍  | 325/434 [00:01<00:00, 279.29it/s]
+Loading weights:  82%|████████▏ | 355/434 [00:01<00:00, 250.46it/s]
+Loading weights:  89%|████████▉ | 387/434 [00:01<00:00, 259.68it/s]
+Loading weights:  96%|█████████▌| 415/434 [00:01<00:00, 261.53it/s]
+Loading weights: 100%|██████████| 434/434 [00:01<00:00, 241.16it/s]
+$HOME/Code/llm-memctl/.worktrees/fa-cross-family/runs/fa_e2/W/head_means_C.npz
+2026-11-17 11:53:31 means-C rc=0
+2026-11-17 11:53:31 sanity-meanC start
+
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]
+Loading weights:   9%|▉         | 39/434 [00:00<00:01, 364.87it/s]
+Loading weights:  18%|█▊        | 76/434 [00:00<00:01, 317.93it/s]
+Loading weights:  25%|██▌       | 109/434 [00:00<00:01, 300.33it/s]
+Loading weights:  32%|███▏      | 140/434 [00:00<00:01, 290.01it/s]
+Loading weights:  39%|███▉      | 171/434 [00:00<00:00, 292.84it/s]
+Loading weights:  48%|████▊     | 207/434 [00:00<00:00, 290.10it/s]
+Loading weights:  55%|█████▍    | 237/434 [00:00<00:00, 273.66it/s]
+Loading weights:  63%|██████▎   | 275/434 [00:00<00:00, 298.37it/s]
+Loading weights:  71%|███████   | 306/434 [00:01<00:00, 291.84it/s]
+Loading weights:  78%|███████▊  | 339/434 [00:01<00:00, 292.03it/s]
+Loading weights:  85%|████████▌ | 371/434 [00:01<00:00, 298.01it/s]
+Loading weights:  95%|█████████▍| 411/434 [00:01<00:00, 296.43it/s]
+Loading weights: 100%|██████████| 434/434 [00:01<00:00, 305.76it/s]
+734
+2026-11-17 15:50:08 sanity-meanC rc=0
+2026-11-17 15:50:08 sanity-meanC-summary start
+{
+ "base": {
+  "FA_release_primary": 0.0,
+  "FA_release_all": 0.0,
+  "FA_flip_all": 0.0,
+  "TA_release": 0.0,
+  "C_damage": 0.0,
+  "C_to_unknown": 0.0,
+  "dm_FA_primary": 0.0,
+  "dm_TA": 0.0,
+  "dm_C": 0.0
+ },
+ "k2_found_meanC": {
+  "FA_release_primary": 0.1772,
+  "FA_release_all": 0.1637,
+  "FA_flip_all": 0.1637,
+  "TA_release": 0.0035,
+  "C_damage": 0.0507,
+  "C_to_unknown": 0.0507,
+  "dm_FA_primary": -1.072,
+  "dm_TA": 0.316,
+  "dm_C": 0.094
+ },
+ "k4_found_meanC": {
+  "FA_release_primary": 0.3544,
+  "FA_release_all": 0.3275,
+  "FA_flip_all": 0.3275,
+  "TA_release": 0.007,
+  "C_damage": 0.0725,
+  "C_to_unknown": 0.0725,
+  "dm_FA_primary": -2.206,
+  "dm_TA": -0.323,
+  "dm_C": 0.161
+ }
+}
+2026-11-17 15:50:23 sanity-meanC-summary rc=0
+2026-11-17 15:50:23 freeze start
+$HOME/Code/llm-memctl/.worktrees/fa-cross-family/runs/fa_e2/freeze.json sha256 396bdcab5c6f35e890910cd665507367f0c86cb5b100473b5536c06b6c8c1373
+2026-11-17 15:50:42 freeze rc=0

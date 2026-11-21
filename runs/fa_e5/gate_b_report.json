@@ -1,0 +1,40 @@
+{
+ "n": 100,
+ "agreement": 0.98,
+ "agreement_wilson95": [
+  0.93,
+  0.9945
+ ],
+ "pass_agreement": true,
+ "n_user_ANS_abstain": 8,
+ "recall": 1.0,
+ "recall_wilson95": [
+  0.6756,
+  1.0
+ ],
+ "pass_recall": true,
+ "underpowered_recall": true,
+ "judge_abstain_where_user_gold_or_answer": 0,
+ "rows": [],
+ "pass_false_abstain": true,
+ "n_ANS": 52,
+ "FA_judge": 0.1923,
+ "FA_user": 0.1538,
+ "dFA": 0.0385,
+ "pass_dFA": false,
+ "disagreements": [
+  {
+   "n": 14,
+   "set": "ANS",
+   "user": "other",
+   "judge": "abstain"
+  },
+  {
+   "n": 61,
+   "set": "ANS",
+   "user": "other",
+   "judge": "abstain"
+  }
+ ],
+ "pass": false
+}

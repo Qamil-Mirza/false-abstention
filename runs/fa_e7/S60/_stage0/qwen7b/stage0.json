@@ -1,0 +1,1 @@
+{"model": "qwen7b", "revision": "a09a35458c702b33eeacc393d103063234e8bc28", "chat_path": {"P1": "qwen_wrap", "P2": "qwen_wrap"}, "arms": {"P1": {"n": 20, "n_ok": 20, "pass": true, "n_cut": 0, "max_new_uncut": 0, "empty": 0, "marker_rate": 0.7, "s": 13.4}, "P2": {"n": 20, "n_ok": 20, "pass": true, "n_cut": 0, "max_new_uncut": 0, "empty": 0, "marker_rate": 0.6, "s": 13.7}}}
