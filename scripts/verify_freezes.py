@@ -18,6 +18,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import repin  # noqa: E402  (REPIN.md re-pins on the release tree; none on main)
+
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 CODE = (".py", ".sh")
 
@@ -60,7 +63,7 @@ def verify_freezes(root: Path) -> list[str]:
                     msgs.append(f"{fz_p.relative_to(root)}: {rel} is missing")
                 continue
             got = sha_file(p)
-            if got != sha:
+            if got not in repin.allowed_shas(sha, root / "REPIN.md"):
                 msgs.append(f"{fz_p.relative_to(root)}: {rel} sha256 {got[:12]} != pinned {sha[:12]}")
     return msgs
 
