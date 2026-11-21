@@ -6,7 +6,7 @@ so every row can be checked against its summary (tests/test_export_tables.py). R
 - a dict holding an estimate (`bw`, `est`, `rate` or `share`) and a `ci95` pair gives one row (metric = its key);
 - every other numeric leaf gives one row with no interval.
 Path segments that name a model or a prompt fill those columns; the remaining segments, joined by "/", are `arm`.
-Strings, booleans, and the sections listed in SKIP (row lists for hand reading, notes, hashes) are left out.
+Numeric series longer than 50 (curves, bootstrap draws) stay in the JSON. Strings, booleans, and the sections listed in SKIP (row lists for hand reading, notes, hashes) are left out.
 
     .venv/bin/python scripts/export_tables.py            # writes results/tables/*.csv
 """
@@ -27,10 +27,12 @@ SUMMARIES = {
     "a2": "runs/fa_a24/pod/a2/a2.json",
     "a3": "runs/fa_a3/report.json",
     "a4": "runs/fa_a24/pod/a4/a4.json",
-    "edit51": "runs/exp51/summary.json",
+    "edit51": "runs/exp51/gpu_podHT/h_report.json",
+    "edit53": "runs/exp53/gpu_pod/runs/exp53/pod/report.json",
 }
 SKIP = {"e6", "notes", "definitions", "freeze_sha256", "plan", "data", "evidence", "rule", "limits", "case_ids"}
 EST = ("bw", "est", "rate", "share")
+MAX_LIST = 50
 PROMPTS = {"P0", "P1", "P2", "P1fs", "Pconf", "Pstrict", "W", "S56", "S57", "S58", "S59", "S60"}
 MODELS = {"qwen3b", "qwen3b_base", "qwen3b_nosys", "qwen05b", "qwen15b", "qwen7b", "qwen7b_base", "qwen3_17b",
           "qwen3_8b", "llama3b", "llama3b_base", "llama8b", "llama1b", "gemma4b", "gemma1b", "phi4mini", "granite2b",
@@ -78,6 +80,8 @@ def rows_of(doc, src: str) -> list[dict]:
                     continue
                 walk(v, path + [k], f"{ptr}/{esc(k)}")
         elif isinstance(x, list):
+            if len(x) > MAX_LIST and all(_num(v) for v in x):
+                return                          # long numeric series (curves, draws) stay in the JSON only
             for i, v in enumerate(x):
                 walk(v, path + [i], f"{ptr}/{i}")
         elif _num(x) and path:

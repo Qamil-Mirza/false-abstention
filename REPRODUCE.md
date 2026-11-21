@@ -1,53 +1,40 @@
 # Reproducing the numbers
 
-## 1. Self-doubt (live work): conventions
+## 1. False abstention (the workshop paper, §59 onward): rebuilding the summaries
 
-- **Code** lives in `selfdoubt/`, one module per stage, with tests in `selfdoubt/tests`. Nothing imports archived code.
-- **Frozen inputs** are small and committed under `selfdoubt/frozen/`: `split.json` and `s2_heldout/rows.jsonl`. Every
-  summary records their sha256.
-- **Per-row outputs** go to `runs/selfdoubt/<stage>/<run>/`, which is gitignored. After a reading is recorded they are
-  sealed into `archive/selfdoubt/<stage>.tar.zst` with a per-file sha256 manifest, and the tarball sha goes into the
-  summary.
-- **Summaries** are `selfdoubt/results/<reading>.json`, committed. Each carries:
-  - the input shas;
-  - the script path and git sha;
-  - an engine block: package versions, model revision, dataset revision, seeds.
-- **One command per reported number.** It is listed in the table below and reads runs or tarballs only, with no model
-  call. A number without a row here is not reported.
-- **Pins:**
-  - each pod stores `pip freeze` as `env.txt`, committed beside its results;
-  - model revisions are in `selfdoubt/common.py` (Qwen3-8B b968826d, Qwen3-1.7B 70d244cc);
-  - the dataset is `dynamic-lm/update-interrupt-benchmark@6ac4ea4b`;
-  - never use a floating `main`.
-- **Drafts and claims.** Every number in a draft or in STATE.md carries a source tag
-  (`<!-- src: selfdoubt/results/<file>.json#/json/pointer -->`) and `python -m selfdoubt.check_numbers <file>` passes.
-  Every reference resolves: `python -m selfdoubt.check_refs <file or .bib>` (OpenReview IDs are checked by hand).
-  Rules E1–E9 in [research/PAPER_CONTRACT.md](research/PAPER_CONTRACT.md) apply to every new entry.
-- **What is committed:** code, frozen inputs under 10 MB, summaries, env freezes and manifests. Per-row outputs are
-  tarred with sha256. Venvs and model weights are never stored; record their revision instead.
+Every paper number is read from a committed summary by `python scripts/paper_numbers.py <id>` (README table; no model
+call), and `python -m selfdoubt.check_numbers research/STATE.md` checks all of them. Each summary is rebuilt from its
+per-row outputs by the command below; the per-row outputs are gitignored and ship as checksummed tarballs (hosting
+decided at camera-ready). Every report command first checks its committed freeze (`runs/<exp>/freeze.json`: code,
+data, prompt and layout shas) and refuses to run on changed inputs; `python scripts/verify_freezes.py` checks every
+freeze-pinned file at once.
 
-| Reading | Command | Reads |
+| Summary | Command (from the repo root, `PYTHONPATH=$PWD:$PWD/scripts`) | Per-row outputs it reads |
 |---|---|---|
-| Stage 0, 1.7B GSM8K (`results/stage0_heldout_1p7b_gsm8k.json`) | `python selfdoubt/stage0_heldout_1p7b.py --heldout-confirmed` | `runs/selfdoubt/full/Qwen3-1.7B/gen.jsonl`, `split.json` (not re-run 2026-11-11: it also rewrites per-row files under `runs/selfdoubt`) |
-| Stage 0, 1.7B MATH-500 + pooled (`results/stage0_heldout_1p7b_math500.json`) | `python selfdoubt/stage0_heldout_readings.py --model 1.7B --heldout-confirmed` | stores listed in the file's `stores` block (not re-run, same reason) |
-| Stage 0, 8B (`results/stage0_heldout_8b.json`) | `python selfdoubt/stage0_heldout_readings.py --model 8B --heldout-confirmed` | `runs/selfdoubt/s0c_pod2/heldout/full/Qwen3-8B/gen.jsonl` (not re-run, same reason) |
-| Stage 1 held-out (`results/stage1_heldout.json`) | `python selfdoubt/stage1_report.py read --split-name heldout --heldout-confirmed --store …` | store paths and sha256 in the file's `provenance.stores` block (not re-run) |
-| Stage 1 v2 dev (`results/stage1_v2_dev.json`) | `python selfdoubt/stage1_report.py v2 --store-s1t …` | `runs/selfdoubt/s1s2v2_pod/s1/dev/…` (not re-run) |
-| Stage 1 replication (`results/stage1_rep.json`) | `python selfdoubt/stage1_rep.py --layout two --heldout-confirmed` | `runs/selfdoubt/{s1rep_a,s1rep_b,s1ho_pod,s0c_pod1,s0c_pod2}` (**re-run 2026-11-11 from the main checkout: byte-equal**, 661 s) |
-| Stage 2 held-out (`results/stage2_heldout_report.json`) | `python selfdoubt/stage2_pilot.py report --res runs/selfdoubt/s1s2v2_pod/s2/res.jsonl --label heldout` (writes `res.report.json` beside `--res`; the committed file is that output) | `res.jsonl`; frozen rows `selfdoubt/frozen/s2_heldout/rows.jsonl` (sha c3d849e8) (**re-run 2026-11-11: byte-equal**, 3 s) |
+| E1 `results/fa_e1/report.json` | `.venv/bin/python scripts/fa_e1_report.py --freeze runs/fa_e1/freeze_amend2.json --split S56 --root runs/fa_e1/pod_run` | `runs/fa_e1/pod_run/` |
+| E2 `results/fa_e2/report.json` | `.venv/bin/python scripts/fa_e2_heads.py report --freeze runs/fa_e2/freeze.json` | `runs/fa_e2/S57/` |
+| E3 `results/fa_e3/report.json` | `.venv/bin/python scripts/fa_e3_report.py --freeze runs/fa_e3/freeze.json --split S58 --root runs/fa_e3/S58` | `runs/fa_e3/S58/` |
+| E5 `runs/fa_e5/report.json` | `.venv/bin/python scripts/fa_e5_report.py report --freeze runs/fa_e5/freeze.json` | `runs/fa_e5/S59/`, `runs/fa_e5/S59_judge.jsonl` |
+| E7 `runs/fa_e7/report.json` | `.venv/bin/python scripts/fa_e7.py report --freeze runs/fa_e7/freeze.json` | `runs/fa_e7/S60/`, `runs/fa_e7/S60_judge.jsonl` |
+| A1 `runs/fa_a1/a1.json` | `.venv/bin/python scripts/fa_a1.py` | `runs/fa_e3/W/` |
+| A2 `runs/fa_a24/pod/a2/a2.json` | `.venv/bin/python scripts/fa_a2.py summary --out runs/fa_a24/pod/a2` | `runs/fa_a24/pod/a2/{knock,dla}/` |
+| A3 `runs/fa_a3/report.json` | `.venv/bin/python scripts/fa_a3.py report --freeze runs/fa_a3/freeze.json` | `runs/fa_a3/gen/`, `runs/fa_a3/judge.jsonl` |
+| A4 `runs/fa_a24/pod/a4/a4.json` | `.venv/bin/python scripts/fa_a4.py summary --out runs/fa_a24/pod/a4` | `runs/fa_a24/pod/a4/rows/` |
 
-Frozen inputs: `selfdoubt/frozen/split.json` (sha c9e99ab2, seed 56) and `selfdoubt/frozen/s2_heldout/rows.jsonl`
-(sha c3d849e8). The scripts still read the working copies under `runs/selfdoubt/`; the two files are byte-identical.
-Env pins: `selfdoubt/env/` (pod `env.txt` files, the laptop vLLM venv freeze, and the `_venv457` package list).
+The judge records (`*_judge.jsonl`, `judge.jsonl`) are committed, so the reports above rerun without calling the
+Anthropic API. Regenerating replies (`run` / `stage0` commands) needs a GPU pod (`scripts/*_plan*.env`,
+`selfdoubt/pod_launch.sh`); rejudging needs the paid API.
 
-**Install and test (checked 2026-11-11):**
+The agent-proposed weight edits (§51, §53; F18, F19) are restored from tag `false-abstention-era-final`:
+`memctl/analysis/edit51.py`, `scripts/exp51_*`, `scripts/exp53_*`, and the §51 / §53 summaries and freezes under
+`runs/exp51/` and `runs/exp53/`. Their era tests (`tests/test_exp51.py`, `test_exp53.py`) and per-row data stay at the
+tag and in the archive tarballs (section 2): the tests need that era's sandbox and dry-run files.
+
+**Install and test:**
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"     # Python 3.13.9; ~16 s
-.venv/bin/python -m pytest                                      # 106 passed, 1 skipped (test_stage2_pilot.py needs torch)
+python3 -m venv .venv && .venv/bin/pip install -e ".[dev]" -c constraints.txt
+.venv/bin/python -m pytest -m "not model"
 ```
-With torch installed as well, all 126 tests pass: the laptop `.venv`, with torch 2.14.0+cpu and transformers 5.17.0,
-ran 126 passed in 36 s. The pinned Stage 2 environment is `.[dev,models]` (torch 2.8.0, transformers 4.57.1);
-generation pods add `.[pods]` (vLLM 0.11.0).
 
 ## 2. Archived eras
 
