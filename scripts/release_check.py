@@ -17,7 +17,8 @@ from pathlib import Path
 
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 SESSION = re.compile(r"claude\.ai/")
-HOME = re.compile(r"(?:/home/[A-Za-z0-9._-]+|/Users/[A-Za-z0-9._-]+|/root/\.cache|C:\\Users\\[A-Za-z0-9._-]+)")
+# /root/... (the pods' root user) names no one and is not flagged
+HOME = re.compile(r"(?:/home/[A-Za-z0-9._-]+|/Users/[A-Za-z0-9._-]+|C:\\Users\\[A-Za-z0-9._-]+)")
 SKIP_DIRS = {".git", ".venv", "__pycache__", ".pytest_cache", "node_modules"}
 TERMS_FILE = ".release_terms"
 
@@ -36,11 +37,11 @@ def _files(root: Path):
 
 
 def is_binary(p: Path) -> bool:
-    head = p.read_bytes()[:8192]
-    if b"\x00" in head:
+    data = p.read_bytes()
+    if b"\x00" in data[:8192]:
         return True
     try:
-        head.decode("utf-8")
+        data.decode("utf-8")
     except UnicodeDecodeError:
         return True
     return False
