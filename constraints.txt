@@ -1,15 +1,14 @@
-# Self-doubt pins (2026-11-11): union of selfdoubt/env/pod_vllm_env.txt and pod_stage2_hf_env.txt (pod pip freeze, Python 3.12).
-# The memctl/false-abstention pins are at tag false-abstention-era-final:constraints.txt.
-antlr4-python3-runtime==4.7.2
-hf-xet==1.8.0
-huggingface_hub==0.36.2
-latex2sympy2==1.9.1
+# False-abstention pins (2026-11-21): the laptop .venv (Python 3.13.9) that ran E2, A1, A4 reruns, the reports and the
+# tests. Pods installed transformers==5.17.0 over the image's CUDA torch (each pod's pip freeze is runs/*/env.txt).
+# The self-doubt pins moved with self-doubt to its own repo; the memctl-era pins are at tag memctl-era-final.
+anthropic==1.17.0
+huggingface_hub==1.33.0
+Jinja2==3.1.6
+numpy==2.5.3
+pytest==9.1.1
 safetensors==0.8.0
-sympy==1.13.3
-tokenizers==0.22.2
-torch==2.8.0+cu128
-torchaudio==2.8.0+cu128
-torchvision==0.23.0+cu128
-transformers==4.57.1
-vllm==0.11.0
-xformers==0.0.32.post1
+scikit-learn==1.9.1
+scipy==1.18.1
+tokenizers==0.23.2
+torch==2.14.0
+transformers==5.17.0
