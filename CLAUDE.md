@@ -11,9 +11,9 @@ The live project is the false-abstention workshop paper (ICLR 2027 workshop; rec
 stop. The user decides.
 
 **Evidence rules (the contract's §6), in short:**
-- A mechanism claim needs a patching or ablation result against the explanation bars (contract §6: random sets of
-  the same kind and size, sham positions, same-answer donors, the no-intervention resample baseline). A logit bias and
-  the prompt fix are bars only for a proposed fix, not for an explanation.
+- A mechanism claim needs a patching or ablation result against the explanation bars (random sets of the same kind
+  and size, sham positions, same-answer donors, the no-intervention baseline; the FA contract's E2 uses 20
+  size-matched random sets). A logit bias and the prompt fix are bars only for a proposed fix, not for an explanation.
   Lens, probe and attention read-outs are correlational.
 - Numbers in drafts or STATE.md carry source tags and pass `python -m selfdoubt.check_numbers`; references pass
   `python -m selfdoubt.check_refs`.
