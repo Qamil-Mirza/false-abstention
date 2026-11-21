@@ -1,0 +1,2 @@
+{"P1": {"n": 20, "n_ok": 20, "pass": true, "n_cut": 0, "max_new_uncut": 0, "empty": 0, "marker_rate": 0.7, "s": 13.4}, "P2": {"n": 20, "n_ok": 20, "pass": true, "n_cut": 0, "max_new_uncut": 0, "empty": 0, "marker_rate": 0.6, "s": 13.7}}
+{"model": "qwen7b", "rows": 1416}
