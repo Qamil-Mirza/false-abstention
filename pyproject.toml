@@ -1,0 +1,21 @@
+[project]
+name = "fa-explain"
+version = "0.1.0"
+description = "Why small readers say 'unknown' with the answer in view: false abstention in Qwen 2.5 3B (workshop paper code)."
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26", "scipy", "scikit-learn", "torch", "transformers==5.17.0", "huggingface_hub", "safetensors"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "jinja2"]
+judge = ["anthropic==1.17.0"]            # the Claude judge (E5, E7, A3); calls the paid Anthropic API
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["memctl*", "selfdoubt*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "selfdoubt/tests"]
+markers = ["model: loads Qwen 2.5 3B Instruct fp32 on the CPU"]

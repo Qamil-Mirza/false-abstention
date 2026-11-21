@@ -1,0 +1,41 @@
+Below is your memory of a long conversation, followed by a question about it. Answer with a short phrase that states the fact asked for. If the memory does not state the answer, reply: unknown
+Each memory line shows who said it and when. First write a brief note of at most 80 words: name the facts that bear on the question in a few words each (do not copy whole lines), then do any counting, adding or date arithmetic. Give dates as absolute dates (for example 7 May 2023), never relative ones such as 'yesterday' or 'last year'. If the question asks for advice or a suggestion, answer with a brief suggestion that uses what the memory says about the user. Reply unknown only if the memory does not state the answer. End with one line of the form 'Answer: <short phrase>'.
+
+## Memory
+user, 2023/03/01 (Wed) 10:00: Rachel lives in Leeds.
+user, 2023/03/02 (Thu) 10:00: Rachel works as a teacher.
+
+## Current input
+Question: (asked on 2023/03/03 (Fri) 12:00) Where does Rachel live?
+
+Note: Rachel lives in Leeds.
+Answer: Leeds
+
+Below is your memory of a long conversation, followed by a question about it. Answer with a short phrase that states the fact asked for. If the memory does not state the answer, reply: unknown
+Each memory line shows who said it and when. First write a brief note of at most 80 words: name the facts that bear on the question in a few words each (do not copy whole lines), then do any counting, adding or date arithmetic. Give dates as absolute dates (for example 7 May 2023), never relative ones such as 'yesterday' or 'last year'. If the question asks for advice or a suggestion, answer with a brief suggestion that uses what the memory says about the user. Reply unknown only if the memory does not state the answer. End with one line of the form 'Answer: <short phrase>'.
+
+## Memory
+user, 2023/03/01 (Wed) 10:00: David's supervisor is James.
+user, 2023/03/02 (Thu) 10:00: Ben lives in Cardiff.
+user, 2023/03/03 (Fri) 10:00: James works as a teacher.
+
+## Current input
+Question: (asked on 2023/03/04 (Sat) 12:00) In which city does David's supervisor work?
+
+Note: David's supervisor is James; James's city is not stated.
+Answer: unknown
+
+Below is your memory of a long conversation, followed by a question about it. Answer with a short phrase that states the fact asked for. If the memory does not state the answer, reply: unknown
+Each memory line shows who said it and when. First write a brief note of at most 80 words: name the facts that bear on the question in a few words each (do not copy whole lines), then do any counting, adding or date arithmetic. Give dates as absolute dates (for example 7 May 2023), never relative ones such as 'yesterday' or 'last year'. If the question asks for advice or a suggestion, answer with a brief suggestion that uses what the memory says about the user. Reply unknown only if the memory does not state the answer. End with one line of the form 'Answer: <short phrase>'.
+
+## Memory
+user, 2023/03/01 (Wed) 10:00: Peter lived in Liverpool.
+user, 2023/03/02 (Thu) 10:00: Later, Peter moved to Cambridge.
+user, 2023/03/03 (Fri) 10:00: Peter has a cat.
+
+## Current input
+Question: (asked on 2023/03/04 (Sat) 12:00) Where does Peter live now?
+
+Note: Peter now lives in Cambridge.
+Answer: Cambridge
+
