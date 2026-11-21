@@ -7,6 +7,7 @@ prints any one number read from its summary (no model call, no per-row outputs n
     .venv/bin/python scripts/paper_numbers.py            # the table: id, finding, number, summary#pointer
     .venv/bin/python scripts/paper_numbers.py F33.2      # prints that number, recomputed from its summary
     .venv/bin/python scripts/paper_numbers.py --markdown # the README reproduce table
+    .venv/bin/python scripts/paper_numbers.py --write    # refresh results/paper_numbers.json from STATE.md
 
 `python -m selfdoubt.check_numbers research/STATE.md` checks every tag at once. The summaries themselves are rebuilt
 from per-row outputs by each experiment's report script (REPRODUCE.md); those outputs ship as checksummed tarballs.
@@ -24,10 +25,14 @@ sys.path.insert(0, str(ROOT))
 from selfdoubt.check_numbers import TAG_RE, resolve_pointer  # noqa: E402
 
 STATE = ROOT / "research/STATE.md"
+MANIFEST = ROOT / "results/paper_numbers.json"     # the same list, committed, for trees without research/ (release)
 FIRST_FA = 26
 
 
 def numbers(state: Path = STATE) -> list[dict]:
+    """From research/STATE.md when present, else from results/paper_numbers.json."""
+    if not Path(state).exists():
+        return json.loads(MANIFEST.read_text())
     out = []
     for line in state.read_text().splitlines():
         m = re.match(r"^\| F(\d+) \|", line)
@@ -50,6 +55,10 @@ def value(n: dict, root: Path = ROOT):
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     ns = numbers()
+    if argv and argv[0] == "--write":
+        MANIFEST.write_text(json.dumps(ns, indent=1) + "\n")
+        print(f"{len(ns)} numbers -> {MANIFEST.relative_to(ROOT)}")
+        return 0
     if argv and argv[0] == "--markdown":
         print("| ID | Finding | Number | Command | Reads |")
         print("|---|---|---|---|---|")
