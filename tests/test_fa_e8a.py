@@ -60,3 +60,51 @@ def test_render_arms():
     assert render(r, "CACnote").rstrip().endswith("'Answer: <short phrase>'.")
     with pytest.raises(KeyError):
         render(r, "P1")
+
+
+# ---------------------------------------------------------------------------------------------- Task 2
+
+def _fz(stage, cells=None):
+    import fa_e1 as E1
+    return {"stage": stage, "cells": cells, "revisions": {k: E1.REGISTRY[k]["revision"] for k in A.MODELS_ALL}}
+
+
+def test_heldout_requires_frozen_cell():
+    fz = _fz("heldout", cells=[["llama3b", "squad", "CAC"], ["llama3b", "squad", "CACforced"]])
+    with pytest.raises(SystemExit, match="not in the held-out freeze"):
+        A.run(None, "gemma4b", "squad", "heldout", ("CAC",), fz, "x")
+    with pytest.raises(SystemExit, match="not in the held-out freeze"):
+        A.run(None, "llama3b", "musique", "heldout", ("CAC",), fz, "x")
+    with pytest.raises(SystemExit, match="not in the held-out freeze"):
+        A.run(None, "llama3b", "squad", "heldout", ("CACnote",), fz, "x")
+
+
+def test_heldout_freeze_without_cells_refused():
+    with pytest.raises(SystemExit):
+        A.run(None, "llama3b", "squad", "heldout", ("CAC",), _fz("heldout", cells=None), "x")
+    with pytest.raises(SystemExit):
+        A.build_freeze("heldout", None)
+
+
+def test_dev_run_refuses_heldout_half():
+    with pytest.raises(SystemExit, match="dev freeze"):
+        A.run(None, "llama3b", "squad", "heldout", ("CAC",), _fz("dev"), "x")
+
+
+def test_prompt_shas_stable():
+    a, b = A.prompt_shas("dev"), A.prompt_shas("dev")
+    assert a == b and set(a) == {f"{ds}/dev/{arm}" for ds in DATASETS for arm in ARMS}
+    assert all(v["n_rows"] == 500 for v in a.values())
+
+
+def test_rows_carry_split_tag_and_prompt():
+    rs = A.rows("squad", "dev", "CACnote")
+    assert len(rs) == 500 and [r["case_id"] for r in rs] == sorted(r["case_id"] for r in rs)
+    assert all(r["split"] == "E8adev" and r["prompt"] == render(r, "CACnote") for r in rs)
+    assert set(r["case_id"] for r in rs) == set(split("squad")["dev"])
+
+
+def test_heldout_cells_add_forced_twin():
+    assert A.with_twins([("llama3b", "squad", "CAC")]) == [["llama3b", "squad", "CAC"],
+                                                           ["llama3b", "squad", "CACforced"]]
+    assert A.with_twins([("gemma4b", "musique", "CACnote")]) == [["gemma4b", "musique", "CACnote"]]

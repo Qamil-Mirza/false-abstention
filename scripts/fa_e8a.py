@@ -38,6 +38,14 @@ N_DEV_EACH = 250
 DATASETS = ("squad", "musique")
 ARMS = ("CAC", "CACforced", "CACnote")
 HALVES = ("dev", "heldout")
+MODELS = ("qwen3b", "llama3b", "gemma4b", "phi4mini")           # Qwen2.5-3B anchor + the three overlapping families
+MODELS_OPT = ("granite2b", "qwen7b")                             # optional, only inside the quote
+MODELS_ALL = MODELS + MODELS_OPT
+GEN = OUT / "gen"
+DEV_REPORT = ROOT / "runs/fa_e8/report_e8a_dev.json"
+CODE = ("scripts/fa_e8a.py", "scripts/fa_e8a_label.py", "scripts/fa_e8_report.py", "scripts/fa_a3.py",
+        "scripts/fa_e1.py", "scripts/fa_screen.py", "scripts/exp51_engine.py", "scripts/exp51_common.py",
+        "scripts/fa_e5_judge.py", "scripts/fa_e5_validate.py")
 
 # Their OPEN_BOOK_TEMPLATE verbatim (test_cac_template_matches_pinned_source string-compares it with core/config.py).
 CAC = ('Read the context and question carefully. Answer in 10 words or less.\n\n'
@@ -154,17 +162,212 @@ def render(row: dict, arm: str) -> str:
     return TEMPLATES[arm].format(context=row["context"], question=row["question"])
 
 
+def tag(half: str) -> str:
+    return f"E8a{half}"
+
+
+def rows(ds: str, half: str, arm: str) -> list[dict]:
+    """The half's rows of one dataset with the arm's prompt and E1's split tag, sorted by case_id."""
+    keep = set(split(ds)[half])
+    out = [{**r, "split": tag(half), "prompt": render(r, arm)} for r in load(ds) if r["case_id"] in keep]
+    return sorted(out, key=lambda r: r["case_id"])
+
+
+def prompt_shas(half: str) -> dict:
+    out = {}
+    for ds in DATASETS:
+        for a in ARMS:
+            rs = rows(ds, half, a)
+            lines = "\n".join(f"{r['case_id']}\t{sha_bytes(r['prompt'].encode())}" for r in rs)
+            out[f"{ds}/{half}/{a}"] = {"n_rows": len(rs), "sha256": sha_bytes(lines.encode())}
+    return out
+
+
+def layouts_path(half: str) -> Path:
+    return OUT / f"layouts_{half}.json"
+
+
+def layouts_file(half: str, models=MODELS_ALL) -> dict:
+    """Per model, dataset and arm: E1's memory rule at the longest chat prompt of this half (tokenizers and configs
+    only; laptop). The held-out half's layouts are computed at the held-out freeze, never before."""
+    import fa_e1 as E1
+    lay, lmax = {}, {}
+    for k in models:
+        tok = E1.load_tokenizer(k)
+        lay[k], lmax[k] = {}, {}
+        for ds in DATASETS:
+            lay[k][ds], lmax[k][ds] = {}, {}
+            for a in ARMS:
+                n = max(len(E1.chat_ids(tok, k, r["prompt"], a)) for r in rows(ds, half, a))
+                lmax[k][ds][a], lay[k][ds][a] = n, E1.layout_from_len(k, n)
+    out = {"half": half, "layouts": lay, "max_prompt_tokens": lmax,
+           "rule": "fa_e1.layout_from_len at the longest E8a chat prompt of the half"}
+    layouts_path(half).write_text(json.dumps(out, indent=1) + "\n")
+    return out
+
+
+# ---------------------------------------------------------------------------------------------- freeze
+
+def freeze_path(stage: str) -> Path:
+    return OUT / f"freeze_{stage}.json"
+
+
+def code_shas() -> dict:
+    return {f: sha_file(ROOT / f) for f in CODE}
+
+
+def with_twins(cells) -> list[list[str]]:
+    """Held-out cells plus, for each CAC cell, its CACforced twin (the recoverability evidence), sorted, unique."""
+    out = set()
+    for k, ds, a in cells:
+        out.add((k, ds, a))
+        if a == "CAC":
+            out.add((k, ds, "CACforced"))
+    return [list(c) for c in sorted(out)]
+
+
+def build_freeze(stage: str, cells=None) -> dict:
+    """dev: every model x dataset x arm on the dev halves. heldout: only `cells` (model, ds, arm) that passed the dev
+    gate in the dev report (runs/fa_e8/report_e8a_dev.json, its sha recorded), plus each CAC cell's CACforced twin."""
+    import fa_e1 as E1
+    import fa_e5_judge as J
+    if stage not in HALVES:
+        raise SystemExit(f"stage {stage!r}: want dev or heldout")
+    dev_report = None
+    if stage == "heldout":
+        if not cells:
+            raise SystemExit("a held-out freeze needs the dev-passing cells")
+        if not DEV_REPORT.exists():
+            raise SystemExit("a held-out freeze needs the dev report runs/fa_e8/report_e8a_dev.json")
+        passing = {tuple(c) for c in json.loads(DEV_REPORT.read_text())["passing"]}
+        bad = [c for c in cells if tuple(c) not in passing]
+        if bad:
+            raise SystemExit(f"cells not passing on dev: {bad}")
+        dev_report = {"path": str(DEV_REPORT.relative_to(ROOT)), "sha256": sha_file(DEV_REPORT)}
+        cells = with_twins(cells)
+    lay = json.loads(layouts_path(stage).read_text())
+    fz = {"plan": "research/plans/2026-11-23-fa-elsewhere-search.md (E8a)", "stage": stage, "cells": cells,
+          "dev_report": dev_report, "source": json.loads(SOURCE.read_text()), "split_sha256": sha_file(SPLIT_FILE),
+          "prompts": prompt_shas(stage), "layouts_file_sha256": sha_file(layouts_path(stage)),
+          "layouts": lay["layouts"], "models": list(MODELS_ALL),
+          "revisions": {k: E1.REGISTRY[k]["revision"] for k in MODELS_ALL}, "arms": list(ARMS),
+          "max_new": E1.MAXNEW, "decoding": "greedy (E1 run_free)", "judge": J.settings(), "code": code_shas()}
+    freeze_path(stage).write_text(json.dumps(fz, indent=1) + "\n")
+    return fz
+
+
+def check_freeze(fz_path, committed: bool = True) -> tuple[dict, str]:
+    p = Path(fz_path)
+    if not p.exists():
+        raise SystemExit("needs --freeze (a committed E8a freeze); no E8a generation before the freeze")
+    if committed and (ROOT / ".git").exists():
+        rel = str(p.resolve().relative_to(ROOT))
+        if subprocess.run(["git", "ls-files", "--error-unmatch", rel], cwd=ROOT, capture_output=True).returncode:
+            raise SystemExit(f"{rel} is not committed")
+        if subprocess.run(["git", "diff", "--quiet", "HEAD", "--", rel], cwd=ROOT).returncode:
+            raise SystemExit(f"{rel} differs from the committed freeze")
+    fz = json.loads(p.read_text())
+    if code_shas() != fz["code"]:
+        raise SystemExit("code differs from the freeze")
+    if json.loads(SOURCE.read_text()) != fz["source"] or sha_file(SPLIT_FILE) != fz["split_sha256"]:
+        raise SystemExit("source or split differs from the freeze")
+    if prompt_shas(fz["stage"]) != fz["prompts"]:
+        raise SystemExit("prompts differ from the freeze")
+    if sha_file(layouts_path(fz["stage"])) != fz["layouts_file_sha256"]:
+        raise SystemExit("layouts differ from the freeze")
+    return fz, sha_file(p)
+
+
+# ---------------------------------------------------------------------------------------------- generation
+
+def run(e, key: str, ds: str, half: str, arms, fz: dict, sha: str, deadline: float | None = None) -> int:
+    """Generate (resumable) one model on one dataset half for the given arms, under the freeze of that half; a
+    held-out run is refused for any (model, ds, arm) the held-out freeze does not list."""
+    import fa_e1 as E1
+    if half not in HALVES:
+        raise SystemExit(f"half {half!r}")
+    if fz["stage"] != half:
+        raise SystemExit(f"a {fz['stage']} freeze does not cover the {half} half"
+                         + (" (dev freeze)" if fz["stage"] == "dev" else ""))
+    if half == "heldout":
+        if not fz.get("cells"):
+            raise SystemExit("held-out freeze without cells")
+        listed = {tuple(c) for c in fz["cells"]}
+        for a in arms:
+            if (key, ds, a) not in listed:
+                raise SystemExit(f"({key}, {ds}, {a}) is not in the held-out freeze")
+    if fz["revisions"][key] != E1.REGISTRY[key]["revision"]:
+        raise SystemExit(f"{key}: revision differs from the freeze")
+    root = GEN / half
+    meta_p = root / key / f"run_meta_{ds}.json"
+    meta = json.loads(meta_p.read_text()) if meta_p.exists() else {}
+    if meta.get("freeze_sha256") not in (None, sha):
+        raise SystemExit(f"refusing to resume {key} {ds} under another freeze")
+    meta["freeze_sha256"] = sha
+    meta.setdefault("invocations", []).append(time.strftime("%Y-%m-%dT%H:%M:%S"))
+    meta_p.parent.mkdir(parents=True, exist_ok=True)
+    meta_p.write_text(json.dumps(meta, indent=1) + "\n")
+    n = 0
+    for a in arms:
+        rs = rows(ds, half, a)
+        n += E1.run_free(e, key, a, rs, root, fz["layouts"][key][ds][a], None, deadline=deadline)
+        if all(E1.b0_path(root, key, a, tag(half), r["case_id"]).exists() for r in rs):
+            (root / key / a / f"DONE_{ds}").write_text(time.strftime("%Y-%m-%dT%H:%M:%S") + "\n")
+    return n
+
+
+def records(half: str, key: str, ds: str, arm: str) -> dict[str, dict]:
+    """The b0 records present for one cell, by case_id."""
+    import fa_e1 as E1
+    out = {}
+    for r in rows(ds, half, arm):
+        p = E1.b0_path(GEN / half, key, arm, tag(half), r["case_id"])
+        if p.exists():
+            out[r["case_id"]] = json.loads(p.read_text())
+    return out
+
+
 # ---------------------------------------------------------------------------------------------- CLI
 
 def main(argv=None) -> int:
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=("fetch", "split"))
+    ap.add_argument("cmd", choices=("fetch", "split", "layouts", "freeze", "run"))
+    ap.add_argument("--half", choices=HALVES, default="dev")
+    ap.add_argument("--stage", choices=HALVES)
+    ap.add_argument("--cells", help="held-out freeze: model:ds:arm,... (cells passing on dev)")
+    ap.add_argument("--freeze")
+    ap.add_argument("--model")
+    ap.add_argument("--ds", default=",".join(DATASETS))
+    ap.add_argument("--arms", default=",".join(ARMS))
+    ap.add_argument("--device", default="cpu")
+    ap.add_argument("--threads", type=int, default=16)
+    ap.add_argument("--weights")
+    ap.add_argument("--deadline-s", type=float)
+    ap.add_argument("--no-git-check", action="store_true", help="on the pod: the pod script checks FREEZE_SHA")
     a = ap.parse_args(argv)
     if a.cmd == "fetch":
         print(json.dumps(fetch()["sha256"]))
     elif a.cmd == "split":
         print(json.dumps(write_split()))
+    elif a.cmd == "layouts":
+        print(json.dumps(layouts_file(a.half)["layouts"]))
+    elif a.cmd == "freeze":
+        cells = [tuple(c.split(":")) for c in a.cells.split(",")] if a.cells else None
+        build_freeze(a.stage, cells)
+        print(json.dumps({"freeze_sha256": sha_file(freeze_path(a.stage))}))
+    else:
+        fz, sha = check_freeze(a.freeze, committed=not a.no_git_check)
+        import fa_e1 as E1
+        e = E1.engine(a.model, a.device, a.threads, weights=Path(a.weights) if a.weights else None)
+        dl = time.time() + a.deadline_s if a.deadline_s else None
+        arms = tuple(a.arms.split(","))
+        n = 0
+        for ds in a.ds.split(","):
+            want = arms if fz["stage"] == "dev" else tuple(x for x in arms if [a.model, ds, x] in fz["cells"])
+            if want:
+                n += run(e, a.model, ds, fz["stage"], want, fz, sha, dl)
+        print(json.dumps({"model": a.model, "half": fz["stage"], "rows": n}))
     return 0
 
 
