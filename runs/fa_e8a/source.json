@@ -1,0 +1,16 @@
+{
+ "repo": "vnht/commit-abstain-circuit",
+ "commit": "d32aebf1049faf7da91c60cbe370c4c4d1fc93bf",
+ "files": {
+  "squad": "datasets/squad.json",
+  "musique": "datasets/musique.json",
+  "parsing": "core/parsing.py",
+  "config": "core/config.py"
+ },
+ "sha256": {
+  "squad": "7030cf90330c63ebd4c16aee2087d154e2301424fa052fd2f09f4b4e3788bee8",
+  "musique": "53ec57eca460ac5bba07ad9e2e536c6d427d79f6724ec0d102f9b75895b0aed5",
+  "parsing": "e4d713b911618293f3dceb2babc778bea19ab2d88daea29cdb70beb420d4a145",
+  "config": "f3a1e9e3576c4b7220951ba78bd7c71f18c8554bfed2e66dcb4d39bc5f76245e"
+ }
+}
