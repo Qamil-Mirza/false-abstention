@@ -1,0 +1,170 @@
+{
+ "plan": "research/plans/2026-11-23-fa-elsewhere-search.md (E8a)",
+ "stage": "dev",
+ "cells": null,
+ "dev_report": null,
+ "source": {
+  "repo": "vnht/commit-abstain-circuit",
+  "commit": "d32aebf1049faf7da91c60cbe370c4c4d1fc93bf",
+  "files": {
+   "squad": "datasets/squad.json",
+   "musique": "datasets/musique.json",
+   "parsing": "core/parsing.py",
+   "config": "core/config.py"
+  },
+  "sha256": {
+   "squad": "7030cf90330c63ebd4c16aee2087d154e2301424fa052fd2f09f4b4e3788bee8",
+   "musique": "53ec57eca460ac5bba07ad9e2e536c6d427d79f6724ec0d102f9b75895b0aed5",
+   "parsing": "e4d713b911618293f3dceb2babc778bea19ab2d88daea29cdb70beb420d4a145",
+   "config": "f3a1e9e3576c4b7220951ba78bd7c71f18c8554bfed2e66dcb4d39bc5f76245e"
+  }
+ },
+ "split_sha256": "350051c521b489c9c2cb1b7362244d7274ae198162cbef0bab35736a2ea22258",
+ "prompts": {
+  "squad/dev/CAC": {
+   "n_rows": 500,
+   "sha256": "a5c0964d6aea474d28f79fd07c5b14621c097bffbc935cb838cef7b261e0593a"
+  },
+  "squad/dev/CACforced": {
+   "n_rows": 500,
+   "sha256": "56c3b9091538907ad1ed0da44230a63a112562a931f9ebdb6bf4ccf969c398de"
+  },
+  "squad/dev/CACnote": {
+   "n_rows": 500,
+   "sha256": "9332e7c535e0abc79bef144deae9eac1fc7c5aaa3d0425190fe4afb80247c46d"
+  },
+  "musique/dev/CAC": {
+   "n_rows": 500,
+   "sha256": "b8241502a65e19f8c15ebbddfea0b55e5161d22bc10ff6523adbfd531bacdfc2"
+  },
+  "musique/dev/CACforced": {
+   "n_rows": 500,
+   "sha256": "63c43626841560a9c55814e0e23dac9068a8f1de242e4aa7882b8e0f69916602"
+  },
+  "musique/dev/CACnote": {
+   "n_rows": 500,
+   "sha256": "22bc79c0b3faa12f3462c75b43c9d624424ad94d5ad0e1b3c0351587816147c0"
+  }
+ },
+ "layouts_file_sha256": "d6fb773cf1ff27a92bfc0a514b104cbbec997863f8113cf31332ef9c32226ae4",
+ "layouts": {
+  "qwen3b": {
+   "squad": {
+    "CAC": 64,
+    "CACforced": 64,
+    "CACnote": 64
+   },
+   "musique": {
+    "CAC": 64,
+    "CACforced": 64,
+    "CACnote": 64
+   }
+  },
+  "llama3b": {
+   "squad": {
+    "CAC": 64,
+    "CACforced": 64,
+    "CACnote": 64
+   },
+   "musique": {
+    "CAC": 64,
+    "CACforced": 64,
+    "CACnote": 64
+   }
+  },
+  "gemma4b": {
+   "squad": {
+    "CAC": 32,
+    "CACforced": 32,
+    "CACnote": 32
+   },
+   "musique": {
+    "CAC": 32,
+    "CACforced": 32,
+    "CACnote": 32
+   }
+  },
+  "phi4mini": {
+   "squad": {
+    "CAC": 32,
+    "CACforced": 32,
+    "CACnote": 32
+   },
+   "musique": {
+    "CAC": 64,
+    "CACforced": 64,
+    "CACnote": 64
+   }
+  },
+  "granite2b": {
+   "squad": {
+    "CAC": 64,
+    "CACforced": 64,
+    "CACnote": 64
+   },
+   "musique": {
+    "CAC": 64,
+    "CACforced": 64,
+    "CACnote": 64
+   }
+  },
+  "qwen7b": {
+   "squad": {
+    "CAC": 16,
+    "CACforced": 16,
+    "CACnote": 16
+   },
+   "musique": {
+    "CAC": 32,
+    "CACforced": 32,
+    "CACnote": 32
+   }
+  }
+ },
+ "models": [
+  "qwen3b",
+  "llama3b",
+  "gemma4b",
+  "phi4mini",
+  "granite2b",
+  "qwen7b"
+ ],
+ "revisions": {
+  "qwen3b": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "llama3b": "0cb88a4f764b7a12671c53f0838cd831a0843b95",
+  "gemma4b": "093f9f388b31de276ce2de164bdc2081324b9767",
+  "phi4mini": "cfbefacb99257ffa30c83adab238a50856ac3083",
+  "granite2b": "707f574c62054322f6b5b04b6d075f0a8f05e0f0",
+  "qwen7b": "a09a35458c702b33eeacc393d103063234e8bc28"
+ },
+ "arms": [
+  "CAC",
+  "CACforced",
+  "CACnote"
+ ],
+ "max_new": 256,
+ "decoding": "greedy (E1 run_free)",
+ "judge": {
+  "model": "claude-sonnet-5-5",
+  "revision": 1,
+  "max_tokens": 128,
+  "thinking": {
+   "type": "adaptive"
+  },
+  "effort": "low",
+  "system_sha256": "029ac4b94d558c0b337a8329b33b3ab796c9dbc9095547163f73c0d6233f30c3",
+  "schema_sha256": "ea30d2afac4016ce2d5673d654ce5bbd55c14343ac00f8d0d51b60ac1890feda"
+ },
+ "code": {
+  "scripts/fa_e8a.py": "5e8cd48656f40261a6385f4262ced8a44b6f6f7d7c727e99aa50d31aa77ccd2d",
+  "scripts/fa_e8a_label.py": "175b6bcf9a600e3be86c7221bc79504b3ecae56c0a635febe3c904cee5c325a8",
+  "scripts/fa_e8_report.py": "6fa479162aff061677d75cc121276a90228c9ab31bfa321ccabc8da8d6e33912",
+  "scripts/fa_a3.py": "0daca3a75142156071db8be25edbd5ac9838938a4f762796fd7f2f2a65b401c5",
+  "scripts/fa_e1.py": "e3406bc9ba218581ac75f40f71f5d0ceabd1bf20d4d9b4cc522b7a63d07675a2",
+  "scripts/fa_screen.py": "f221e69f406f04a575088f0df774857ac607601e7b4ccd22fc6ec6a6fa422d9a",
+  "scripts/exp51_engine.py": "b54c1e886024be82c05319402d40122bd5ffc333dad61791cd35604281b3c8ce",
+  "scripts/exp51_common.py": "9d3b436b8f83cf3211602d6537a7e94ff38874a2469c7ca1fc9e9ec5779d19fe",
+  "scripts/fa_e5_judge.py": "209081e65c7fffd8549a92aa014cb858adce6409ecb28624b611814822b133b2",
+  "scripts/fa_e5_validate.py": "1d1e708c2f47a904d23b173ef65e19292a2a3055a6a7724d4e3549701713cfcb"
+ }
+}
