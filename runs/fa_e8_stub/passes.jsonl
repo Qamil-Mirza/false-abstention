@@ -1,0 +1,2 @@
+{"pass": 1, "model": "qwen3b", "device": "cpu", "load_s": 7.1, "e8a": {"rows": null, "stopped": "deadline", "s": 78.5}, "e8b": {"rows": null, "stopped": "deadline", "s": 58.3}, "peak_rss_gb": 16.49}
+{"pass": 2, "model": "qwen3b", "device": "cpu", "load_s": 7.4, "e8a": {"rows": 56, "stopped": null, "s": 1896.0}, "e8b": {"rows": 20, "stopped": null, "s": 1733.4}, "peak_rss_gb": 17.18}

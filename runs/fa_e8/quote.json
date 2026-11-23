@@ -1,0 +1,28 @@
+{
+ "plan": "research/plans/2026-11-23-fa-elsewhere-search.md Task 7 Step 2 (quote only; nothing launched or spent)",
+ "pod": {
+  "basis": "measured A40 pod per-row generation time, same E1 engine and models: A3 P1 (SQuAD, mean prompt 386 tokens) for E8a; E3 W P1 (mean 444 tokens) for E8b, scaled by mean prompt length per variant (upper) or unscaled (lower). Laptop stub latency (CPU) is not a pod measure.",
+  "per_row_s": {"E8a_from_A3_P1": {"qwen3b": 0.749, "llama3b": 0.409, "gemma4b": 0.463, "phi4mini": 0.941},
+                "E8b_from_E3_W_P1": {"qwen3b": 0.592, "llama3b": 0.401, "gemma4b": 0.658, "phi4mini": 0.547}},
+  "rows_per_model": {"E8a_dev": 3000, "E8b_W": 9500},
+  "mean_prompt_tokens_qwen": {"E8a": "235-437 by ds x arm", "E8b": "440-1303 by variant (DIhi 1303, ALL 907)"},
+  "hours": {"E8a": 2.1, "E8b_low": 5.8, "E8b_high": 8.0, "load_install": 0.3, "total_low": 8.2, "total_high": 10.4},
+  "price_per_h": 0.59,
+  "usd": {"low": 4.84, "high": 6.14},
+  "suggested_HARD_S": 43200,
+  "suggested_cap_usd": 7.08,
+  "optional_models_not_included": "granite2b about +3.5 h (+$2.1); qwen7b layouts 16-32, about 2x qwen3b time"
+ },
+ "judge": {
+  "basis": "messages.count_tokens (free) on the 29 routed stub replies (qwen3b, 20 longest SQuAD dev prompts): CAC mean 824 max 842, CACnote mean 879 max 934 input tokens per request",
+  "dev_requests_worst_case": 8000,
+  "dev_requests_expected": "about 4,000 unanswerable (always routed) + non-gold answerable rows",
+  "tokens_per_request_assumed": 1150,
+  "dev_bound_usd": 14.32,
+  "heldout_left_usd": 5.68,
+  "heldout_per_passing_cell_bound_usd": 0.9,
+  "cap_usd": 20.0,
+  "anthropic_log_spent_usd": 24.048,
+  "anthropic_cap_left_usd": 25.952
+ }
+}

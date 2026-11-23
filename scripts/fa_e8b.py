@@ -369,6 +369,7 @@ def layouts_file(split: str, models=MODELS_ALL, variants=tuple(VARIANTS)) -> dic
             lmax[k][v], lay[k][v] = n, E1.layout_from_len(k, n)
     out = {"split": split, "layouts": lay, "max_prompt_tokens": lmax,
            "rule": "fa_e1.layout_from_len at the longest E8b chat prompt of the split"}
+    OUT.mkdir(parents=True, exist_ok=True)
     layouts_path(split).write_text(json.dumps(out, indent=1) + "\n")
     return out
 
@@ -408,6 +409,7 @@ def build_freeze(stage: str, dev_gate: dict | None = None) -> dict:
                            "layouts": "fa_e1.layout_from_len at the longest S61 chat prompt per cell"}}
     else:
         raise SystemExit(f"stage {stage!r}")
+    OUT.mkdir(parents=True, exist_ok=True)
     freeze_path(stage).write_text(json.dumps(fz, indent=1) + "\n")
     return fz
 
