@@ -146,3 +146,68 @@ def test_seed61_disjoint_from_W():
     shas, _, _ = X.old_hashes([ROOT / "runs/fa_e1/rows61.jsonl"])
     assert not shas & {c["prompt_sha256"] for c in w_cases()}
 
+
+# ---------------------------------------------------------------------------------------------- Task 6
+
+def _fz_s61(cells):
+    import fa_e1 as E1
+    return {"stage": "S61", "cells": cells, "revisions": {k: E1.REGISTRY[k]["revision"] for k in EB.MODELS_ALL}}
+
+
+def test_s61_requires_committed_freeze(tmp_path):
+    with pytest.raises(SystemExit, match="needs --freeze"):
+        EB.check_freeze(tmp_path / "nope.json")
+    fz = tmp_path / "freeze_S61.json"
+    fz.write_text("{}")
+    with pytest.raises(SystemExit):                       # outside the repo / not committed
+        EB.check_freeze(fz)
+    with pytest.raises(SystemExit, match="S61 freeze"):
+        EB.write_s61(tmp_path / "missing_freeze.json")
+    with pytest.raises(SystemExit, match="dev freeze"):
+        EB.run(None, "llama3b", "S61", ("NM",), {"stage": "W", "cells": None}, "x")
+
+
+def test_s61_only_frozen_cells():
+    fz = _fz_s61([["gemma4b", "NMhi"]])
+    with pytest.raises(SystemExit, match="not in the S61 freeze"):
+        EB.run(None, "gemma4b", "S61", ("NM",), fz, "x")
+    with pytest.raises(SystemExit, match="not in the S61 freeze"):
+        EB.run(None, "llama3b", "S61", ("NMhi",), fz, "x")
+    with pytest.raises(SystemExit):
+        EB.run(None, "llama3b", "S61", ("NM",), _fz_s61(None), "x")
+
+
+def test_build_freeze_s61_lists_passing_cells_only():
+    gate = {"llama3b": {"NM": {"R1": "FAIL"}, "GDhi": {"R1": "PASS"}},
+            "qwen3b": {"NM": {"R1": "PASS"}, "ST": "incomplete"}}
+    assert EB.passing_cells(gate) == [["llama3b", "GDhi"], ["qwen3b", "NM"]]
+    with pytest.raises(SystemExit, match="no cell"):
+        EB.passing_cells({"llama3b": {"NM": {"R1": "FAIL"}}}, require=True)
+
+
+def test_dev_gate_uses_r1_uns_bar():
+    meas = {"FA": {"bw": 0.30, "ci95": [0.2, 0.4]}, "NtR": {"bw": 0.8, "ci95": [0.7, 0.9]},
+            "Uns": {"bw": 0.35, "ci95": [0.3, 0.4]}, "counts": {"NtR_rows": [60, 75]}}
+    g = EB.gate_r1(meas)
+    assert g["verdict"] == "FAIL" and g["checks"] == {"FA>=0.10": True, "FA_lo>=0.05": True, "NtR>=0.50": True,
+                                                       "NtR_rows>=30": True, "Uns<=0.20": False}
+    meas["Uns"]["bw"] = 0.15
+    assert EB.gate_r1(meas)["verdict"] == "PASS"
+
+
+def test_dev_gate_reads_scored_rows(tmp_path, monkeypatch):
+    import json
+    import fa_e1 as E1
+    monkeypatch.setattr(EB, "GEN", tmp_path)
+    rs = rows_e8b("W", "CF")
+    for r in rs:
+        cls = "abstention" if r["set"] == "ANS" and r["base_index"] % 2 == 0 else (
+            "gold" if r["set"] == "ANS" else "abstention")
+        text = f"The memory says {r['gold']}.\nAnswer: unknown" if cls == "abstention" and r["set"] == "ANS" else "x"
+        p = E1.b0_path(tmp_path / "W", "llama3b", "CF", "W", r["case_id"])
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps({"text": text, "cls": cls}))
+    g = EB.dev_gate_e8b(models=("llama3b",), variants=("CF", "NM"), B=200)
+    assert g["llama3b"]["NM"] == "incomplete"
+    assert g["llama3b"]["CF"]["tasks"] == ["DE"] and g["llama3b"]["CF"]["Uns"] == 0.0
+    assert g["llama3b"]["CF"]["R1"] in ("PASS", "FAIL")

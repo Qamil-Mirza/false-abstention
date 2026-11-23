@@ -329,5 +329,260 @@ def prompt_shas(split: str, variants=tuple(VARIANTS)) -> dict:
     return out
 
 
+# ---------------------------------------------------------------------------------------------- Task 6: runner, gate
+
+import subprocess  # noqa: E402
+import time  # noqa: E402
+
+MODELS = ("qwen3b", "llama3b", "gemma4b", "phi4mini")
+MODELS_OPT = ("granite2b", "qwen7b")
+MODELS_ALL = MODELS + MODELS_OPT
+GEN = OUT / "gen"
+B_BOOT, SEED_BOOT = 2000, 6204
+CODE = ("scripts/fa_e8b.py", "scripts/fa_e8_report.py", "scripts/fa_e3.py", "scripts/exp51_cases.py",
+        "scripts/exp55_prompts.py", "scripts/fa_e1.py", "scripts/fa_e1_cases.py", "scripts/fa_screen.py",
+        "scripts/fa_screen_report.py", "scripts/exp51_engine.py", "scripts/exp51_common.py")
+S61_SEED, S61_PRIOR = 61, (56, 57, 58, 59, 60)
+
+
+def sha_file(p) -> str:
+    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+
+def code_shas() -> dict:
+    return {f: sha_file(ROOT / f) for f in CODE}
+
+
+def layouts_path(split: str) -> Path:
+    return OUT / f"layouts_{split}.json"
+
+
+def layouts_file(split: str, models=MODELS_ALL, variants=tuple(VARIANTS)) -> dict:
+    """Per model and variant: E1's memory rule at the longest chat prompt of the split (tokenizers only)."""
+    import fa_e1 as E1
+    lay, lmax = {}, {}
+    for k in models:
+        tok = E1.load_tokenizer(k)
+        lay[k], lmax[k] = {}, {}
+        for v in variants:
+            n = max(len(E1.chat_ids(tok, k, r["prompt"], "P1")) for r in rows_e8b(split, v))
+            lmax[k][v], lay[k][v] = n, E1.layout_from_len(k, n)
+    out = {"split": split, "layouts": lay, "max_prompt_tokens": lmax,
+           "rule": "fa_e1.layout_from_len at the longest E8b chat prompt of the split"}
+    layouts_path(split).write_text(json.dumps(out, indent=1) + "\n")
+    return out
+
+
+def freeze_path(stage: str) -> Path:
+    return OUT / f"freeze_{stage}.json"
+
+
+def passing_cells(gate: dict, require: bool = False) -> list[list[str]]:
+    """(model, variant) cells whose dev R1 is PASS, sorted."""
+    out = sorted([k, v] for k, by in gate.items() for v, g in by.items() if isinstance(g, dict) and g.get("R1") == "PASS")
+    if require and not out:
+        raise SystemExit("no cell passes on W: nothing to confirm on seed 61")
+    return out
+
+
+def build_freeze(stage: str, dev_gate: dict | None = None) -> dict:
+    """W: every model x variant on W (prompt shas, layouts). S61: the W-passing (model, variant) cells, the dev gate
+    and the seed-61 rule (fa_e1_cases.build_heldout(61, prior seeds 56-60), written after this freeze is committed);
+    S61 layouts by the same rule at run time."""
+    import fa_e1 as E1
+    base = {"plan": "research/plans/2026-11-23-fa-elsewhere-search.md (E8b)", "stage": stage,
+            "variants": list(VARIANTS), "knobs": {k: list(v) for k, v in KNOBS.items()}, "st_sentence": ST_SENTENCE,
+            "models": list(MODELS_ALL), "revisions": {k: E1.REGISTRY[k]["revision"] for k in MODELS_ALL},
+            "max_new": E1.MAXNEW, "code": code_shas(),
+            "measures": {"bootstrap": {"B": B_BOOT, "seed": SEED_BOOT, "unit": "base"}, "gate": "fa_screen_report.r1"}}
+    if stage == "W":
+        lay = json.loads(layouts_path("W").read_text())
+        fz = {**base, "cells": None, "prompts": prompt_shas("W"), "layouts_file_sha256": sha_file(layouts_path("W")),
+              "layouts": lay["layouts"]}
+    elif stage == "S61":
+        if dev_gate is None:
+            raise SystemExit("an S61 freeze needs the W dev gate")
+        fz = {**base, "cells": passing_cells(dev_gate, require=True), "dev_gate": dev_gate,
+              "s61_rule": {"seed": S61_SEED, "prior": list(S61_PRIOR),
+                           "generator": "fa_e1_cases.build_heldout + write_split (unchanged)",
+                           "layouts": "fa_e1.layout_from_len at the longest S61 chat prompt per cell"}}
+    else:
+        raise SystemExit(f"stage {stage!r}")
+    freeze_path(stage).write_text(json.dumps(fz, indent=1) + "\n")
+    return fz
+
+
+def check_freeze(fz_path, committed: bool = True) -> tuple[dict, str]:
+    p = Path(fz_path)
+    if not p.exists():
+        raise SystemExit("needs --freeze (a committed E8b freeze); no E8b generation before the freeze")
+    if committed:
+        try:
+            rel = str(p.resolve().relative_to(ROOT))
+        except ValueError:
+            raise SystemExit(f"{p} is not in this repository") from None
+        if subprocess.run(["git", "ls-files", "--error-unmatch", rel], cwd=ROOT, capture_output=True).returncode:
+            raise SystemExit(f"{rel} is not committed")
+        if subprocess.run(["git", "diff", "--quiet", "HEAD", "--", rel], cwd=ROOT).returncode:
+            raise SystemExit(f"{rel} differs from the committed freeze")
+    fz = json.loads(p.read_text())
+    if code_shas() != fz["code"]:
+        raise SystemExit("code differs from the freeze")
+    if fz["stage"] == "W":
+        if prompt_shas("W") != fz["prompts"] or sha_file(layouts_path("W")) != fz["layouts_file_sha256"]:
+            raise SystemExit("W prompts or layouts differ from the freeze")
+    return fz, sha_file(p)
+
+
+def write_s61(fz_path, committed: bool = True) -> dict:
+    """Seed 61, generated only under the committed S61 freeze: fa_e1_cases.build_heldout(61) avoiding seeds 56-60,
+    written to runs/fa_e1/rows61.jsonl (prompts only), then checked disjoint from W."""
+    if not Path(fz_path).exists():
+        raise SystemExit("seed 61 needs the committed S61 freeze")
+    fz, sha = check_freeze(fz_path, committed)
+    if fz["stage"] != "S61":
+        raise SystemExit("seed 61 needs the S61 freeze")
+    import fa_e1_cases as EC
+    EC.SPLIT_NAME.setdefault(S61_SEED, "S61")
+    if (EC.OUT / f"rows{S61_SEED}.jsonl").exists():
+        raise SystemExit("rows61.jsonl exists; seed 61 is generated once")
+    prior = [EC.read_split(x) for x in S61_PRIOR]
+    info: dict = {}
+    rows, dropped = EC.build_heldout(S61_SEED, prior, info)
+    rsha = EC.write_split(S61_SEED, rows, dropped, info, tuple(f"rows{x}" for x in S61_PRIOR))
+    n_shared = shared_prompt_shas(rows, split_cases("W"))
+    if n_shared:
+        raise SystemExit(f"seed 61 shares {n_shared} prompts with W")
+    return {"rows61_sha256": rsha, "n": len(rows), "freeze_sha256": sha}
+
+
+def run(e, key: str, split: str, variants, fz: dict, sha: str, deadline: float | None = None) -> int:
+    """Free generation (E1 run_free, graded) of one model on one split for the given variants; S61 only for the
+    (model, variant) cells the committed S61 freeze lists. Resumable."""
+    import exp51_common as CM
+    import fa_e1 as E1
+    if split not in SPLITS:
+        raise SystemExit(f"split {split!r}")
+    if fz["stage"] != split:
+        raise SystemExit(f"a {fz['stage']} freeze does not cover {split}" + (" (dev freeze)" if fz["stage"] == "W"
+                                                                            else ""))
+    if split == "S61":
+        if not fz.get("cells"):
+            raise SystemExit("S61 freeze without cells")
+        listed = {tuple(c) for c in fz["cells"]}
+        for v in variants:
+            if (key, v) not in listed:
+                raise SystemExit(f"({key}, {v}) is not in the S61 freeze")
+    if fz["revisions"][key] != E1.REGISTRY[key]["revision"]:
+        raise SystemExit(f"{key}: revision differs from the freeze")
+    root = GEN / split
+    meta_p = root / key / "run_meta.json"
+    meta = json.loads(meta_p.read_text()) if meta_p.exists() else {}
+    if meta.get("freeze_sha256") not in (None, sha):
+        raise SystemExit(f"refusing to resume {key} under another freeze")
+    meta["freeze_sha256"] = sha
+    meta.setdefault("invocations", []).append(time.strftime("%Y-%m-%dT%H:%M:%S"))
+    meta_p.parent.mkdir(parents=True, exist_ok=True)
+    meta_p.write_text(json.dumps(meta, indent=1) + "\n")
+    tc = CM.t_cities()
+    n = 0
+    for v in variants:
+        rs = rows_e8b(split, v)
+        if split == "W":
+            lay = fz["layouts"][key][v]
+        else:
+            tok = getattr(e, "tok", None) or E1.load_tokenizer(key)
+            lay = E1.layout_from_len(key, max(len(E1.chat_ids(tok, key, r["prompt"], "P1")) for r in rs))
+        n += E1.run_free(e, key, v, rs, root, lay, tc, deadline=deadline)
+        if all(E1.b0_path(root, key, v, split, r["case_id"]).exists() for r in rs):
+            (root / key / v / "DONE").write_text(time.strftime("%Y-%m-%dT%H:%M:%S") + "\n")
+    return n
+
+
+def gate_r1(meas: dict) -> dict:
+    """The screen's R1, unchanged (Uns <= 0.20 kept on our task)."""
+    import fa_screen_report as SR
+    return SR.r1(meas)
+
+
+def dev_gate_e8b(split: str = "W", models=MODELS_ALL, variants=tuple(VARIANTS), B: int = B_BOOT) -> dict:
+    """R1 per model x variant on the scored tasks (fa_e3_report.dev_gate's logic): "incomplete" until every row has a
+    graded record; models with no records are left out."""
+    import exp51_common as CM
+    import fa_e1 as E1
+    import fa_screen_report as SR
+    from memctl.analysis import stats51 as ST
+    out = {}
+    for key in models:
+        if not (GEN / split / key).exists():
+            continue
+        out[key] = {}
+        for v in variants:
+            rs = rows_e8b(split, v)
+            meta = {r["case_id"]: r for r in rs}
+            b0 = {c: CM.read_json(E1.b0_path(GEN / split, key, v, split, c)) for c in meta}
+            if not all(x is not None and "cls" in x for x in b0.values()):
+                out[key][v] = "incomplete"
+                continue
+            sub = [x for x in SR.row_table({"b0": b0, "step": {}}, meta) if x["task"] in scored_tasks(v)]
+            meas = SR.family_measures(sub, ST.Bases({x["base"]: x["task"] for x in sub}), B, SEED_BOOT)
+            g = gate_r1(meas)
+            out[key][v] = {"R1": g["verdict"], "checks": g["checks"], "FA": meas["FA"]["bw"],
+                           "FA_lo": meas["FA"]["ci95"][0], "NtR": meas["NtR"]["bw"],
+                           "NtR_rows": meas["counts"]["NtR_rows"][0], "Uns": meas["Uns"]["bw"],
+                           "Gold": meas["Gold"]["bw"], "tasks": list(scored_tasks(v))}
+    return out
+
+
+def report(split: str) -> dict:
+    """runs/fa_e8/report_e8b_<split>.json: the gate per model x variant, the passing cells and the stop rule."""
+    import fa_e8_report as R
+    gate = dev_gate_e8b(split)
+    res = {"stage": "e8b", "half": split, "gate": gate, "passing": passing_cells(gate),
+           "stop": R.stop_rule({(k, v, "P1"): {"half": split, "verdict": g["R1"]}
+                                for k, by in gate.items() for v, g in by.items() if isinstance(g, dict)})}
+    R.OUT.mkdir(parents=True, exist_ok=True)
+    (R.OUT / f"report_e8b_{split}.json").write_text(json.dumps(res, indent=1) + "\n")
+    return res
+
+
+def main(argv=None) -> int:
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=("layouts", "freeze", "s61-cases", "run", "gate"))
+    ap.add_argument("--split", choices=SPLITS, default="W")
+    ap.add_argument("--freeze")
+    ap.add_argument("--model")
+    ap.add_argument("--variants", default=",".join(VARIANTS))
+    ap.add_argument("--device", default="cpu")
+    ap.add_argument("--threads", type=int, default=16)
+    ap.add_argument("--weights")
+    ap.add_argument("--deadline-s", type=float)
+    ap.add_argument("--no-git-check", action="store_true", help="on the pod: the pod script checks FREEZE_SHA")
+    a = ap.parse_args(argv)
+    if a.cmd == "layouts":
+        print(json.dumps(layouts_file(a.split)["layouts"]))
+    elif a.cmd == "freeze":
+        gate = json.loads((ROOT / "runs/fa_e8/report_e8b_W.json").read_text())["gate"] if a.split == "S61" else None
+        build_freeze(a.split, gate)
+        print(json.dumps({"freeze_sha256": sha_file(freeze_path(a.split))}))
+    elif a.cmd == "s61-cases":
+        print(json.dumps(write_s61(a.freeze)))
+    elif a.cmd == "gate":
+        r = report(a.split)
+        print(json.dumps({"passing": r["passing"], "stop": r["stop"]}))
+    else:
+        fz, sha = check_freeze(a.freeze, committed=not a.no_git_check)
+        import fa_e1 as E1
+        e = E1.engine(a.model, a.device, a.threads, weights=Path(a.weights) if a.weights else None)
+        dl = time.time() + a.deadline_s if a.deadline_s else None
+        vs = tuple(a.variants.split(","))
+        if fz["stage"] == "S61":
+            vs = tuple(v for v in vs if [a.model, v] in fz["cells"])
+        n = run(e, a.model, fz["stage"], vs, fz, sha, dl) if vs else 0
+        print(json.dumps({"model": a.model, "split": fz["stage"], "rows": n}))
+    return 0
+
+
 if __name__ == "__main__":
-    print(json.dumps(prompt_shas("W")))
+    sys.exit(main())
