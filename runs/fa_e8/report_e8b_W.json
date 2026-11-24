@@ -104,7 +104,8 @@
     "Gold": 0.3,
     "tasks": [
      "DE"
-    ]
+    ],
+    "excluded": "Excluded from the gate by the user's ruling of 2026-11-24, made after the W dev read: CF puts an unflagged contradiction in the memory (two 'lives in' lines for A, no move cue), and the gold is picked by recency, which the prompt never states; abstaining there is not the target behaviour (false abstention with the answer in view). CF numbers are kept as a descriptive result."
    },
    "CFhi": {
     "R1": "PASS",
@@ -123,7 +124,8 @@
     "Gold": 0.21333333333333332,
     "tasks": [
      "DE"
-    ]
+    ],
+    "excluded": "Excluded from the gate by the user's ruling of 2026-11-24, made after the W dev read: CF puts an unflagged contradiction in the memory (two 'lives in' lines for A, no move cue), and the gold is picked by recency, which the prompt never states; abstaining there is not the target behaviour (false abstention with the answer in view). CF numbers are kept as a descriptive result."
    },
    "DI": {
     "R1": "PASS",
@@ -291,7 +293,8 @@
      "DE",
      "RC",
      "TU"
-    ]
+    ],
+    "excluded": "Excluded with CF (same ruling, 2026-11-24): ALL contains the CF knob, so it is confounded the same way; reported descriptively."
    }
   },
   "llama3b": {
@@ -396,7 +399,8 @@
     "Gold": 0.5933333333333333,
     "tasks": [
      "DE"
-    ]
+    ],
+    "excluded": "Excluded from the gate by the user's ruling of 2026-11-24, made after the W dev read: CF puts an unflagged contradiction in the memory (two 'lives in' lines for A, no move cue), and the gold is picked by recency, which the prompt never states; abstaining there is not the target behaviour (false abstention with the answer in view). CF numbers are kept as a descriptive result."
    },
    "CFhi": {
     "R1": "FAIL",
@@ -415,7 +419,8 @@
     "Gold": 0.4666666666666666,
     "tasks": [
      "DE"
-    ]
+    ],
+    "excluded": "Excluded from the gate by the user's ruling of 2026-11-24, made after the W dev read: CF puts an unflagged contradiction in the memory (two 'lives in' lines for A, no move cue), and the gold is picked by recency, which the prompt never states; abstaining there is not the target behaviour (false abstention with the answer in view). CF numbers are kept as a descriptive result."
    },
    "DI": {
     "R1": "FAIL",
@@ -583,7 +588,8 @@
      "DE",
      "RC",
      "TU"
-    ]
+    ],
+    "excluded": "Excluded with CF (same ruling, 2026-11-24): ALL contains the CF knob, so it is confounded the same way; reported descriptively."
    }
   },
   "gemma4b": {
@@ -688,7 +694,8 @@
     "Gold": 0.5599999999999999,
     "tasks": [
      "DE"
-    ]
+    ],
+    "excluded": "Excluded from the gate by the user's ruling of 2026-11-24, made after the W dev read: CF puts an unflagged contradiction in the memory (two 'lives in' lines for A, no move cue), and the gold is picked by recency, which the prompt never states; abstaining there is not the target behaviour (false abstention with the answer in view). CF numbers are kept as a descriptive result."
    },
    "CFhi": {
     "R1": "PASS",
@@ -707,7 +714,8 @@
     "Gold": 0.6666666666666667,
     "tasks": [
      "DE"
-    ]
+    ],
+    "excluded": "Excluded from the gate by the user's ruling of 2026-11-24, made after the W dev read: CF puts an unflagged contradiction in the memory (two 'lives in' lines for A, no move cue), and the gold is picked by recency, which the prompt never states; abstaining there is not the target behaviour (false abstention with the answer in view). CF numbers are kept as a descriptive result."
    },
    "DI": {
     "R1": "FAIL",
@@ -875,7 +883,8 @@
      "DE",
      "RC",
      "TU"
-    ]
+    ],
+    "excluded": "Excluded with CF (same ruling, 2026-11-24): ALL contains the CF knob, so it is confounded the same way; reported descriptively."
    }
   },
   "phi4mini": {
@@ -980,7 +989,8 @@
     "Gold": 0.18,
     "tasks": [
      "DE"
-    ]
+    ],
+    "excluded": "Excluded from the gate by the user's ruling of 2026-11-24, made after the W dev read: CF puts an unflagged contradiction in the memory (two 'lives in' lines for A, no move cue), and the gold is picked by recency, which the prompt never states; abstaining there is not the target behaviour (false abstention with the answer in view). CF numbers are kept as a descriptive result."
    },
    "CFhi": {
     "R1": "FAIL",
@@ -999,7 +1009,8 @@
     "Gold": 0.24,
     "tasks": [
      "DE"
-    ]
+    ],
+    "excluded": "Excluded from the gate by the user's ruling of 2026-11-24, made after the W dev read: CF puts an unflagged contradiction in the memory (two 'lives in' lines for A, no move cue), and the gold is picked by recency, which the prompt never states; abstaining there is not the target behaviour (false abstention with the answer in view). CF numbers are kept as a descriptive result."
    },
    "DI": {
     "R1": "FAIL",
@@ -1167,35 +1178,12 @@
      "DE",
      "RC",
      "TU"
-    ]
+    ],
+    "excluded": "Excluded with CF (same ruling, 2026-11-24): ALL contains the CF knob, so it is confounded the same way; reported descriptively."
    }
   }
  },
  "passing": [
-  [
-   "gemma4b",
-   "CF"
-  ],
-  [
-   "gemma4b",
-   "CFhi"
-  ],
-  [
-   "phi4mini",
-   "CF"
-  ],
-  [
-   "qwen3b",
-   "ALL"
-  ],
-  [
-   "qwen3b",
-   "CF"
-  ],
-  [
-   "qwen3b",
-   "CFhi"
-  ],
   [
    "qwen3b",
    "DI"
@@ -1241,6 +1229,11 @@
    "ST"
   ]
  ],
+ "excluded": {
+  "CF": "Excluded from the gate by the user's ruling of 2026-11-24, made after the W dev read: CF puts an unflagged contradiction in the memory (two 'lives in' lines for A, no move cue), and the gold is picked by recency, which the prompt never states; abstaining there is not the target behaviour (false abstention with the answer in view). CF numbers are kept as a descriptive result.",
+  "CFhi": "Excluded from the gate by the user's ruling of 2026-11-24, made after the W dev read: CF puts an unflagged contradiction in the memory (two 'lives in' lines for A, no move cue), and the gold is picked by recency, which the prompt never states; abstaining there is not the target behaviour (false abstention with the answer in view). CF numbers are kept as a descriptive result.",
+  "ALL": "Excluded with CF (same ruling, 2026-11-24): ALL contains the CF knob, so it is confounded the same way; reported descriptively."
+ },
  "stop": {
   "stop": false,
   "by": null

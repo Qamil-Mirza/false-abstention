@@ -211,3 +211,12 @@ def test_dev_gate_reads_scored_rows(tmp_path, monkeypatch):
     assert g["llama3b"]["NM"] == "incomplete"
     assert g["llama3b"]["CF"]["tasks"] == ["DE"] and g["llama3b"]["CF"]["Uns"] == 0.0
     assert g["llama3b"]["CF"]["R1"] in ("PASS", "FAIL")
+
+
+def test_cf_and_all_excluded_from_gate():
+    gate = {"gemma4b": {"CF": {"R1": "PASS"}, "CFhi": {"R1": "PASS"}, "ALL": {"R1": "PASS"}, "NM": {"R1": "PASS"}}}
+    marked = EB.mark_excluded(gate)
+    assert EB.passing_cells(marked) == [["gemma4b", "NM"]]
+    assert marked["gemma4b"]["CF"]["R1"] == "PASS" and "excluded" in marked["gemma4b"]["CF"]
+    assert "CF knob" in marked["gemma4b"]["ALL"]["excluded"] and "excluded" not in marked["gemma4b"]["NM"]
+    assert set(EB.EXCLUDED) == {"CF", "CFhi", "ALL"} and "2026-11-24" in EB.EXCLUSION_NOTE

@@ -378,9 +378,25 @@ def freeze_path(stage: str) -> Path:
     return OUT / f"freeze_{stage}.json"
 
 
+EXCLUSION_NOTE = ("Excluded from the gate by the user's ruling of 2026-11-24, made after the W dev read: CF puts an "
+                  "unflagged contradiction in the memory (two 'lives in' lines for A, no move cue), and the gold is "
+                  "picked by recency, which the prompt never states; abstaining there is not the target behaviour "
+                  "(false abstention with the answer in view). CF numbers are kept as a descriptive result.")
+EXCLUDED = {"CF": EXCLUSION_NOTE, "CFhi": EXCLUSION_NOTE,
+            "ALL": "Excluded with CF (same ruling, 2026-11-24): ALL contains the CF knob, so it is confounded the same "
+                   "way; reported descriptively."}
+
+
+def mark_excluded(gate: dict) -> dict:
+    """The gate with each excluded variant's entry flagged (numbers and R1 kept, descriptive only)."""
+    return {k: {v: ({**g, "excluded": EXCLUDED[v]} if v in EXCLUDED and isinstance(g, dict) else g)
+                for v, g in by.items()} for k, by in gate.items()}
+
+
 def passing_cells(gate: dict, require: bool = False) -> list[list[str]]:
-    """(model, variant) cells whose dev R1 is PASS, sorted."""
-    out = sorted([k, v] for k, by in gate.items() for v, g in by.items() if isinstance(g, dict) and g.get("R1") == "PASS")
+    """(model, variant) cells whose dev R1 is PASS and that are not excluded, sorted."""
+    out = sorted([k, v] for k, by in gate.items() for v, g in by.items()
+                 if isinstance(g, dict) and g.get("R1") == "PASS" and not g.get("excluded"))
     if require and not out:
         raise SystemExit("no cell passes on W: nothing to confirm on seed 61")
     return out
@@ -539,10 +555,12 @@ def dev_gate_e8b(split: str = "W", models=MODELS_ALL, variants=tuple(VARIANTS), 
 def report(split: str) -> dict:
     """runs/fa_e8/report_e8b_<split>.json: the gate per model x variant, the passing cells and the stop rule."""
     import fa_e8_report as R
-    gate = dev_gate_e8b(split)
+    gate = mark_excluded(dev_gate_e8b(split))
     res = {"stage": "e8b", "half": split, "gate": gate, "passing": passing_cells(gate),
+           "excluded": EXCLUDED,
            "stop": R.stop_rule({(k, v, "P1"): {"half": split, "verdict": g["R1"]}
-                                for k, by in gate.items() for v, g in by.items() if isinstance(g, dict)})}
+                                for k, by in gate.items() for v, g in by.items()
+                                if isinstance(g, dict) and not g.get("excluded")})}
     R.OUT.mkdir(parents=True, exist_ok=True)
     (R.OUT / f"report_e8b_{split}.json").write_text(json.dumps(res, indent=1) + "\n")
     return res
