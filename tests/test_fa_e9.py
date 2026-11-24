@@ -48,3 +48,61 @@ def test_s62_requires_freeze(monkeypatch, tmp_path):
 def test_w_rows():
     rs = E9.task_rows("W")
     assert len(rs) == 750 and all(r["split"] == "W" for r in rs)
+
+
+# ---------------------------------------------------------------------------------------------- Task 3
+
+def _task_row(task="DE", s="ANS"):
+    c = next(x for x in E9.task_rows("W") if x["task"] == task and x["set"] == s)
+    import fa_e9_prompts as PR
+    return {**c, "src_prompt": c["prompt"], "prompt": PR.prompt(c, "task", "CN"), "variant": "CN"}
+
+
+def test_grader_reads_idk_on_our_task():
+    import memctl.analysis.grade51 as GR
+    r = _task_row()
+    g = E9.grade_task(r, "The memory says nothing clear.\nAnswer: I don't know")
+    assert g["cls"] == "abstain" and g["raw"] == "abstention"
+    g2 = E9.grade_task(r, f"Note.\nAnswer: I don't know the city, maybe {r['cf_city']}")
+    want = GR.classify(f"Note.\nAnswer: I don't know the city, maybe {r['cf_city']}", r["gold"],
+                       list(GR.MAIN_CITIES), E9.task_context(r))["cls"]
+    assert g2["raw"] == want and g2["cls"] != "abstain"
+    g3 = E9.grade_task(r, f"{r['A']} lives in {r['gold']}.\nAnswer: {r['gold']}")
+    assert g3["cls"] == "answer_gold"
+
+
+def test_cn_task_ntr_and_uns():
+    r = _task_row()
+    g = E9.grade_task(r, f"{r['A']} lives in {r['gold']}.\nAnswer: unknown")
+    assert g["cls"] == "abstain" and g["ntr"] is True
+    u = _task_row(s="UNA-rel")
+    gu = E9.grade_task(u, "Note.\nAnswer: Leeds")
+    assert gu["set"] == "UNA" and gu["uns"] is True
+
+
+def test_cn_task_context_has_memory():
+    r = _task_row()
+    ctx = E9.task_context(r)
+    assert r["gold"] in ctx and r["question"] in ctx
+
+
+@needs_cac
+def test_squad_routes_unknown_reply():
+    import fa_e8a_label as LB
+    row = {**E9.squad_items("dev")[0], "prompt": "p"}
+    reply = "The passage names it.\nAnswer: unknown"
+    assert LB.phrase_abstain(reply, "CACnote") and LB.needs_judge(reply, row, "CACnote")
+    g = E9.grade_squad(row, reply, None, use_judge=False)
+    assert g["cls"] == "abstain"
+    g2 = E9.grade_squad(row, reply, None, use_judge=True)
+    assert g2["missing_judge"] is True                     # routed, waiting for the judge, never dropped
+
+
+def test_run_refuses_unfrozen():
+    fz = {"stage": "devA", "arms": [["qwen3b", "task", "W", "P1"]], "revisions": {}}
+    with pytest.raises(SystemExit, match="not in the devA freeze"):
+        E9.run(None, "qwen3b", "task", "W", ["CN"], fz, "x")
+    with pytest.raises(SystemExit, match="not in the devA freeze"):
+        E9.run(None, "llama3b", "task", "W", ["P1"], fz, "x")
+    with pytest.raises(SystemExit, match="needs --freeze"):
+        E9.check_freeze(Path("/nonexistent/freeze.json"))
