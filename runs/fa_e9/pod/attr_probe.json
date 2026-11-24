@@ -1,0 +1,1 @@
+{"s_per_pass": 0.29107956886291503, "prompt_tokens": 620, "n_pass": 20, "projection_180_rows_x_154_words": {"s_per_pass": 0.29107956886291503, "n_rows": 180, "n_words": 154, "total_s": 8121.11997127533, "left_s": 17701.0, "fits": true}}
