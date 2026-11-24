@@ -33,6 +33,8 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 PIECES = ("OPT", "COND", "FRAME", "NOTE", "FMT", "CUE", "REST")
 SENTENCE_PIECES = ("OPT", "COND", "FMT", "NOTE")       # dose defined (spec §5 2c)
 DELETABLE = ("COND", "FMT", "NOTE")                    # OPT-delete is P2; FRAME / CUE / REST are structural
+PARTIAL_DELETE = {"COND"}     # Advisor ruling (c) 2026-11-24: only the separable sentence ("partial (separable sentence)")
+CN_LICENCE = "Answer the question only if it is supported by the provided {N}.\n"
 ANSWER_LINE = "one line of the form 'Answer: <short phrase>'."
 
 FORMS = {
@@ -119,6 +121,12 @@ def build(c: dict, forms: dict) -> str:
 
     def text(piece, key=None):
         f = forms[piece]
+        if f == "DEL" and piece == "COND":
+            # partial delete: P1 drops site B, CN drops its licence sentence; the option stays conditional
+            if key == "B":
+                return ""
+            a = FORMS["COND"][endpoint_of_del]["A"]
+            return a if endpoint_of_del == "P1" else a.replace(CN_LICENCE, "", 1)
         if f == "DEL":
             return ""
         form = FORMS[piece]["CN" if f == "CN" else "P1"]
@@ -130,8 +138,6 @@ def build(c: dict, forms: dict) -> str:
     opt_b = text("OPT", "B")
     cond_a = text("COND", "A").format(N=N)
     cond_b = text("COND", "B").format(N=N, OPTB=opt_b)
-    if forms["COND"] == "DEL" and endpoint_of_del == "P1":
-        opt_a = opt_a[:1].upper() + opt_a[1:]
     note = text("NOTE").format(N=N)
     fmt = text("FMT")
     doses = [p for p in PIECES if forms[p] in ("DOSE2", "DOSE3")]

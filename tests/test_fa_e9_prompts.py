@@ -120,3 +120,16 @@ def test_doses():
     p1 = build(c, endpoint("P1"))
     assert p2.count(s) == 1 + p1.count(s) and p3.count(s) == 2 + p1.count(s)
     assert p2.index(s, p2.index("Each memory line")) < p2.index("End with")
+
+
+def test_cond_delete_partial_keeps_conditional_option():
+    """Advisor ruling (c), 2026-11-24: COND delete removes only the separable sentence on each side."""
+    c = PR.parse_task(w_cases()[0]["prompt"])
+    p1, cn = build(c, endpoint("P1")), build(c, endpoint("CN"))
+    d1 = build(c, PR.delete_variants("COND")["P1del-COND"])
+    assert d1 == p1.replace(" Reply unknown only if the memory does not state the answer.", "", 1)
+    assert "If the memory does not state the answer, reply: unknown" in d1
+    d2 = build(c, PR.delete_variants("COND")["CNdel-COND"])
+    assert d2 == cn.replace("Answer the question only if it is supported by the provided context.\n", "", 1)
+    assert "If the question is not answerable from the provided context" in d2 and 'say "I don\'t know".' in d2
+    assert PR.PARTIAL_DELETE == {"COND"}
