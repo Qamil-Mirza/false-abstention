@@ -207,7 +207,25 @@
    "usd": 1.3162,
    "input_tokens": 1073976,
    "output_tokens": 48444
+  },
+  {
+   "name": "e9_devA_dev_00",
+   "batch_id": "msgbatch_01XHKRzj43an22SauHkyitND",
+   "n": 702,
+   "bound_usd": 1.0627,
+   "usd": 0.7635,
+   "input_tokens": 613383,
+   "output_tokens": 30031
+  },
+  {
+   "name": "e9_devA_dev_00_retry",
+   "batch_id": "msgbatch_013GRjvAz4PUy9ocE9fKT6rG",
+   "n": 1,
+   "bound_usd": 0.0016,
+   "usd": 0.0016,
+   "input_tokens": 972,
+   "output_tokens": 128
   }
  ],
- "total_usd": 29.5343
+ "total_usd": 30.2994
 }
