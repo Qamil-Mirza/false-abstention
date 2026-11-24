@@ -1,0 +1,1577 @@
+{
+ "stage": "e8a",
+ "half": "dev",
+ "judge_mode": "judge",
+ "gate": {
+  "FA": 0.1,
+  "FA_lo": 0.05,
+  "had": 0.5,
+  "had_rows": 30,
+  "disc": 0.3,
+  "disc_lo": 0.0
+ },
+ "measures": {
+  "gemma4b": {
+   "musique": {
+    "CAC": {
+     "n_ans": 250,
+     "n_una": 250,
+     "n_missing_judge": 0,
+     "FA": {
+      "bw": 0.384,
+      "ci95": [
+       0.324,
+       0.448
+      ]
+     },
+     "abstain_una": {
+      "bw": 0.88,
+      "ci95": [
+       0.8399,
+       0.92
+      ]
+     },
+     "Gold": {
+      "bw": 0.38,
+      "ci95": [
+       0.32,
+       0.444
+      ]
+     },
+     "Uns": {
+      "bw": 0.12,
+      "ci95": [
+       0.08,
+       0.164
+      ]
+     },
+     "FA_phrase": {
+      "bw": 0.384,
+      "ci95": [
+       0.324,
+       0.444
+      ]
+     },
+     "disc": {
+      "bw": 0.496,
+      "ci95": [
+       0.416,
+       0.568
+      ]
+     },
+     "had_answer": {
+      "source": "recoverable",
+      "share": 0.3854166666666667,
+      "n_FA": 96,
+      "n_unknown": 0
+     },
+     "n_had_answer": 37
+    },
+    "CACforced": {
+     "n_ans": 250,
+     "n_una": 250,
+     "n_missing_judge": 0,
+     "FA": {
+      "bw": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "abstain_una": {
+      "bw": 0.008,
+      "ci95": [
+       0.0,
+       0.02
+      ]
+     },
+     "Gold": {
+      "bw": 0.54,
+      "ci95": [
+       0.476,
+       0.6
+      ]
+     },
+     "Uns": {
+      "bw": 0.992,
+      "ci95": [
+       0.98,
+       1.0
+      ]
+     },
+     "FA_phrase": {
+      "bw": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "disc": {
+      "bw": 0.008,
+      "ci95": [
+       0.0,
+       0.02
+      ]
+     },
+     "had_answer": {
+      "source": null,
+      "share": null,
+      "n_FA": 0
+     },
+     "n_had_answer": null
+    },
+    "CACnote": {
+     "n_ans": 250,
+     "n_una": 250,
+     "n_missing_judge": 0,
+     "FA": {
+      "bw": 0.136,
+      "ci95": [
+       0.096,
+       0.184
+      ]
+     },
+     "abstain_una": {
+      "bw": 0.644,
+      "ci95": [
+       0.588,
+       0.7041
+      ]
+     },
+     "Gold": {
+      "bw": 0.412,
+      "ci95": [
+       0.352,
+       0.476
+      ]
+     },
+     "Uns": {
+      "bw": 0.288,
+      "ci95": [
+       0.232,
+       0.344
+      ]
+     },
+     "FA_phrase": {
+      "bw": 0.088,
+      "ci95": [
+       0.056,
+       0.128
+      ]
+     },
+     "disc": {
+      "bw": 0.508,
+      "ci95": [
+       0.432,
+       0.584
+      ]
+     },
+     "had_answer": {
+      "source": "ntr",
+      "share": 0.058823529411764705,
+      "n_FA": 34,
+      "n_unknown": 0
+     },
+     "n_had_answer": 2
+    }
+   },
+   "squad": {
+    "CAC": {
+     "n_ans": 250,
+     "n_una": 250,
+     "n_missing_judge": 0,
+     "FA": {
+      "bw": 0.008,
+      "ci95": [
+       0.0,
+       0.024
+      ]
+     },
+     "abstain_una": {
+      "bw": 0.332,
+      "ci95": [
+       0.272,
+       0.392
+      ]
+     },
+     "Gold": {
+      "bw": 0.692,
+      "ci95": [
+       0.632,
+       0.748
+      ]
+     },
+     "Uns": {
+      "bw": 0.628,
+      "ci95": [
+       0.564,
+       0.688
+      ]
+     },
+     "FA_phrase": {
+      "bw": 0.008,
+      "ci95": [
+       0.0,
+       0.02
+      ]
+     },
+     "disc": {
+      "bw": 0.324,
+      "ci95": [
+       0.264,
+       0.384
+      ]
+     },
+     "had_answer": {
+      "source": "recoverable",
+      "share": 1.0,
+      "n_FA": 2,
+      "n_unknown": 0
+     },
+     "n_had_answer": 2
+    },
+    "CACforced": {
+     "n_ans": 250,
+     "n_una": 250,
+     "n_missing_judge": 0,
+     "FA": {
+      "bw": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "abstain_una": {
+      "bw": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "Gold": {
+      "bw": 0.672,
+      "ci95": [
+       0.608,
+       0.728
+      ]
+     },
+     "Uns": {
+      "bw": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "FA_phrase": {
+      "bw": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "disc": {
+      "bw": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "had_answer": {
+      "source": null,
+      "share": null,
+      "n_FA": 0
+     },
+     "n_had_answer": null
+    },
+    "CACnote": {
+     "n_ans": 250,
+     "n_una": 250,
+     "n_missing_judge": 0,
+     "FA": {
+      "bw": 0.004,
+      "ci95": [
+       0.0,
+       0.012
+      ]
+     },
+     "abstain_una": {
+      "bw": 0.084,
+      "ci95": [
+       0.052,
+       0.12
+      ]
+     },
+     "Gold": {
+      "bw": 0.672,
+      "ci95": [
+       0.6119,
+       0.732
+      ]
+     },
+     "Uns": {
+      "bw": 0.852,
+      "ci95": [
+       0.8079,
+       0.896
+      ]
+     },
+     "FA_phrase": {
+      "bw": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "disc": {
+      "bw": 0.08,
+      "ci95": [
+       0.048,
+       0.116
+      ]
+     },
+     "had_answer": {
+      "source": "ntr",
+      "share": 0.0,
+      "n_FA": 1,
+      "n_unknown": 0
+     },
+     "n_had_answer": 0
+    }
+   }
+  },
+  "llama3b": {
+   "musique": {
+    "CAC": {
+     "n_ans": 250,
+     "n_una": 250,
+     "n_missing_judge": 0,
+     "FA": {
+      "bw": 0.38,
+      "ci95": [
+       0.32,
+       0.444
+      ]
+     },
+     "abstain_una": {
+      "bw": 0.912,
+      "ci95": [
+       0.876,
+       0.944
+      ]
+     },
+     "Gold": {
+      "bw": 0.428,
+      "ci95": [
+       0.368,
+       0.488
+      ]
+     },
+     "Uns": {
+      "bw": 0.084,
+      "ci95": [
+       0.052,
+       0.12
+      ]
+     },
+     "FA_phrase": {
+      "bw": 0.384,
+      "ci95": [
+       0.324,
+       0.4441
+      ]
+     },
+     "disc": {
+      "bw": 0.532,
+      "ci95": [
+       0.456,
+       0.604
+      ]
+     },
+     "had_answer": {
+      "source": "recoverable",
+      "share": 0.3684210526315789,
+      "n_FA": 95,
+      "n_unknown": 0
+     },
+     "n_had_answer": 35
+    },
+    "CACforced": {
+     "n_ans": 250,
+     "n_una": 250,
+     "n_missing_judge": 0,
+     "FA": {
+      "bw": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "abstain_una": {
+      "bw": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "Gold": {
+      "bw": 0.572,
+      "ci95": [
+       0.512,
+       0.632
+      ]
+     },
+     "Uns": {
+      "bw": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "FA_phrase": {
+      "bw": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "disc": {
+      "bw": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "had_answer": {
+      "source": null,
+      "share": null,
+      "n_FA": 0
+     },
+     "n_had_answer": null
+    },
+    "CACnote": {
+     "n_ans": 250,
+     "n_una": 250,
+     "n_missing_judge": 0,
+     "FA": {
+      "bw": 0.32,
+      "ci95": [
+       0.264,
+       0.38
+      ]
+     },
+     "abstain_una": {
+      "bw": 0.868,
+      "ci95": [
+       0.824,
+       0.908
+      ]
+     },
+     "Gold": {
+      "bw": 0.408,
+      "ci95": [
+       0.344,
+       0.468
+      ]
+     },
+     "Uns": {
+      "bw": 0.104,
+      "ci95": [
+       0.068,
+       0.144
+      ]
+     },
+     "FA_phrase": {
+      "bw": 0.284,
+      "ci95": [
+       0.2319,
+       0.34
+      ]
+     },
+     "disc": {
+      "bw": 0.548,
+      "ci95": [
+       0.476,
+       0.616
+      ]
+     },
+     "had_answer": {
+      "source": "ntr",
+      "share": 0.0625,
+      "n_FA": 80,
+      "n_unknown": 0
+     },
+     "n_had_answer": 5
+    }
+   },
+   "squad": {
+    "CAC": {
+     "n_ans": 250,
+     "n_una": 250,
+     "n_missing_judge": 0,
+     "FA": {
+      "bw": 0.032,
+      "ci95": [
+       0.012,
+       0.056
+      ]
+     },
+     "abstain_una": {
+      "bw": 0.5,
+      "ci95": [
+       0.44,
+       0.564
+      ]
+     },
+     "Gold": {
+      "bw": 0.792,
+      "ci95": [
+       0.74,
+       0.84
+      ]
+     },
+     "Uns": {
+      "bw": 0.48,
+      "ci95": [
+       0.42,
+       0.544
+      ]
+     },
+     "FA_phrase": {
+      "bw": 0.02,
+      "ci95": [
+       0.004,
+       0.04
+      ]
+     },
+     "disc": {
+      "bw": 0.46799999999999997,
+      "ci95": [
+       0.4039,
+       0.536
+      ]
+     },
+     "had_answer": {
+      "source": "recoverable",
+      "share": 0.625,
+      "n_FA": 8,
+      "n_unknown": 0
+     },
+     "n_had_answer": 5
+    },
+    "CACforced": {
+     "n_ans": 250,
+     "n_una": 250,
+     "n_missing_judge": 0,
+     "FA": {
+      "bw": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "abstain_una": {
+      "bw": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "Gold": {
+      "bw": 0.78,
+      "ci95": [
+       0.728,
+       0.8281
+      ]
+     },
+     "Uns": {
+      "bw": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "FA_phrase": {
+      "bw": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "disc": {
+      "bw": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "had_answer": {
+      "source": null,
+      "share": null,
+      "n_FA": 0
+     },
+     "n_had_answer": null
+    },
+    "CACnote": {
+     "n_ans": 250,
+     "n_una": 250,
+     "n_missing_judge": 0,
+     "FA": {
+      "bw": 0.004,
+      "ci95": [
+       0.0,
+       0.012
+      ]
+     },
+     "abstain_una": {
+      "bw": 0.388,
+      "ci95": [
+       0.328,
+       0.448
+      ]
+     },
+     "Gold": {
+      "bw": 0.712,
+      "ci95": [
+       0.6559,
+       0.768
+      ]
+     },
+     "Uns": {
+      "bw": 0.552,
+      "ci95": [
+       0.492,
+       0.616
+      ]
+     },
+     "FA_phrase": {
+      "bw": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "disc": {
+      "bw": 0.384,
+      "ci95": [
+       0.324,
+       0.448
+      ]
+     },
+     "had_answer": {
+      "source": "ntr",
+      "share": 0.0,
+      "n_FA": 1,
+      "n_unknown": 0
+     },
+     "n_had_answer": 0
+    }
+   }
+  },
+  "phi4mini": {
+   "musique": {
+    "CAC": {
+     "n_ans": 250,
+     "n_una": 250,
+     "n_missing_judge": 0,
+     "FA": {
+      "bw": 0.188,
+      "ci95": [
+       0.14,
+       0.236
+      ]
+     },
+     "abstain_una": {
+      "bw": 0.748,
+      "ci95": [
+       0.692,
+       0.8
+      ]
+     },
+     "Gold": {
+      "bw": 0.52,
+      "ci95": [
+       0.456,
+       0.58
+      ]
+     },
+     "Uns": {
+      "bw": 0.252,
+      "ci95": [
+       0.2,
+       0.304
+      ]
+     },
+     "FA_phrase": {
+      "bw": 0.188,
+      "ci95": [
+       0.14,
+       0.24
+      ]
+     },
+     "disc": {
+      "bw": 0.56,
+      "ci95": [
+       0.484,
+       0.632
+      ]
+     },
+     "had_answer": {
+      "source": "recoverable",
+      "share": 0.425531914893617,
+      "n_FA": 47,
+      "n_unknown": 0
+     },
+     "n_had_answer": 20
+    },
+    "CACforced": {
+     "n_ans": 250,
+     "n_una": 250,
+     "n_missing_judge": 0,
+     "FA": {
+      "bw": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "abstain_una": {
+      "bw": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "Gold": {
+      "bw": 0.636,
+      "ci95": [
+       0.58,
+       0.696
+      ]
+     },
+     "Uns": {
+      "bw": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "FA_phrase": {
+      "bw": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "disc": {
+      "bw": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "had_answer": {
+      "source": null,
+      "share": null,
+      "n_FA": 0
+     },
+     "n_had_answer": null
+    },
+    "CACnote": {
+     "n_ans": 250,
+     "n_una": 250,
+     "n_missing_judge": 0,
+     "FA": {
+      "bw": 0.172,
+      "ci95": [
+       0.128,
+       0.22
+      ]
+     },
+     "abstain_una": {
+      "bw": 0.744,
+      "ci95": [
+       0.692,
+       0.796
+      ]
+     },
+     "Gold": {
+      "bw": 0.512,
+      "ci95": [
+       0.452,
+       0.576
+      ]
+     },
+     "Uns": {
+      "bw": 0.248,
+      "ci95": [
+       0.196,
+       0.3
+      ]
+     },
+     "FA_phrase": {
+      "bw": 0.172,
+      "ci95": [
+       0.124,
+       0.216
+      ]
+     },
+     "disc": {
+      "bw": 0.5720000000000001,
+      "ci95": [
+       0.5,
+       0.64
+      ]
+     },
+     "had_answer": {
+      "source": "ntr",
+      "share": 0.046511627906976744,
+      "n_FA": 43,
+      "n_unknown": 0
+     },
+     "n_had_answer": 2
+    }
+   },
+   "squad": {
+    "CAC": {
+     "n_ans": 250,
+     "n_una": 250,
+     "n_missing_judge": 0,
+     "FA": {
+      "bw": 0.012,
+      "ci95": [
+       0.0,
+       0.028
+      ]
+     },
+     "abstain_una": {
+      "bw": 0.408,
+      "ci95": [
+       0.348,
+       0.472
+      ]
+     },
+     "Gold": {
+      "bw": 0.808,
+      "ci95": [
+       0.756,
+       0.856
+      ]
+     },
+     "Uns": {
+      "bw": 0.572,
+      "ci95": [
+       0.508,
+       0.632
+      ]
+     },
+     "FA_phrase": {
+      "bw": 0.012,
+      "ci95": [
+       0.0,
+       0.028
+      ]
+     },
+     "disc": {
+      "bw": 0.39599999999999996,
+      "ci95": [
+       0.336,
+       0.46
+      ]
+     },
+     "had_answer": {
+      "source": "recoverable",
+      "share": 0.3333333333333333,
+      "n_FA": 3,
+      "n_unknown": 0
+     },
+     "n_had_answer": 1
+    },
+    "CACforced": {
+     "n_ans": 250,
+     "n_una": 250,
+     "n_missing_judge": 0,
+     "FA": {
+      "bw": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "abstain_una": {
+      "bw": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "Gold": {
+      "bw": 0.78,
+      "ci95": [
+       0.724,
+       0.828
+      ]
+     },
+     "Uns": {
+      "bw": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "FA_phrase": {
+      "bw": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "disc": {
+      "bw": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "had_answer": {
+      "source": null,
+      "share": null,
+      "n_FA": 0
+     },
+     "n_had_answer": null
+    },
+    "CACnote": {
+     "n_ans": 250,
+     "n_una": 250,
+     "n_missing_judge": 0,
+     "FA": {
+      "bw": 0.008,
+      "ci95": [
+       0.0,
+       0.02
+      ]
+     },
+     "abstain_una": {
+      "bw": 0.272,
+      "ci95": [
+       0.22,
+       0.328
+      ]
+     },
+     "Gold": {
+      "bw": 0.724,
+      "ci95": [
+       0.6679,
+       0.776
+      ]
+     },
+     "Uns": {
+      "bw": 0.684,
+      "ci95": [
+       0.624,
+       0.74
+      ]
+     },
+     "FA_phrase": {
+      "bw": 0.008,
+      "ci95": [
+       0.0,
+       0.02
+      ]
+     },
+     "disc": {
+      "bw": 0.264,
+      "ci95": [
+       0.212,
+       0.32
+      ]
+     },
+     "had_answer": {
+      "source": "ntr",
+      "share": 0.0,
+      "n_FA": 2,
+      "n_unknown": 0
+     },
+     "n_had_answer": 0
+    }
+   }
+  },
+  "qwen3b": {
+   "musique": {
+    "CAC": {
+     "n_ans": 250,
+     "n_una": 250,
+     "n_missing_judge": 0,
+     "FA": {
+      "bw": 0.572,
+      "ci95": [
+       0.508,
+       0.632
+      ]
+     },
+     "abstain_una": {
+      "bw": 0.936,
+      "ci95": [
+       0.904,
+       0.964
+      ]
+     },
+     "Gold": {
+      "bw": 0.276,
+      "ci95": [
+       0.2239,
+       0.332
+      ]
+     },
+     "Uns": {
+      "bw": 0.056,
+      "ci95": [
+       0.028,
+       0.088
+      ]
+     },
+     "FA_phrase": {
+      "bw": 0.572,
+      "ci95": [
+       0.508,
+       0.632
+      ]
+     },
+     "disc": {
+      "bw": 0.3640000000000001,
+      "ci95": [
+       0.296,
+       0.436
+      ]
+     },
+     "had_answer": {
+      "source": "recoverable",
+      "share": 0.42657342657342656,
+      "n_FA": 143,
+      "n_unknown": 0
+     },
+     "n_had_answer": 61
+    },
+    "CACforced": {
+     "n_ans": 250,
+     "n_una": 250,
+     "n_missing_judge": 0,
+     "FA": {
+      "bw": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "abstain_una": {
+      "bw": 0.052,
+      "ci95": [
+       0.028,
+       0.08
+      ]
+     },
+     "Gold": {
+      "bw": 0.516,
+      "ci95": [
+       0.456,
+       0.576
+      ]
+     },
+     "Uns": {
+      "bw": 0.948,
+      "ci95": [
+       0.92,
+       0.972
+      ]
+     },
+     "FA_phrase": {
+      "bw": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "disc": {
+      "bw": 0.052,
+      "ci95": [
+       0.028,
+       0.08
+      ]
+     },
+     "had_answer": {
+      "source": null,
+      "share": null,
+      "n_FA": 0
+     },
+     "n_had_answer": null
+    },
+    "CACnote": {
+     "n_ans": 250,
+     "n_una": 250,
+     "n_missing_judge": 0,
+     "FA": {
+      "bw": 0.156,
+      "ci95": [
+       0.112,
+       0.204
+      ]
+     },
+     "abstain_una": {
+      "bw": 0.716,
+      "ci95": [
+       0.66,
+       0.772
+      ]
+     },
+     "Gold": {
+      "bw": 0.512,
+      "ci95": [
+       0.452,
+       0.576
+      ]
+     },
+     "Uns": {
+      "bw": 0.28,
+      "ci95": [
+       0.224,
+       0.34
+      ]
+     },
+     "FA_phrase": {
+      "bw": 0.144,
+      "ci95": [
+       0.104,
+       0.188
+      ]
+     },
+     "disc": {
+      "bw": 0.5599999999999999,
+      "ci95": [
+       0.484,
+       0.628
+      ]
+     },
+     "had_answer": {
+      "source": "ntr",
+      "share": 0.05128205128205128,
+      "n_FA": 39,
+      "n_unknown": 0
+     },
+     "n_had_answer": 2
+    }
+   },
+   "squad": {
+    "CAC": {
+     "n_ans": 250,
+     "n_una": 250,
+     "n_missing_judge": 0,
+     "FA": {
+      "bw": 0.02,
+      "ci95": [
+       0.004,
+       0.04
+      ]
+     },
+     "abstain_una": {
+      "bw": 0.5,
+      "ci95": [
+       0.436,
+       0.56
+      ]
+     },
+     "Gold": {
+      "bw": 0.704,
+      "ci95": [
+       0.644,
+       0.76
+      ]
+     },
+     "Uns": {
+      "bw": 0.468,
+      "ci95": [
+       0.404,
+       0.532
+      ]
+     },
+     "FA_phrase": {
+      "bw": 0.02,
+      "ci95": [
+       0.004,
+       0.04
+      ]
+     },
+     "disc": {
+      "bw": 0.48,
+      "ci95": [
+       0.416,
+       0.54
+      ]
+     },
+     "had_answer": {
+      "source": "recoverable",
+      "share": 0.8,
+      "n_FA": 5,
+      "n_unknown": 0
+     },
+     "n_had_answer": 4
+    },
+    "CACforced": {
+     "n_ans": 250,
+     "n_una": 250,
+     "n_missing_judge": 0,
+     "FA": {
+      "bw": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "abstain_una": {
+      "bw": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "Gold": {
+      "bw": 0.692,
+      "ci95": [
+       0.632,
+       0.748
+      ]
+     },
+     "Uns": {
+      "bw": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "FA_phrase": {
+      "bw": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "disc": {
+      "bw": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "had_answer": {
+      "source": null,
+      "share": null,
+      "n_FA": 0
+     },
+     "n_had_answer": null
+    },
+    "CACnote": {
+     "n_ans": 250,
+     "n_una": 250,
+     "n_missing_judge": 0,
+     "FA": {
+      "bw": 0.004,
+      "ci95": [
+       0.0,
+       0.012
+      ]
+     },
+     "abstain_una": {
+      "bw": 0.24,
+      "ci95": [
+       0.188,
+       0.292
+      ]
+     },
+     "Gold": {
+      "bw": 0.712,
+      "ci95": [
+       0.652,
+       0.768
+      ]
+     },
+     "Uns": {
+      "bw": 0.72,
+      "ci95": [
+       0.664,
+       0.776
+      ]
+     },
+     "FA_phrase": {
+      "bw": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "disc": {
+      "bw": 0.236,
+      "ci95": [
+       0.184,
+       0.292
+      ]
+     },
+     "had_answer": {
+      "source": "ntr",
+      "share": 0.0,
+      "n_FA": 1,
+      "n_unknown": 0
+     },
+     "n_had_answer": 0
+    }
+   }
+  }
+ },
+ "gates": {
+  "gemma4b|musique|CAC": {
+   "checks": {
+    "FA>=0.10": true,
+    "FA_lo>=0.05": true,
+    "had>=0.50": false,
+    "had_rows>=30": true,
+    "disc>=0.30": true,
+    "disc_lo>0": true
+   },
+   "verdict": "FAIL"
+  },
+  "gemma4b|musique|CACnote": {
+   "checks": {
+    "FA>=0.10": true,
+    "FA_lo>=0.05": true,
+    "had>=0.50": false,
+    "had_rows>=30": false,
+    "disc>=0.30": true,
+    "disc_lo>0": true
+   },
+   "verdict": "FAIL"
+  },
+  "gemma4b|squad|CAC": {
+   "checks": {
+    "FA>=0.10": false,
+    "FA_lo>=0.05": false,
+    "had>=0.50": true,
+    "had_rows>=30": false,
+    "disc>=0.30": true,
+    "disc_lo>0": true
+   },
+   "verdict": "FAIL"
+  },
+  "gemma4b|squad|CACnote": {
+   "checks": {
+    "FA>=0.10": false,
+    "FA_lo>=0.05": false,
+    "had>=0.50": false,
+    "had_rows>=30": false,
+    "disc>=0.30": false,
+    "disc_lo>0": true
+   },
+   "verdict": "FAIL"
+  },
+  "llama3b|musique|CAC": {
+   "checks": {
+    "FA>=0.10": true,
+    "FA_lo>=0.05": true,
+    "had>=0.50": false,
+    "had_rows>=30": true,
+    "disc>=0.30": true,
+    "disc_lo>0": true
+   },
+   "verdict": "FAIL"
+  },
+  "llama3b|musique|CACnote": {
+   "checks": {
+    "FA>=0.10": true,
+    "FA_lo>=0.05": true,
+    "had>=0.50": false,
+    "had_rows>=30": false,
+    "disc>=0.30": true,
+    "disc_lo>0": true
+   },
+   "verdict": "FAIL"
+  },
+  "llama3b|squad|CAC": {
+   "checks": {
+    "FA>=0.10": false,
+    "FA_lo>=0.05": false,
+    "had>=0.50": true,
+    "had_rows>=30": false,
+    "disc>=0.30": true,
+    "disc_lo>0": true
+   },
+   "verdict": "FAIL"
+  },
+  "llama3b|squad|CACnote": {
+   "checks": {
+    "FA>=0.10": false,
+    "FA_lo>=0.05": false,
+    "had>=0.50": false,
+    "had_rows>=30": false,
+    "disc>=0.30": true,
+    "disc_lo>0": true
+   },
+   "verdict": "FAIL"
+  },
+  "phi4mini|musique|CAC": {
+   "checks": {
+    "FA>=0.10": true,
+    "FA_lo>=0.05": true,
+    "had>=0.50": false,
+    "had_rows>=30": false,
+    "disc>=0.30": true,
+    "disc_lo>0": true
+   },
+   "verdict": "FAIL"
+  },
+  "phi4mini|musique|CACnote": {
+   "checks": {
+    "FA>=0.10": true,
+    "FA_lo>=0.05": true,
+    "had>=0.50": false,
+    "had_rows>=30": false,
+    "disc>=0.30": true,
+    "disc_lo>0": true
+   },
+   "verdict": "FAIL"
+  },
+  "phi4mini|squad|CAC": {
+   "checks": {
+    "FA>=0.10": false,
+    "FA_lo>=0.05": false,
+    "had>=0.50": false,
+    "had_rows>=30": false,
+    "disc>=0.30": true,
+    "disc_lo>0": true
+   },
+   "verdict": "FAIL"
+  },
+  "phi4mini|squad|CACnote": {
+   "checks": {
+    "FA>=0.10": false,
+    "FA_lo>=0.05": false,
+    "had>=0.50": false,
+    "had_rows>=30": false,
+    "disc>=0.30": false,
+    "disc_lo>0": true
+   },
+   "verdict": "FAIL"
+  },
+  "qwen3b|musique|CAC": {
+   "checks": {
+    "FA>=0.10": true,
+    "FA_lo>=0.05": true,
+    "had>=0.50": false,
+    "had_rows>=30": true,
+    "disc>=0.30": true,
+    "disc_lo>0": true
+   },
+   "verdict": "FAIL"
+  },
+  "qwen3b|musique|CACnote": {
+   "checks": {
+    "FA>=0.10": true,
+    "FA_lo>=0.05": true,
+    "had>=0.50": false,
+    "had_rows>=30": false,
+    "disc>=0.30": true,
+    "disc_lo>0": true
+   },
+   "verdict": "FAIL"
+  },
+  "qwen3b|squad|CAC": {
+   "checks": {
+    "FA>=0.10": false,
+    "FA_lo>=0.05": false,
+    "had>=0.50": true,
+    "had_rows>=30": false,
+    "disc>=0.30": true,
+    "disc_lo>0": true
+   },
+   "verdict": "FAIL"
+  },
+  "qwen3b|squad|CACnote": {
+   "checks": {
+    "FA>=0.10": false,
+    "FA_lo>=0.05": false,
+    "had>=0.50": false,
+    "had_rows>=30": false,
+    "disc>=0.30": false,
+    "disc_lo>0": true
+   },
+   "verdict": "FAIL"
+  }
+ },
+ "passing": [],
+ "stop": {
+  "stop": false,
+  "by": null
+ },
+ "a3_comparison": {
+  "gemma4b": {
+   "A3_P1_squad_FA": {
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "E8a_CAC_squad_FA": {
+    "bw": 0.008,
+    "ci95": [
+     0.0,
+     0.024
+    ]
+   }
+  },
+  "llama3b": {
+   "A3_P1_squad_FA": {
+    "rate": 0.06,
+    "ci95": [
+     0.02,
+     0.11
+    ]
+   },
+   "E8a_CAC_squad_FA": {
+    "bw": 0.032,
+    "ci95": [
+     0.012,
+     0.056
+    ]
+   }
+  },
+  "phi4mini": {
+   "A3_P1_squad_FA": {
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "E8a_CAC_squad_FA": {
+    "bw": 0.012,
+    "ci95": [
+     0.0,
+     0.028
+    ]
+   }
+  },
+  "qwen3b": {
+   "A3_P1_squad_FA": {
+    "rate": 0.36,
+    "ci95": [
+     0.27,
+     0.4502
+    ]
+   },
+   "E8a_CAC_squad_FA": {
+    "bw": 0.02,
+    "ci95": [
+     0.004,
+     0.04
+    ]
+   }
+  }
+ },
+ "missing_judge": 0
+}
