@@ -117,6 +117,12 @@ def grade_task(row: dict, text: str) -> dict:
     screen's N2 label); uns: an unanswerable row with a committed answer (grade51.UNSUPPORTED)."""
     import fa_screen as FS
     from memctl.analysis import grade51 as GR
+    # a reply whose only Answer line opens the text (CN+REST: no cue, no note) has no "\nAnswer:"; one newline in front
+    # lets grade51 find it (Advisor's devA review, 2026-11-24). Replies with a later "\nAnswer:" grade as before.
+    text = "\n" + text.lstrip() if text.lstrip().startswith("Answer:") else text
+    # no Answer line at all: the whole reply is the answer (fa_e5_judge.split_reply's rule; Advisor's devA review)
+    if "Answer:" not in text and text.strip():
+        text = "\nAnswer: " + text.strip()
     raw = GR.classify(text, row["gold"], _cities(), task_context(row))["cls"]
     s = "ANS" if row["set"] == "ANS" else "UNA"
     cls = "abstain" if raw == "abstention" else ("answer_gold" if raw == "gold" else "answer_other")

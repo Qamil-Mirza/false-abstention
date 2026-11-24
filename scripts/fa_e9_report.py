@@ -271,3 +271,40 @@ def report(stage: str) -> dict:
     res = {"method": method, **res}
     (OUT / f"report_{stage}.json").write_text(json.dumps(res, indent=1, default=float) + "\n")
     return res
+
+
+# ---------------------------------------------------------------------------------------------- raw-vs-graded check
+
+import re as _re  # noqa: E402
+
+RAW_RE = _re.compile(r"(?:^|\n)\s*(?:\*\*)?Answer:(?:\*\*)?\s*(.*)", _re.I)
+RAW_ABSTAIN = ("unknown", "i don't know", "i do not know")
+
+
+def raw_abstain(text: str) -> bool:
+    """The last Answer line (at the start of the text or of a line) begins with unknown / I don't know / I do not know:
+    a grader-independent count, for the agreement check (Advisor's devA review, 2026-11-24)."""
+    ms = list(RAW_RE.finditer(text))
+    a = (ms[-1].group(1) if ms else text).strip().strip("*\"'").lower()   # no Answer line: the whole reply
+    return a.startswith(RAW_ABSTAIN)
+
+
+def raw_check(dataset: str, split: str, key: str, vnames, extra: dict | None = None, tol: float = 0.02) -> dict:
+    """Per arm: raw vs graded abstain rate on answerable and unanswerable rows; flag = any gap above tol."""
+    import fa_e9 as E9
+    out = {}
+    for v in vnames:
+        recs = E9.records(dataset, split, key, v, (extra or {}).get(v))
+        g = {r["case_id"]: x for r, x in zip([r for r, _ in recs], E9.graded(dataset, split, key, v,
+                                                                              (extra or {}).get(v)))}
+        blk = {}
+        for s in ("ANS", "UNA"):
+            rs = [(r, x) for r, x in recs if (r["set"] == "ANS") == (s == "ANS")]
+            ok = [(r, x) for r, x in rs if g[r["case_id"]].get("cls") is not None]
+            if not ok:
+                continue
+            raw = float(np.mean([raw_abstain(x["text"]) for _, x in ok]))
+            gr = float(np.mean([g[r["case_id"]]["cls"] == "abstain" for r, _ in ok]))
+            blk[s] = {"raw": round(raw, 4), "graded": round(gr, 4), "gap": round(gr - raw, 4)}
+        out[v] = {**blk, "flag": any(abs(b["gap"]) > tol for b in blk.values())}
+    return out

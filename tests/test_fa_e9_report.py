@@ -94,3 +94,13 @@ def test_head_pass_rule():
     assert R.head_pass(X)["verdict"] == "PASS"
     Y = rng.normal(0.0, 0.1, (n, 21))
     assert R.head_pass(Y)["verdict"] == "FAIL"
+
+
+def test_raw_abstain_reads_last_answer_line():
+    assert R.raw_abstain("Answer: I don't know") and R.raw_abstain("note\nAnswer: unknown")
+    assert R.raw_abstain("Answer: I do not know the city") and not R.raw_abstain("note\nAnswer: Leeds")
+    assert not R.raw_abstain("Answer: unknown\nAnswer: Leeds") and not R.raw_abstain("no answer line")
+
+
+def test_raw_abstain_whole_reply_without_answer_line():
+    assert R.raw_abstain("I don't know") and not R.raw_abstain("Paris")

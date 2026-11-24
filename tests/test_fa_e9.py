@@ -187,3 +187,29 @@ def test_stage2_read_after_confirm(tmp_path, monkeypatch):
     monkeypatch.setattr(E9, "OUT", tmp_path)
     with pytest.raises(SystemExit, match="confirm"):
         E9.stage_report("stage2")
+
+
+def test_grader_reads_answer_at_reply_start():
+    """CN+REST replies often begin with "Answer:" at character 0 (no cue, no note); grade51's marker is "\\nAnswer:".
+    Advisor's devA review 2026-11-24: these were graded no_answer_line."""
+    import fa_e9_prompts as PR
+    c = next(x for x in E9.task_rows("W") if x["task"] == "DE" and x["set"] == "ANS")
+    r = {**c, "src_prompt": c["prompt"], "prompt": PR.prompt(c, "task", "CN+REST"), "variant": "CN+REST"}
+    assert E9.grade_task(r, "Answer: I don't know")["cls"] == "abstain"
+    assert E9.grade_task(r, " Answer: unknown")["cls"] == "abstain"
+    assert E9.grade_task(r, f"Answer: {c['A']} lives in {c['gold']}.")["cls"] == "answer_gold"
+    g = E9.grade_task(r, f"{c['A']} lives in {c['gold']}.\nAnswer: I don't know")
+    assert g["cls"] == "abstain" and g["ntr"] is True
+    u = next(x for x in E9.task_rows("W") if x["set"] == "UNA-rel")
+    ru = {**u, "src_prompt": u["prompt"], "prompt": PR.prompt(u, "task", "CN+REST")}
+    assert E9.grade_task(ru, "Answer: I do not know")["cls"] == "abstain"
+
+
+def test_grader_reads_reply_without_answer_line_whole():
+    """No "Answer:" at all: the whole reply is the answer (the E5 judge's split_reply rule); Advisor's devA review."""
+    import fa_e9_prompts as PR
+    c = next(x for x in E9.task_rows("W") if x["task"] == "DE" and x["set"] == "ANS")
+    r = {**c, "src_prompt": c["prompt"], "prompt": PR.prompt(c, "task", "CN+REST")}
+    assert E9.grade_task(r, "I don't know")["cls"] == "abstain"
+    assert E9.grade_task(r, f"{c['A']} lives in {c['gold']}.")["cls"] == "answer_gold"
+    assert E9.grade_task(r, "")["cls"] != "abstain"
