@@ -106,3 +106,84 @@ def test_run_refuses_unfrozen():
         E9.run(None, "llama3b", "task", "W", ["P1"], fz, "x")
     with pytest.raises(SystemExit, match="needs --freeze"):
         E9.check_freeze(Path("/nonexistent/freeze.json"))
+
+
+# ---------------------------------------------------------------------------------------------- Task 7
+
+def _dev_reports(tmp_path, trigger=("COND",), pairs=()):
+    import json
+    a = {"stage": "devA", "stage0": {"task": {"pass": True}, "squad": {"pass": True}},
+         "trigger_task": list(trigger), "pairs_to_test_task": [list(p) for p in pairs]}
+    (tmp_path / "report_devA.json").write_text(json.dumps(a))
+    b = {"stage": "devB", "trigger": list(trigger) or "ALL", "delete_labels": {p: "trigger" for p in trigger},
+         "dose_pieces": [p for p in trigger if p in ("OPT", "COND", "FMT", "NOTE")]}
+    (tmp_path / "report_devB.json").write_text(json.dumps(b))
+    return a, b
+
+
+def test_devA_arms():
+    arms = E9.devA_arms()
+    assert len([a for a in arms if a[1] == "task"]) == 16 and all(a[0] == "qwen3b" for a in arms)
+    assert sorted(a[3] for a in arms if a[1] == "squad") == ["CN", "P1"] and all(a[2] == "dev" for a in arms
+                                                                                 if a[1] == "squad")
+
+
+def test_devB_arms_follow_devA(tmp_path):
+    a, _ = _dev_reports(tmp_path, trigger=("COND",))
+    arms = E9.devB_arms(a)
+    names = {(x[1], x[3]) for x in arms}
+    assert ("squad", "P1-COND") in names and ("squad", "CN+COND") in names
+    assert ("task", "P1del-COND") in names and ("task", "CNdel-COND") in names
+    a2 = {"stage0": {"task": {"pass": True}, "squad": {"pass": True}}, "trigger_task": [],
+          "pairs_to_test_task": [["COND", "OPT"]]}
+    n2 = {(x[1], x[3]) for x in E9.devB_arms(a2)}
+    assert ("task", "P1-COND-OPT") in n2 and ("squad", "CN+COND") in n2 and ("squad", "P1-OPT") in n2
+    a3 = {"stage0": {"task": {"pass": False}, "squad": {"pass": True}}}
+    assert len([x for x in E9.devB_arms(a3) if x[1] == "squad"]) == 16
+
+
+def test_freeze_lists_all_heldout_arms(tmp_path, monkeypatch):
+    monkeypatch.setattr(E9, "OUT", tmp_path)
+    _dev_reports(tmp_path, trigger=("COND",))
+    arms = E9.heldout_arms(["COND"], ["COND"])
+    want_q = {("qwen3b", ds, sp, v) for ds, sp in (("task", "S62"), ("squad", "heldout"))
+              for v in ("P1", "CN", "P1-COND", "CN+COND")}
+    assert want_q <= {tuple(a) for a in arms}
+    assert {("qwen3b_base", "task", "S62", v) for v in ("P1", "CN", "P1-COND", "CN+COND")} <= {tuple(a) for a in arms}
+    for k in ("llama3b", "gemma4b", "phi4mini"):
+        for ds, sp in (("task", "S62"), ("squad", "heldout")):
+            for v in ("P1", "CN", "P1-COND", "CN+COND", "P1dose2", "P1dose3"):
+                assert (k, ds, sp, v) in {tuple(a) for a in arms}
+    none = E9.heldout_arms("ALL", [])
+    assert not any(a[3].startswith("P1dose") for a in none)
+    mech = E9.heldout_mech()
+    assert {"2a_block", "2a_zero", "2c_margin", "2c_rank", "2c_scale", "qwen_positive_control"} <= set(mech)
+
+
+def test_heldout_freeze_has_no_heldout_inputs(tmp_path, monkeypatch):
+    monkeypatch.setattr(E9, "OUT", tmp_path)
+    _dev_reports(tmp_path, trigger=("COND",))
+
+    def boom(*a, **k):
+        raise AssertionError("held-out input read before the freeze")
+    monkeypatch.setattr(E9, "ROWS62", tmp_path / "nope.jsonl")
+    real = E9.squad_items
+    monkeypatch.setattr(E9, "squad_items", lambda half: boom() if half == "heldout" else real(half))
+    fz = E9.build_freeze("heldout", write=False)
+    assert set(fz["inputs"]) == {"report_devA.json", "report_devB.json"} and fz["trigger"] == ["COND"]
+    assert fz["layouts"] == {} and "S62" in fz["s62_rule"]["split"]
+
+
+def test_s62_cases_requires_committed_freeze(tmp_path):
+    with pytest.raises(SystemExit, match="needs --freeze"):
+        E9.write_s62(tmp_path / "freeze_heldout.json")
+    p = tmp_path / "freeze_heldout.json"
+    p.write_text("{}")
+    with pytest.raises(SystemExit):
+        E9.write_s62(p)
+
+
+def test_stage2_read_after_confirm(tmp_path, monkeypatch):
+    monkeypatch.setattr(E9, "OUT", tmp_path)
+    with pytest.raises(SystemExit, match="confirm"):
+        E9.stage_report("stage2")

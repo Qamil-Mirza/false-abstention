@@ -206,13 +206,24 @@ def forms_of(vname: str, extra: dict | None = None) -> dict:
     m = re.fullmatch(r"(P1|CN)del-([A-Z]+)", vname)
     if m:
         return delete_variants(m.group(2))[vname]
-    m = re.fullmatch(r"P1-([A-Z]+)-([A-Z]+)|CN\+([A-Z]+)\+([A-Z]+)", vname)
+    m = re.fullmatch(r"(P1|CN)([-+][A-Z]+){2,}", vname)
     if m:
-        a, b = (m.group(1), m.group(2)) if m.group(1) else (m.group(3), m.group(4))
-        return pair_variants(a, b)[vname]
+        sign, ps = ("-", "CN") if vname.startswith("P1") else ("+", "P1")
+        pieces = vname[2:].split(sign)[1:]
+        if any(p not in PIECES for p in pieces) or vname[2] != sign:
+            raise KeyError(vname)
+        return {**endpoint(vname[:2]), **{p: ps for p in pieces}}
     if vname in ("P1dose2", "P1dose3"):
         return dose_variants(tuple((extra or {})["dose_pieces"]))[vname]
     raise KeyError(vname)
+
+
+def swap_names(trigger) -> tuple[str, str]:
+    """(P1 − trigger, CN + trigger) variant names; the whole-contrast trigger "ALL": P1 − all = CN, CN + all = P1."""
+    if trigger == "ALL":
+        return "CN", "P1"
+    t = list(trigger)
+    return "P1-" + "-".join(t), "CN+" + "+".join(t)
 
 
 def prompt(row: dict, dataset: str, vname: str, extra: dict | None = None) -> str:

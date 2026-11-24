@@ -133,3 +133,12 @@ def test_cond_delete_partial_keeps_conditional_option():
     assert d2 == cn.replace("Answer the question only if it is supported by the provided context.\n", "", 1)
     assert "If the question is not answerable from the provided context" in d2 and 'say "I don\'t know".' in d2
     assert PR.PARTIAL_DELETE == {"COND"}
+
+
+def test_multi_piece_names():
+    f = PR.forms_of("P1-OPT-COND-FMT")
+    assert slot_diff(f, endpoint("P1")) == {"OPT", "COND", "FMT"} and f["OPT"] == "CN"
+    g = PR.forms_of("CN+OPT+COND+FMT")
+    assert slot_diff(g, endpoint("CN")) == {"OPT", "COND", "FMT"} and g["COND"] == "P1"
+    assert PR.swap_names(["COND", "OPT"]) == ("P1-COND-OPT", "CN+COND+OPT")
+    assert PR.swap_names(["OPT"]) == ("P1-OPT", "CN+OPT") and PR.swap_names("ALL") == ("CN", "P1")

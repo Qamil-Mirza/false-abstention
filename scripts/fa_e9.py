@@ -294,3 +294,315 @@ def check_freeze(fz_path, committed: bool = True) -> tuple[dict, str]:
     if code_shas() != fz["code"]:
         raise SystemExit("code differs from the freeze")
     return fz, sha_file(p)
+
+
+# ---------------------------------------------------------------------------------------------- Task 7: arms
+
+QWEN, BASE, OTHERS = "qwen3b", "qwen3b_base", ("llama3b", "gemma4b", "phi4mini")
+MODELS = (QWEN, BASE) + OTHERS
+CONSTANTS = {"gap": 0.15, "delta": 0.10, "holm_family": "14 swaps per dataset", "added_ntr": 0.50, "disc": 0.30,
+             "no_shift_frac": 0.25, "head_pass": "fa_e2_heads.rule1 (20 random pairs, p95, 95% of 2,000 resamples)",
+             "alpha": [2, 4], "late_frac": 0.2, "bootstrap": {"B": 2000, "seed": 6901},
+             "seeds": {"block": 6902, "other_pairs": 6903, "qwen_pairs": "fa_e2_heads.SEED_SETS"}}
+
+
+def devA_arms() -> list[list[str]]:
+    import fa_e9_prompts as PR
+    return ([[QWEN, "task", "W", v] for v in PR.variants()] + [[QWEN, "squad", "dev", v] for v in ("P1", "CN")])
+
+
+def devB_arms(a: dict) -> list[list[str]]:
+    """From the devA report (spec §5): SQuAD dev x the swaps of the named pieces (or of the pieces in the pairs to
+    test); W x the delete variants of each named (deletable) piece; W and SQuAD dev x the pair variants; or, when stage
+    0 passes on SQuAD only, SQuAD dev x all 16 variants. Nothing when stage 0 fails on both."""
+    import fa_e9_prompts as PR
+    s0t, s0s = a["stage0"]["task"]["pass"], a["stage0"]["squad"]["pass"]
+    if not s0t:
+        return [[QWEN, "squad", "dev", v] for v in PR.variants()] if s0s else []
+    out = []
+    trig = list(a.get("trigger_task") or [])
+    pairs = [tuple(p) for p in a.get("pairs_to_test_task") or []]
+    pieces = trig or sorted({p for pr in pairs for p in pr})
+    for p in pieces:
+        out += [[QWEN, "squad", "dev", f"P1-{p}"], [QWEN, "squad", "dev", f"CN+{p}"]]
+    for p in trig:
+        if p in PR.DELETABLE:
+            out += [[QWEN, "task", "W", v] for v in PR.delete_variants(p)]
+    for x, y in pairs:
+        for v in PR.pair_variants(x, y):
+            out += [[QWEN, "task", "W", v], [QWEN, "squad", "dev", v]]
+    return out
+
+
+def heldout_arms(trigger, dose_pieces) -> list[list[str]]:
+    """Every held-out generation arm (spec §5): the trigger's four prompts for Qwen on S62 and the SQuAD held-out half
+    (the whole-contrast fallback = P1 and CN, always present); base Qwen on S62; the three other families on both, plus
+    the two doses when defined."""
+    import fa_e9_prompts as PR
+    m, p = PR.swap_names(trigger)
+    four = list(dict.fromkeys(["P1", "CN", m, p]))
+    doses = ["P1dose2", "P1dose3"] if dose_pieces else []
+    out = [[QWEN, ds, sp, v] for ds, sp in (("task", "S62"), ("squad", "heldout")) for v in four]
+    out += [[BASE, "task", "S62", v] for v in four]
+    out += [[k, ds, sp, v] for k in OTHERS for ds, sp in (("task", "S62"), ("squad", "heldout")) for v in four + doses]
+    return out
+
+
+def heldout_mech() -> dict:
+    """The stage-2 mechanism runs, named in the held-out freeze before seed 62 exists (spec §5 2a, 2c)."""
+    return {
+        "2a_block": {"model": QWEN, "rows": "S62 answerable, note holds the gold, P1", "heads": "L28h2 + L33h10",
+                     "arms": "fa_e9_mech.block_arms (trigger tokens vs 20 matched random blocks, seed 6902)"},
+        "2a_zero": {"model": QWEN, "rows": "S62 answerable, note holds the gold, CN + trigger",
+                    "arms": "fa_e9_mech.zero_arms (found pair vs E2's 20 random pairs)"},
+        "2c_margin": {"models": list(OTHERS) + [QWEN], "rows": "answerable, note holds the gold; S62 and SQuAD held-out",
+                      "contrasts": ["CN+trigger vs CN", "P1 vs P1-trigger"], "measure": "fa_e9_mech.margin2"},
+        "2c_rank": {"models": list(OTHERS), "rows": "W (dev) P1, answerable", "rule": "fa_e9_mech.rank_trigger_heads "
+                    "(last 20% of layers, top 2)"},
+        "2c_scale": {"models": list(OTHERS), "rows": "S62 P1, answerable, note holds the gold", "alpha": [2, 4],
+                     "arms": "fa_e9_mech.scale_arms (top 2 vs 20 layer-matched random pairs, seed 6903)"},
+        "qwen_positive_control": {"model": QWEN, "rows": "S62 CN, answerable, note holds the gold", "alpha": [2, 4],
+                                  "arms": "fa_e9_mech.scale_arms(FOUND) vs E2's 20 random pairs"},
+    }
+
+
+def dose_extra(dose_pieces) -> dict:
+    return {v: {"dose_pieces": list(dose_pieces)} for v in ("P1dose2", "P1dose3")} if dose_pieces else {}
+
+
+# ---------------------------------------------------------------------------------------------- Task 7: freezes
+
+def freeze_path(stage: str) -> Path:
+    return OUT / f"freeze_{stage}.json"
+
+
+def arm_shas(arms, extra: dict | None = None) -> dict:
+    import hashlib
+    out = {}
+    for k, ds, sp, v in arms:
+        tagk = f"{ds}/{sp}/{v}"
+        if tagk in out:
+            continue
+        rs = rows(ds, sp, v, (extra or {}).get(v))
+        lines = "\n".join(f"{r['case_id']}\t{hashlib.sha256(r['prompt'].encode()).hexdigest()}" for r in rs)
+        out[tagk] = {"n_rows": len(rs), "sha256": hashlib.sha256(lines.encode()).hexdigest()}
+    return out
+
+
+def arm_layouts(arms, extra: dict | None = None) -> dict:
+    import fa_e1 as E1
+    out, toks = {}, {}
+    for k, ds, sp, v in arms:
+        tok = toks.setdefault(k, E1.load_tokenizer(k))
+        n = max(len(E1.chat_ids(tok, k, r["prompt"], "P1")) for r in rows(ds, sp, v, (extra or {}).get(v)))
+        out.setdefault(k, {}).setdefault(ds, {})[v] = E1.layout_from_len(k, n)
+    return out
+
+
+def _common(models) -> dict:
+    import fa_e1 as E1
+    import fa_e5_judge as J
+    return {"plan": "research/plans/2026-11-24-fa-trigger-dissection.md", "spec":
+            "docs/superpowers/specs/2026-11-24-fa-trigger-dissection-design.md", "code": code_shas(),
+            "revisions": {k: E1.REGISTRY[k]["revision"] for k in models}, "max_new": E1.MAXNEW,
+            "decoding": "greedy (E1 run_free)", "judge": J.settings(), "constants": CONSTANTS}
+
+
+def build_freeze(stage: str, write: bool = True) -> dict:
+    """devA / devB: arms, prompt shas and layouts (dev inputs only). heldout: built from the dev reports alone (no
+    held-out input exists or is read): the trigger, the doses' text, every generation arm and every mechanism run;
+    held-out layouts by E1's rule at run time; seed 62 generated only after this freeze is committed."""
+    if stage == "devA":
+        arms = devA_arms()
+        fz = {**_common([QWEN]), "stage": stage, "arms": arms, "extra": {}, "prompts": arm_shas(arms),
+              "layouts": arm_layouts(arms), "a3_overlap": a3_overlap(),
+              "attribution": {"rows": "W FA rows of qwen3b under P1", "unit": "word, deleted",
+                              "measure": "fa_e2_heads.margins", "decides": "nothing"}}
+    elif stage == "devB":
+        rp = OUT / "report_devA.json"
+        if not rp.exists():
+            raise SystemExit("devB needs the devA report")
+        arms = devB_arms(json.loads(rp.read_text()))
+        if not arms:
+            raise SystemExit("stage 0 failed on both datasets: no devB (spec §5)")
+        fz = {**_common([QWEN]), "stage": stage, "arms": arms, "extra": {}, "prompts": arm_shas(arms),
+              "layouts": arm_layouts(arms), "inputs": {"report_devA.json": sha_file(rp)}}
+    elif stage == "heldout":
+        ins = {n: OUT / n for n in ("report_devA.json", "report_devB.json")}
+        if not all(p.exists() for p in ins.values()):
+            raise SystemExit("the held-out freeze needs the devA and devB reports")
+        b = json.loads(ins["report_devB.json"].read_text())
+        trig, doses = b["trigger"], b.get("dose_pieces") or []
+        import fa_e9_prompts as PR
+        fz = {**_common(MODELS), "stage": stage, "trigger": trig, "dose_pieces": doses,
+              "dose_text": {p: PR.dose_sentence(p, "memory") for p in doses},
+              "fallback": "the whole P1-vs-CN contrast (arms P1, CN) if confirmation fails",
+              "arms": heldout_arms(trig, doses), "extra": dose_extra(doses), "mech": heldout_mech(),
+              "layouts": {}, "layout_rule": "fa_e1.layout_from_len at the longest held-out chat prompt per arm",
+              "inputs": {n: sha_file(p) for n, p in ins.items()},
+              "s62_rule": {"seed": S62_SEED, "split": "S62", "prior": list(S62_PRIOR),
+                           "generator": "fa_e1_cases.build_heldout + write_split (unchanged)"},
+              "read_order": "report --stage confirm first; stage2 refuses without report_confirm.json"}
+    else:
+        raise SystemExit(f"stage {stage!r}")
+    if write:
+        OUT.mkdir(parents=True, exist_ok=True)
+        freeze_path(stage).write_text(json.dumps(fz, indent=1) + "\n")
+    return fz
+
+
+def write_s62(fz_path, committed: bool = True) -> dict:
+    """Seed 62, only under the committed held-out freeze; disjoint from W's prompts."""
+    fz, sha = check_freeze(fz_path, committed)
+    if fz.get("stage") != "heldout":
+        raise SystemExit("seed 62 needs the held-out freeze")
+    import fa_e1_cases as EC
+    EC.SPLIT_NAME.setdefault(S62_SEED, "S62")
+    if ROWS62.exists():
+        raise SystemExit("rows62.jsonl exists; seed 62 is generated once")
+    prior = [EC.read_split(x) for x in S62_PRIOR]
+    info: dict = {}
+    rs, dropped = EC.build_heldout(S62_SEED, prior, info)
+    rsha = EC.write_split(S62_SEED, rs, dropped, info, tuple(f"rows{x}" for x in S62_PRIOR))
+    w = {r["prompt_sha256"] for r in task_rows("W")}
+    shared = sum(r["prompt_sha256"] in w for r in rs)
+    if shared:
+        raise SystemExit(f"seed 62 shares {shared} prompts with W")
+    return {"rows62_sha256": rsha, "n": len(rs), "freeze_sha256": sha}
+
+
+# ---------------------------------------------------------------------------------------------- Task 7: reports
+
+def stage_report(stage: str) -> dict:
+    import fa_e9_prompts as PR
+    import fa_e9_report as R
+    if stage == "devB":
+        a = json.loads((OUT / "report_devA.json").read_text())
+        res = {"stage": "devB"}
+        trig = list(a.get("trigger_task") or [])
+        pairs = [tuple(p) for p in a.get("pairs_to_test_task") or []]
+        if not a["stage0"]["task"]["pass"] and a["stage0"]["squad"]["pass"]:
+            sw = R.swaps("squad")
+            res.update({"swaps_squad": sw, "trigger_squad": R.trigger(sw["swaps"])})
+            trig = res["trigger_squad"]
+        elif trig:
+            sw = R.swaps("squad", pieces=trig)
+            res["swaps_squad_confirm"] = sw
+            res["delete_labels"] = {p: R.delete_label("task", p) for p in trig if p in PR.DELETABLE}
+            res["delete_note"] = "COND's delete is partial (separable sentence; Advisor ruling (c) 2026-11-24)"
+        elif pairs:
+            res["pairs"] = {}
+            for x, y in pairs:
+                m, p = PR.swap_names([x, y])
+                c = R.cells_for("task", "W", QWEN, ("P1", "CN", m, p))
+                need = R.swap_check(c[m], c["P1"], "base", "lower")
+                enough = R.swap_check(c[p], c["CN"], "base", "raise")
+                ok = R._sig(need["delta"]) and R._sig(enough["delta"]) and enough["antigoal_ok"]
+                res["pairs"][f"{x}+{y}"] = {"need": need, "raise": enough, "pass": ok}
+            passing = [k.split("+") for k, v in res["pairs"].items() if v["pass"]]
+            trig = passing[0] if passing else []
+        res["trigger"] = trig or "ALL"
+        res["dose_pieces"] = trig if len(trig) == 1 and trig[0] in PR.SENTENCE_PIECES else []
+    elif stage == "confirm":
+        if not freeze_path("heldout").exists():
+            raise SystemExit("confirm needs the held-out freeze")
+        fz = json.loads(freeze_path("heldout").read_text())
+        trig = fz["trigger"]
+        res = {"stage": "confirm", "trigger": trig}
+        if trig == "ALL":
+            res["confirmed"] = None
+            res["note"] = "no single piece or pair named on dev: stage 2 uses the whole P1-vs-CN contrast"
+        else:
+            m, p = PR.swap_names(trig)
+            per = {}
+            for ds, sp in (("task", "S62"), ("squad", "heldout")):
+                c = R.cells_for(ds, sp, QWEN, ("P1", "CN", m, p))
+                need = R.swap_check(c[m], c["P1"], "base", "lower")
+                enough = R.swap_check(c[p], c["CN"], "base", "raise")
+                adj = R.holm({"need": need["delta"]["p"] or 1.0, "enough": enough["delta"]["p"] or 1.0})
+                per[ds] = {"stage0": R.stage0_from(c["P1"], c["CN"], "base"), "need": need, "raise": enough,
+                           "needed": R._sig(need["delta"], adj["need"]),
+                           "enough": R._sig(enough["delta"], adj["enough"]) and enough["antigoal_ok"]}
+            res["datasets"] = per
+            res["confirmed"] = all(v["needed"] and v["enough"] for v in per.values())
+    elif stage == "stage2":
+        cp = OUT / "report_confirm.json"
+        if not cp.exists():
+            raise SystemExit("stage 2 is read only after report_confirm.json exists (run report --stage confirm)")
+        conf = json.loads(cp.read_text())
+        trig = conf["trigger"] if conf.get("confirmed") else "ALL"
+        m, p = PR.swap_names(trig)
+        res = {"stage": "stage2", "trigger": trig,
+               "repointed": conf.get("confirmed") is False}
+        inst = R.cells_for("task", "S62", QWEN, ("P1", m))
+        base = R.cells_for("task", "S62", BASE, ("P1", m))
+        res["2b"] = {"instruct_dFA": R.paired_delta(inst["P1"], inst[m], "base"),
+                     "base_dFA": R.paired_delta(base["P1"], base[m], "base")}
+        res["2c_step1"] = {}
+        for k in OTHERS:
+            for ds, sp in (("task", "S62"), ("squad", "heldout")):
+                vs = [v for v in ("P1dose2", "P1dose3") if [k, ds, sp, v] in json.loads(
+                    freeze_path("heldout").read_text())["arms"]]
+                fz_extra = json.loads(freeze_path("heldout").read_text()).get("extra")
+                res["2c_step1"][f"{k}|{ds}"] = {v: R.measures(R.cells_for(ds, sp, k, (v,), fz_extra)[v], "base")
+                                               for v in vs}
+        res["mechanism"] = {n: (json.loads((OUT / f"mech_{n}.json").read_text())
+                                if (OUT / f"mech_{n}.json").exists() else "not run") for n in heldout_mech()}
+    else:
+        raise SystemExit(f"stage {stage!r}")
+    return res
+
+
+def main(argv=None) -> int:
+    import argparse
+    import time
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=("freeze", "run", "judge", "report", "s62-cases", "attr"))
+    ap.add_argument("--stage", choices=("devA", "devB", "heldout", "confirm", "stage2"))
+    ap.add_argument("--freeze")
+    ap.add_argument("--model")
+    ap.add_argument("--split")
+    ap.add_argument("--bound", type=float)
+    ap.add_argument("--device", default="cpu")
+    ap.add_argument("--threads", type=int, default=16)
+    ap.add_argument("--weights")
+    ap.add_argument("--deadline-s", type=float)
+    ap.add_argument("--no-git-check", action="store_true", help="on the pod: the pod script checks FREEZE_SHA")
+    a = ap.parse_args(argv)
+    if a.cmd == "freeze":
+        build_freeze(a.stage)
+        print(json.dumps({"freeze_sha256": sha_file(freeze_path(a.stage))}))
+    elif a.cmd == "report":
+        import fa_e9_report as R
+        r = R.report(a.stage)
+        print(json.dumps({k: r[k] for k in r if k in ("trigger", "trigger_task", "confirmed", "note")}))
+    elif a.cmd == "s62-cases":
+        print(json.dumps(write_s62(a.freeze)))
+    else:
+        fz, sha = check_freeze(a.freeze, committed=not a.no_git_check)
+        if a.cmd == "judge":
+            import fa_e5_judge as J
+            if a.bound is None:
+                raise SystemExit("judge needs --bound (the user's own line)")
+            print(json.dumps(judge(J.client(), fz, a.split, a.bound)))
+            return 0
+        import fa_e1 as E1
+        e = E1.engine(a.model, a.device, a.threads, weights=Path(a.weights) if a.weights else None)
+        if a.cmd == "attr":
+            import fa_e9_attr as AT
+            print(json.dumps({"attribution": str(AT.run_attr(e))}))
+            return 0
+        dl = time.time() + a.deadline_s if a.deadline_s else None
+        n = 0
+        groups: dict = {}
+        for k, ds, sp, v in fz["arms"]:
+            if k == a.model:
+                groups.setdefault((ds, sp), []).append(v)
+        for (ds, sp), vs in groups.items():
+            n += run(e, a.model, ds, sp, vs, fz, sha, dl)
+        print(json.dumps({"model": a.model, "stage": fz["stage"], "rows": n}))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
