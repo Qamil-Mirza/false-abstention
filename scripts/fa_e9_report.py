@@ -242,6 +242,15 @@ def report(stage: str) -> dict:
     """devA: stage 0 on both datasets and the 14 swaps on W (if W passes stage 0; else on SQuAD dev). devB, confirm and
     stage2 are filled in by fa_e9.py's orchestration (Task 7)."""
     OUT.mkdir(parents=True, exist_ok=True)
+    method = {"estimates": "row means with a cluster bootstrap (B 2000, seed 6901) by base on our task and by item on "
+                           "SQuAD; NOT E3/E8's base-weighted bw_stat, so E9 numbers are not directly comparable to them",
+              "margin2": "gold, ' unknown' and \" I don't know\" each scored once with one leading space after 'Answer:'; "
+                         "no case or spacing variants summed",
+              "squad": "both endpoints rendered from A3-normalised content (passage whitespace squashed, question "
+                       "stripped; 36 passages / 56 questions of the 1,000 change)",
+              "cond_delete": "partial (separable sentence) on each side (Advisor ruling (c) 2026-11-24)",
+              "p1_minus_cond": "also drops one of P1's two 'unknown' mentions (ruling 1d); the OPT swap and the delete "
+                               "check separate the two"}
     if stage == "devA":
         import fa_e9 as E9
         s0 = {"task": stage0("task"), "squad": stage0("squad")}
@@ -259,5 +268,6 @@ def report(stage: str) -> dict:
     else:
         import fa_e9 as E9
         res = E9.stage_report(stage)
+    res = {"method": method, **res}
     (OUT / f"report_{stage}.json").write_text(json.dumps(res, indent=1, default=float) + "\n")
     return res
