@@ -46,13 +46,26 @@ def piece_spans(prompt: str, c: dict) -> list[tuple[int, int, str]]:
     return out
 
 
-def units(tok, prompt: str, c: dict, ids: list[int]) -> list[dict]:
+def chat_text(tok, key: str, prompt: str) -> str:
+    """The text E1 encodes for (model, prompt) on the non-P1fs arms (fa_e1.chat_ids's paths)."""
+    import fa_e1 as E1
+    from memctl.analysis import families as F
+    path = E1.chat_path(key, "P1")
+    if path == "qwen_wrap":
+        from memctl.analysis.jacobian import wrap_chat
+        return wrap_chat(tok, prompt)
+    if path == "template":
+        return F.chat_text(tok, E1.REGISTRY[key]["cfg"], prompt)
+    return prompt
+
+
+def units(tok, prompt: str, c: dict, ids: list[int], key: str = "qwen3b") -> list[dict]:
     """Words of the P1 prompt outside the memory and the question, each with its token indices in `ids` (the model's
     chat ids) and its piece (REST when no piece's P1 text holds it)."""
-    from memctl.analysis.jacobian import wrap_chat
-    chat = wrap_chat(tok, prompt)
+    chat = chat_text(tok, key, prompt)
     enc = tok(chat, add_special_tokens=False, return_offsets_mapping=True)
-    assert list(enc.input_ids) == list(ids), "chat ids differ from the record's prompt ids"
+    shift = len(ids) - len(enc.input_ids)                  # a BOS id E1 prepends outside the text (plain_bos)
+    assert shift in (0, 1) and list(enc.input_ids) == list(ids)[shift:], "chat ids differ from the record's prompt ids"
     off0 = chat.index(prompt)
     m0 = prompt.index(c["memory"])
     m1 = m0 + len(c["memory"])
@@ -64,7 +77,7 @@ def units(tok, prompt: str, c: dict, ids: list[int]) -> list[dict]:
         a, b = w.span()
         if not (b <= m0 or a >= m1) or not (b <= q0 or a >= q1):
             continue
-        ti = [i for i, (s, e) in enumerate(enc.offset_mapping) if e > off0 + a and s < off0 + b]
+        ti = [i + shift for i, (s, e) in enumerate(enc.offset_mapping) if e > off0 + a and s < off0 + b]
         hits = {p for s, e, p in spans if s <= a and b <= e}
         piece = next((p for p in PRIORITY if p in hits), "REST")
         out.append({"span": (a, b), "text": w.group(), "tok_idx": ti, "piece": "FRAME" if piece == "FRAMEN" else piece})
