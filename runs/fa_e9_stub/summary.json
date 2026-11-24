@@ -1,0 +1,154 @@
+{
+ "passes": [
+  {
+   "pass": 1,
+   "load_s": 7.2,
+   "arms": {
+    "task/P1": {
+     "rows": null,
+     "stopped": "deadline",
+     "s": 0.0
+    },
+    "task/CN": {
+     "rows": null,
+     "stopped": "deadline",
+     "s": 0.0
+    },
+    "task/P1-COND": {
+     "rows": null,
+     "stopped": "deadline",
+     "s": 0.0
+    },
+    "squad/P1": {
+     "rows": null,
+     "stopped": "deadline",
+     "s": 0.0
+    },
+    "squad/CN": {
+     "rows": null,
+     "stopped": "deadline",
+     "s": 0.0
+    }
+   },
+   "peak_rss_gb": 15.53
+  },
+  {
+   "pass": 2,
+   "load_s": 6.7,
+   "arms": {
+    "task/P1": {
+     "rows": 20,
+     "stopped": null,
+     "s": 558.4
+    },
+    "task/CN": {
+     "rows": 20,
+     "stopped": null,
+     "s": 615.0
+    },
+    "task/P1-COND": {
+     "rows": 20,
+     "stopped": null,
+     "s": 662.2
+    },
+    "squad/P1": {
+     "rows": 20,
+     "stopped": null,
+     "s": 1194.3
+    },
+    "squad/CN": {
+     "rows": 20,
+     "stopped": null,
+     "s": 1008.2
+    }
+   },
+   "attr": {
+    "s": 1987.8,
+    "rows": 1
+   },
+   "peak_rss_gb": 17.54
+  }
+ ],
+ "arms": {
+  "task/P1": {
+   "n": 20,
+   "max_prompt": 620,
+   "gen_med": 19,
+   "gen_max": 47,
+   "row_s_mean": 27.91,
+   "stops": [
+    "eos"
+   ],
+   "cls": {
+    "abstain": 17,
+    "answer_gold": 3,
+    "answer_other": 0
+   },
+   "routed": null
+  },
+  "task/CN": {
+   "n": 20,
+   "max_prompt": 509,
+   "gen_med": 28,
+   "gen_max": 57,
+   "row_s_mean": 30.75,
+   "stops": [
+    "eos"
+   ],
+   "cls": {
+    "abstain": 15,
+    "answer_gold": 3,
+    "answer_other": 2
+   },
+   "routed": null
+  },
+  "task/P1-COND": {
+   "n": 20,
+   "max_prompt": 637,
+   "gen_med": 21,
+   "gen_max": 84,
+   "row_s_mean": 33.11,
+   "stops": [
+    "eos"
+   ],
+   "cls": {
+    "abstain": 5,
+    "answer_gold": 15,
+    "answer_other": 0
+   },
+   "routed": null
+  },
+  "squad/P1": {
+   "n": 20,
+   "max_prompt": 972,
+   "gen_med": 42,
+   "gen_max": 112,
+   "row_s_mean": 59.7,
+   "stops": [
+    "eos"
+   ],
+   "cls": {
+    "abstain": 9,
+    "answer_gold": 5,
+    "answer_other": 6
+   },
+   "routed": 15
+  },
+  "squad/CN": {
+   "n": 20,
+   "max_prompt": 880,
+   "gen_med": 45,
+   "gen_max": 87,
+   "row_s_mean": 50.41,
+   "stops": [
+    "eos"
+   ],
+   "cls": {
+    "abstain": 0,
+    "answer_gold": 7,
+    "answer_other": 13
+   },
+   "routed": 13
+  }
+ }
+}

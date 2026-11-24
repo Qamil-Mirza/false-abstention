@@ -1,0 +1,10 @@
+{
+ "plan": "research/plans/2026-11-24-fa-trigger-dissection.md Task 8 Step 2 (devA quote; nothing launched or spent)",
+ "rows": {"W_16_variants": 12000, "squad_dev_P1_CN": 974, "attribution_W_FA_rows_est": 180, "attribution_words_per_row": 154},
+ "pod": {"basis": "measured A40 per-row times for qwen3b: E3 W P1 0.592 s (low), E8b W variants 0.88 s incl. checks (high); A3 SQuAD P1 0.749 s; attribution from the laptop stub's 154 forward passes per row (12.9 s each on CPU) at an assumed 0.06-0.10 s per pass on the A40",
+         "hours": {"W": [2.0, 2.9], "squad": [0.1, 0.2], "attribution": [0.46, 0.77], "load_install": 0.1, "total": [2.7, 4.0]},
+         "price_per_h": 0.59, "usd": [1.59, 2.36], "suggested_HARD_S": 18000, "suggested_cap_usd": 2.95},
+ "judge": {"basis": "messages.count_tokens on the 28 routed stub replies (SQuAD dev, 20 longest, P1 and CN): P1 mean 889 max 975, CN mean 879 max 934",
+           "requests_worst_case": 974, "tokens_per_request_assumed": 1000, "bound_usd": 1.6,
+           "anthropic_log_spent_usd": 29.5343, "anthropic_cap_left_usd": 20.4657}
+}
