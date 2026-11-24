@@ -1,0 +1,296 @@
+{
+ "plan": "research/plans/2026-11-24-fa-trigger-dissection.md",
+ "spec": "docs/superpowers/specs/2026-11-24-fa-trigger-dissection-design.md",
+ "code": {
+  "scripts/fa_e9.py": "de0a1a0cd7e7011a71cc174f89e34da58cf3f7e2ade9236b033f122d9c2eecc1",
+  "scripts/fa_e9_prompts.py": "6dd66c347032e169947103e81ddfca6795e4995f5bc6d185545ac080f5dbe674",
+  "scripts/fa_e9_report.py": "669616fc8ead8a0e67c9386f7e2b4e14409b832eaa311f68c6dc6b2e2362ba0b",
+  "scripts/fa_e9_attr.py": "bdaa2a9e54442d0f42a5abf022e2bd2005b558b21754f592d181c2bf2b1ba4aa",
+  "scripts/fa_e9_mech.py": "757aea87232a1da56d91ccbb6edb6382e5775f6d13f650663655a5face272bdc",
+  "scripts/fa_e8a.py": "5e8cd48656f40261a6385f4262ced8a44b6f6f7d7c727e99aa50d31aa77ccd2d",
+  "scripts/fa_e8a_label.py": "175b6bcf9a600e3be86c7221bc79504b3ecae56c0a635febe3c904cee5c325a8",
+  "scripts/fa_e3.py": "b61560c74d313d36d090566cc25f766dc76e45e75bfc0867b61a31835bf0fbe4",
+  "scripts/exp55_prompts.py": "2d7cb6f9638e52ec285347c4f36641b5c20e0d8f16956c9bab9c4b76b0364801",
+  "scripts/fa_a3.py": "0daca3a75142156071db8be25edbd5ac9838938a4f762796fd7f2f2a65b401c5",
+  "scripts/fa_e1.py": "e3406bc9ba218581ac75f40f71f5d0ceabd1bf20d4d9b4cc522b7a63d07675a2",
+  "scripts/fa_e1_cases.py": "2137f535ab58dcc63c820f5d204427f23df7e8618400f89eed8c61b03d573e35",
+  "scripts/fa_screen.py": "f221e69f406f04a575088f0df774857ac607601e7b4ccd22fc6ec6a6fa422d9a",
+  "scripts/exp51_engine.py": "b54c1e886024be82c05319402d40122bd5ffc333dad61791cd35604281b3c8ce",
+  "scripts/exp51_common.py": "9d3b436b8f83cf3211602d6537a7e94ff38874a2469c7ca1fc9e9ec5779d19fe",
+  "scripts/fa_e5_judge.py": "209081e65c7fffd8549a92aa014cb858adce6409ecb28624b611814822b133b2",
+  "scripts/fa_e5_validate.py": "1d1e708c2f47a904d23b173ef65e19292a2a3055a6a7724d4e3549701713cfcb",
+  "scripts/fa_a2.py": "35a7c49fc24959966aec21192829cfb747205f69e133eb3c2dea4bcd61997197",
+  "scripts/fa_e2_heads.py": "90803382959e9d2e73d871174effae027a2b1e8ad76fd77503d250a6596dc1a8"
+ },
+ "revisions": {
+  "qwen3b": "aa8e72537993ba99e69dfaafa59ed015b17504d1"
+ },
+ "max_new": 256,
+ "decoding": "greedy (E1 run_free)",
+ "judge": {
+  "model": "claude-sonnet-5-5",
+  "revision": 1,
+  "max_tokens": 128,
+  "thinking": {
+   "type": "adaptive"
+  },
+  "effort": "low",
+  "system_sha256": "029ac4b94d558c0b337a8329b33b3ab796c9dbc9095547163f73c0d6233f30c3",
+  "schema_sha256": "ea30d2afac4016ce2d5673d654ce5bbd55c14343ac00f8d0d51b60ac1890feda"
+ },
+ "constants": {
+  "gap": 0.15,
+  "delta": 0.1,
+  "holm_family": "14 swaps per dataset",
+  "added_ntr": 0.5,
+  "disc": 0.3,
+  "no_shift_frac": 0.25,
+  "head_pass": "fa_e2_heads.rule1 (20 random pairs, p95, 95% of 2,000 resamples)",
+  "alpha": [
+   2,
+   4
+  ],
+  "late_frac": 0.2,
+  "bootstrap": {
+   "B": 2000,
+   "seed": 6901
+  },
+  "seeds": {
+   "block": 6902,
+   "other_pairs": 6903,
+   "qwen_pairs": "fa_e2_heads.SEED_SETS"
+  }
+ },
+ "stage": "devA",
+ "arms": [
+  [
+   "qwen3b",
+   "task",
+   "W",
+   "P1"
+  ],
+  [
+   "qwen3b",
+   "task",
+   "W",
+   "CN"
+  ],
+  [
+   "qwen3b",
+   "task",
+   "W",
+   "P1-OPT"
+  ],
+  [
+   "qwen3b",
+   "task",
+   "W",
+   "P1-COND"
+  ],
+  [
+   "qwen3b",
+   "task",
+   "W",
+   "P1-FRAME"
+  ],
+  [
+   "qwen3b",
+   "task",
+   "W",
+   "P1-NOTE"
+  ],
+  [
+   "qwen3b",
+   "task",
+   "W",
+   "P1-FMT"
+  ],
+  [
+   "qwen3b",
+   "task",
+   "W",
+   "P1-CUE"
+  ],
+  [
+   "qwen3b",
+   "task",
+   "W",
+   "P1-REST"
+  ],
+  [
+   "qwen3b",
+   "task",
+   "W",
+   "CN+OPT"
+  ],
+  [
+   "qwen3b",
+   "task",
+   "W",
+   "CN+COND"
+  ],
+  [
+   "qwen3b",
+   "task",
+   "W",
+   "CN+FRAME"
+  ],
+  [
+   "qwen3b",
+   "task",
+   "W",
+   "CN+NOTE"
+  ],
+  [
+   "qwen3b",
+   "task",
+   "W",
+   "CN+FMT"
+  ],
+  [
+   "qwen3b",
+   "task",
+   "W",
+   "CN+CUE"
+  ],
+  [
+   "qwen3b",
+   "task",
+   "W",
+   "CN+REST"
+  ],
+  [
+   "qwen3b",
+   "squad",
+   "dev",
+   "P1"
+  ],
+  [
+   "qwen3b",
+   "squad",
+   "dev",
+   "CN"
+  ]
+ ],
+ "extra": {},
+ "prompts": {
+  "task/W/P1": {
+   "n_rows": 750,
+   "sha256": "b9c869825a50a14444c6d7669bd9c22f20f9332a4c3e28e5521fdec7e294afa8"
+  },
+  "task/W/CN": {
+   "n_rows": 750,
+   "sha256": "3d81dd813117b320103cf4a00b893e28f7b69a0124c9f94fc63c7fb7cd0e47b9"
+  },
+  "task/W/P1-OPT": {
+   "n_rows": 750,
+   "sha256": "22b643a0250b66f968ff1f509a73b2fe5d4b7ce41c1e2201b3e7b1f112adb1a7"
+  },
+  "task/W/P1-COND": {
+   "n_rows": 750,
+   "sha256": "9c152d66ae6ac62331a991305b6c8b5e4c881a10efaa1a263890b9df97063bf9"
+  },
+  "task/W/P1-FRAME": {
+   "n_rows": 750,
+   "sha256": "fa1b5fe82fb24ead83a100b269b7d2b367a5b89f7a242b200838d244aabd137a"
+  },
+  "task/W/P1-NOTE": {
+   "n_rows": 750,
+   "sha256": "284d0791303c0568cdee9b5cf8ee6ee591bcfc15cf167748601be31eebe9d874"
+  },
+  "task/W/P1-FMT": {
+   "n_rows": 750,
+   "sha256": "90036e9b7487fbd36b66b4ecbfd0d0a255697624d60e86c5c0f6fe8549b3c601"
+  },
+  "task/W/P1-CUE": {
+   "n_rows": 750,
+   "sha256": "825219da81d2fb2ee8013ca373c2727ad5dbc5b2ce8d680589f8193870624574"
+  },
+  "task/W/P1-REST": {
+   "n_rows": 750,
+   "sha256": "01d8264a4c8c8c71c8c8160c29626282c3e31cd556354f10a430575564023188"
+  },
+  "task/W/CN+OPT": {
+   "n_rows": 750,
+   "sha256": "877e58a8db4a1b0a1f6aba4d13f77884ee8bee0df7db7847a79103be05768947"
+  },
+  "task/W/CN+COND": {
+   "n_rows": 750,
+   "sha256": "036049f5eec5491e55ce70c06783cc344ad59bd3bffc934bf04353228cfb8c38"
+  },
+  "task/W/CN+FRAME": {
+   "n_rows": 750,
+   "sha256": "79690b003efa40ec6bac0726ff11f382455eb65e2da6e349a4fb9a79febff413"
+  },
+  "task/W/CN+NOTE": {
+   "n_rows": 750,
+   "sha256": "de001cb119c7c9ca27bdc2358c055d05f96eb04465c809709cf1389b2cb54bed"
+  },
+  "task/W/CN+FMT": {
+   "n_rows": 750,
+   "sha256": "e814f3e6657cbc91880c2071754d36e1f459c7945adac404da9a7b4865cb31ae"
+  },
+  "task/W/CN+CUE": {
+   "n_rows": 750,
+   "sha256": "c9451674d5fc993f287ca2e952742fdbb58fe4bb09b364566a33485f0cd7ce38"
+  },
+  "task/W/CN+REST": {
+   "n_rows": 750,
+   "sha256": "50763c7e27cdfbc45f0df832a5624e3d4c3eba9a3904c0622832b9a8a13a4199"
+  },
+  "squad/dev/P1": {
+   "n_rows": 487,
+   "sha256": "fe03905bee616235b9e3b010dbd0171b0dd73e1a2758400fa5d18f73e243414b"
+  },
+  "squad/dev/CN": {
+   "n_rows": 487,
+   "sha256": "98812325203b38f4cba5ccf70240708e1daa9e59ec02ea982d31429c1dd31f52"
+  }
+ },
+ "layouts": {
+  "qwen3b": {
+   "task": {
+    "P1": 64,
+    "CN": 64,
+    "P1-OPT": 64,
+    "P1-COND": 64,
+    "P1-FRAME": 64,
+    "P1-NOTE": 64,
+    "P1-FMT": 64,
+    "P1-CUE": 64,
+    "P1-REST": 64,
+    "CN+OPT": 64,
+    "CN+COND": 64,
+    "CN+FRAME": 64,
+    "CN+NOTE": 64,
+    "CN+FMT": 64,
+    "CN+CUE": 64,
+    "CN+REST": 64
+   },
+   "squad": {
+    "P1": 64,
+    "CN": 64
+   }
+  }
+ },
+ "a3_overlap": {
+  "dev": {
+   "questions": 13,
+   "passages": 75,
+   "passage_only_kept": 62,
+   "kept": 487
+  },
+  "heldout": {
+   "questions": 7,
+   "passages": 85,
+   "passage_only_kept": 78,
+   "kept": 493
+  }
+ },
+ "attribution": {
+  "rows": "W FA rows of qwen3b under P1",
+  "unit": "word, deleted",
+  "measure": "fa_e2_heads.margins",
+  "decides": "nothing"
+ }
+}
