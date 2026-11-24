@@ -84,6 +84,13 @@ test -e "$FZ" || { log "missing $FZ"; exit 3; }
 # (locally: move $OUT/fa_e9_gen -> runs/fa_e9/gen after the copy-back)
 mkdir -p "$OUT/fa_e9_gen" runs/fa_e9
 [ -e runs/fa_e9/gen ] || ln -s "$PWD/$OUT/fa_e9_gen" runs/fa_e9/gen
+if [ "$ATTR" = 1 ]; then   # attribution timing first (Advisor 2026-11-24): measured seconds per pass, projected total
+  W=$(weights qwen3b) || { log "weights qwen3b failed"; exit 6; }
+  set +e; timeout 600 $PY -u scripts/fa_e9.py attr-probe --freeze "$FZ" --model qwen3b --device cuda --no-git-check \
+    ${W:+--weights "$W"} --deadline-s "$(left)" 2>&1 | filt | tee "$OUT/attr_probe.json.log" | tail -1 > "$OUT/attr_probe.json"
+  set -e
+  log "attribution probe: $(cat "$OUT/attr_probe.json" | head -c 400)"
+fi
 for k in $E9_MODELS; do
   [ "$(left)" -gt 300 ] || { log "skipping $k: $(left) s left"; RC=8; continue; }
   W=$(weights "$k") || { log "weights $k failed"; RC=6; continue; }
@@ -95,7 +102,7 @@ for k in $E9_MODELS; do
   if [ "$ATTR" = 1 ] && [ "$k" = qwen3b ] && [ "$rc" = 0 ]; then
     [ "$(left)" -gt 300 ] || { log "skipping attribution: $(left) s left"; RC=8; continue; }
     set +e; timeout "$(( $(left) - 60 ))" $PY -u scripts/fa_e9.py attr --freeze "$FZ" --model qwen3b --device cuda \
-      --no-git-check ${W:+--weights "$W"} 2>&1 | filt | tee -a "$OUT/attr.log"
+      --no-git-check ${W:+--weights "$W"} --deadline-s "$(( $(left) - 300 ))" 2>&1 | filt | tee -a "$OUT/attr.log"
     rc=${PIPESTATUS[0]}; set -e
     cp -f runs/fa_e9/attribution_W.json "$OUT/" 2>/dev/null || true
     log "attribution rc $rc at +$(( $(date +%s) - T0 )) s"

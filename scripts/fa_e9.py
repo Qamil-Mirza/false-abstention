@@ -557,7 +557,7 @@ def main(argv=None) -> int:
     import argparse
     import time
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=("freeze", "run", "judge", "report", "s62-cases", "attr"))
+    ap.add_argument("cmd", choices=("freeze", "run", "judge", "report", "s62-cases", "attr", "attr-probe"))
     ap.add_argument("--stage", choices=("devA", "devB", "heldout", "confirm", "stage2"))
     ap.add_argument("--freeze")
     ap.add_argument("--model")
@@ -588,11 +588,17 @@ def main(argv=None) -> int:
             return 0
         import fa_e1 as E1
         e = E1.engine(a.model, a.device, a.threads, weights=Path(a.weights) if a.weights else None)
+        dl = time.time() + a.deadline_s if a.deadline_s else None
         if a.cmd == "attr":
             import fa_e9_attr as AT
-            print(json.dumps({"attribution": str(AT.run_attr(e))}))
+            print(json.dumps({"attribution": str(AT.run_attr(e, deadline=dl))}))
             return 0
-        dl = time.time() + a.deadline_s if a.deadline_s else None
+        if a.cmd == "attr-probe":
+            import fa_e9_attr as AT
+            pr = AT.probe(e)
+            pj = AT.projection(pr["s_per_pass"], 180, 154, a.deadline_s or 0)
+            print(json.dumps({**pr, "projection_180_rows_x_154_words": pj}))
+            return 0
         n = 0
         groups: dict = {}
         for k, ds, sp, v in fz["arms"]:

@@ -104,8 +104,36 @@ def occlusion(e, rec: dict, row: dict, U: list[int]) -> list[dict]:
     return out
 
 
-def run_attr(e, limit: int | None = None) -> Path:
-    """W FA rows of qwen3b under P1 (answerable, abstained, valid P_ans), sorted by case id, first `limit`."""
+def projection(s_per_pass: float, n_rows: int, n_words: int, left_s: float) -> dict:
+    """Projected occlusion time: rows x (words + 1 unoccluded pass) x seconds per pass, against the time left."""
+    total = s_per_pass * n_rows * (n_words + 1)
+    return {"s_per_pass": s_per_pass, "n_rows": n_rows, "n_words": n_words, "total_s": total, "left_s": left_s,
+            "fits": total <= left_s}
+
+
+def probe(e, n_pass: int = 20) -> dict:
+    """Seconds per occlusion pass on the pod before any generation (Advisor, 2026-11-24): the longest W P1 prompt with
+    a synthetic note ending in "Answer:", n_pass margin reads."""
+    import time
+    import fa_e1 as E1
+    import fa_e2_heads as H
+    import fa_e9 as E9
+    r = max(E9.rows("task", "W", "P1"), key=lambda x: len(x["prompt"]))
+    ids = E1.chat_ids(e.tok, "qwen3b", r["prompt"], "P1")
+    gen = list(e.tok(" The memory states it.\nAnswer:", add_special_tokens=False).input_ids)
+    rec = {"prompt_ids": ids, "gen_ids": gen, "j": len(gen), "p_ans": len(ids) + len(gen) - 1}
+    U = E1.unknown_set(e.tok)["ids"]
+    H.margins(e, rec, [{}], U)                                       # warm-up
+    t0 = time.time()
+    for _ in range(n_pass):
+        H.margins(e, rec, [{}], U)
+    return {"s_per_pass": (time.time() - t0) / n_pass, "prompt_tokens": len(ids), "n_pass": n_pass}
+
+
+def run_attr(e, limit: int | None = None, deadline: float | None = None) -> Path:
+    """W FA rows of qwen3b under P1 (answerable, abstained, valid P_ans), sorted by case id, first `limit`; stops
+    before a row that would start after `deadline` (the generations are already done; the cap is not extended)."""
+    import time
     import fa_e1 as E1
     import fa_e9 as E9
     U = E1.unknown_set(e.tok)["ids"]
@@ -114,11 +142,20 @@ def run_attr(e, limit: int | None = None) -> Path:
     recs = recs[:limit] if limit else recs
     per_word: dict = {}
     per_piece: dict = {}
+    done, stopped, t0 = 0, None, time.time()
     for r, x in recs:
+        if deadline and time.time() > deadline:
+            stopped = "deadline"
+            break
         for u in occlusion(e, x, r, U):
             per_word.setdefault((u["span"][0], u["text"]), []).append(u["dm"])
             per_piece.setdefault(u["piece"], []).append(u["dm"])
-    res = {"rows": len(recs), "unit": "word (deleted)", "measure": "dm = m(deleted) - m(P1); m = fa_e2_heads.margins",
+        done += 1
+        if done == 1:
+            print(f"attribution: first row {time.time() - t0:.1f} s; projected {len(recs)} rows "
+                  f"{(time.time() - t0) * len(recs):.0f} s", flush=True)
+    res = {"rows": done, "rows_planned": len(recs), "stopped": stopped, "seconds": round(time.time() - t0, 1),
+           "unit": "word (deleted)", "measure": "dm = m(deleted) - m(P1); m = fa_e2_heads.margins",
            "per_word": [{"pos": k[0], "text": k[1], "mean_dm": float(np.mean(v)), "n": len(v)}
                         for k, v in sorted(per_word.items())],
            "per_piece": {p: {"mean_dm": float(np.mean(v)), "n_words_x_rows": len(v)} for p, v in sorted(per_piece.items())},
