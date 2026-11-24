@@ -136,8 +136,12 @@ def test_devB_arms_follow_devA(tmp_path):
     assert ("task", "P1del-COND") in names and ("task", "CNdel-COND") in names
     a2 = {"stage0": {"task": {"pass": True}, "squad": {"pass": True}}, "trigger_task": [],
           "pairs_to_test_task": [["COND", "OPT"]]}
-    n2 = {(x[1], x[3]) for x in E9.devB_arms(a2)}
-    assert ("task", "P1-COND-OPT") in n2 and ("squad", "CN+COND") in n2 and ("squad", "P1-OPT") in n2
+    arms2 = E9.devB_arms(a2)
+    n2 = {(x[1], x[3]) for x in arms2}
+    assert n2 == {("task", "P1-COND-OPT"), ("task", "CN+COND+OPT")}       # Advisor 2026-11-24: W pairs only
+    a10 = {**a2, "pairs_to_test_task": [list(p) for p in __import__("itertools").combinations(
+        ["COND", "FMT", "NOTE", "OPT", "REST"], 2)]}
+    assert len(E9.devB_arms(a10)) == 20 and all(x[1] == "task" and x[2] == "W" for x in E9.devB_arms(a10))
     a3 = {"stage0": {"task": {"pass": False}, "squad": {"pass": True}}}
     assert len([x for x in E9.devB_arms(a3) if x[1] == "squad"]) == 16
 

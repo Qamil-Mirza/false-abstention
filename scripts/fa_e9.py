@@ -334,9 +334,11 @@ def devB_arms(a: dict) -> list[list[str]]:
     for p in trig:
         if p in PR.DELETABLE:
             out += [[QWEN, "task", "W", v] for v in PR.delete_variants(p)]
+    if not trig:                     # pairs: W only (Advisor 2026-11-24; SQuAD confirmation of a passing pair is a later step)
+        out = []
     for x, y in pairs:
         for v in PR.pair_variants(x, y):
-            out += [[QWEN, "task", "W", v], [QWEN, "squad", "dev", v]]
+            out += [[QWEN, "task", "W", v]]
     return out
 
 
