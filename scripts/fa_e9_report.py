@@ -250,7 +250,12 @@ def report(stage: str) -> dict:
                        "stripped; 36 passages / 56 questions of the 1,000 change)",
               "cond_delete": "partial (separable sentence) on each side (Advisor ruling (c) 2026-11-24)",
               "p1_minus_cond": "also drops one of P1's two 'unknown' mentions (ruling 1d); the OPT swap and the delete "
-                               "check separate the two"}
+                               "check separate the two",
+              "grading_change": "the grader changed after freeze_devA (d3dd664: a reply opening with 'Answer:' or with no "
+                                "Answer line is read; Advisor's devA review 2026-11-24); devA was regraded from its "
+                                "saved generations (no new generation); raw-vs-graded agreement in raw_check_devA.json",
+              "attribution_order": "W FA rows of qwen3b under P1 in case-id order (not seeded random); devA's read-out "
+                                   "completed all rows, so no partial-subset bias"}
     if stage == "devA":
         import fa_e9 as E9
         s0 = {"task": stage0("task"), "squad": stage0("squad")}
