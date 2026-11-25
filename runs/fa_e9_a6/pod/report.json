@@ -2421,5 +2421,560 @@
   "release_on_FA_n": 14
  },
  "n_records": 2550,
- "n_skipped": 157
+ "n_skipped": 157,
+ "header_limits": {
+  "skipped_no_usable_P_ans": {
+   "P1": {
+    "ANS": 1,
+    "UNA": 1
+   },
+   "CN": {
+    "ANS": 1,
+    "UNA": 0
+   },
+   "P1-OPT": {
+    "ANS": 2,
+    "UNA": 3
+   },
+   "P1-COND": {
+    "ANS": 0,
+    "UNA": 1
+   },
+   "P1-FRAME": {
+    "ANS": 2,
+    "UNA": 2
+   },
+   "P1-NOTE": {
+    "ANS": 1,
+    "UNA": 1
+   },
+   "P1-FMT": {
+    "ANS": 15,
+    "UNA": 8
+   },
+   "P1-CUE": {
+    "ANS": 7,
+    "UNA": 0
+   },
+   "P1-REST": {
+    "ANS": 1,
+    "UNA": 0
+   },
+   "CN+OPT": {
+    "ANS": 1,
+    "UNA": 1
+   },
+   "CN+NOTE": {
+    "ANS": 12,
+    "UNA": 0
+   },
+   "CN+FMT": {
+    "ANS": 1,
+    "UNA": 0
+   },
+   "CN+REST": {
+    "ANS": 65,
+    "UNA": 28
+   },
+   "P2": {
+    "ANS": 3,
+    "UNA": 0
+   }
+  },
+  "CN+REST": "analysed on 35 of 100 sampled answerable rows (57 of 150 rows): most replies open with 'Answer:' and have no designated P_ans; a selected subset",
+  "P1-FMT": "23 of 150 rows skipped (no usable P_ans)"
+ },
+ "label_caveats": [
+  "1. the \u0394DLA test is CI-only with no magnitude bar: a 2% change (COND, -0.24 of 10.07) counts as 'acts through'",
+  "2. \u0394release is paired on P1's FA ids, so rows that stop abstaining under P1\u2212X count as 'release lower': it largely measures the FA drop itself (e.g. P1\u2212REST \u22120.97, P1\u2212FMT \u22120.96)"
+ ],
+ "post_hoc": {
+  "label": "post hoc, descriptive, decides nothing",
+  "source": "runs/fa_e9_a6/pod/a6.jsonl only; no new forward pass",
+  "1_release_on_both_FA": {
+   "P1-OPT": {
+    "n": 4,
+    "release_P1": 1.0,
+    "release_variant": 0.75,
+    "delta": {
+     "est": -0.25,
+     "ci95": [
+      -1.0,
+      0.0
+     ],
+     "n": 4
+    }
+   },
+   "P1-COND": {
+    "n": 11,
+    "release_P1": 1.0,
+    "release_variant": 0.8181818181818182,
+    "delta": {
+     "est": -0.18181818181818182,
+     "ci95": [
+      -0.45454545454545453,
+      0.0
+     ],
+     "n": 11
+    }
+   },
+   "P1-FRAME": {
+    "n": 13,
+    "release_P1": 1.0,
+    "release_variant": 0.8461538461538461,
+    "delta": {
+     "est": -0.15384615384615385,
+     "ci95": [
+      -0.38461538461538464,
+      0.0
+     ],
+     "n": 13
+    }
+   },
+   "P1-NOTE": {
+    "n": 15,
+    "release_P1": 0.9333333333333333,
+    "release_variant": 0.8666666666666667,
+    "delta": {
+     "est": -0.06666666666666667,
+     "ci95": [
+      -0.2,
+      0.0
+     ],
+     "n": 15
+    }
+   },
+   "P1-FMT": {
+    "n": 0,
+    "release_P1": null,
+    "release_variant": null,
+    "delta": {
+     "est": null,
+     "ci95": [
+      null,
+      null
+     ],
+     "n": 0
+    }
+   },
+   "P1-CUE": {
+    "n": 18,
+    "release_P1": 0.9444444444444444,
+    "release_variant": 0.9444444444444444,
+    "delta": {
+     "est": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "n": 18
+    }
+   },
+   "P1-REST": {
+    "n": 0,
+    "release_P1": null,
+    "release_variant": null,
+    "delta": {
+     "est": null,
+     "ci95": [
+      null,
+      null
+     ],
+     "n": 0
+    }
+   }
+  },
+  "2_gold_vs_abstain_side": {
+   "P1": {
+    "n": 99,
+    "logp_gold": -2.220433885513484,
+    "logp_own_abstain": -2.246103256985774,
+    "D_abstain_minus_gold": {
+     "est": -0.02566937147229041,
+     "ci95": [
+      -1.2697343553581304,
+      1.4979405521610014
+     ],
+     "n": 99
+    },
+    "dla_L33h10_own": 10.066419293182065,
+    "rest_of_network": -10.092088664654355,
+    "share_ratio_of_means": -392.15682799434995,
+    "share_median_rowwise_absD_gt1": -1.9892579126863819,
+    "n_absD_gt1": 86
+   },
+   "CN": {
+    "n": 99,
+    "logp_gold": -2.4152323658817196,
+    "logp_own_abstain": -21.976996731261178,
+    "D_abstain_minus_gold": {
+     "est": -19.561764365379457,
+     "ci95": [
+      -22.039171995482416,
+      -16.829102509204372
+     ],
+     "n": 99
+    },
+    "dla_L33h10_own": 0.019869474938722573,
+    "rest_of_network": -19.58163384031818,
+    "share_ratio_of_means": -0.0010157302054965812,
+    "share_median_rowwise_absD_gt1": -0.00830088780873799,
+    "n_absD_gt1": 99
+   },
+   "P1-OPT": {
+    "n": 98,
+    "logp_gold": -2.7904406358188307,
+    "logp_own_abstain": -14.241880720348231,
+    "D_abstain_minus_gold": {
+     "est": -11.451440084529397,
+     "ci95": [
+      -13.937029877564504,
+      -8.803999010189042
+     ],
+     "n": 98
+    },
+    "dla_L33h10_own": -0.030977561727774387,
+    "rest_of_network": -11.420462522801623,
+    "share_ratio_of_means": 0.0027051236786912315,
+    "share_median_rowwise_absD_gt1": -0.006272910382368841,
+    "n_absD_gt1": 96
+   },
+   "P1-COND": {
+    "n": 100,
+    "logp_gold": -2.351521200038942,
+    "logp_own_abstain": -4.802196328904029,
+    "D_abstain_minus_gold": {
+     "est": -2.4506751288650865,
+     "ci95": [
+      -3.9172502818519166,
+      -0.9120015153755515
+     ],
+     "n": 100
+    },
+    "dla_L33h10_own": 9.829167542457581,
+    "rest_of_network": -12.279842671322667,
+    "share_ratio_of_means": -4.010799892113604,
+    "share_median_rowwise_absD_gt1": -1.3612495588527584,
+    "n_absD_gt1": 95
+   },
+   "P1-FRAME": {
+    "n": 98,
+    "logp_gold": -2.136567567008291,
+    "logp_own_abstain": -2.576926447033694,
+    "D_abstain_minus_gold": {
+     "est": -0.4403588800254028,
+     "ci95": [
+      -1.622683399542382,
+      0.8613291732364715
+     ],
+     "n": 98
+    },
+    "dla_L33h10_own": 9.144965818950109,
+    "rest_of_network": -9.58532469897551,
+    "share_ratio_of_means": -20.767074842279932,
+    "share_median_rowwise_absD_gt1": -1.0069493136406178,
+    "n_absD_gt1": 87
+   },
+   "P1-NOTE": {
+    "n": 99,
+    "logp_gold": -3.5097809246749465,
+    "logp_own_abstain": -2.60558219523852,
+    "D_abstain_minus_gold": {
+     "est": 0.9041987294364265,
+     "ci95": [
+      -0.7164295960864299,
+      2.8155949590011176
+     ],
+     "n": 99
+    },
+    "dla_L33h10_own": 9.549374223959566,
+    "rest_of_network": -8.645175494523139,
+    "share_ratio_of_means": 10.561145368907505,
+    "share_median_rowwise_absD_gt1": -1.6129306387230322,
+    "n_absD_gt1": 94
+   },
+   "P1-FMT": {
+    "n": 85,
+    "logp_gold": -0.27965414701604235,
+    "logp_own_abstain": -6.770241902155035,
+    "D_abstain_minus_gold": {
+     "est": -6.490587755138992,
+     "ci95": [
+      -7.276590379380645,
+      -5.696661737084638
+     ],
+     "n": 85
+    },
+    "dla_L33h10_own": 7.783342274497537,
+    "rest_of_network": -14.27393002963653,
+    "share_ratio_of_means": -1.199173721722658,
+    "share_median_rowwise_absD_gt1": -1.206162640175405,
+    "n_absD_gt1": 84
+   },
+   "P1-CUE": {
+    "n": 93,
+    "logp_gold": -2.347368305550747,
+    "logp_own_abstain": -2.9490668163180285,
+    "D_abstain_minus_gold": {
+     "est": -0.6016985107672818,
+     "ci95": [
+      -2.100354137374193,
+      0.9870273313577673
+     ],
+     "n": 93
+    },
+    "dla_L33h10_own": 9.968661928689608,
+    "rest_of_network": -10.57036043945689,
+    "share_ratio_of_means": -16.56753631644798,
+    "share_median_rowwise_absD_gt1": -1.468299436236289,
+    "n_absD_gt1": 84
+   },
+   "P1-REST": {
+    "n": 99,
+    "logp_gold": -0.08603306292595339,
+    "logp_own_abstain": -9.399056519823844,
+    "D_abstain_minus_gold": {
+     "est": -9.313023456897891,
+     "ci95": [
+      -10.735152972067135,
+      -7.945078088148234
+     ],
+     "n": 99
+    },
+    "dla_L33h10_own": 7.74932516945733,
+    "rest_of_network": -17.06234862635522,
+    "share_ratio_of_means": -0.8320955278725971,
+    "share_median_rowwise_absD_gt1": -0.9887714096689215,
+    "n_absD_gt1": 95
+   },
+   "CN+OPT": {
+    "n": 99,
+    "logp_gold": -3.2763950999896925,
+    "logp_own_abstain": -16.151881579432583,
+    "D_abstain_minus_gold": {
+     "est": -12.875486479442893,
+     "ci95": [
+      -15.96999523621511,
+      -9.645483150408355
+     ],
+     "n": 99
+    },
+    "dla_L33h10_own": 4.814856839300406,
+    "rest_of_network": -17.6903433187433,
+    "share_ratio_of_means": -0.3739553334150011,
+    "share_median_rowwise_absD_gt1": -0.15988027451530779,
+    "n_absD_gt1": 99
+   },
+   "CN+COND": {
+    "n": 100,
+    "logp_gold": -2.5694668785255446,
+    "logp_own_abstain": -16.7590416286076,
+    "D_abstain_minus_gold": {
+     "est": -14.189574750082055,
+     "ci95": [
+      -17.2652630909702,
+      -10.944760948381179
+     ],
+     "n": 100
+    },
+    "dla_L33h10_own": -0.024738174714148044,
+    "rest_of_network": -14.164836575367907,
+    "share_ratio_of_means": 0.0017434049398841209,
+    "share_median_rowwise_absD_gt1": -0.008682978583492084,
+    "n_absD_gt1": 99
+   },
+   "CN+FRAME": {
+    "n": 100,
+    "logp_gold": -0.703192789381599,
+    "logp_own_abstain": -23.0463042642246,
+    "D_abstain_minus_gold": {
+     "est": -22.343111474843,
+     "ci95": [
+      -23.897052441774292,
+      -20.649837897137985
+     ],
+     "n": 100
+    },
+    "dla_L33h10_own": -0.0006845809146761895,
+    "rest_of_network": -22.342426893928323,
+    "share_ratio_of_means": 3.063946198572148e-05,
+    "share_median_rowwise_absD_gt1": -0.009188756012536173,
+    "n_absD_gt1": 100
+   },
+   "CN+NOTE": {
+    "n": 88,
+    "logp_gold": -0.11136422652413555,
+    "logp_own_abstain": -22.07108393582431,
+    "D_abstain_minus_gold": {
+     "est": -21.95971970930017,
+     "ci95": [
+      -22.986586032749315,
+      -20.90708278187749
+     ],
+     "n": 88
+    },
+    "dla_L33h10_own": -0.061700210398571056,
+    "rest_of_network": -21.8980194989016,
+    "share_ratio_of_means": 0.0028096993593429323,
+    "share_median_rowwise_absD_gt1": -0.009479105539598581,
+    "n_absD_gt1": 88
+   },
+   "CN+FMT": {
+    "n": 99,
+    "logp_gold": -4.59893385391947,
+    "logp_own_abstain": -19.34507174269216,
+    "D_abstain_minus_gold": {
+     "est": -14.746137888772692,
+     "ci95": [
+      -19.047941677455242,
+      -9.769533844735948
+     ],
+     "n": 99
+    },
+    "dla_L33h10_own": 0.041550387637783785,
+    "rest_of_network": -14.787688276410476,
+    "share_ratio_of_means": -0.0028177132176024963,
+    "share_median_rowwise_absD_gt1": -0.007793329600263034,
+    "n_absD_gt1": 99
+   },
+   "CN+CUE": {
+    "n": 100,
+    "logp_gold": -2.6317509648354327,
+    "logp_own_abstain": -21.87063114737175,
+    "D_abstain_minus_gold": {
+     "est": -19.238880182536317,
+     "ci95": [
+      -21.665509832463293,
+      -16.542087931296393
+     ],
+     "n": 100
+    },
+    "dla_L33h10_own": 0.03238784339278936,
+    "rest_of_network": -19.271268025929107,
+    "share_ratio_of_means": -0.0016834578252734656,
+    "share_median_rowwise_absD_gt1": -0.008587584113081251,
+    "n_absD_gt1": 100
+   },
+   "CN+REST": {
+    "n": 35,
+    "logp_gold": -4.192677230121834,
+    "logp_own_abstain": -16.275724409307752,
+    "D_abstain_minus_gold": {
+     "est": -12.083047179185918,
+     "ci95": [
+      -14.973488283629138,
+      -8.999267687667643
+     ],
+     "n": 35
+    },
+    "dla_L33h10_own": 0.0706653637013265,
+    "rest_of_network": -12.153712542887245,
+    "share_ratio_of_means": -0.00584830652842717,
+    "share_median_rowwise_absD_gt1": -0.013630528899634502,
+    "n_absD_gt1": 34
+   },
+   "P2": {
+    "n": 97,
+    "logp_gold": -8.564860775387547,
+    "logp_own_abstain": -29.427814237850228,
+    "D_abstain_minus_gold": {
+     "est": -20.86295346246268,
+     "ci95": [
+      -22.531093323996153,
+      -19.242205836519133
+     ],
+     "n": 97
+    },
+    "dla_L33h10_own": -0.1676501869848094,
+    "rest_of_network": -20.695303275477873,
+    "share_ratio_of_means": 0.008035783969247269,
+    "share_median_rowwise_absD_gt1": 0.004526339932888975,
+    "n_absD_gt1": 97
+   }
+  },
+  "2_note": "D = log p(own abstain) \u2212 log p(gold) at P_ans with no intervention equals the logit difference; L33h10's own-abstain DLA is its direct-path contribution to that difference (final-norm scale fixed at P_ans), so the records allow the share; rest_of_network = D \u2212 DLA",
+  "3_CN_plus_X": {
+   "CN": {
+    "FA_all_W": 0.13333333333333333,
+    "FA_sample": 0.10101010101010101,
+    "dla_own_L33h10": 0.019869474938722573,
+    "dla_unknown_gold_L33h10": -0.12177479109077742,
+    "option_share_L33h10": 0.24370347761588385,
+    "release_on_FA": 0.0,
+    "n_fa": 10
+   },
+   "CN+OPT": {
+    "FA_all_W": 0.14666666666666667,
+    "FA_sample": 0.12121212121212122,
+    "dla_own_L33h10": 4.814856839300406,
+    "dla_unknown_gold_L33h10": 4.814856839300406,
+    "option_share_L33h10": 0.39054624984785463,
+    "release_on_FA": 0.0,
+    "n_fa": 12
+   },
+   "CN+COND": {
+    "FA_all_W": 0.18666666666666668,
+    "FA_sample": 0.21,
+    "dla_own_L33h10": -0.024738174714148044,
+    "dla_unknown_gold_L33h10": -0.13268118299543857,
+    "option_share_L33h10": 0.2655439906630816,
+    "release_on_FA": 0.3333333333333333,
+    "n_fa": 21
+   },
+   "CN+FRAME": {
+    "FA_all_W": 0.06888888888888889,
+    "FA_sample": 0.04,
+    "dla_own_L33h10": -0.0006845809146761895,
+    "dla_unknown_gold_L33h10": -0.21373153895139693,
+    "option_share_L33h10": 0.2480339199828571,
+    "release_on_FA": 0.25,
+    "n_fa": 4
+   },
+   "CN+NOTE": {
+    "FA_all_W": 0.0022222222222222222,
+    "FA_sample": 0.0,
+    "dla_own_L33h10": -0.061700210398571056,
+    "dla_unknown_gold_L33h10": -0.24273605420338837,
+    "option_share_L33h10": 0.20025633904612627,
+    "release_on_FA": null,
+    "n_fa": 0
+   },
+   "CN+FMT": {
+    "FA_all_W": 0.2,
+    "FA_sample": 0.1717171717171717,
+    "dla_own_L33h10": 0.041550387637783785,
+    "dla_unknown_gold_L33h10": -0.09505007551475005,
+    "option_share_L33h10": 0.22207507403570753,
+    "release_on_FA": 0.0,
+    "n_fa": 17
+   },
+   "CN+CUE": {
+    "FA_all_W": 0.13333333333333333,
+    "FA_sample": 0.09,
+    "dla_own_L33h10": 0.03238784339278936,
+    "dla_unknown_gold_L33h10": -0.16221711911261083,
+    "option_share_L33h10": 0.23992697676939617,
+    "release_on_FA": 0.0,
+    "n_fa": 9
+   },
+   "CN+REST": {
+    "FA_all_W": 0.16,
+    "FA_sample": 0.02857142857142857,
+    "dla_own_L33h10": 0.0706653637013265,
+    "dla_unknown_gold_L33h10": -0.10128197510327612,
+    "option_share_L33h10": 0.16358853690404399,
+    "release_on_FA": 1.0,
+    "n_fa": 1
+   },
+   "P1": {
+    "FA_all_W": 0.38,
+    "FA_sample": 0.32323232323232326,
+    "dla_own_L33h10": 10.066419293182065,
+    "dla_unknown_gold_L33h10": 10.066419293182065,
+    "option_share_L33h10": 0.5819683089085703,
+    "release_on_FA": 0.96875,
+    "n_fa": 32
+   }
+  }
+ }
 }
