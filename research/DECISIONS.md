@@ -733,3 +733,41 @@ the user has made the decision.
   bootstraps); the user read both sets of E6 samples ("Sure commit them"; "E3 looks right").
 - **Sources.** The user, Advisor pane, 2026-11-19: "Sure commit them", "E3 looks right. And yeah go on the record";
   E2 b19f438 (report.json c19579df); E3 a56b49d (report.json 4c06e05b), run c297e30.
+
+## D-99 (2026-11-24) — E8 finds no natural false abstention outside Qwen on dev; the paper takes the contract fallback and adds E9
+
+- **Result (F34).** Neither stage of E8 passes the gate for a non-Qwen family on dev: Commit-Abstain's MuSiQue
+  abstentions are mostly retrieval failures (too few had the answer), their SQuAD abstentions are rare, and only
+  Qwen 2.5 3B passes stage B's adversarial variants on W. No held-out split was run (stop rule not met).
+- **Ruling (the user, 2026-11-24, after the W read).** Abstaining on an unflagged contradiction (two conflicting facts,
+  gold chosen by a recency we never state) is not false abstention; CF, CFhi and ALL are excluded from the gate and
+  kept as descriptive. Future triggers and variants keep one clear answer in view.
+- **Consequence (contract §2, "what would change the plan").** The H-override line stays Qwen-only: the paper is a
+  case study of one model's late override, with the other families as comparison. To answer the advisors' "why this
+  checkpoint" (meeting 2026-11-23), E9 dissects which part of P1 triggers the override in Qwen and tests it on base
+  Qwen and the other families.
+- **Sources.** The user, Advisor pane, 2026-11-24: "Do it" (E9 after E8 dev); the CF ruling ("does not even look like
+  our target"); E8 reports 75eab97, 230b153; E9 design 303078c and plan d4750c8.
+
+## D-100 (2026-11-25) — E9 is recorded; "why only Qwen" becomes "why this checkpoint"; A7 runs before any transplant
+
+- **Recorded.** F35 (the trigger is the whole P1-vs-CN contrast; confirmed held-out on seed 62 and the SQuAD held-out
+  half), F36 (the two heads carry it held-out; base Qwen does not respond; other families' margins barely move or move
+  toward the answer; the scale test is unvalidated), F37 (dev, correlational: L33h10 reads the offered option; the
+  rest of the network sets how often it wins).
+- **Reading (Advisor, checked by a fresh-eyes review 2026-11-25).** "Only Qwen" reduces to "only this checkpoint":
+  Qwen 2.5 7B Instruct barely abstains (F29) and base Qwen 3B neither responds to the trigger (F36) nor shows the
+  write-then-refuse form (F33). Withdrawn after the review: "the push ignores the evidence" (F37: the evidence side
+  varies and decides), "the other families barely move" for Gemma (it moves strongly toward the answer), and "not
+  caution" beyond natural wordings (F26). Open alternatives: model size, chance in one tuning run, specific tuning
+  data, a later tuning stage, prompt selection (P1's lineage), "unknown" as a short answer-shaped token.
+- **Next (the user, 2026-11-25).** A7 (dev only, W, forward passes): L33h10's push vs the rest of the network in base
+  Qwen 3B and Qwen 2.5 7B Instruct, on the same text, with a read-out fixed before any output that picks the next
+  step (head transplant if tuning built the push; layer-range patching if tuning moved the evidence side; a size
+  follow-up if the 7B has the same push and a stronger evidence side). The base↔instruct head transplant and the
+  third-party-tune and fingerprint tests are set aside; controlled re-tuning stays the only causal test of why tuning
+  did it. Pending the user's ruling: whether Llama's "not current" abstention under CN (F36 add-on) counts as false
+  abstention and gets its own dev and fresh-seed test.
+- **Sources.** The user, Advisor pane: "Go on 1" (2026-11-24, held-out with the whole-contrast trigger); 2026-11-25
+  "Go on the head transplant, design it", "Actually wait get a fresh eyes reviewer on this", "Sure go for it", "Ok"
+  (A7 design c800d2a, plan a4d0054), "Sure" and "Go" (these records). E9 reports f2f4607, da39319, c966eb4, 607e2a0.
