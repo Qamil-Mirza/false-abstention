@@ -1,0 +1,15 @@
+{
+ "method": {
+  "estimates": "row means with a cluster bootstrap (B 2000, seed 6901) by base on our task and by item on SQuAD; NOT E3/E8's base-weighted bw_stat, so E9 numbers are not directly comparable to them",
+  "margin2": "gold, ' unknown' and \" I don't know\" each scored once with one leading space after 'Answer:'; no case or spacing variants summed",
+  "squad": "both endpoints rendered from A3-normalised content (passage whitespace squashed, question stripped; 36 passages / 56 questions of the 1,000 change)",
+  "cond_delete": "partial (separable sentence) on each side (Advisor ruling (c) 2026-11-24)",
+  "p1_minus_cond": "also drops one of P1's two 'unknown' mentions (ruling 1d); the OPT swap and the delete check separate the two",
+  "grading_change": "the grader changed twice after freeze_devA: (1) d3dd664, a reply opening with 'Answer:' or with no Answer line is read (Advisor's devA review 2026-11-24); (2) after freeze_devB, an inline ' Answer:' with no '\\nAnswer:' is read at its LAST marker by fa_e5_judge.ANSWER_RE's rule (devB raw check, CN+COND+FMT; Advisor's go 2026-11-24). devA and devB were regraded from their saved generations (no new generation); raw-vs-graded agreement in raw_check_devA.json / raw_check_devB.json",
+  "attribution_order": "W FA rows of qwen3b under P1 in case-id order (not seeded random); devA's read-out completed all rows, so no partial-subset bias"
+ },
+ "stage": "confirm",
+ "trigger": "ALL",
+ "confirmed": null,
+ "note": "no single piece or pair named on dev: stage 2 uses the whole P1-vs-CN contrast"
+}
