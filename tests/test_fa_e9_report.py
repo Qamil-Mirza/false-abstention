@@ -104,3 +104,18 @@ def test_raw_abstain_reads_last_answer_line():
 
 def test_raw_abstain_whole_reply_without_answer_line():
     assert R.raw_abstain("I don't know") and not R.raw_abstain("Paris")
+
+
+def test_pairs_from_holm_and_antigoal():
+    p1 = rows(400, set(range(150)), 200, 190, ntr_ids=set(range(400)))
+    cn = rows(400, set(range(20)), 200, 190, ntr_ids=set(range(400)))
+    cells = {"P1": p1, "CN": cn,
+             "P1-A-B": rows(400, set(range(40)), 200, 190, ntr_ids=set(range(400))),       # lowers FA by 0.275
+             "CN+A+B": rows(400, set(range(120)), 200, 150, ntr_ids=set(range(400))),      # raises 0.25, NtR 1, disc 0.45
+             "P1-C-D": rows(400, set(range(40)), 200, 190, ntr_ids=set(range(400))),
+             "CN+C+D": rows(400, set(range(300)), 200, 200, ntr_ids=set()),               # abstains on everything
+             }
+    out = R.pairs_from(cells, [("A", "B"), ("C", "D")], "base")
+    assert out["A+B"]["pass"] and not out["C+D"]["pass"] and out["C+D"]["antigoal_ok"] is False
+    assert set(out["A+B"]) >= {"FA", "abstain_una", "disc", "added_ntr", "p_holm_need", "p_holm_enough"}
+    assert out["C+D"]["abstain_una"] == 1.0

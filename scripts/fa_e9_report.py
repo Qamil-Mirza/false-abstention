@@ -251,9 +251,12 @@ def report(stage: str) -> dict:
               "cond_delete": "partial (separable sentence) on each side (Advisor ruling (c) 2026-11-24)",
               "p1_minus_cond": "also drops one of P1's two 'unknown' mentions (ruling 1d); the OPT swap and the delete "
                                "check separate the two",
-              "grading_change": "the grader changed after freeze_devA (d3dd664: a reply opening with 'Answer:' or with no "
-                                "Answer line is read; Advisor's devA review 2026-11-24); devA was regraded from its "
-                                "saved generations (no new generation); raw-vs-graded agreement in raw_check_devA.json",
+              "grading_change": "the grader changed twice after freeze_devA: (1) d3dd664, a reply opening with "
+                                "'Answer:' or with no Answer line is read (Advisor's devA review 2026-11-24); (2) after "
+                                "freeze_devB, an inline ' Answer:' with no '\\nAnswer:' is read at its LAST marker by "
+                                "fa_e5_judge.ANSWER_RE's rule (devB raw check, CN+COND+FMT; Advisor's go 2026-11-24). "
+                                "devA and devB were regraded from their saved generations (no new generation); "
+                                "raw-vs-graded agreement in raw_check_devA.json / raw_check_devB.json",
               "attribution_order": "W FA rows of qwen3b under P1 in case-id order (not seeded random); devA's read-out "
                                    "completed all rows, so no partial-subset bias"}
     if stage == "devA":
@@ -312,4 +315,31 @@ def raw_check(dataset: str, split: str, key: str, vnames, extra: dict | None = N
             gr = float(np.mean([g[r["case_id"]]["cls"] == "abstain" for r, _ in ok]))
             blk[s] = {"raw": round(raw, 4), "graded": round(gr, 4), "gap": round(gr - raw, 4)}
         out[v] = {**blk, "flag": any(abs(b["gap"]) > tol for b in blk.values())}
+    return out
+
+
+def pairs_from(cells: dict[str, list[dict]], pairs, by: str) -> dict:
+    """Pre-declared pair follow-up (spec §5): per pair, needed (P1−both) and enough (CN+both, with the anti-goal check)
+    under Holm over the 2 x len(pairs) tests; FA, abstain_una, disc and added-FA NtR of CN+both shown so an
+    everything-abstains pair is visible as that."""
+    import fa_e9_prompts as PR
+    raw, pv = {}, {}
+    for a, b in pairs:
+        m, p = PR.swap_names([a, b])
+        need = swap_check(cells[m], cells["P1"], by, "lower")
+        enough = swap_check(cells[p], cells["CN"], by, "raise")
+        k = f"{a}+{b}"
+        raw[k] = (need, enough, m, p)
+        pv[f"{k}|need"] = need["delta"]["p"] if need["delta"]["p"] is not None else 1.0
+        pv[f"{k}|enough"] = enough["delta"]["p"] if enough["delta"]["p"] is not None else 1.0
+    adj = holm(pv)
+    out = {}
+    for k, (need, enough, m, p) in raw.items():
+        mm = measures(cells[p], by)
+        nd = _sig(need["delta"], adj[f"{k}|need"])
+        en = _sig(enough["delta"], adj[f"{k}|enough"]) and enough["antigoal_ok"]
+        out[k] = {"needed": nd, "enough": en, "pass": nd and en, "need": need, "raise": enough,
+                  "p_holm_need": adj[f"{k}|need"], "p_holm_enough": adj[f"{k}|enough"],
+                  "antigoal_ok": enough["antigoal_ok"], "FA": mm["FA"]["est"], "abstain_una": mm["abstain_una"]["est"],
+                  "disc": mm["disc"]["est"], "added_ntr": enough["added_ntr"], "FA_P1_minus": measures(cells[m], by)["FA"]["est"]}
     return out

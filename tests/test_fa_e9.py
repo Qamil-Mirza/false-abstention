@@ -217,3 +217,18 @@ def test_grader_reads_reply_without_answer_line_whole():
     assert E9.grade_task(r, "I don't know")["cls"] == "abstain"
     assert E9.grade_task(r, f"{c['A']} lives in {c['gold']}.")["cls"] == "answer_gold"
     assert E9.grade_task(r, "")["cls"] != "abstain"
+
+
+def test_grader_reads_inline_answer_marker():
+    """Inline " Answer:" with no "\\nAnswer:" (CN+COND+FMT in devB): the LAST marker by fa_e5_judge.ANSWER_RE's rule;
+    Advisor's go 2026-11-24."""
+    import fa_e9_prompts as PR
+    c = next(x for x in E9.task_rows("W") if x["task"] == "DE" and x["set"] == "ANS")
+    r = {**c, "src_prompt": c["prompt"], "prompt": PR.prompt(c, "task", "CN+COND+FMT")}
+    assert E9.grade_task(r, "I don't know. Answer: I don't know.")["cls"] == "abstain"
+    g = E9.grade_task(r, f"The form is 'Answer: <short answer>', and {c['A']} lives in {c['gold']}.\nAnswer: {c['gold']}")
+    assert g["cls"] == "answer_gold"
+    other = next(x for x in ("Leeds", "York", "Derby") if x != c["gold"])
+    g2 = E9.grade_task(r, f"Use 'Answer: <short answer>'. Note.\nAnswer: {other}")
+    assert g2["raw"] == "wrong"
+    assert E9.grade_task(r, f"{c['A']} lives in {c['gold']}. Answer: {c['gold']}.")["cls"] == "answer_gold"

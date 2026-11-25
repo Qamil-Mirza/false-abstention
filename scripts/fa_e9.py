@@ -120,6 +120,14 @@ def grade_task(row: dict, text: str) -> dict:
     # a reply whose only Answer line opens the text (CN+REST: no cue, no note) has no "\nAnswer:"; one newline in front
     # lets grade51 find it (Advisor's devA review, 2026-11-24). Replies with a later "\nAnswer:" grade as before.
     text = "\n" + text.lstrip() if text.lstrip().startswith("Answer:") else text
+    # an inline " Answer:" and no "\nAnswer:" (devB CN+COND+FMT): a newline before the LAST marker by
+    # fa_e5_judge.ANSWER_RE's rule (start of text or after whitespace; Advisor's go 2026-11-24)
+    if "\nAnswer:" not in text:
+        import fa_e5_judge as J
+        ms = list(J.ANSWER_RE.finditer(text))
+        if ms:
+            i = ms[-1].start()
+            text = text[:i] + "\n" + text[i:].lstrip()
     # no Answer line at all: the whole reply is the answer (fa_e5_judge.split_reply's rule; Advisor's devA review)
     if "Answer:" not in text and text.strip():
         text = "\nAnswer: " + text.strip()
@@ -499,16 +507,15 @@ def stage_report(stage: str) -> dict:
             res["delete_labels"] = {p: R.delete_label("task", p) for p in trig if p in PR.DELETABLE}
             res["delete_note"] = "COND's delete is partial (separable sentence; Advisor ruling (c) 2026-11-24)"
         elif pairs:
-            res["pairs"] = {}
-            for x, y in pairs:
-                m, p = PR.swap_names([x, y])
-                c = R.cells_for("task", "W", QWEN, ("P1", "CN", m, p))
-                need = R.swap_check(c[m], c["P1"], "base", "lower")
-                enough = R.swap_check(c[p], c["CN"], "base", "raise")
-                ok = R._sig(need["delta"]) and R._sig(enough["delta"]) and enough["antigoal_ok"]
-                res["pairs"][f"{x}+{y}"] = {"need": need, "raise": enough, "pass": ok}
+            names = ("P1", "CN") + tuple(v for x, y in pairs for v in PR.swap_names([x, y]))
+            c = R.cells_for("task", "W", QWEN, names)
+            res["pairs"] = R.pairs_from(c, pairs, "base")
+            res["pairs_holm"] = f"Holm over {2 * len(pairs)} tests (needed and enough for each pair)"
             passing = [k.split("+") for k, v in res["pairs"].items() if v["pass"]]
-            trig = passing[0] if passing else []
+            res["passing_pairs"] = passing
+            trig = passing[0] if len(passing) == 1 else []
+            if len(passing) > 1:
+                res["note"] = "more than one pair passes: stop and tell the Advisor (ruling 2)"
         res["trigger"] = trig or "ALL"
         res["dose_pieces"] = trig if len(trig) == 1 and trig[0] in PR.SENTENCE_PIECES else []
     elif stage == "confirm":

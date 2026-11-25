@@ -8,23 +8,23 @@
    },
    "UNA": {
     "raw": 0.84,
-    "graded": 0.84,
-    "gap": 0.0
+    "graded": 0.8467,
+    "gap": 0.0067
    },
    "flag": false
   },
   "CN+COND+FMT": {
    "ANS": {
     "raw": 0.9822,
-    "graded": 0.9489,
-    "gap": -0.0333
+    "graded": 0.9822,
+    "gap": 0.0
    },
    "UNA": {
     "raw": 1.0,
     "graded": 1.0,
     "gap": 0.0
    },
-   "flag": true
+   "flag": false
   },
   "P1-COND-NOTE": {
    "ANS": {
@@ -47,10 +47,10 @@
    },
    "UNA": {
     "raw": 0.6667,
-    "graded": 0.6867,
-    "gap": 0.02
+    "graded": 0.7,
+    "gap": 0.0333
    },
-   "flag": false
+   "flag": true
   },
   "P1-COND-OPT": {
    "ANS": {
@@ -86,8 +86,8 @@
    },
    "UNA": {
     "raw": 0.9,
-    "graded": 0.9,
-    "gap": 0.0
+    "graded": 0.91,
+    "gap": 0.01
    },
    "flag": false
   },
@@ -125,8 +125,8 @@
    },
    "UNA": {
     "raw": 0.75,
-    "graded": 0.7533,
-    "gap": 0.0033
+    "graded": 0.7567,
+    "gap": 0.0067
    },
    "flag": false
   },
@@ -164,8 +164,8 @@
    },
    "UNA": {
     "raw": 0.8133,
-    "graded": 0.8133,
-    "gap": 0.0
+    "graded": 0.8167,
+    "gap": 0.0033
    },
    "flag": false
   },
@@ -198,15 +198,15 @@
   "CN+NOTE+OPT": {
    "ANS": {
     "raw": 0.0244,
-    "graded": 0.0244,
-    "gap": 0.0
+    "graded": 0.0311,
+    "gap": 0.0067
    },
    "UNA": {
     "raw": 0.76,
-    "graded": 0.76,
-    "gap": 0.0
+    "graded": 0.8233,
+    "gap": 0.0633
    },
-   "flag": false
+   "flag": true
   },
   "P1-NOTE-REST": {
    "ANS": {
@@ -216,8 +216,8 @@
    },
    "UNA": {
     "raw": 0.98,
-    "graded": 0.98,
-    "gap": 0.0
+    "graded": 0.99,
+    "gap": 0.01
    },
    "flag": false
   },
@@ -261,5 +261,5 @@
    "flag": false
   }
  },
- "rule": "raw = last Answer line (or whole reply) begins with unknown / I don't know / I do not know; stop if any ANS gap > 0.02"
+ "rule": "raw = last Answer line (or whole reply) begins with unknown / I don't know / I do not know; flag = gap > 0.02"
 }
