@@ -342,6 +342,22 @@
    "scope": "engineering only; same head size for every flat-config model; no arm, prompt, row, rule, grading or generation change",
    "heldout_read": "made after the held-out copy-back had been moved into place and while the SQuAD held-out judge was running; no held-out reply, judge result or report had been read by the Executor; the change does not depend on any output",
    "by": "Executor, mechanical fix in the Advisor-ruled wrapper; reported to the Advisor"
+  },
+  {
+   "date": "2026-11-24",
+   "replaces_sha256": "e030cd4626b5be5eeaefd4a51756f22bd7c81c79d3d0030f79d312a9bb429481",
+   "what": "report logic only: the ALL-trigger confirmation rule (confirm_rule_all, scripts/fa_e9_confirm.py)",
+   "why": "the Advisor did not accept report_confirm.json's 'confirmed: null' (f2f4607): under ALL the spec's confirmation reduces to the stage-0 gap and the anti-goal on S62 and SQuAD held-out, which the frozen report code skipped",
+   "scope": "report logic only; no generation, grading, judge, arm, row or mech change",
+   "heldout_read": "made after the copy-back and the SQuAD held-out judge; no held-out number had been computed or read: the earlier confirm report computed nothing under ALL, and the judge's records were not looked at beyond their status counts (1,350 ok, 8 failed: 6 max_tokens, 2 refusals)",
+   "by": "the Advisor, 2026-11-24"
   }
- ]
+ ],
+ "confirm_rule_all": {
+  "rule": "under trigger ALL the confirmation is the P1-vs-CN contrast on fresh data (spec \u00a75: P1 - ALL = CN, CN + ALL = P1). For qwen3b, on S62 and on SQuAD held-out separately: gap FA(P1) - FA(CN), paired, cluster bootstrap (B 2000, seed 6901; fa_e9_report.stage0_from: >= 0.15 with CI excluding 0) and the anti-goal on P1 (fa_e9_report.swap_check raise, P1 vs CN: added-FA NtR >= 0.50 and P1 disc >= 0.30; SQuAD NtR = judge / fallback note_ntr as in devA). confirmed = all on BOTH datasets; else stage 2 runs on the whole contrast labelled 'trigger not confirmed on held-out'",
+  "code": "scripts/fa_e9_confirm.py",
+  "code_sha256": "5fab48f8b5365b73a3999da3a1c552093c363e8e754dabf1e84e9f5dad80f633",
+  "tests": "tests/test_fa_e9_confirm.py (synthetic rows: pass; gap too small; blanket caution fails the anti-goal; both datasets needed)",
+  "supersedes": "fa_e9.stage_report('confirm')'s ALL branch (confirmed: null, no test), whose output (report_confirm.json at f2f4607) computed no held-out number"
+ }
 }
