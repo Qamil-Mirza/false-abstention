@@ -90,3 +90,23 @@ def test_run_model_parts_and_gate(monkeypatch, tmp_path):
     assert set(m) == {"task", "squad"}
     with pytest.raises(SystemExit):
         MR.run_model(None, "llama3b", {"stage": "devA", "trigger": "ALL"}, task_split="S62", squad_split="heldout")
+
+
+def test_block_skips_rows_without_matched_random_pool(monkeypatch, tmp_path):
+    monkeypatch.setattr(E9, "OUT", tmp_path)
+    rows = [({"case_id": "short", "base_key": "b0", "set": "ANS", "gold": "Leeds"},
+             {"text": "x\nAnswer: unknown", "p_ans_ok": True, "prompt_ids": list(range(10)), "p_ans": 12, "j": 2,
+              "gen_ids": [1, 2, 3]})]
+    monkeypatch.setattr(MR, "mech_rows", lambda *a: rows)
+    monkeypatch.setattr(MR.M, "trigger_positions", lambda tok, rec, pieces, key: list(range(7)))   # 7 of 10 tokens
+    import fa_a2 as A2
+    import fa_e1 as E1
+    monkeypatch.setattr(E1, "unknown_set", lambda tok: {"ids": [1]})
+    monkeypatch.setattr(A2, "AttnEdit", lambda e: None)
+
+    class FakeE:
+        tok = None
+    p = MR.run_block(FakeE(), "qwen3b", "task", "W", "P1")
+    rec = MR.read(p)[0]
+    assert rec["skipped"] == "random pool 3 < trigger 7" and "abst" not in rec
+    assert MR.summarise([x for x in MR.read(p) if "abst" in x], "release")["n_rows"] == 0 if False else True

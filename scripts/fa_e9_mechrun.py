@@ -99,6 +99,11 @@ def run_block(e, key: str, dataset: str, split: str, vname: str, limit: int | No
     rows = [rx for rx in mech_rows(key, dataset, split, vname) if rx[0]["case_id"] not in done][:limit]
     for r, x in rows:
         pos = M.trigger_positions(e.tok, {**r, "prompt_ids": x["prompt_ids"]}, "ALL", key)
+        pool = len(x["prompt_ids"]) - len(set(pos))
+        if pool < len(pos):              # no matched random block of the trigger's size outside it (ruling pending)
+            _write(p, [{"case_id": r["case_id"], "base": r.get("base_key", r["case_id"]),
+                        "skipped": f"random pool {pool} < trigger {len(pos)}"}])
+            continue
         arms = M.block_arms({"case_id": r["case_id"], "prompt_ids": x["prompt_ids"]}, pos)
         ab = _run(e, x, arms, U, ae, A2.edits_for(arms, M.FOUND))
         _write(p, [{"case_id": r["case_id"], "base": r.get("base_key", r["case_id"]), "abst": ab}])
@@ -211,7 +216,9 @@ def write_summaries() -> dict:
     d = E9.OUT / "mech"
     res = {}
     if (d / "2a_block_qwen3b.jsonl").exists():
-        res["2a_block"] = summarise(read(d / "2a_block_qwen3b.jsonl"), "release")
+        blk = read(d / "2a_block_qwen3b.jsonl")
+        res["2a_block"] = {**summarise([x for x in blk if "abst" in x], "release"),
+                           "n_skipped": sum("skipped" in x for x in blk)}
     if (d / "2a_zero_qwen3b.jsonl").exists():
         res["2a_zero"] = summarise(read(d / "2a_zero_qwen3b.jsonl"), "release")
     ctl = {a: summarise(read(d / f"qwen_positive_control_qwen3b_a{a}.jsonl"), "raise")
