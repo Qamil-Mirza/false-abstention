@@ -1,0 +1,8 @@
+15:58:49 fa_e9 A7 pod; mode run; run budget 3337 s; self-stop 3487 s
+15:58:49 self-stop watchdog armed at +3487 s
+NVIDIA A40, 46068 MiB, 595.112.07
+15:59:22 install done at +33 s
+16:00:59 analyse --key qwen3b rc 0 at +130 s
+16:03:12 analyse --key qwen3b_base rc 0 at +263 s
+16:07:33 analyse --key qwen7b rc 0 at +524 s
+16:07:33 report written; pod done at +524 s (rc 0): copy back runs/fa_e9_a7/pod
