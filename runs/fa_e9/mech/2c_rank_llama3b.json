@@ -1,0 +1,13 @@
+{
+ "top2": [
+  [
+   26,
+   22
+  ],
+  [
+   24,
+   3
+  ]
+ ],
+ "rule": "last 20% of layers, mean attention share to P1 instruction tokens (ALL)"
+}

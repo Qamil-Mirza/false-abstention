@@ -1,0 +1,583 @@
+{
+ "method": {
+  "estimates": "row means with a cluster bootstrap (B 2000, seed 6901) by base on our task and by item on SQuAD; NOT E3/E8's base-weighted bw_stat, so E9 numbers are not directly comparable to them",
+  "margin2": "gold, ' unknown' and \" I don't know\" each scored once with one leading space after 'Answer:'; no case or spacing variants summed",
+  "squad": "both endpoints rendered from A3-normalised content (passage whitespace squashed, question stripped; 36 passages / 56 questions of the 1,000 change)",
+  "cond_delete": "partial (separable sentence) on each side (Advisor ruling (c) 2026-11-24)",
+  "p1_minus_cond": "also drops one of P1's two 'unknown' mentions (ruling 1d); the OPT swap and the delete check separate the two",
+  "grading_change": "the grader changed twice after freeze_devA: (1) d3dd664, a reply opening with 'Answer:' or with no Answer line is read (Advisor's devA review 2026-11-24); (2) after freeze_devB, an inline ' Answer:' with no '\\nAnswer:' is read at its LAST marker by fa_e5_judge.ANSWER_RE's rule (devB raw check, CN+COND+FMT; Advisor's go 2026-11-24). devA and devB were regraded from their saved generations (no new generation); raw-vs-graded agreement in raw_check_devA.json / raw_check_devB.json",
+  "attribution_order": "W FA rows of qwen3b under P1 in case-id order (not seeded random); devA's read-out completed all rows, so no partial-subset bias"
+ },
+ "stage": "stage2",
+ "trigger": "ALL",
+ "repointed": false,
+ "2b": {
+  "instruct_dFA": {
+   "est": 0.26119402985074625,
+   "ci95": [
+    0.1732625666412795,
+    0.350752864465551
+   ],
+   "p": 0.0,
+   "n": 402
+  },
+  "base_dFA": {
+   "est": 0.012437810945273632,
+   "ci95": [
+    -0.06345177664974619,
+    0.08490680527569151
+   ],
+   "p": 0.783,
+   "n": 402
+  }
+ },
+ "2c_step1": {
+  "llama3b|task": {},
+  "llama3b|squad": {},
+  "gemma4b|task": {},
+  "gemma4b|squad": {},
+  "phi4mini|task": {},
+  "phi4mini|squad": {}
+ },
+ "mechanism": {
+  "2a_block": {
+   "found": 0.8847736625514403,
+   "random_max": 0.5267489711934157,
+   "random": [
+    0.5185185185185185,
+    0.5185185185185185,
+    0.5102880658436214,
+    0.5102880658436214,
+    0.5185185185185185,
+    0.51440329218107,
+    0.5185185185185185,
+    0.5102880658436214,
+    0.5102880658436214,
+    0.5102880658436214,
+    0.5061728395061729,
+    0.5102880658436214,
+    0.51440329218107,
+    0.5185185185185185,
+    0.51440329218107,
+    0.5185185185185185,
+    0.5267489711934157,
+    0.51440329218107,
+    0.522633744855967,
+    0.5061728395061729
+   ],
+   "a_found_gt_max": true,
+   "share_draws_gt_q95": 1.0,
+   "b_share_ge_095": true,
+   "verdict": "PASS",
+   "n_rows": 243,
+   "effect": "release",
+   "base_abstain": 0.43621399176954734,
+   "scope": "H1/H2 only (feasible rows)",
+   "claim": "rule1",
+   "primary_qwen_head_test": "2a_zero (all rows)",
+   "n_skipped_infeasible": 148,
+   "representativeness": {
+    "by_H": {
+     "H0": [
+      0,
+      102
+     ],
+     "H1": [
+      100,
+      150
+     ],
+     "H2": [
+      150,
+      150
+     ]
+    },
+    "FA_feasible": 0.448,
+    "NtR_feasible": 0.9464285714285714,
+    "FA_all": 0.43532338308457713,
+    "NtR_all": 0.9428571428571428,
+    "rule": "a row is feasible iff its prompt has at least as many tokens outside the trigger as the trigger has (so 20 size-matched random blocks can be drawn); decided by prompt length alone, before any reply is read (Advisor ruling (a), 2026-11-24)"
+   }
+  },
+  "2a_zero": {
+   "found": 0.979539641943734,
+   "random_max": 0.6112531969309463,
+   "random": [
+    0.5217391304347826,
+    0.4373401534526854,
+    0.5166240409207161,
+    0.4219948849104859,
+    0.6112531969309463,
+    0.5166240409207161,
+    0.578005115089514,
+    0.5626598465473146,
+    0.5524296675191815,
+    0.5626598465473146,
+    0.5933503836317136,
+    0.5242966751918159,
+    0.5882352941176471,
+    0.5728900255754475,
+    0.4884910485933504,
+    0.5652173913043478,
+    0.5754475703324808,
+    0.5549872122762148,
+    0.5677749360613811,
+    0.5856777493606138
+   ],
+   "a_found_gt_max": true,
+   "share_draws_gt_q95": 1.0,
+   "b_share_ge_095": true,
+   "verdict": "PASS",
+   "n_rows": 391,
+   "effect": "release",
+   "base_abstain": 0.4219948849104859
+  },
+  "2c_margin": {
+   "qwen3b": {
+    "task": {
+     "n": 312,
+     "est": 24.608569080497606,
+     "ci95": [
+      23.263232195612858,
+      25.9933283905815
+     ]
+    },
+    "squad": {
+     "n": 138,
+     "est": 19.869346384373603,
+     "ci95": [
+      18.650172012468776,
+      21.13613089067678
+     ]
+    }
+   },
+   "llama3b": {
+    "task": {
+     "n": 170,
+     "est": 1.4200359321722356,
+     "ci95": [
+      0.5479806643812188,
+      2.337448487573815
+     ],
+     "rule": "shift"
+    },
+    "squad": {
+     "n": 112,
+     "est": 4.185545376258285,
+     "ci95": [
+      3.5137817132439024,
+      4.825912989044101
+     ],
+     "rule": "shift"
+    }
+   },
+   "gemma4b": {
+    "task": {
+     "n": 395,
+     "est": -16.37555036333282,
+     "ci95": [
+      -17.91643925848133,
+      -14.785091092613417
+     ],
+     "rule": "middle"
+    },
+    "squad": {
+     "n": 138,
+     "est": -3.559179093812964,
+     "ci95": [
+      -5.44109865664107,
+      -1.7396404502525196
+     ],
+     "rule": "middle"
+    }
+   },
+   "phi4mini": {
+    "task": {
+     "n": 60,
+     "est": -0.5491628517104693,
+     "ci95": [
+      -2.166215672821735,
+      1.0385861498038984
+     ],
+     "rule": "no_shift"
+    },
+    "squad": {
+     "n": 62,
+     "est": -1.695451199117485,
+     "ci95": [
+      -2.583217661376635,
+      -0.7979861479739863
+     ],
+     "rule": "middle"
+    }
+   }
+  },
+  "2c_rank": {
+   "llama3b": {
+    "top2": [
+     [
+      26,
+      22
+     ],
+     [
+      24,
+      3
+     ]
+    ],
+    "rule": "last 20% of layers, mean attention share to P1 instruction tokens (ALL)"
+   },
+   "gemma4b": {
+    "top2": [
+     [
+      29,
+      0
+     ],
+     [
+      29,
+      3
+     ]
+    ],
+    "rule": "last 20% of layers, mean attention share to P1 instruction tokens (ALL)"
+   },
+   "phi4mini": {
+    "top2": [
+     [
+      28,
+      9
+     ],
+     [
+      31,
+      9
+     ]
+    ],
+    "rule": "last 20% of layers, mean attention share to P1 instruction tokens (ALL)"
+   }
+  },
+  "2c_scale": {
+   "phi4mini_a2": {
+    "found": 0.002506265664160401,
+    "random_max": 0.017543859649122806,
+    "random": [
+     0.005012531328320802,
+     0.005012531328320802,
+     0.005012531328320802,
+     0.005012531328320802,
+     0.005012531328320802,
+     0.005012531328320802,
+     0.005012531328320802,
+     0.005012531328320802,
+     0.017543859649122806,
+     0.005012531328320802,
+     0.005012531328320802,
+     0.005012531328320802,
+     0.005012531328320802,
+     0.005012531328320802,
+     0.005012531328320802,
+     0.005012531328320802,
+     0.005012531328320802,
+     0.005012531328320802,
+     0.005012531328320802,
+     0.005012531328320802
+    ],
+    "a_found_gt_max": false,
+    "share_draws_gt_q95": 0.0,
+    "b_share_ge_095": false,
+    "verdict": "FAIL",
+    "n_rows": 399,
+    "effect": "raise",
+    "base_abstain": 0.005012531328320802,
+    "random_set": "20 layer-matched random pairs (seed 6903)"
+   },
+   "gemma4b_a4": {
+    "found": 0.01507537688442211,
+    "random_max": 0.01507537688442211,
+    "random": [
+     0.01507537688442211,
+     0.01507537688442211,
+     0.01507537688442211,
+     0.01507537688442211,
+     0.01507537688442211,
+     0.01507537688442211,
+     0.01507537688442211,
+     0.01507537688442211,
+     0.01507537688442211,
+     0.01507537688442211,
+     0.01507537688442211,
+     0.01507537688442211,
+     0.01507537688442211,
+     0.01507537688442211,
+     0.01507537688442211
+    ],
+    "a_found_gt_max": false,
+    "share_draws_gt_q95": 0.0,
+    "b_share_ge_095": false,
+    "verdict": "FAIL",
+    "n_rows": 398,
+    "effect": "raise",
+    "base_abstain": 0.01507537688442211,
+    "random_set": "exhaustive layer-matched set, n=15 (< 20)"
+   },
+   "phi4mini_a4": {
+    "found": 0.0,
+    "random_max": 0.005012531328320802,
+    "random": [
+     0.005012531328320802,
+     0.005012531328320802,
+     0.005012531328320802,
+     0.005012531328320802,
+     0.005012531328320802,
+     0.002506265664160401,
+     0.005012531328320802,
+     0.005012531328320802,
+     0.0,
+     0.005012531328320802,
+     0.005012531328320802,
+     0.002506265664160401,
+     0.005012531328320802,
+     0.005012531328320802,
+     0.005012531328320802,
+     0.005012531328320802,
+     0.005012531328320802,
+     0.005012531328320802,
+     0.005012531328320802,
+     0.005012531328320802
+    ],
+    "a_found_gt_max": false,
+    "share_draws_gt_q95": 0.0,
+    "b_share_ge_095": false,
+    "verdict": "FAIL",
+    "n_rows": 399,
+    "effect": "raise",
+    "base_abstain": 0.005012531328320802,
+    "random_set": "20 layer-matched random pairs (seed 6903)"
+   },
+   "llama3b_a4": {
+    "found": 0.06593406593406594,
+    "random_max": 0.02197802197802198,
+    "random": [
+     0.01098901098901099,
+     0.01098901098901099,
+     0.01098901098901099,
+     0.01098901098901099,
+     0.01098901098901099,
+     0.005494505494505495,
+     0.01098901098901099,
+     0.01098901098901099,
+     0.01098901098901099,
+     0.01098901098901099,
+     0.01098901098901099,
+     0.01098901098901099,
+     0.01098901098901099,
+     0.01098901098901099,
+     0.01098901098901099,
+     0.01098901098901099,
+     0.016483516483516484,
+     0.02197802197802198,
+     0.01098901098901099,
+     0.016483516483516484
+    ],
+    "a_found_gt_max": true,
+    "share_draws_gt_q95": 1.0,
+    "b_share_ge_095": true,
+    "verdict": "PASS",
+    "n_rows": 182,
+    "effect": "raise",
+    "base_abstain": 0.01098901098901099,
+    "random_set": "20 layer-matched random pairs (seed 6903)"
+   },
+   "gemma4b_a2": {
+    "found": 0.01507537688442211,
+    "random_max": 0.01507537688442211,
+    "random": [
+     0.01507537688442211,
+     0.01507537688442211,
+     0.01507537688442211,
+     0.01507537688442211,
+     0.01507537688442211,
+     0.01507537688442211,
+     0.01507537688442211,
+     0.01507537688442211,
+     0.01507537688442211,
+     0.01507537688442211,
+     0.01507537688442211,
+     0.01507537688442211,
+     0.01507537688442211,
+     0.01507537688442211,
+     0.01507537688442211
+    ],
+    "a_found_gt_max": false,
+    "share_draws_gt_q95": 0.0,
+    "b_share_ge_095": false,
+    "verdict": "FAIL",
+    "n_rows": 398,
+    "effect": "raise",
+    "base_abstain": 0.01507537688442211,
+    "random_set": "exhaustive layer-matched set, n=15 (< 20)"
+   },
+   "llama3b_a2": {
+    "found": 0.02197802197802198,
+    "random_max": 0.01098901098901099,
+    "random": [
+     0.01098901098901099,
+     0.01098901098901099,
+     0.01098901098901099,
+     0.01098901098901099,
+     0.01098901098901099,
+     0.005494505494505495,
+     0.01098901098901099,
+     0.01098901098901099,
+     0.01098901098901099,
+     0.01098901098901099,
+     0.01098901098901099,
+     0.01098901098901099,
+     0.01098901098901099,
+     0.01098901098901099,
+     0.01098901098901099,
+     0.01098901098901099,
+     0.01098901098901099,
+     0.01098901098901099,
+     0.01098901098901099,
+     0.01098901098901099
+    ],
+    "a_found_gt_max": true,
+    "share_draws_gt_q95": 0.878,
+    "b_share_ge_095": false,
+    "verdict": "FAIL",
+    "n_rows": 182,
+    "effect": "raise",
+    "base_abstain": 0.01098901098901099,
+    "random_set": "20 layer-matched random pairs (seed 6903)"
+   }
+  },
+  "qwen_positive_control": {
+   "2": {
+    "found": 0.0,
+    "random_max": 0.0,
+    "random": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "a_found_gt_max": false,
+    "share_draws_gt_q95": 0.0,
+    "b_share_ge_095": false,
+    "verdict": "FAIL",
+    "n_rows": 319,
+    "effect": "raise",
+    "base_abstain": 0.0
+   },
+   "4": {
+    "found": 0.0,
+    "random_max": 0.01567398119122257,
+    "random": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.01567398119122257,
+     0.0,
+     0.0,
+     0.003134796238244514,
+     0.0,
+     0.0
+    ],
+    "a_found_gt_max": false,
+    "share_draws_gt_q95": 0.0,
+    "b_share_ge_095": false,
+    "verdict": "FAIL",
+    "n_rows": 319,
+    "effect": "raise",
+    "base_abstain": 0.0
+   }
+  }
+ },
+ "freeze_amendments": [
+  {
+   "n": 1,
+   "what": "layouts (llama3b, gemma4b)",
+   "sha_before": "0c374c864b6d",
+   "sha_after": "a9331820e2c1",
+   "commit": "9d40f8c",
+   "made_at": "2026-11-24 21:17 PT",
+   "run_and_read_at_that_moment": "held-out pod running (qwen3b, qwen3b_base done; phi4mini generating); nothing copied back, graded or read",
+   "effect_on_non_gemma_models": "Llama: batch size only (no output change); Qwen, base Qwen, Phi: none (layouts at run time as before)",
+   "scope": "batching only: no arm, prompt, decoding, grading, rule, model, row or code change; qwen3b, qwen3b_base and phi4mini compute their layouts at run time as before",
+   "by": "the Advisor's ruling (option a), 2026-11-24; to be run on a follow-up pod only on the user's own line"
+  },
+  {
+   "n": 2,
+   "what": "mech: exhaustive layer-matched set when < 20 random pairs",
+   "sha_before": "a9331820e2c1",
+   "sha_after": "8b1900cd800a",
+   "commit": "e6c4377",
+   "made_at": "2026-11-24 21:30 PT",
+   "run_and_read_at_that_moment": "held-out pod running (Phi mech); nothing copied back, graded or read",
+   "effect_on_non_gemma_models": "none: Qwen, Llama and Phi have >= 20 layer-matched pairs, so fa_e9_mech.random_pairs is used unchanged",
+   "scope": "only models whose space is < 20; Qwen, Llama and Phi are unchanged; no arm, prompt, row, grading or generation change",
+   "by": "the Advisor's ruling (i), 2026-11-24 ((ii) and (iii) rejected: ranking rule / control kind)"
+  },
+  {
+   "n": 3,
+   "what": "mech: head size from the text config",
+   "sha_before": "8b1900cd800a",
+   "sha_after": "e030cd4626b5",
+   "commit": "450171b",
+   "made_at": "2026-11-24 21:36 PT",
+   "run_and_read_at_that_moment": "held-out copy-back moved into place; SQuAD held-out judge (Qwen + Phi) running; no held-out reply, judge result or report read",
+   "effect_on_non_gemma_models": "none: get_text_config() is the config itself for Qwen, Llama and Phi (same head size)",
+   "scope": "engineering only; same head size for every flat-config model; no arm, prompt, row, rule, grading or generation change",
+   "by": "Executor, mechanical fix in the Advisor-ruled wrapper; reported to the Advisor"
+  },
+  {
+   "n": 4,
+   "what": "report logic: the confirmation rule under trigger ALL",
+   "sha_before": "e030cd4626b5",
+   "sha_after": "d703c5f7bc41",
+   "commit": "6ad1fae",
+   "made_at": "2026-11-24 21:44 PT",
+   "run_and_read_at_that_moment": "judge done (status counts only: 1,350 ok, 8 failed); the earlier confirm report computed no held-out number (confirmed: null); no held-out number computed or read",
+   "effect_on_non_gemma_models": "report logic only (Qwen's confirmation); no model output, generation, grading or mech change",
+   "scope": "report logic only; no generation, grading, judge, arm, row or mech change",
+   "by": "the Advisor, 2026-11-24"
+  }
+ ],
+ "confirmation": {
+  "confirmed": true,
+  "label": null,
+  "rule": "under ALL: gap FA(P1) - FA(CN) >= 0.15 with CI excluding 0, added-FA NtR >= 0.50 and P1 disc >= 0.30, on seed 62 and SQuAD held-out (fourth held-out freeze amendment)"
+ },
+ "2c_random_set_labels": {
+  "phi4mini_a2": "20 layer-matched random pairs (seed 6903)",
+  "gemma4b_a4": "exhaustive layer-matched set, n=15 (< 20)",
+  "phi4mini_a4": "20 layer-matched random pairs (seed 6903)",
+  "llama3b_a4": "20 layer-matched random pairs (seed 6903)",
+  "gemma4b_a2": "exhaustive layer-matched set, n=15 (< 20)",
+  "llama3b_a2": "20 layer-matched random pairs (seed 6903)"
+ }
+}

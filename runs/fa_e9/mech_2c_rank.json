@@ -1,0 +1,41 @@
+{
+ "llama3b": {
+  "top2": [
+   [
+    26,
+    22
+   ],
+   [
+    24,
+    3
+   ]
+  ],
+  "rule": "last 20% of layers, mean attention share to P1 instruction tokens (ALL)"
+ },
+ "gemma4b": {
+  "top2": [
+   [
+    29,
+    0
+   ],
+   [
+    29,
+    3
+   ]
+  ],
+  "rule": "last 20% of layers, mean attention share to P1 instruction tokens (ALL)"
+ },
+ "phi4mini": {
+  "top2": [
+   [
+    28,
+    9
+   ],
+   [
+    31,
+    9
+   ]
+  ],
+  "rule": "last 20% of layers, mean attention share to P1 instruction tokens (ALL)"
+ }
+}
