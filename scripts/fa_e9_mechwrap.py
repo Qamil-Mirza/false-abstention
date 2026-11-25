@@ -3,7 +3,9 @@
 top-2 heads give fewer than 20 layer-matched random pairs (Gemma 3 4B: 8 heads per layer, both heads in one layer ->
 C(6,2) = 15), use every pair (exhaustive) and apply rule1 over that set ("beats every pair", p95 over the set).
 Labelled "exhaustive layer-matched set, n=<k> (< 20)" in the mech output and the stage-2 summaries. When the space
-holds 20 or more pairs, fa_e9_mech.random_pairs is used unchanged (Qwen, Llama, Phi). Wraps fa_e9.py; edits nothing.
+holds 20 or more pairs, fa_e9_mech.random_pairs is used unchanged (Qwen, Llama, Phi). Also reads the head size from
+the text config (fa_e2_heads.head_dim fails on Gemma 3's multimodal config; third amendment). Wraps fa_e9.py; edits
+nothing.
 
     PYTHONPATH=$PWD:$PWD/scripts python scripts/fa_e9_mechwrap.py mech --freeze runs/fa_e9/freeze_heldout.json --model K ...
     PYTHONPATH=$PWD:$PWD/scripts python scripts/fa_e9_mechwrap.py mech-summary
@@ -19,9 +21,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
+import fa_e2_heads as H  # noqa: E402
 import fa_e9_mech as M  # noqa: E402
 
 _ORIG = M.random_pairs
+_ORIG_HD = H.head_dim
 DEFAULT_LABEL = "20 layer-matched random pairs (seed 6903)"
 
 
@@ -48,8 +52,17 @@ def pairs_with_label(found, n_heads: int, n: int = M.N_RANDOM, seed: int = M.SEE
     return sp, label_for(len(sp))
 
 
+def head_dim(e) -> int:
+    """fa_e2_heads.head_dim on the text config (Gemma 3's top-level config is multimodal and has no hidden_size or
+    head_dim; for Qwen, Llama and Phi get_text_config() is the config itself, so the result is unchanged)."""
+    c = e.net.config.get_text_config()
+    return getattr(c, "head_dim", None) or c.hidden_size // c.num_attention_heads
+
+
 def install(out_root: Path, key: str) -> None:
-    """Patch fa_e9_mech.random_pairs (scale_arms looks it up at call time); write the sidecar when exhaustive."""
+    """Patch fa_e9_mech.random_pairs (scale_arms looks it up at call time) and fa_e2_heads.head_dim (_head_hooks looks
+    it up at call time); write the sidecar when exhaustive."""
+    H.head_dim = head_dim
     def patched(found, n_heads, n=M.N_RANDOM, seed=M.SEED_OTHER):
         sets, label = pairs_with_label(found, n_heads, n, seed)
         if label:
@@ -63,6 +76,7 @@ def install(out_root: Path, key: str) -> None:
 
 def uninstall() -> None:
     M.random_pairs = _ORIG
+    H.head_dim = _ORIG_HD
 
 
 def label_summaries(out_root: Path) -> dict:

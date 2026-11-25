@@ -4,6 +4,7 @@
 |---|---|---|
 | runs/fa_e9/freeze_heldout.json | 0c374c864b6deeb5842a872b307b4ae2947debee554382bf18b1e4ee48e0a628 | a9331820e2c17439e521499b8e834c175cef790a21ab24b22c88c48a6e7586b7 |
 | runs/fa_e9/freeze_heldout.json | a9331820e2c17439e521499b8e834c175cef790a21ab24b22c88c48a6e7586b7 | 8b1900cd800a33d84daca42d4eecbd44b64d8c7efe2e296e67693338291442a7 |
+| runs/fa_e9/freeze_heldout.json | 8b1900cd800a33d84daca42d4eecbd44b64d8c7efe2e296e67693338291442a7 | e030cd4626b5be5eeaefd4a51756f22bd7c81c79d3d0030f79d312a9bb429481 |
 
 ## runs/fa_e9/freeze_heldout.json (E9 held-out freeze amendment, 2026-11-24)
 
@@ -104,6 +105,48 @@ unchanged. No held-out output had been read.
 +   "scope": "only models whose space is < 20; Qwen, Llama and Phi are unchanged; no arm, prompt, row, grading or generation change",
 +   "heldout_read": "none: no held-out output (S62 or SQuAD held-out replies) had been copied back, graded or read when this amendment was made",
 +   "by": "the Advisor's ruling (i), 2026-11-24 ((ii) and (iii) rejected: ranking rule / control kind)"
+   }
+  ]
+ }
+```
+
+## runs/fa_e9/freeze_heldout.json, third amendment (head size from the text config, 2026-11-24)
+
+The wrapper now reads the head-hook size from the text config, as fa_a2.head_dim does. On Gemma 3's multimodal config,
+fa_e2_heads.head_dim fails (no hidden_size); the gemma4b pod-like stub found this. Nothing changes for flat configs.
+It was made after the copy-back, while the judge ran, before any held-out output was read; it doesn't depend on any output.
+
+```diff
+@@ -265,10 +265,14 @@
+    "label": "exhaustive layer-matched set, n=<k> (< 20) (e.g. n=15: Gemma 3 4B, 8 heads per layer, both heads in one layer)",
+    "where": "mech/2c_random_sets_<model>.json (sidecar) and 'random_set' on every mech_2c_scale.json entry (stage-2 report)",
+    "wrapper": "scripts/fa_e9_mechwrap.py",
+-   "wrapper_sha256": "cac3a4c20e353d8d5995ecf6d7555b2f8adb019241776731c8a1ce5ad0dc5752",
++   "wrapper_sha256": "540b1dadb5759f14df2b76f3256c4aa4c32ae2ca99c3960b815c1017e2dcbbd3",
+    "pod_script": "scripts/fa_e9_heldout2_pod.sh",
+    "pod_script_sha256": "8f9ddfb9a596f45a447099f87aba4aa758ab77d56c58327c918787ba287f2741",
+-   "tests": "tests/test_fa_e9_mechwrap.py (8-head same-layer case; unchanged when >= 20)"
++   "tests": "tests/test_fa_e9_mechwrap.py (8-head same-layer case; unchanged when >= 20; head size from the text config)"
++  },
++  "head_dim_text_config": {
++   "rule": "the head-hook size is read from the text config (fa_a2.head_dim's rule), so the 2c scale hooks work on Gemma 3's multimodal config; identical for Qwen, Llama and Phi (flat configs)",
++   "wrapper": "scripts/fa_e9_mechwrap.py"
+   }
+  },
+  "layouts": {
+@@ -329,6 +333,15 @@
+    "scope": "only models whose space is < 20; Qwen, Llama and Phi are unchanged; no arm, prompt, row, grading or generation change",
+    "heldout_read": "none: no held-out output (S62 or SQuAD held-out replies) had been copied back, graded or read when this amendment was made",
+    "by": "the Advisor's ruling (i), 2026-11-24 ((ii) and (iii) rejected: ranking rule / control kind)"
++  },
++  {
++   "date": "2026-11-24",
++   "replaces_sha256": "8b1900cd800a33d84daca42d4eecbd44b64d8c7efe2e296e67693338291442a7",
++   "what": "mech: fa_e2_heads.head_dim read from the text config (wrapper patch), wrapper sha re-pinned",
++   "why": "the gemma4b pod-like stub (offline, W rows only) passed gen, rank and the exhaustive pair rule, then failed in fa_e2_heads.head_dim: 'Gemma3Config' object has no attribute 'hidden_size'",
++   "scope": "engineering only; same head size for every flat-config model; no arm, prompt, row, rule, grading or generation change",
++   "heldout_read": "made after the held-out copy-back had been moved into place and while the SQuAD held-out judge was running; no held-out reply, judge result or report had been read by the Executor; the change does not depend on any output",
++   "by": "Executor, mechanical fix in the Advisor-ruled wrapper; reported to the Advisor"
    }
   ]
  }

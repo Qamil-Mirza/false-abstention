@@ -49,3 +49,34 @@ def test_label_summaries(tmp_path):
     s = json.loads((tmp_path / "mech_2c_scale.json").read_text())
     assert s["gemma4b_a2"]["random_set"] == "exhaustive layer-matched set, n=15 (< 20)"
     assert s["llama3b_a2"]["random_set"] == "20 layer-matched random pairs (seed 6903)"
+
+
+class _Cfg:
+    def __init__(self, **kw):
+        self.__dict__.update(kw)
+
+    def get_text_config(self):
+        return self.__dict__.get("text_config", self)
+
+
+class _E:
+    def __init__(self, cfg):
+        self.net = type("N", (), {"config": cfg})()
+
+
+def test_head_dim_reads_the_text_config():
+    import fa_e2_heads as H
+    gemma = _Cfg(text_config=_Cfg(head_dim=256, hidden_size=2560, num_attention_heads=8))   # no top-level fields
+    assert W.head_dim(_E(gemma)) == 256
+    qwen = _Cfg(hidden_size=2048, num_attention_heads=16)                                       # flat, no head_dim
+    assert W.head_dim(_E(qwen)) == H.head_dim(_E(qwen)) == 128
+
+
+def test_install_patches_head_dim(tmp_path):
+    import fa_e2_heads as H
+    W.install(tmp_path, "gemma4b")
+    try:
+        assert H.head_dim is W.head_dim
+    finally:
+        W.uninstall()
+    assert H.head_dim is W._ORIG_HD
