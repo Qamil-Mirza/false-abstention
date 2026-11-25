@@ -100,7 +100,7 @@ def run_block(e, key: str, dataset: str, split: str, vname: str, limit: int | No
     for r, x in rows:
         pos = M.trigger_positions(e.tok, {**r, "prompt_ids": x["prompt_ids"]}, "ALL", key)
         pool = len(x["prompt_ids"]) - len(set(pos))
-        if pool < len(pos):              # no matched random block of the trigger's size outside it (ruling pending)
+        if not feasible(len(x["prompt_ids"]), len(set(pos))):     # prompt length alone (Advisor ruling (a))
             _write(p, [{"case_id": r["case_id"], "base": r.get("base_key", r["case_id"]),
                         "skipped": f"random pool {pool} < trigger {len(pos)}"}])
             continue
@@ -184,6 +184,11 @@ def run_model(e, key: str, fz: dict, task_split: str = "S62", squad_split: str =
     with_v, without_v = ("P1", minus) if trig != "ALL" else ("P1", "CN")
     out = {}
     if key == E9.QWEN:
+        fp = E9.OUT / "mech" / "2a_block_feasibility_qwen3b.json"
+        fp.parent.mkdir(parents=True, exist_ok=True)
+        if e is not None:
+            fp.write_text(json.dumps({"split": task_split, "rule": FEASIBILITY_RULE,
+                                      "rows": feasibility_rows(e.tok, key, task_split)}, indent=1) + "\n")
         out["2a_block"] = run_block(e, key, "task", task_split, "P1", limit)
         out["2a_zero"] = run_heads(e, key, "task", task_split, plus, M.zero_arms(), "2a_zero", limit=limit)
         for a in (2, 4):
@@ -217,8 +222,13 @@ def write_summaries() -> dict:
     res = {}
     if (d / "2a_block_qwen3b.jsonl").exists():
         blk = read(d / "2a_block_qwen3b.jsonl")
-        res["2a_block"] = {**summarise([x for x in blk if "abst" in x], "release"),
-                           "n_skipped": sum("skipped" in x for x in blk)}
+        res["2a_block"] = {**block_summary([x for x in blk if "abst" in x]),
+                           "n_skipped_infeasible": sum("skipped" in x for x in blk)}
+        fp = d / "2a_block_feasibility_qwen3b.json"
+        if fp.exists():
+            fz = json.loads(fp.read_text())
+            res["2a_block"]["representativeness"] = representativeness(
+                fz["rows"], E9.graded("task", fz["split"], E9.QWEN, "P1"))
     if (d / "2a_zero_qwen3b.jsonl").exists():
         res["2a_zero"] = summarise(read(d / "2a_zero_qwen3b.jsonl"), "release")
     ctl = {a: summarise(read(d / f"qwen_positive_control_qwen3b_a{a}.jsonl"), "raise")
@@ -242,3 +252,55 @@ def write_summaries() -> dict:
     for k, v in res.items():
         (E9.OUT / f"mech_{k}.json").write_text(json.dumps(v, indent=1, default=float) + "\n")
     return res
+
+
+# ---------------------------------------------------------------------------------------------- 2a block (ruling (a))
+
+BLOCK_N_MIN = 100
+FEASIBILITY_RULE = ("a row is feasible iff its prompt has at least as many tokens outside the trigger as the trigger "
+                    "has (so 20 size-matched random blocks can be drawn); decided by prompt length alone, before any "
+                    "reply is read (Advisor ruling (a), 2026-11-24)")
+
+
+def feasible(n_prompt: int, n_trigger: int) -> bool:
+    return n_prompt - n_trigger >= n_trigger
+
+
+def feasibility_rows(tok, key: str, split: str) -> list[dict]:
+    """Every answerable P1 row's feasibility, from its prompt ids alone (no reply read)."""
+    import fa_e1 as E1
+    out = []
+    for r in E9.rows("task", split, "P1"):
+        if r["set"] != "ANS":
+            continue
+        ids = E1.chat_ids(tok, key, r["prompt"], "P1")
+        pos = M.trigger_positions(tok, {**r, "prompt_ids": ids}, "ALL", key)
+        out.append({"case_id": r["case_id"], "hardness": r.get("hardness"), "feasible": feasible(len(ids), len(set(pos)))})
+    return out
+
+
+def block_summary(rows: list[dict], n_min: int = BLOCK_N_MIN) -> dict:
+    s = summarise(rows, "release") if rows else {"n_rows": 0}
+    return {**s, "scope": "H1/H2 only (feasible rows)",
+            "claim": "rule1" if len(rows) >= n_min else f"descriptive (n < {n_min})",
+            "primary_qwen_head_test": "2a_zero (all rows)"}
+
+
+def representativeness(feas: list[dict], graded: list[dict]) -> dict:
+    """n feasible / all answerable by H, and P1 FA and NtR on the feasible subset against all rows."""
+    g = {x["id"]: x for x in graded if x.get("set") == "ANS" and x.get("cls") is not None}
+    by = {}
+    for f in feas:
+        h = by.setdefault(f["hardness"], [0, 0])
+        h[0] += int(f["feasible"])
+        h[1] += 1
+
+    def rates(ids):
+        rs = [g[i] for i in ids if i in g]
+        fa = [r for r in rs if r["cls"] == "abstain"]
+        return (sum(r["cls"] == "abstain" for r in rs) / len(rs) if rs else None,
+                sum(bool(r["ntr"]) for r in fa) / len(fa) if fa else None)
+    fa_f, ntr_f = rates([f["case_id"] for f in feas if f["feasible"]])
+    fa_a, ntr_a = rates([f["case_id"] for f in feas])
+    return {"by_H": dict(sorted(by.items())), "FA_feasible": fa_f, "NtR_feasible": ntr_f, "FA_all": fa_a,
+            "NtR_all": ntr_a, "rule": FEASIBILITY_RULE}

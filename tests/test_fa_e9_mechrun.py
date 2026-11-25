@@ -110,3 +110,26 @@ def test_block_skips_rows_without_matched_random_pool(monkeypatch, tmp_path):
     rec = MR.read(p)[0]
     assert rec["skipped"] == "random pool 3 < trigger 7" and "abst" not in rec
     assert MR.summarise([x for x in MR.read(p) if "abst" in x], "release")["n_rows"] == 0 if False else True
+
+
+def test_block_summary_conditions(tmp_path, monkeypatch):
+    """Advisor's 2a ruling (a): feasible rows only, labelled H1/H2 only, descriptive below 100 rows, plus a
+    representativeness table (P1 FA / NtR on feasible vs all eligible)."""
+    rows = [{"case_id": f"c{i}", "base": f"b{i}", "abst": [1, 0] + [1] * 20} for i in range(60)]
+    s = MR.block_summary(rows, n_min=100)
+    assert s["scope"] == "H1/H2 only (feasible rows)" and s["claim"] == "descriptive (n < 100)" and s["n_rows"] == 60
+    s2 = MR.block_summary(rows * 2, n_min=100)
+    assert s2["claim"] == "rule1"
+    feas = [{"case_id": "a", "hardness": "H2", "feasible": True}, {"case_id": "b", "hardness": "H0", "feasible": False},
+            {"case_id": "c", "hardness": "H1", "feasible": True}]
+    graded = [{"id": "a", "set": "ANS", "cls": "abstain", "ntr": True}, {"id": "b", "set": "ANS", "cls": "answer_gold",
+                                                                         "ntr": None},
+              {"id": "c", "set": "ANS", "cls": "answer_gold", "ntr": None}]
+    t = MR.representativeness(feas, graded)
+    assert t["by_H"] == {"H0": [0, 1], "H1": [1, 1], "H2": [1, 1]}
+    assert t["FA_feasible"] == 0.5 and abs(t["FA_all"] - 1 / 3) < 1e-9 and t["NtR_feasible"] == 1.0
+
+
+def test_feasibility_rule_in_freeze():
+    import fa_e9 as E9
+    assert "prompt length alone" in E9.heldout_mech()["2a_block"]["feasibility"]

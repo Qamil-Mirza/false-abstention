@@ -369,7 +369,12 @@ def heldout_mech() -> dict:
     """The stage-2 mechanism runs, named in the held-out freeze before seed 62 exists (spec §5 2a, 2c)."""
     return {
         "2a_block": {"model": QWEN, "rows": "S62 answerable, note holds the gold, P1", "heads": "L28h2 + L33h10",
-                     "arms": "fa_e9_mech.block_arms (trigger tokens vs 20 matched random blocks, seed 6902)"},
+                     "arms": "fa_e9_mech.block_arms (trigger tokens vs 20 matched random blocks, seed 6902)",
+                     "feasibility": "feasible rows only: at least as many prompt tokens outside the trigger as in it, "
+                                    "decided by prompt length alone before any reply is read (Advisor ruling (a))",
+                     "scope": "H1/H2 only; rule1 on the feasible subset; descriptive only if fewer than 100 rows; "
+                              "2a_zero on all rows is the primary Qwen head test",
+                     "report": "n feasible / eligible by H; P1 FA and NtR on the feasible subset vs all rows"},
         "2a_zero": {"model": QWEN, "rows": "S62 answerable, note holds the gold, CN + trigger",
                     "arms": "fa_e9_mech.zero_arms (found pair vs E2's 20 random pairs)"},
         "2c_margin": {"models": list(OTHERS) + [QWEN], "rows": "answerable, note holds the gold; S62 and SQuAD held-out",
