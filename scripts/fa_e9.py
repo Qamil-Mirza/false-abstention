@@ -163,7 +163,7 @@ def grade_squad(row: dict, reply: str, judged: dict | None, use_judge: bool = Tr
 
 GEN = OUT / "gen"
 CODE = ("scripts/fa_e9.py", "scripts/fa_e9_prompts.py", "scripts/fa_e9_report.py", "scripts/fa_e9_attr.py",
-        "scripts/fa_e9_mech.py", "scripts/fa_e8a.py", "scripts/fa_e8a_label.py", "scripts/fa_e3.py",
+        "scripts/fa_e9_mech.py", "scripts/fa_e9_mechrun.py", "scripts/fa_e8a.py", "scripts/fa_e8a_label.py", "scripts/fa_e3.py",
         "scripts/exp55_prompts.py", "scripts/fa_a3.py", "scripts/fa_e1.py", "scripts/fa_e1_cases.py",
         "scripts/fa_screen.py", "scripts/exp51_engine.py", "scripts/exp51_common.py", "scripts/fa_e5_judge.py",
         "scripts/fa_e5_validate.py", "scripts/fa_a2.py", "scripts/fa_e2_heads.py")
@@ -361,6 +361,7 @@ def heldout_arms(trigger, dose_pieces) -> list[list[str]]:
     out = [[QWEN, ds, sp, v] for ds, sp in (("task", "S62"), ("squad", "heldout")) for v in four]
     out += [[BASE, "task", "S62", v] for v in four]
     out += [[k, ds, sp, v] for k in OTHERS for ds, sp in (("task", "S62"), ("squad", "heldout")) for v in four + doses]
+    out += [[k, "task", "W", "P1"] for k in OTHERS]          # dev rows (W) for the 2c trigger-head ranking (spec §5)
     return out
 
 
@@ -572,7 +573,8 @@ def main(argv=None) -> int:
     import argparse
     import time
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=("freeze", "run", "judge", "report", "s62-cases", "attr", "attr-probe"))
+    ap.add_argument("cmd", choices=("freeze", "run", "judge", "report", "s62-cases", "attr", "attr-probe", "mech",
+                                    "mech-summary"))
     ap.add_argument("--stage", choices=("devA", "devB", "heldout", "confirm", "stage2"))
     ap.add_argument("--freeze")
     ap.add_argument("--model")
@@ -593,6 +595,9 @@ def main(argv=None) -> int:
         print(json.dumps({k: r[k] for k in r if k in ("trigger", "trigger_task", "confirmed", "note")}))
     elif a.cmd == "s62-cases":
         print(json.dumps(write_s62(a.freeze)))
+    elif a.cmd == "mech-summary":
+        import fa_e9_mechrun as MR
+        print(json.dumps(sorted(MR.write_summaries())))
     else:
         fz, sha = check_freeze(a.freeze, committed=not a.no_git_check)
         if a.cmd == "judge":
@@ -607,6 +612,10 @@ def main(argv=None) -> int:
         if a.cmd == "attr":
             import fa_e9_attr as AT
             print(json.dumps({"attribution": str(AT.run_attr(e, deadline=dl))}))
+            return 0
+        if a.cmd == "mech":
+            import fa_e9_mechrun as MR
+            print(json.dumps(MR.run_model(e, a.model, fz)))
             return 0
         if a.cmd == "attr-probe":
             import fa_e9_attr as AT

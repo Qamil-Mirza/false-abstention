@@ -7,7 +7,7 @@ set -euo pipefail
 export PIP_BREAK_SYSTEM_PACKAGES=1 HF_HUB_DISABLE_PROGRESS_BARS=1 TOKENIZERS_PARALLELISM=false FA_ALLOW_DOWNLOAD=1
 cd "$(dirname "$0")/.."
 MODE="${MODE:-run}"; RUN_S="${RUN_S:-1500}"; SELF_STOP_S="${SELF_STOP_S:-}"; PY="${PYTHON:-python}"
-OUT="${OUT:-runs/fa_e9/pod}"; STAGE="${STAGE:-devA}"; ATTR="${ATTR:-0}"
+OUT="${OUT:-runs/fa_e9/pod}"; STAGE="${STAGE:-devA}"; ATTR="${ATTR:-0}"; MECH="${MECH:-0}"
 E9_MODELS="${E9_MODELS:-qwen3b}"
 WEIGHTS="${WEIGHTS:-/root/weights}"
 mkdir -p "$OUT"; rm -f "$OUT/pod.done"
@@ -82,8 +82,9 @@ test -e "$FZ" || { log "missing $FZ"; exit 3; }
 [ -n "${FREEZE_SHA:-}" ] && [ "$(sha "$FZ")" = "$FREEZE_SHA" ] || { log "E9 freeze sha mismatch (or unset)"; exit 3; }
 # the launcher copies back one directory ($OUT): the gen root lives under it, linked from runs/fa_e9/gen
 # (locally: move $OUT/fa_e9_gen -> runs/fa_e9/gen after the copy-back)
-mkdir -p "$OUT/fa_e9_gen" runs/fa_e9
+mkdir -p "$OUT/fa_e9_gen" "$OUT/fa_e9_mech" runs/fa_e9
 [ -e runs/fa_e9/gen ] || ln -s "$PWD/$OUT/fa_e9_gen" runs/fa_e9/gen
+[ -e runs/fa_e9/mech ] || ln -s "$PWD/$OUT/fa_e9_mech" runs/fa_e9/mech
 if [ "$ATTR" = 1 ]; then   # attribution timing first (Advisor 2026-11-24): measured seconds per pass, projected total
   W=$(weights qwen3b) || { log "weights qwen3b failed"; exit 6; }
   set +e; timeout 600 $PY -u scripts/fa_e9.py attr-probe --freeze "$FZ" --model qwen3b --device cuda --no-git-check \
@@ -99,6 +100,14 @@ for k in $E9_MODELS; do
   rc=${PIPESTATUS[0]}; set -e
   log "$k rc $rc at +$(( $(date +%s) - T0 )) s"
   [ "$rc" = 0 ] || RC=$rc
+  if [ "$MECH" = 1 ] && [ "$rc" = 0 ] && [ "$k" != qwen3b_base ]; then   # held-out stage 2 mechanism parts (spec §5)
+    [ "$(left)" -gt 300 ] || { log "skipping mech $k: $(left) s left"; RC=8; continue; }
+    set +e; timeout "$(( $(left) - 60 ))" $PY -u scripts/fa_e9.py mech --freeze "$FZ" --model "$k" --device cuda \
+      --no-git-check ${W:+--weights "$W"} 2>&1 | filt | tee -a "$OUT/$k.mech.log"
+    rc=${PIPESTATUS[0]}; set -e
+    log "$k mech rc $rc at +$(( $(date +%s) - T0 )) s"
+    [ "$rc" = 0 ] || RC=$rc
+  fi
   if [ "$ATTR" = 1 ] && [ "$k" = qwen3b ] && [ "$rc" = 0 ]; then
     [ "$(left)" -gt 300 ] || { log "skipping attribution: $(left) s left"; RC=8; continue; }
     set +e; timeout "$(( $(left) - 60 ))" $PY -u scripts/fa_e9.py attr --freeze "$FZ" --model qwen3b --device cuda \

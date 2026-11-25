@@ -158,6 +158,8 @@ def test_freeze_lists_all_heldout_arms(tmp_path, monkeypatch):
         for ds, sp in (("task", "S62"), ("squad", "heldout")):
             for v in ("P1", "CN", "P1-COND", "CN+COND", "P1dose2", "P1dose3"):
                 assert (k, ds, sp, v) in {tuple(a) for a in arms}
+    for k in ("llama3b", "gemma4b", "phi4mini"):
+        assert (k, "task", "W", "P1") in {tuple(a) for a in arms}       # dev rows for the 2c head ranking
     none = E9.heldout_arms("ALL", [])
     assert not any(a[3].startswith("P1dose") for a in none)
     mech = E9.heldout_mech()
