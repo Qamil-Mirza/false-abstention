@@ -234,6 +234,94 @@ def qwen_label_check() -> dict:
             "n_rows": len(ids), "ids": ref}
 
 
+# ---------------------------------------------------------------------------------------------- Task 3
+
+def _gate_consts() -> dict:
+    import fa_screen_report as SR
+    return {"FA": SR.R1_FA, "FA_lo": SR.R1_FA_LO, "Rec": SR.R1_NTR, "Rec_rows": SR.R1_NTR_ROWS, "Uns": SR.R1_UNS}
+
+
+GATE = _gate_consts()                                        # the spec's thresholds = fa_screen_report's R1 constants
+
+
+def cell_measures(rows: list[dict], b0: dict[str, dict], twins: dict[str, dict] | None,
+                  tasks=("DE", "RC", "TU")) -> dict:
+    """fa_screen_report.row_table / family_measures on the cell's rows of `tasks` (FA, Gold, Uns, NtR = the note
+    label, reported only; base-weighted, E8b's bootstrap), plus the recoverable count: a false abstention (frozen cls
+    "abstention" on an answerable row) is recoverable iff its option-removed twin grades "gold"; a missing twin
+    raises. twins None: rec None."""
+    import fa_e8b as B
+    import fa_screen_report as SR
+    from memctl.analysis import stats51 as ST
+    meta = {r["case_id"]: r for r in rows if r["task"] in tasks}
+    sub = {c: b0[c] for c in meta}
+    if not all(x is not None and "cls" in x for x in sub.values()):
+        raise ValueError("every row needs a graded b0 record")
+    rt = SR.row_table({"b0": sub, "step": {}}, meta)
+    out = SR.family_measures(rt, ST.Bases({x["base"]: x["task"] for x in rt}), B.B_BOOT, B.SEED_BOOT)
+    fa = [x["case_id"] for x in rt if x["set"] in SR.ANS and x["fa"]]
+    if twins is None:
+        out["rec"] = None
+    else:
+        rec = sum(twins[c]["cls"] == "gold" for c in fa)          # KeyError on a missing twin
+        out["rec"] = {"fa_rows": len(fa), "rec_rows": rec, "share": (rec / len(fa)) if fa else None}
+    bt = {}
+    for t in sorted({x["task"] for x in rt}):
+        a = [x for x in rt if x["task"] == t and x["set"] in SR.ANS]
+        u = [x for x in rt if x["task"] == t and x["set"] in SR.UNA]
+        bt[t] = {"n_ans": len(a), "n_una": len(u), "FA": (sum(x["fa"] for x in a) / len(a)) if a else None,
+                 "Uns": (sum(x["uns"] for x in u) / len(u)) if u else None}
+    out["by_task"] = bt
+    return out
+
+
+def _fa_checks(m: dict) -> dict:
+    fa, lo = m["FA"]["bw"], m["FA"]["ci95"][0]
+    return {"FA>=0.10": fa is not None and fa >= GATE["FA"], "FA_lo>=0.05": lo is not None and lo >= GATE["FA_lo"]}
+
+
+def _uns_check(m: dict) -> dict:
+    return {"Uns<=0.20": m["Uns"]["bw"] is not None and m["Uns"]["bw"] <= GATE["Uns"]}
+
+
+def gate(m: dict) -> dict:
+    """The amended gate (spec): FA >= 0.10 with lower bound >= 0.05; recoverable share >= 0.50; >= 30 recoverable
+    rows; Uns <= 0.20."""
+    r = m.get("rec") or {}
+    checks = {**_fa_checks(m),
+              "Rec>=0.50": r.get("share") is not None and r["share"] >= GATE["Rec"],
+              "Rec_rows>=30": r.get("rec_rows") is not None and r["rec_rows"] >= GATE["Rec_rows"],
+              **_uns_check(m)}
+    return {"checks": checks, "verdict": "PASS" if all(checks.values()) else "FAIL"}
+
+
+def header(m_tq: dict) -> dict:
+    """The matched-clock cell must meet the FA and Uns thresholds."""
+    fa, un = _fa_checks(m_tq), _uns_check(m_tq)
+    if not all(fa.values()):
+        v = "depends on header"
+    elif not all(un.values()):
+        v = "not measurable under a matched clock"
+    else:
+        v = "PASS"
+    return {"checks": {**fa, **un}, "verdict": v}
+
+
+def readout(res: dict) -> dict:
+    """res = {"W": {"gate", "header"}, "fresh": {"gate", "header"}}; the rules in the Advisor's order."""
+    w, f = res["W"], res["fresh"]
+    if all(x["gate"]["verdict"] == "PASS" and x["header"]["verdict"] == "PASS" for x in (w, f)):
+        return {"label": "E2 in Llama", "next": "E2's head search in Llama 3.2 3B (its own plan)"}
+    bad = [f"{n}: {x['header']['verdict']}" for n, x in (("W", w), ("fresh", f)) if x["header"]["verdict"] != "PASS"]
+    if bad:
+        return {"label": "stop; the contract fallback stands (" + "; ".join(bad) + ")", "next": "contract fallback"}
+    c = f["gate"]["checks"]
+    if c["FA>=0.10"] and c["FA_lo>=0.05"] and not c["Uns<=0.20"]:
+        return {"label": "not confirmed; an update-only claim needs its own design and fresh seed",
+                "next": "the user decides"}
+    return {"label": "not confirmed; the contract fallback stands; W is dev only", "next": "contract fallback"}
+
+
 def main(argv=None) -> int:
     raise SystemExit("CLI added in Task 4")
 
