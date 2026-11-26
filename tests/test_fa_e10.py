@@ -223,3 +223,103 @@ def test_readout_rules():
     assert X.readout({"W": ok, "fresh": uns_fail})["label"] == (
         "not confirmed; an update-only claim needs its own design and fresh seed")
     assert X.readout({"W": ok, "fresh": other})["label"] == "not confirmed; the contract fallback stands; W is dev only"
+
+
+# ---------------------------------------------------------------------------------------------- Task 4
+
+def test_work_orders():
+    assert X.work("W") == ["DIhiTQ", "plain_twin", "DIhi_twin", "DIhiTQ_twin"]
+    assert X.work("S64") == ["plain", "DIhi", "DIhiTQ", "plain_twin", "DIhi_twin", "DIhiTQ_twin"]
+
+
+def test_twins_wait_for_parent(tmp_path, monkeypatch):
+    import fa_e1 as E1
+    monkeypatch.setattr(X, "GEN", tmp_path)
+    with pytest.raises(SystemExit):
+        X.twin_rows("W", "DIhiTQ_twin")
+    rows = X.cell_rows("W", "both_tq")
+    fa = set()
+    for i, r in enumerate(rows):
+        cls = "abstention" if i % 7 == 0 else ("no_answer_line" if i % 7 == 1 else "gold")
+        if cls == "abstention" and r["set"] == "ANS":
+            fa.add(r["case_id"])
+        p = E1.b0_path(tmp_path / "W", X.KEY, "DIhiTQ", "W", r["case_id"])
+        p.parent.mkdir(parents=True, exist_ok=True)
+        if i == 5:
+            continue                                            # one parent record missing
+        p.write_text(json.dumps({"cls": cls, "text": "x"}))
+    with pytest.raises(SystemExit):
+        X.twin_rows("W", "DIhiTQ_twin")
+    E1.b0_path(tmp_path / "W", X.KEY, "DIhiTQ", "W", rows[5]["case_id"]).write_text(json.dumps({"cls": "gold",
+                                                                                                "text": "x"}))
+    tw = X.twin_rows("W", "DIhiTQ_twin")
+    assert {r["case_id"] for r in tw} == fa and all(X.twin_prompt(r["prompt"]) for r in X.cell_rows("W", "both_tq")
+                                                    if r["case_id"] in fa)
+    assert all("unknown" not in r["prompt"].split("## Memory")[0] for r in tw)
+
+
+def test_w_saved_twins_from_inputs():
+    tw = X.twin_rows("W", "DIhi_twin")
+    assert len(tw) == 78 and len(X.twin_rows("W", "plain_twin")) == 13
+
+
+def _fake_rows(seed, n=4):
+    return [{"case_id": f"S{seed}-x{i}", "set": "ANS", "prompt_sha256": f"h{seed}{i}", "split": f"S{seed}"}
+            for i in range(n)]
+
+
+def test_fresh_fallback_once(tmp_path, monkeypatch):
+    import fa_e1_cases as EC
+    monkeypatch.setattr(EC, "OUT", tmp_path)
+    monkeypatch.setattr(X, "OUT", tmp_path)
+    monkeypatch.setattr(X, "FRESH", tmp_path / "fresh.json")
+    monkeypatch.setattr(X, "check_freeze", lambda p, committed=True: ({}, "fzsha"))
+    monkeypatch.setattr(X, "_prior_sets", lambda: [])
+    monkeypatch.setattr(X, "_fresh_layouts", lambda split: {})
+    written = []
+    monkeypatch.setattr(EC, "write_split", lambda seed, rows, dropped, info, prior=(): written.append(seed) or "rsha")
+
+    def guard_on(bad):
+        def b(seed, prior=(), info=None):
+            if seed in bad:
+                raise RuntimeError("build_heldout guard failed (the Advisor decides): x")
+            return _fake_rows(seed), []
+        return b
+    monkeypatch.setattr(EC, "build_heldout", guard_on({64}))
+    r = X.write_fresh("fz.json")
+    assert r["seed"] == 65 and r["split"] == "S65" and written == [65] and "guard" in r["fallback_note"]
+    (tmp_path / "fresh.json").unlink()
+    monkeypatch.setattr(EC, "build_heldout", guard_on({64, 65}))
+    with pytest.raises(SystemExit):
+        X.write_fresh("fz.json")
+    (tmp_path / "rows64.jsonl").write_text("")
+    monkeypatch.setattr(EC, "build_heldout", guard_on(set()))
+    with pytest.raises(SystemExit):
+        X.write_fresh("fz.json")
+
+
+def test_fresh_prior_includes_63(tmp_path, monkeypatch):
+    import fa_e1_cases as EC
+    monkeypatch.setattr(EC, "OUT", tmp_path)
+    assert X.prior_seeds() == [56, 57, 58, 59, 60, 62]
+    (tmp_path / "rows63.jsonl").write_text("")
+    assert X.prior_seeds() == [56, 57, 58, 59, 60, 62, 63]
+
+
+def test_freeze_roundtrip(tmp_path, monkeypatch):
+    plan = tmp_path / "plan.md"
+    plan.write_text("plan\n")
+    monkeypatch.setattr(X, "PLAN", plan)
+    monkeypatch.setattr(X, "FREEZE", tmp_path / "freeze.json")
+    fz = X.build_freeze(layouts={a: 8 for a in X.work("W")})
+    X.check_freeze(X.FREEZE, committed=False)
+    assert fz["layouts"]["W"]["DIhiTQ"] == 8 and fz["seed_rule"]["seeds"] == [64, 65]
+    plan.write_text("plan!\n")
+    with pytest.raises(SystemExit):
+        X.check_freeze(X.FREEZE, committed=False)
+
+
+def test_run_refuses_unfrozen_fresh(tmp_path, monkeypatch):
+    monkeypatch.setattr(X, "FRESH", tmp_path / "fresh.json")
+    with pytest.raises(SystemExit):
+        X.run(None, "S64", {"revision": "x"}, "sha")
