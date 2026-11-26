@@ -1,0 +1,29 @@
+{
+ "seed": 64,
+ "split": "S64",
+ "rows_sha256": "23b1b9c8c26831cfa38f3388395af88b637e694146fe893c236f6f2f996934f7",
+ "freeze_sha256": "523a96c1c87491d33fff101c94a068ed4e8f8be4047c0400b78e85d8ec1e25b5",
+ "n": 709,
+ "counts_by_set": {
+  "ANS": 411,
+  "UNA-rel": 223,
+  "UNA-swap": 75
+ },
+ "prior_seeds": [
+  56,
+  57,
+  58,
+  59,
+  60,
+  62
+ ],
+ "fallback_note": null,
+ "layouts": {
+  "plain": 64,
+  "DIhi": 32,
+  "DIhiTQ": 32,
+  "plain_twin": 64,
+  "DIhi_twin": 32,
+  "DIhiTQ_twin": 32
+ }
+}
