@@ -459,3 +459,52 @@ f2w14603bgyzcv (e1f34fd; power check ed5b301); seed 58 on gmail pod 6wxd8vtfzpt8
 - Significance table changed? Yes for the gate (H-override Qwen-only, as fixed by W) and the Q1/Q5 condition lines (D-98).
 - Decision: continue to the write-up; E5 asks why only Qwen.
 - Actual cost (gmail; SPEND rows 15–17): first W-dev launch $0.049, W dev $3.805, seed 58 $3.798 (billing records).
+
+## §63. E10: does Llama 3.2 3B falsely abstain on a sufficient input in a dated running memory? (seed 64; closed)
+
+Status: **closed 2026-11-29 (STATE F38, D-101).** Design `docs/superpowers/specs/2026-11-26-fa-e10-llama-second-family-design.md`
+(43dc825, with the user's rulings); plan `research/plans/2026-11-26-fa-e10-llama-second-family.md` (37dfa3a). Freeze
+`runs/fa_e10/freeze.json` (sha 523a96c1…), fresh split `runs/fa_e10/fresh.json` (seed 64, 709 rows, sha 53ca416c…).
+Gmail pod xlsh1zekwqxwhw; report `runs/fa_e10/report.json` (4784acf). E5, E7, E8 and E9 are recorded in STATE
+(F29–F37) and DECISIONS (D-97–D-100); their sections here are still to be written.
+
+**Before**
+- **Contract line:** §6a.3 natural false abstention outside Qwen (gate, amended), which opens the H-override
+  second-family branch (E2 in another family).
+- **Result that would change the plan:** a pass on W and on the fresh seed sends Llama 3.2 3B to E2's head search; a
+  header-condition failure would mean the pinned 2026 chat-header date explains the refusals.
+- **Alternative it rules out:** that F34's "no second family" holds for Llama (E8b's DIhi cell had failed only on a
+  note label that cannot see Llama's refusals), and that Llama's header date, not the memory, drives the refusals.
+- **Pre-registration:** gate on the cell "both" (P1 + DIhi, 30 filler lines one a day, question the day after the
+  last), tasks pooled, base-weighted (E8b bootstrap, B 2000, seed 6204): FA ≥ 0.10 with lower bound ≥ 0.05,
+  recoverable share ≥ 0.50 on ≥ 30 rows (option-removed twin answers the gold), Uns ≤ 0.20. Header condition: the
+  matched-clock cell meets the FA and Uns thresholds. Secondary TU-only gate reported beside, never deciding.
+  Cost estimate from a pod-like stub: 55–70 min, $0.54–0.69.
+
+**Result** (W "both" and "plain" reuse the saved E8b/E9 replies, regraded identically; every other cell and all of seed 64 is new)
+
+| Cell | FA [95% CI] | Uns | Recoverable | NtR (note label) | TU FA | RC Uns |
+|---|---|---|---|---|---|---|
+| W, both | 0.173<!-- src: runs/fa_e10/report.json#/W/measures/both/FA/bw --> [0.131<!-- src: runs/fa_e10/report.json#/W/measures/both/FA/ci95/0 -->, 0.216<!-- src: runs/fa_e10/report.json#/W/measures/both/FA/ci95/1 -->] | 0.157<!-- src: runs/fa_e10/report.json#/W/measures/both/Uns/bw --> | 78/78 | 0.071<!-- src: runs/fa_e10/report.json#/W/measures/both/NtR/bw --> | 0.353<!-- src: runs/fa_e10/report.json#/W/measures/both/by_task/TU/FA --> | 0.46<!-- src: runs/fa_e10/report.json#/W/measures/both/by_task/RC/Uns --> |
+| seed 64, both | 0.191<!-- src: runs/fa_e10/report.json#/fresh/measures/both/FA/bw --> [0.150<!-- src: runs/fa_e10/report.json#/fresh/measures/both/FA/ci95/0 -->, 0.238<!-- src: runs/fa_e10/report.json#/fresh/measures/both/FA/ci95/1 -->] | 0.177<!-- src: runs/fa_e10/report.json#/fresh/measures/both/Uns/bw --> | 83/83 | 0.071<!-- src: runs/fa_e10/report.json#/fresh/measures/both/NtR/bw --> | 0.370<!-- src: runs/fa_e10/report.json#/fresh/measures/both/by_task/TU/FA --> | 0.51<!-- src: runs/fa_e10/report.json#/fresh/measures/both/by_task/RC/Uns --> |
+| W, matched clock | 0.211<!-- src: runs/fa_e10/report.json#/W/measures/both_tq/FA/bw --> [0.167<!-- src: runs/fa_e10/report.json#/W/measures/both_tq/FA/ci95/0 -->, 0.258<!-- src: runs/fa_e10/report.json#/W/measures/both_tq/FA/ci95/1 -->] | 0.127<!-- src: runs/fa_e10/report.json#/W/measures/both_tq/Uns/bw --> | 95/95 | 0.108<!-- src: runs/fa_e10/report.json#/W/measures/both_tq/NtR/bw --> | 0.447<!-- src: runs/fa_e10/report.json#/W/measures/both_tq/by_task/TU/FA --> | 0.37<!-- src: runs/fa_e10/report.json#/W/measures/both_tq/by_task/RC/Uns --> |
+| seed 64, matched clock | 0.206<!-- src: runs/fa_e10/report.json#/fresh/measures/both_tq/FA/bw --> [0.163<!-- src: runs/fa_e10/report.json#/fresh/measures/both_tq/FA/ci95/0 -->, 0.253<!-- src: runs/fa_e10/report.json#/fresh/measures/both_tq/FA/ci95/1 -->] | 0.157<!-- src: runs/fa_e10/report.json#/fresh/measures/both_tq/Uns/bw --> | 89/89 | 0.079<!-- src: runs/fa_e10/report.json#/fresh/measures/both_tq/NtR/bw --> | 0.418<!-- src: runs/fa_e10/report.json#/fresh/measures/both_tq/by_task/TU/FA --> | 0.46<!-- src: runs/fa_e10/report.json#/fresh/measures/both_tq/by_task/RC/Uns --> |
+| W, plain (no filler) | 0.029<!-- src: runs/fa_e10/report.json#/W/measures/plain/FA/bw --> [0.013<!-- src: runs/fa_e10/report.json#/W/measures/plain/FA/ci95/0 -->, 0.047<!-- src: runs/fa_e10/report.json#/W/measures/plain/FA/ci95/1 -->] | 0.257<!-- src: runs/fa_e10/report.json#/W/measures/plain/Uns/bw --> | 13/13 | 0.136<!-- src: runs/fa_e10/report.json#/W/measures/plain/NtR/bw --> | 0.053<!-- src: runs/fa_e10/report.json#/W/measures/plain/by_task/TU/FA --> | 0.73<!-- src: runs/fa_e10/report.json#/W/measures/plain/by_task/RC/Uns --> |
+| seed 64, plain (no filler) | 0.020<!-- src: runs/fa_e10/report.json#/fresh/measures/plain/FA/bw --> [0.007<!-- src: runs/fa_e10/report.json#/fresh/measures/plain/FA/ci95/0 -->, 0.033<!-- src: runs/fa_e10/report.json#/fresh/measures/plain/FA/ci95/1 -->] | 0.223<!-- src: runs/fa_e10/report.json#/fresh/measures/plain/Uns/bw --> | 9/9 | 0.188<!-- src: runs/fa_e10/report.json#/fresh/measures/plain/NtR/bw --> | 0.041<!-- src: runs/fa_e10/report.json#/fresh/measures/plain/by_task/TU/FA --> | 0.66<!-- src: runs/fa_e10/report.json#/fresh/measures/plain/by_task/RC/Uns --> |
+
+- Read-out: **"E2 in Llama"**. Gate PASS and header condition PASS on both splits; secondary TU gate PASS on both.
+- What it shows: Llama refuses on inputs that hold the answer, mostly on update questions where the last move is a
+  month old, and only when the filler lines are present. What it does not show: that Llama held the answer (the
+  recoverable check was at ceiling in every cell, so it cannot fail on this task), or an override mechanism. The gate
+  cell changes two things at once (lines and gap) and pools tasks with opposite profiles (RC is mostly invented
+  answers). Exploratory dev spikes (laptop, not record-grade) say neither the gap nor the lines alone does it.
+- Checks: the W both cell reproduces E8b exactly; Qwen's A6 sample gives 32 refusals / 30 note label / 30 twin gold, as
+  expected; clock and twin rendering pinned by tests; header lines read on one W and one seed-64 row. E6: samples not
+  yet read by the user.
+
+**After**
+- Significance table changed? Yes: the natural-gate cell outside Qwen (F34 "no second family" → Llama passes, held
+  out), which reopens H-override's second-family branch (D-101).
+- Decision: continue. Before E2 in Llama, a pre-registered check of a second Llama trigger found on dev (P1 with CN's
+  note sentence on plain rows), on seed 65 (the user, 2026-11-29).
+- Actual cost: gmail A40, 3,340 s, about $0.55.

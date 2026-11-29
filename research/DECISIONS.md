@@ -771,3 +771,32 @@ the user has made the decision.
 - **Sources.** The user, Advisor pane: "Go on 1" (2026-11-24, held-out with the whole-contrast trigger); 2026-11-25
   "Go on the head transplant, design it", "Actually wait get a fresh eyes reviewer on this", "Sure go for it", "Ok"
   (A7 design c800d2a, plan a4d0054), "Sure" and "Go" (these records). E9 reports f2f4607, da39319, c966eb4, 607e2a0.
+
+## D-101 (2026-11-29) — E10 is recorded: Llama 3.2 3B is a second family; F34 is corrected; the CN garble is disclosed
+
+- **Recorded.** F38: under our prompt P1 on a running memory with 30 dated filler lines (DIhi), Llama 3.2 3B Instruct
+  passes the amended gate on W and on fresh seed 64, and the matched-clock header condition holds. Read-out "E2 in
+  Llama". Every false abstention is answered with the gold once the two option sentences are removed; without the
+  filler lines Llama rarely abstains. The refusals sit mostly on update questions.
+- **Rulings it rests on (the user, 2026-11-26).** (1) The option-removed twin replaces the note check, the result is
+  labelled "false abstention on a sufficient input", and "override" is left to E2; (2) refusing over a month-old fact
+  in a running memory counts as the target behaviour; (3) one pod session, capped at the stub's quote.
+- **Corrections.**
+  - F34 ("no second family") is overturned for Llama under P1 + DIhi. E8b's DIhi cell failed only on the note label,
+    which cannot see Llama's refusals (Llama's P1 note names facts, not values).
+  - Every CN arm on our task carried a garbled question: `scripts/fa_e9_prompts.py:69` (`parse_task`) cuts the
+    question date at the first ")", so the prompt reads "Question: 12:00) Where does David live?". This affects E9's
+    CN arms on W and seed 62 and A6/A7's CN inputs. P1 arms and SQuAD arms are clean. An exploratory dev check finds
+    no change for Qwen, so F35's gap stands; the Llama CN add-on in F36 is inflated and is not cited. The pinned
+    module is not edited; any rerun uses a fixed copy in a new module.
+- **Consequence (contract §2).** H-override is no longer Qwen-only in principle: the pre-registered next step is E2's
+  head search in Llama 3.2 3B (its own design and spend). FA-Q3 is answered. "Why this checkpoint" is answered in part:
+  a second family falsely abstains on a sufficient input in a different setting (a dated running memory), not under
+  Qwen's trigger.
+- **Next (the user, 2026-11-29).** Before the Llama head search, a pre-registered check of a second Llama trigger found
+  on W dev in exploratory laptop spikes: P1 with CN's note sentence (`fa_e9_prompts` variant "P1-NOTE") on plain rows,
+  with no filler lines or gap. Fresh seed 65 (named as E10's fallback, not used). Design first; spend on the user's yes.
+- **Spend.** E10 pod xlsh1zekwqxwhw (gmail A40), 3,340 s, about $0.55, inside its $0.69 cap.
+- **Sources.** The user, Advisor pane, 2026-11-26: "Yes on 2 and 3", "Sure on (a)"; Executor pane: "Go" (in reply to
+  the $0.69 quote); Advisor pane, 2026-11-29: "Go on the first and then go on (a)". E10 design 43dc825, plan 37dfa3a,
+  results 4784acf.

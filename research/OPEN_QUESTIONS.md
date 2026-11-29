@@ -13,10 +13,11 @@ a pointer to the EXPERIMENTS.md section, instead of deleting it.
 |---|---|---|---|
 | FA-Q1 | Why this checkpoint: did tuning build L33h10's push, or move the evidence side that opposes it? | A7 (D-100, dev, W), then a base↔instruct head transplant or layer-range patching against random bars, confirmed on a fresh seed (63) | A7 under $1 (quote pending); then a new quote |
 | FA-Q2 | Why did this checkpoint's tuning do it: size, specific data, a later tuning stage, or chance in one run? | Controlled re-tuning (same open recipe on base Qwen 3B, with and without abstention-QA data, 2–3 seeds; Llama 3B base as comparison) | roughly $10–20, needs a quote |
-| FA-Q3 | Does Llama 3.2 3B falsely abstain under Commit-Abstain's prompt on our task (F36 add-on, post hoc), and does "the fact may not be current" count as the target behaviour? | The user's ruling, then a pre-registered dev run and a fresh seed | small pod + judge |
+| FA-Q3 | **Answered (F38, D-101).** Does Llama 3.2 3B falsely abstain on our task, and does "the fact may not be current" count as the target behaviour? Yes under P1 + 30 dated filler lines, held out on seed 64; the user ruled it counts | — | spent (E10) |
 | FA-Q4 | Was P1 selected on Qwen (prompt lineage), and does that explain part of "only Qwen"? | Audit P1's history in the memctl era (D-05 onward); free | free |
 | FA-Q5 | Do the other families lack the mechanism or need a larger push? The 2c scale test is unvalidated (positive control failed, F36) | A positive control on P1 rows, then the scale test again | small pod |
 | FA-Q6 | Reasoning on (advisors, issue #49): Qwen 2.5 3B has no thinking mode | Decide which thinking model stands in (e.g. Qwen 3), then rerun the screen | needs a design |
+| FA-Q7 | Do a few heads in Llama 3.2 3B carry its false abstention (E2 in Llama), and under which trigger: P1 + filler (F38) or P1 with CN's note sentence on plain rows (dev lead, D-101)? | A pre-registered check of the second trigger on seed 65, then E2's head search in Llama against 20 size-matched random sets, confirmed on a fresh seed | two small pods |
 
 ## Self-doubt (thesis, from 2026-11-11)
 
