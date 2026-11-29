@@ -794,7 +794,7 @@ the user has made the decision.
   a second family falsely abstains on a sufficient input in a different setting (a dated running memory), not under
   Qwen's trigger.
 - **Next (the user, 2026-11-29).** Before the Llama head search, a pre-registered check of a second Llama trigger found
-  on W dev in exploratory laptop spikes: P1 with CN's note sentence (`fa_e9_prompts` variant "P1-NOTE") on plain rows,
+  on W dev in exploratory laptop spikes: P1 with CN's note instructions (`fa_e9_prompts` variant "P1-NOTE") on plain rows,
   with no filler lines or gap. Fresh seed 65 (named as E10's fallback, not used). Design first; spend on the user's yes.
 - **Spend.** E10 pod xlsh1zekwqxwhw (gmail A40), 3,340 s, about $0.55, inside its $0.69 cap.
 - **Sources.** The user, Advisor pane, 2026-11-26: "Yes on 2 and 3", "Sure on (a)"; Executor pane: "Go" (in reply to

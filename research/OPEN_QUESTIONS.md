@@ -17,7 +17,7 @@ a pointer to the EXPERIMENTS.md section, instead of deleting it.
 | FA-Q4 | Was P1 selected on Qwen (prompt lineage), and does that explain part of "only Qwen"? | Audit P1's history in the memctl era (D-05 onward); free | free |
 | FA-Q5 | Do the other families lack the mechanism or need a larger push? The 2c scale test is unvalidated (positive control failed, F36) | A positive control on P1 rows, then the scale test again | small pod |
 | FA-Q6 | Reasoning on (advisors, issue #49): Qwen 2.5 3B has no thinking mode | Decide which thinking model stands in (e.g. Qwen 3), then rerun the screen | needs a design |
-| FA-Q7 | Do a few heads in Llama 3.2 3B carry its false abstention (E2 in Llama), and under which trigger: P1 + filler (F38) or P1 with CN's note sentence on plain rows (dev lead, D-101)? | A pre-registered check of the second trigger on seed 65, then E2's head search in Llama against 20 size-matched random sets, confirmed on a fresh seed | two small pods |
+| FA-Q7 | Do a few heads in Llama 3.2 3B carry its false abstention (E2 in Llama), and under which trigger: P1 + filler (F38) or P1 with CN's note instructions on plain rows (dev lead, D-101)? | A pre-registered check of the second trigger on seed 65, then E2's head search in Llama against 20 size-matched random sets, confirmed on a fresh seed | two small pods |
 
 ## Self-doubt (thesis, from 2026-11-11)
 

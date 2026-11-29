@@ -506,5 +506,5 @@ Gmail pod xlsh1zekwqxwhw; report `runs/fa_e10/report.json` (4784acf). E5, E7, E8
 - Significance table changed? Yes: the natural-gate cell outside Qwen (F34 "no second family" → Llama passes, held
   out), which reopens H-override's second-family branch (D-101).
 - Decision: continue. Before E2 in Llama, a pre-registered check of a second Llama trigger found on dev (P1 with CN's
-  note sentence on plain rows), on seed 65 (the user, 2026-11-29).
+  note instructions on plain rows), on seed 65 (the user, 2026-11-29).
 - Actual cost: gmail A40, 3,340 s, about $0.55.
