@@ -800,3 +800,24 @@ the user has made the decision.
 - **Sources.** The user, Advisor pane, 2026-11-26: "Yes on 2 and 3", "Sure on (a)"; Executor pane: "Go" (in reply to
   the $0.69 quote); Advisor pane, 2026-11-29: "Go on the first and then go on (a)". E10 design 43dc825, plan 37dfa3a,
   results 4784acf.
+
+## D-102 (2026-12-01) — E11 is recorded: a shorter Llama trigger passes; E2 in Llama uses it
+
+- **Recorded.** F39: with P1's note instructions replaced by CN's one sentence (P1-NOTE), on short memories with no
+  filler lines, Llama 3.2 3B passes E10's amended gate on direct lookups and updates (DE + TU), on W and on fresh seed
+  65, and the matched-clock header condition holds. Read-out "E2 in Llama on pn, DE + TU rows". The effect is almost
+  all on update questions; direct lookups barely move.
+- **Rulings it rests on (the user, 2026-12-01).** (1) The gate pools DE + TU only; two-step questions (RC), where
+  P1-NOTE makes Llama refuse answerable and unanswerable alike, are reported beside as a blanket shift, not false
+  abstention. (2) One pod session, capped at the stub's quote ($0.54).
+- **Consequence.** E2's head search in Llama uses P1-NOTE vs P1 on plain rows (one-sentence contrast, short prompts)
+  rather than F38's cell (P1 + DIhi), which keeps its gate result. Its design should centre on update questions, where
+  the effect lives, with lookups as a near-null comparison. FA-Q7's trigger part is answered.
+- **Not shown.** That Llama held the answer when it refused (the option-removed check cannot fail on this task), or
+  why the note instructions matter.
+- **Spend.** E11 pod 7uma9wcl1qm6uf (gmail A40), 1,377 s, about $0.23, inside its $0.54 cap. Pod costs for E10 and
+  E11 are drafted in `runs/fa_e11/spend_drafts.md`; `selfdoubt/SPEND.md` has been frozen since 141a1dc, and where the
+  live FA ledger goes is open (the user's call).
+- **Sources.** The user, Advisor pane, 2026-12-01: "Go on DE + TU only, and yes on the spend"; Executor pane: "Go E11:
+  pod cap $0.54"; Advisor pane: "Go on the records, then design the Llama head search". E11 design and plan eb70003,
+  freeze 741e679, fresh split ca71a12, results f585af4.

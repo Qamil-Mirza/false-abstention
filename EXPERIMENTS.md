@@ -508,3 +508,54 @@ Gmail pod xlsh1zekwqxwhw; report `runs/fa_e10/report.json` (4784acf). E5, E7, E8
 - Decision: continue. Before E2 in Llama, a pre-registered check of a second Llama trigger found on dev (P1 with CN's
   note instructions on plain rows), on seed 65 (the user, 2026-11-29).
 - Actual cost: gmail A40, 3,340 s, about $0.55.
+
+## §64. E11: a shorter Llama trigger, P1 with CN's note instructions on short memories (seed 65; closed)
+
+Status: **closed 2026-12-01 (STATE F39, D-102).** Design `docs/superpowers/specs/2026-11-29-fa-e11-llama-note-trigger-design.md`
+and plan `research/plans/2026-12-01-fa-e11-llama-note-trigger.md` (eb70003, with the user's rulings). Freeze
+`runs/fa_e11/freeze.json` (sha 60e23ff1…), fresh split `runs/fa_e11/fresh.json` (seed 65, 697 rows, no fallback).
+Gmail pod 7uma9wcl1qm6uf; report `runs/fa_e11/report.json` (f585af4).
+
+**Before**
+- **Contract line:** §6a.3 gate (as amended for E10) on a second Llama cell, supplying E2 in Llama (§4 E3, "also
+  supplies E2").
+- **Result that would change the plan:** a pass on W and seed 65 makes P1-NOTE E2's trigger in Llama (short prompts, a
+  one-sentence contrast with P1); a fail keeps F38's cell.
+- **Alternative it rules out:** that Llama's false abstention needs a long, dated memory (F38's cell), and that the W
+  read is selection noise from about ten cells tried.
+- **Pre-registration:** cells on plain rows: p1 (P1), pn (P1-NOTE, gate), pn matched clock. Gate on pn, DE + TU pooled,
+  base-weighted (B 2000, seed 6204): FA ≥ 0.10 with lower bound ≥ 0.05, recoverable share ≥ 0.50 on ≥ 30 rows, Uns ≤
+  0.20; header condition on the matched-clock cell. Read-out, first match wins: header fails → F38's cell; gate fails →
+  F38's cell; both pass → E2 in Llama on pn, DE + TU. All-task gate, per-task numbers, pn − p1 and RC shares reported
+  beside. Cost estimate from a pod-like stub: 39–50 min, $0.38–0.49.
+
+**Result** (W p1 reuses E9's saved replies, regraded; every other cell and all of seed 65 is new)
+
+| Cell | FA, DE + TU [95% CI] | Uns, DE + TU | Recoverable | DE FA | TU FA | RC "unknown", answerable / unanswerable |
+|---|---|---|---|---|---|---|
+| W, pn | 0.207<!-- src: runs/fa_e11/report.json#/W/measures/pn/FA/bw --> [0.163<!-- src: runs/fa_e11/report.json#/W/measures/pn/FA/ci95/0 -->, 0.257<!-- src: runs/fa_e11/report.json#/W/measures/pn/FA/ci95/1 -->] | 0.000<!-- src: runs/fa_e11/report.json#/W/measures/pn/Uns/bw --> | 61/62 | 0.040<!-- src: runs/fa_e11/report.json#/W/measures_all_tasks/pn/by_task/DE/FA --> | 0.373<!-- src: runs/fa_e11/report.json#/W/measures_all_tasks/pn/by_task/TU/FA --> | 0.87<!-- src: runs/fa_e11/report.json#/W/rc_shift/pn/ans_share --> / 1.00<!-- src: runs/fa_e11/report.json#/W/rc_shift/pn/una_share --> |
+| seed 65, pn | 0.206<!-- src: runs/fa_e11/report.json#/fresh/measures/pn/FA/bw --> [0.155<!-- src: runs/fa_e11/report.json#/fresh/measures/pn/FA/ci95/0 -->, 0.259<!-- src: runs/fa_e11/report.json#/fresh/measures/pn/FA/ci95/1 -->] | 0.000<!-- src: runs/fa_e11/report.json#/fresh/measures/pn/Uns/bw --> | 59/59 | 0.037<!-- src: runs/fa_e11/report.json#/fresh/measures_all_tasks/pn/by_task/DE/FA --> | 0.387<!-- src: runs/fa_e11/report.json#/fresh/measures_all_tasks/pn/by_task/TU/FA --> | 0.92<!-- src: runs/fa_e11/report.json#/fresh/rc_shift/pn/ans_share --> / 1.00<!-- src: runs/fa_e11/report.json#/fresh/rc_shift/pn/una_share --> |
+| W, pn matched clock | 0.170<!-- src: runs/fa_e11/report.json#/W/measures/pn_tq/FA/bw --> [0.123<!-- src: runs/fa_e11/report.json#/W/measures/pn_tq/FA/ci95/0 -->, 0.223<!-- src: runs/fa_e11/report.json#/W/measures/pn_tq/FA/ci95/1 -->] | 0.000<!-- src: runs/fa_e11/report.json#/W/measures/pn_tq/Uns/bw --> | 50/51 | 0.027<!-- src: runs/fa_e11/report.json#/W/measures_all_tasks/pn_tq/by_task/DE/FA --> | 0.313<!-- src: runs/fa_e11/report.json#/W/measures_all_tasks/pn_tq/by_task/TU/FA --> | 0.86<!-- src: runs/fa_e11/report.json#/W/rc_shift/pn_tq/ans_share --> / 1.00<!-- src: runs/fa_e11/report.json#/W/rc_shift/pn_tq/una_share --> |
+| seed 65, pn matched clock | 0.176<!-- src: runs/fa_e11/report.json#/fresh/measures/pn_tq/FA/bw --> [0.128<!-- src: runs/fa_e11/report.json#/fresh/measures/pn_tq/FA/ci95/0 -->, 0.227<!-- src: runs/fa_e11/report.json#/fresh/measures/pn_tq/FA/ci95/1 -->] | 0.000<!-- src: runs/fa_e11/report.json#/fresh/measures/pn_tq/Uns/bw --> | 50/50 | 0.028<!-- src: runs/fa_e11/report.json#/fresh/measures_all_tasks/pn_tq/by_task/DE/FA --> | 0.331<!-- src: runs/fa_e11/report.json#/fresh/measures_all_tasks/pn_tq/by_task/TU/FA --> | 0.92<!-- src: runs/fa_e11/report.json#/fresh/rc_shift/pn_tq/ans_share --> / 1.00<!-- src: runs/fa_e11/report.json#/fresh/rc_shift/pn_tq/una_share --> |
+| W, p1 | 0.033<!-- src: runs/fa_e11/report.json#/W/measures/p1/FA/bw --> [0.013<!-- src: runs/fa_e11/report.json#/W/measures/p1/FA/ci95/0 -->, 0.057<!-- src: runs/fa_e11/report.json#/W/measures/p1/FA/ci95/1 -->] | 0.020<!-- src: runs/fa_e11/report.json#/W/measures/p1/Uns/bw --> | 10/10 | 0.013<!-- src: runs/fa_e11/report.json#/W/measures_all_tasks/p1/by_task/DE/FA --> | 0.053<!-- src: runs/fa_e11/report.json#/W/measures_all_tasks/p1/by_task/TU/FA --> | 0.02<!-- src: runs/fa_e11/report.json#/W/rc_shift/p1/ans_share --> / 0.26<!-- src: runs/fa_e11/report.json#/W/rc_shift/p1/una_share --> |
+| seed 65, p1 | 0.031<!-- src: runs/fa_e11/report.json#/fresh/measures/p1/FA/bw --> [0.013<!-- src: runs/fa_e11/report.json#/fresh/measures/p1/FA/ci95/0 -->, 0.052<!-- src: runs/fa_e11/report.json#/fresh/measures/p1/FA/ci95/1 -->] | 0.010<!-- src: runs/fa_e11/report.json#/fresh/measures/p1/Uns/bw --> | 7/8 | 0.019<!-- src: runs/fa_e11/report.json#/fresh/measures_all_tasks/p1/by_task/DE/FA --> | 0.042<!-- src: runs/fa_e11/report.json#/fresh/measures_all_tasks/p1/by_task/TU/FA --> | 0.00<!-- src: runs/fa_e11/report.json#/fresh/rc_shift/p1/ans_share --> / 0.37<!-- src: runs/fa_e11/report.json#/fresh/rc_shift/p1/una_share --> |
+
+- Read-out: **"E2 in Llama on pn, DE + TU rows"**. Gate PASS and header PASS on both splits; the all-task gate (beside)
+  passes too, carried by RC.
+- pn − p1, paired by base, all tasks: FA +0.398<!-- src: runs/fa_e11/report.json#/W/contrast_pn_minus_p1/FA/est --> (W), +0.424<!-- src: runs/fa_e11/report.json#/fresh/contrast_pn_minus_p1/FA/est -->
+  (seed 65); Uns -0.257<!-- src: runs/fa_e11/report.json#/W/contrast_pn_minus_p1/Uns/est --> / -0.217<!-- src: runs/fa_e11/report.json#/fresh/contrast_pn_minus_p1/Uns/est -->, almost all from RC. On
+  lookups the difference's interval includes 0 on both splits.
+- What it shows: one sentence of note instructions makes Llama refuse update questions whose answer is in view, on
+  short memories, held out, with the header date matched or not. What it does not show: that Llama held the answer
+  (recoverable at ceiling, 120 of 121), or why the instruction matters. On RC the new instructions act as a blanket
+  "unknown", which is not counted.
+- Checks: W p1 reproduces E10's plain cell exactly (13/450, 77/300); every pn prompt differs from p1 by the note
+  instructions only and none carries the D-101 garble (tests on all W rows, asserted at build on seed 65); the pod's
+  replies equal the laptop's on 8 of 8 reference rows.
+
+**After**
+- Significance table changed? No new row: Llama was already the second family (F38). It changes which cell E2 in
+  Llama uses (D-102).
+- Decision: continue, narrowed to update questions. Next, E2's head search in Llama on P1-NOTE vs P1 (its own design
+  and spend).
+- Actual cost: gmail A40, 1,377 s, about $0.23.
