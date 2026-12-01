@@ -284,3 +284,185 @@ def test_arms_equal_separate_runs(eng, recs, U):
             assert x["gen_ids"] == y["gen_ids"] and abs(x["m"] - y["m"]) <= 1e-4
         ms = H.margins(eng, r, arms[:5], U)
         assert np.abs(ms - np.array([x["m"] for x in bat[:5]])).max() <= 1e-4
+
+
+# ---------------------------------------------------------------------------------------------- Task 2: W base (no model)
+
+W_EXPECTED = {"FA": 62, "C": 238, "TA": 200, "switch": 56, "names_gold": 30}
+
+
+@pytest.fixture(scope="module")
+def base_pn():
+    return H.w_base("pn")
+
+
+@pytest.fixture(scope="module")
+def base_p1():
+    return H.w_base("p1")
+
+
+@pytest.fixture(scope="module")
+def pop(base_pn, base_p1):
+    return H.populations(base_pn, base_p1)
+
+
+def test_w_rows_de_tu(base_pn, base_p1):
+    assert len(base_pn) == 500 and {x["row"]["task"] for x in base_pn} == {"DE", "TU"}
+    assert len(base_p1) == 300 and all(x["row"]["set"] == "ANS" for x in base_p1)      # p1: answerable only
+    assert [x["row"]["case_id"] for x in base_p1] == [x["row"]["case_id"] for x in base_pn
+                                                      if x["row"]["set"] == "ANS"]
+
+
+def test_w_classes(pop):
+    got = {k: len(pop[k]) for k in W_EXPECTED}
+    assert got == W_EXPECTED, got
+    assert pop["nm"] == [] and pop["switch_excluded"] == []
+    assert set(pop["switch"]) <= set(pop["FA"]) and set(pop["names_gold"]) <= set(pop["FA"])
+    assert pop["counts"]["FA"] + pop["counts"]["C"] + pop["counts"]["TA"] == 500
+
+
+def test_ids_rerendered(base_pn, base_p1):
+    """Every W row: the pinned-clock re-render equals the saved prompt_ids (w_base raises otherwise). E11's PN
+    records carry the label "question date" in their engine fingerprint, yet their ids are the pinned-clock render:
+    the label is never trusted."""
+    import fa_e1 as E1
+    import fa_e10 as X10
+    assert all(x["ids_ok"] for x in base_pn + base_p1)
+    assert {x["rec"]["engine"].get("clock") for x in base_pn} == {"question date"}       # the wrong label
+    tok = E1.load_tokenizer("llama3b")
+    x = next(x for x in base_pn if X10.qdate(x["row"]["prompt"]).strftime("%d %b %Y") != "09 Oct 2026")
+    assert X10.tq_ids(tok, x["row"]["prompt"]) != x["rec"]["prompt_ids"]
+
+
+def test_ids_mismatch_raises(monkeypatch):
+    real = H._saved_records
+
+    def bad(prompt):
+        recs = real(prompt)
+        c = sorted(recs)[0]
+        recs[c] = {**recs[c], "prompt_ids": recs[c]["prompt_ids"][:-1]}
+        return recs
+    monkeypatch.setattr(H, "_saved_records", bad)
+    with pytest.raises(SystemExit, match="prompt_ids"):
+        H.w_base("pn")
+
+
+def _fake(cid, task, s, cls, ok=True, text="Note.\nAnswer: unknown", gold="York"):
+    return {"row": {"case_id": cid, "task": task, "set": s, "gold": gold, "base_key": cid[:4]},
+            "rec": {"cls": cls, "p_ans_ok": ok, "text": text, "populations": []},
+            "klass": H.klass({"set": s}, {"cls": cls, "p_ans_ok": ok})}
+
+
+def test_switch_needs_both_pans():
+    pn = [_fake("a1", "TU", "ANS", "abstention"), _fake("a2", "TU", "ANS", "abstention"),
+          _fake("a3", "DE", "ANS", "abstention", ok=False), _fake("a4", "DE", "ANS", "gold"),
+          _fake("a5", "TU", "ANS", "abstention")]
+    p1 = [_fake("a1", "TU", "ANS", "gold"), _fake("a2", "TU", "ANS", "gold", ok=False),
+          _fake("a3", "DE", "ANS", "gold"), _fake("a4", "DE", "ANS", "gold"), _fake("a5", "TU", "ANS", "wrong")]
+    pop = H.populations(pn, p1)
+    assert pop["switch"] == ["a1"]
+    assert pop["switch_excluded"] == ["a2", "a3"]                  # p1 lacks P_ans; pn lacks P_ans (NM)
+    assert pop["counts"]["switch_candidates"] == 3
+
+
+def test_nm_rows_excluded(pop, base_pn):
+    pn = [_fake("b1", "DE", "ANS", "abstention", ok=False), _fake("b2", "DE", "UNA-rel", "abstention", ok=False),
+          _fake("b3", "DE", "ANS", "gold", ok=False), _fake("b4", "DE", "ANS", "abstention")]
+    p = H.populations(pn, [])
+    assert p["nm"] == ["b1", "b2", "b3"] and p["FA"] == ["b4"] and p["C"] == [] and p["TA"] == []
+    assert p["counts"]["NM"] == 3
+    used = set(pop["FA"]) | set(pop["C"]) | set(pop["TA"])
+    assert all(x["rec"]["p_ans_ok"] for x in base_pn if x["row"]["case_id"] in used)
+
+
+def test_names_gold_rule():
+    t = "The memory does not mention Henry's current residence after he moved from Durham to manchester.\nAnswer: unknown"
+    assert H.names_gold(t, "Manchester") and not H.names_gold(t, "Leeds")
+    assert H.names_gold("No note.\nAnswer: Leeds\nAnswer: unknown", "Leeds")       # text before the LAST "Answer:"
+    assert not H.names_gold("No note.\nAnswer: Leeds", "Leeds")
+    assert not H.names_gold("Leeds", "Leeds")                         # no answer line: no note
+
+
+def test_device_pick_seeded(base_pn, base_p1):
+    a = H.device_pick(base_pn)
+    assert len(a) == 20 and len(set(a)) == 20 and a == H.device_pick(base_pn)
+    ok = {x["row"]["case_id"] for x in base_pn if x["klass"] in ("FA", "C", "TA")}
+    assert set(a) <= ok
+    b = H.device_pick(base_p1)
+    assert len(b) == 20 and set(b) <= {x["row"]["case_id"] for x in base_p1 if x["klass"] in ("FA", "C")}
+
+
+def test_ranking_synthetic(tmp_path, base_pn):
+    """ranking() on synthetic find / dla files: the top heads, the late flag, the random sets, bootstrap shape."""
+    fa = [x for x in base_pn if x["klass"] == "FA"][:6]
+    rng = np.random.default_rng(0)
+    for i, x in enumerate(fa):
+        d = rng.normal(0, 0.01, (28, 24)).astype(np.float32)
+        d[25, 4] -= 3.0
+        d[27, 11] -= 2.0
+        d[24, 1] -= 1.0
+        d[2, 2] -= 0.5
+        (tmp_path / "find").mkdir(exist_ok=True)
+        (tmp_path / "dla").mkdir(exist_ok=True)
+        np.save(tmp_path / "find" / f"{x['row']['case_id']}.npy", d)
+        np.savez(tmp_path / "dla" / f"{x['row']['case_id']}.npz", dla=-d, attn=np.zeros(28), m=1.0)
+    r = H.ranking(fa, out=tmp_path, B=50)
+    assert r["found_k2"] == [[25, 4], [27, 11]] and r["found_k2_late"] is True
+    assert r["found_k4"] == [[25, 4], [27, 11], [24, 1], [2, 2]] and r["found_k4_late"] is False
+    assert r["n_rows"] == 6 and len(r["heads"]) == 672 and r["heads"][0]["rank"] == 1
+    assert r["random_sets"]["k2"] == [[list(h) for h in s] for s in H.random_sets([(25, 4), (27, 11)])]
+    assert r["spearman_s_vs_dla"] > 0.5
+
+
+# ---------------------------------------------------------------------------------------------- Task 2 (model)
+
+@pytest.mark.model
+def test_stage_find_one_row(eng, base_pn, U, tmp_path):
+    x = next(x for x in base_pn if x["klass"] == "FA")
+    t0 = time.time()
+    assert H.stage_find(eng, base_pn, U, out=tmp_path, limit=1) == 1
+    print(f"\n[find] one row x 672 arms {time.time() - t0:.1f} s")
+    d = np.load(tmp_path / "find" / f"{x['row']['case_id']}.npy")
+    assert d.shape == (28, 24)
+    top = tuple(int(i) for i in np.unravel_index(np.argmin(d), d.shape))         # the strongest push on this row
+    assert d[top] < -1e-2                                                          # so the mapping check bites
+    hs = [top, (27, 5), (0, 0)]
+    ms = H.margins(eng, x["rec"], [{"name": "base"}] + [{"name": f"z{i}", "heads": [h], "mode": "zero"}
+                                                         for i, h in enumerate(hs)], U)
+    err = [abs(float(ms[i + 1] - ms[0]) - float(d[h])) for i, h in enumerate(hs)]
+    print(f"[find] top head {top} dm {d[top]:.3f}; recompute |err| {max(err):.1e} (batch 4 vs finder's batch 1 / 64)")
+    assert max(err) <= 1e-3                      # batch-shape float noise only (measured 5e-4 at (27, 5))
+    assert H.stage_find(eng, base_pn, U, out=tmp_path, limit=1) == 0         # resumable
+
+
+@pytest.mark.model
+def test_stage_dla_and_means(eng, base_pn, U, tmp_path):
+    assert H.stage_dla(eng, base_pn, U, out=tmp_path, limit=1) == 1
+    z = np.load(next((tmp_path / "dla").glob("*.npz")))
+    assert z["dla"].shape == (28, 24)
+    t0 = time.time()
+    info = H.stage_means(eng, base_pn, out=tmp_path, limit=3)
+    print(f"\n[means] 3 rows {time.time() - t0:.1f} s")
+    a, c = np.load(tmp_path / "head_means.npz"), np.load(tmp_path / "head_means_C.npz")
+    assert a["means"].shape == c["means"].shape == (28, 24, 128)
+    assert int(a["n"]) == 3 and int(c["n"]) == info["n_C"] >= 0
+    m = H.load_means(tmp_path / "head_means.npz")
+    assert len(m) == 672 and m[(0, 0)].shape == (128,)
+
+
+@pytest.mark.model
+@pytest.mark.skipif(not os.environ.get("E12_SLOW"), reason="the device check runs with E12_SLOW=1")
+def test_device_check(eng, base_pn, base_p1, U):
+    """Machinery check 3: seeded W rows of each prompt give the pod's class on the laptop; pn: the prefix-mode
+    runner's m equals a full teacher-forced forward's m within 1e-3 (E11 stored no pod margin)."""
+    n = int(os.environ.get("E12_DEVICE_N", "20"))
+    for base in (base_pn, base_p1):
+        t0 = time.time()
+        res = H.device_check(eng, base, U, n=n)
+        print(f"\n[device] {base[0]['prompt']} {n} rows {time.time() - t0:.1f} s")
+        for r in res:
+            print(f"[device] {r['case_id']} {r['klass']} pod {r['pod_cls']} laptop {r['laptop_cls']} m {r['m']:.4f} "
+                  f"dm {r['dm']:.1e} same_cont {r['same_continuation']}")
+            assert r["laptop_cls"] == r["pod_cls"], r
+            if base[0]["prompt"] == "pn":
+                assert abs(r["dm"]) <= 1e-3, r

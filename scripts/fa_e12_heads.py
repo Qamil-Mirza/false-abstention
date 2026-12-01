@@ -185,3 +185,284 @@ def rank_heads(deltas: np.ndarray) -> list[tuple[int, int]]:
     s = -np.asarray(deltas, float)
     assert s.shape == (N_LAYERS, N_HEADS), s.shape
     return sorted(((l, h) for l in range(N_LAYERS) for h in range(N_HEADS)), key=lambda x: (-s[x], x[0], x[1]))
+
+
+# ---------------------------------------------------------------------------------------------- Task 2: W base (dev)
+
+OUT = ROOT / "runs/fa_e12"
+OUT_W = OUT / "W"
+W_PN = ROOT / "runs/fa_e11/gen/W/llama3b/PN/b0/W"      # E11's pod replies, graded in-run (pinned-clock ids)
+PROMPTS = ("pn", "p1")                                  # pn = P1-NOTE (the trigger), p1 = P1 (the donor)
+CHUNK = 64
+SEED_DEVICE, N_DEVICE = 1203, 20                        # machinery check 3: the seeded device-check pick
+ANSWER = "Answer:"
+
+
+def klass(row: dict, rec: dict | None) -> str:
+    """exp56_common.klass: FA / C / TA / UA, or out: NM (no usable P_ans), W (answerable, not gold and not
+    "unknown"), PENDING (no record)."""
+    import exp56_common as X56
+    return X56.klass(row, rec)
+
+
+def names_gold(text: str, gold: str) -> bool:
+    """The note (text before the LAST "Answer:") contains the gold city, case-insensitive; no "Answer:" -> False."""
+    i = text.rfind(ANSWER)
+    return i >= 0 and gold.lower() in text[:i].lower()
+
+
+def rows(split: str, prompt: str) -> list[dict]:
+    """fa_e11.cell_rows(split, prompt) on DE + TU; p1 on answerable rows only (it is needed only as the donor)."""
+    import fa_e11 as X11
+    import fa_screen_report as SR
+    if prompt not in PROMPTS:
+        raise KeyError(prompt)
+    rs = [r for r in X11.cell_rows(split, prompt) if r["task"] in TASKS]
+    return [r for r in rs if r["set"] in SR.ANS] if prompt == "p1" else rs
+
+
+@functools.lru_cache(maxsize=1)
+def _tok():
+    import fa_e1 as E1
+    return E1.load_tokenizer(KEY)
+
+
+def _saved_records(prompt: str) -> dict[str, dict]:
+    """W base records: pn = E11's PN replies (graded in-run); p1 = E9's P1 replies via E10's imported inputs (manifest
+    checked), regraded with the frozen grader (fa_e10.w_saved)."""
+    import fa_e10 as X10
+    ids = [r["case_id"] for r in rows("W", prompt)]
+    if prompt == "pn":
+        out = {c: CM.read_json(W_PN / f"{c}.json") for c in ids}
+        miss = [c for c, x in out.items() if x is None or "cls" not in x]
+        if miss:
+            raise SystemExit(f"W pn: {len(miss)} rows lack a graded record, e.g. {miss[:3]}")
+        return out
+    X10.check_inputs()
+    w = X10.w_saved("plain")
+    return {c: w[c] for c in ids}
+
+
+def w_base(prompt: str) -> list[dict]:
+    """W rows of one prompt with their base record and class. Every record is matched by its ids: the pinned-clock
+    chat render (fa_e1.chat_ids, arm "P1") must equal the saved prompt_ids (E11's PN fingerprints carry a wrong
+    "question date" clock label; it is never read). pn: the saved cls must equal a regrade."""
+    import fa_e1 as E1
+    tok = _tok()
+    recs = _saved_records(prompt)
+    out = []
+    for r in rows("W", prompt):
+        rec = recs[r["case_id"]]
+        if E1.chat_ids(tok, KEY, r["prompt"], "P1") != list(rec["prompt_ids"]):
+            raise SystemExit(f"W {prompt} {r['case_id']}: re-rendered ids differ from the saved prompt_ids")
+        if prompt == "pn" and CM.grade(r, rec["text"], cities())["cls"] != rec["cls"]:
+            raise SystemExit(f"W pn {r['case_id']}: saved cls {rec['cls']} differs from the regrade")
+        out.append({"row": r, "rec": rec, "klass": klass(r, rec), "prompt": prompt, "ids_ok": True})
+    return out
+
+
+def populations(base_pn: list[dict], base_p1: list[dict]) -> dict:
+    """Classes from the pn run (DE + TU): FA, C, TA; NM (no usable P_ans) and the other outs counted. Switch rows =
+    answerable rows refused under pn ("abstention") and gold under p1, with a usable P_ans in both runs; candidates
+    without one are excluded and counted. names_gold = FA rows whose note names the gold. Beside (descriptive): TU
+    only; the NtR note label (fa_screen.ntr_label == "N2", as fa_screen_report.row_table) and the records' FA-ab label."""
+    import fa_screen as FS
+    import fa_screen_report as SR
+    from collections import Counter
+    p1 = {x["row"]["case_id"]: x for x in base_p1}
+    ids = lambda f: [x["row"]["case_id"] for x in base_pn if f(x)]  # noqa: E731
+    fa = lambda x: x["klass"] == "FA"  # noqa: E731
+    cand = ids(lambda x: x["row"]["set"] in SR.ANS and x["rec"].get("cls") == "abstention"
+               and x["row"]["case_id"] in p1 and p1[x["row"]["case_id"]]["rec"].get("cls") == "gold")
+    ok = {x["row"]["case_id"] for x in base_pn if x["rec"].get("p_ans_ok")}
+    sw = [c for c in cand if c in ok and p1[c]["rec"].get("p_ans_ok")]
+    out = {"FA": ids(fa), "C": ids(lambda x: x["klass"] == "C"), "TA": ids(lambda x: x["klass"] == "TA"),
+           "nm": ids(lambda x: x["klass"] == "NM"), "switch": sw, "switch_excluded": [c for c in cand if c not in sw],
+           "names_gold": ids(lambda x: fa(x) and names_gold(x["rec"]["text"], x["row"]["gold"])),
+           "FA_TU": ids(lambda x: fa(x) and x["row"]["task"] == "TU"),
+           "FA_ntr": ids(lambda x: fa(x) and SR.note_of(x["rec"]["text"]) is not None
+                         and FS.ntr_label(SR.note_of(x["rec"]["text"]), x["row"]["gold"]) == "N2"),
+           "FA_ab": ids(lambda x: fa(x) and "FA-ab" in (x["rec"].get("populations") or []))}
+    out["counts"] = {**Counter(x["klass"] for x in base_pn), "switch_candidates": len(cand),
+                     **{k: len(out[k]) for k in ("switch", "switch_excluded", "names_gold", "FA_TU", "FA_ntr",
+                                                  "FA_ab")}}
+    return out
+
+
+def device_pick(base: list[dict], n: int = N_DEVICE, seed: int = SEED_DEVICE) -> list[str]:
+    """The seeded device-check rows of one prompt: its FA / C / TA rows' sorted case ids permuted by a fresh numpy
+    default_rng(seed); the first n."""
+    ids = sorted(x["row"]["case_id"] for x in base if x["klass"] in ("FA", "C", "TA"))
+    perm = np.random.default_rng(seed).permutation(len(ids))
+    return [ids[i] for i in perm[:n]]
+
+
+def m_full(e, rec: dict, U: list[int]) -> float:
+    """m at P_ans from one full teacher-forced forward (no KV cache) over prompt + note through the ':'."""
+    torch = e.torch
+    ids = CM.prefix_ids(rec)
+    with torch.no_grad():
+        lg = e.net(input_ids=torch.tensor([ids]), use_cache=False, logits_to_keep=1).logits[0, -1].float()
+    u = torch.as_tensor(sorted(U), dtype=torch.long)
+    lu = lg[u].max()
+    lg[u] = float("-inf")
+    return float(lu - lg.max())
+
+
+def device_check(e, base: list[dict], U: list[int], n: int = N_DEVICE) -> list[dict]:
+    """Machinery check 3 on the seeded rows: the laptop's class (the base arm in prefix mode: "abstention" if the
+    P_ans step's top token is in U, else the graded continuation) against the pod's saved class, and dm = the arm
+    runner's m − a full teacher-forced forward's m (E11 / E9 stored no pod margin)."""
+    by = {x["row"]["case_id"]: x for x in base}
+    out = []
+    for c in device_pick(base, n):
+        x = by[c]
+        a = run_arms(e, x["rec"], [{"name": "base"}], U)[0]
+        mf = m_full(e, x["rec"], U)
+        j = x["rec"]["j"]
+        out.append({"case_id": c, "klass": x["klass"], "pod_cls": Q.map_cls(x["rec"]["cls"]),
+                    "laptop_cls": outcome(e, x, a), "m": a["m"], "m_full": mf, "dm": a["m"] - mf,
+                    "same_continuation": a["gen_ids"] == list(x["rec"]["gen_ids"][j:j + len(a["gen_ids"])])})
+    return out
+
+
+# ---------------------------------------------------------------------------------------------- Task 2 step 5 stages
+
+def stage_means(e, base: list[dict], out: Path = OUT_W, limit: int | None = None) -> dict:
+    """Per-head mean o_proj input at P_ans over the pn W rows with a usable P_ans (head_means.npz: the all-row mean,
+    descriptive) and over the C rows among them (head_means_C.npz: the C-mean reference), in one pass."""
+    todo = [x for x in base if x["klass"] not in ("NM", "PENDING")]
+    todo = todo[:limit] if limit else todo
+    acc_a, acc_c, ids_a, ids_c = np.zeros((N_LAYERS, N_HEADS, HEAD_DIM)), np.zeros((N_LAYERS, N_HEADS, HEAD_DIM)), [], []
+    for x in todo:
+        a = o_proj_inputs(e, x["rec"]).astype(np.float64)
+        acc_a += a
+        ids_a.append(x["row"]["case_id"])
+        if x["klass"] == "C":
+            acc_c += a
+            ids_c.append(x["row"]["case_id"])
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    for name, acc, ids in (("head_means.npz", acc_a, ids_a), ("head_means_C.npz", acc_c, ids_c)):
+        means = (acc / len(ids)) if ids else np.full_like(acc, np.nan)
+        np.savez(out / name, means=means.astype(np.float32), n=len(ids), ids_sha256=sha_json(ids))
+    return {"n_all": len(ids_a), "n_C": len(ids_c)}
+
+
+def load_means(p: Path) -> dict:
+    m = np.load(p)["means"]
+    assert m.shape == (N_LAYERS, N_HEADS, HEAD_DIM), m.shape
+    return {(l, h): m[l, h] for l in range(N_LAYERS) for h in range(N_HEADS)}
+
+
+def stage_find(e, base: list[dict], U: list[int], out: Path = OUT_W, limit: int | None = None,
+               chunk: int = CHUNK) -> int:
+    """The causal finder: the 672 single-head zero arms at P_ans on every primary (pn FA) W row; per row Δm [28, 24]
+    (arm m − base m) saved as find/<case_id>.npy. Resumable."""
+    torch = e.torch
+    arms = all_single_heads()
+    todo = [x for x in base if x["klass"] == "FA"]
+    n = 0
+    for x in todo[:limit] if limit else todo:
+        f = Path(out) / "find" / f"{x['row']['case_id']}.npy"
+        if f.exists():
+            continue
+        rec = x["rec"]
+        ids = CM.prefix_ids(rec)
+        with torch.no_grad():
+            cache = e.net(input_ids=torch.tensor([ids[:rec["p_ans"]]]), use_cache=True,
+                          logits_to_keep=1).past_key_values
+        m0 = margins(e, rec, [{"name": "base"}], U, cache)[0]
+        ms = np.concatenate([margins(e, rec, arms[i:i + chunk], U, cache) for i in range(0, len(arms), chunk)])
+        f.parent.mkdir(parents=True, exist_ok=True)
+        np.save(f, (ms - m0).reshape(N_LAYERS, N_HEADS).astype(np.float32))
+        n += 1
+    return n
+
+
+def stage_dla(e, base: list[dict], U: list[int], out: Path = OUT_W, limit: int | None = None) -> int:
+    """The per-head direct-logit read at P_ans on every primary W row (descriptive). Resumable."""
+    todo = [x for x in base if x["klass"] == "FA"]
+    n = 0
+    for x in todo[:limit] if limit else todo:
+        f = Path(out) / "dla" / f"{x['row']['case_id']}.npz"
+        if f.exists():
+            continue
+        dla, attn, info = head_dla(e, x["rec"], U)
+        f.parent.mkdir(parents=True, exist_ok=True)
+        np.savez(f, dla=dla, attn=attn, m=info["m"])
+        n += 1
+    return n
+
+
+def ranking(base: list[dict], out: Path = OUT_W, B: int = B_BOOT, seed: int = SEED_BOOT) -> dict:
+    """All 672 heads: s = −mean Δm over the primary (FA) rows with a 95% CI by base (B draws, a base's rows together),
+    the mean DLA (descriptive), the found k = 2 / k = 4 sets (s desc, layer asc, head asc), their late flags (every
+    layer >= 23), their 20 layer-matched random sets (seed 1201), Spearman(s, DLA)."""
+    from scipy.stats import spearmanr
+    fa = [x for x in base if x["klass"] == "FA"]
+    ids = [x["row"]["case_id"] for x in fa]
+    bases = [x["row"]["base_key"] for x in fa]
+    D = np.stack([np.load(Path(out) / "find" / f"{c}.npy") for c in ids])                 # [n, 28, 24]
+    A = np.stack([np.load(Path(out) / "dla" / f"{c}.npz")["dla"] for c in ids])
+    s = -D.mean(0)
+    order = rank_heads(D.mean(0))
+    ub = sorted(set(bases))
+    rows_of = {b: [i for i, x in enumerate(bases) if x == b] for b in ub}
+    rng = np.random.default_rng(seed)
+    draws = np.empty((B, N_LAYERS, N_HEADS))
+    for t in range(B):
+        pick = rng.integers(0, len(ub), len(ub))
+        idx = [i for j in pick for i in rows_of[ub[j]]]
+        draws[t] = -D[idx].mean(0)
+    lo, hi = np.percentile(draws, 2.5, axis=0), np.percentile(draws, 97.5, axis=0)
+    rank_of = {hd: i + 1 for i, hd in enumerate(order)}
+    found = {f"k{k}": order[:k] for k in K_SETS}
+    return {"n_rows": len(ids), "n_bases": len(ub), "B": B, "seed": seed, "ids_sha256": sha_json(ids),
+            "heads": [{"layer": l, "head": h, "rank": rank_of[(l, h)], "s": float(s[l, h]),
+                       "s_ci95": [float(lo[l, h]), float(hi[l, h])], "dla_mean": float(A[:, l, h].mean())}
+                      for l, h in order],
+            **{f"found_{k}": [list(x) for x in v] for k, v in found.items()},
+            **{f"found_{k}_late": all(l >= LATE_MIN_LAYER for l, _ in v) for k, v in found.items()},
+            "random_sets": {k: [[list(h) for h in r] for r in random_sets(v)] for k, v in found.items()},
+            "spearman_s_vs_dla": float(spearmanr(s.ravel(), A.mean(0).ravel()).statistic),
+            "dla_note": "descriptive: the DLA table selects nothing"}
+
+
+def main(argv=None) -> int:
+    import argparse
+    import time
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=("counts", "means", "find", "dla", "rank"))
+    ap.add_argument("--device", default="cpu")
+    ap.add_argument("--threads", type=int, default=16)
+    ap.add_argument("--limit", type=int)
+    ap.add_argument("--chunk", type=int, default=CHUNK)
+    a = ap.parse_args(argv)
+    base_pn = w_base("pn")
+    if a.cmd == "counts":
+        pop = populations(base_pn, w_base("p1"))
+        print(json.dumps({"counts": pop["counts"], "switch_excluded": pop["switch_excluded"]}))
+        return 0
+    if a.cmd == "rank":
+        r = ranking(base_pn)
+        OUT_W.mkdir(parents=True, exist_ok=True)
+        (OUT_W / "ranking.json").write_text(json.dumps(r, indent=1) + "\n")
+        print(json.dumps({k: r[k] for k in ("n_rows", "n_bases", "found_k2", "found_k4", "found_k2_late",
+                                            "found_k4_late", "spearman_s_vs_dla")}))
+        return 0
+    e = engine(a.device, a.threads)
+    U = unknown_ids(e.tok)
+    t0 = time.time()
+    if a.cmd == "means":
+        res = stage_means(e, base_pn, limit=a.limit)
+    elif a.cmd == "find":
+        res = {"rows": stage_find(e, base_pn, U, limit=a.limit, chunk=a.chunk)}
+    else:
+        res = {"rows": stage_dla(e, base_pn, U, limit=a.limit)}
+    print(json.dumps({**res, "cmd": a.cmd, "s": round(time.time() - t0, 1)}))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
