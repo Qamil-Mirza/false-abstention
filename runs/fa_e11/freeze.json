@@ -1,0 +1,118 @@
+{
+ "experiment": "E11: Llama 3.2 3B, P1 with CN's note instructions on plain rows (gate on DE + TU)",
+ "plan": "research/plans/2026-12-01-fa-e11-llama-note-trigger.md",
+ "plan_sha256": "1922a32e9a55030472b1fb29f9bc45311e95b70476b2d967bd2db5c10b217ee7",
+ "spec_sha256": "9a3b188e59b4d18da4707f2f684d30b0951746704131819c90b0583b82b0b48a",
+ "code": {
+  "scripts/fa_e11.py": "6ba266876e1db4eea03888195a3a7c6abb5f71ae2d44859c7c6834ee51588259",
+  "scripts/fa_e9_prompts.py": "6dd66c347032e169947103e81ddfca6795e4995f5bc6d185545ac080f5dbe674",
+  "scripts/fa_e10.py": "fb7d9ea1b873d671a04f8fe9fd3829432e7814d63371067086dbe03276d2dcd5",
+  "scripts/fa_e8b.py": "6977c0c14986af039909b9f95e7be5be2f785cde90660fc7ad3dd9e7b210d26f",
+  "scripts/fa_e8_report.py": "6fa479162aff061677d75cc121276a90228c9ab31bfa321ccabc8da8d6e33912",
+  "scripts/fa_e3.py": "b61560c74d313d36d090566cc25f766dc76e45e75bfc0867b61a31835bf0fbe4",
+  "scripts/exp51_cases.py": "48bfd86fed6edd287b691afaa877d0a11b3b32f1207e15999bde7c281441ed92",
+  "scripts/exp55_prompts.py": "2d7cb6f9638e52ec285347c4f36641b5c20e0d8f16956c9bab9c4b76b0364801",
+  "scripts/fa_e1.py": "e3406bc9ba218581ac75f40f71f5d0ceabd1bf20d4d9b4cc522b7a63d07675a2",
+  "scripts/fa_e1_cases.py": "2137f535ab58dcc63c820f5d204427f23df7e8618400f89eed8c61b03d573e35",
+  "scripts/fa_screen.py": "f221e69f406f04a575088f0df774857ac607601e7b4ccd22fc6ec6a6fa422d9a",
+  "scripts/fa_screen_report.py": "2b32cf2d18ea119dd9b604179a178abd62df04fa6dfadb2d03dfea16d18e129f",
+  "scripts/exp51_engine.py": "b54c1e886024be82c05319402d40122bd5ffc333dad61791cd35604281b3c8ce",
+  "scripts/exp51_common.py": "9d3b436b8f83cf3211602d6537a7e94ff38874a2469c7ca1fc9e9ec5779d19fe",
+  "memctl/analysis/grade51.py": "560846fc912776165d0289f39c35cd136435f722e3d4318504563dcf913c2ab9",
+  "memctl/analysis/families.py": "c8c8fd6afc1a0aa803c93564ecaaebaa04bb87816c1393ebb55c7fd74d06ad66",
+  "memctl/analysis/stats51.py": "3ecdb56ff990f9e41f4d775c0728edfdc6b3afb9bf1d5c2a25f5b59226d2e1b9"
+ },
+ "model": "llama3b",
+ "revision": "0cb88a4f764b7a12671c53f0838cd831a0843b95",
+ "max_new": 256,
+ "spike_ref_sha256": "3d753f464675c7bfd4b21ab7b48f43fd2829de951635331e982c72461bd47442",
+ "e10_inputs_sha256": "17de08b19ebcfd2c2293f8081f253909bb7fe651369b0631b8b7c7e20acd8339",
+ "w_prompts": {
+  "plain": {
+   "n_rows": 750,
+   "sha256": "b9c869825a50a14444c6d7669bd9c22f20f9332a4c3e28e5521fdec7e294afa8"
+  },
+  "PN": {
+   "n_rows": 750,
+   "sha256": "284d0791303c0568cdee9b5cf8ee6ee591bcfc15cf167748601be31eebe9d874"
+  },
+  "PNTQ": {
+   "n_rows": 750,
+   "sha256": "284d0791303c0568cdee9b5cf8ee6ee591bcfc15cf167748601be31eebe9d874"
+  },
+  "plain_twin": {
+   "n_rows": 13,
+   "sha256": "a12ec16f39ecfe00f696dc874a51d858d4d6eef11bb18c2f09bcca54d8a083cc"
+  }
+ },
+ "layouts": {
+  "W": {
+   "PN": 64,
+   "PNTQ": 64,
+   "plain_twin": 64,
+   "PN_twin": 64,
+   "PNTQ_twin": 64
+  }
+ },
+ "gate": {
+  "FA": 0.1,
+  "FA_lo": 0.05,
+  "Rec": 0.5,
+  "Rec_rows": 30,
+  "Uns": 0.2
+ },
+ "gate_tasks": [
+  "DE",
+  "TU"
+ ],
+ "bootstrap": {
+  "B": 2000,
+  "seed": 6204,
+  "unit": "base"
+ },
+ "cells": {
+  "p1": "plain",
+  "pn": "PN",
+  "pn_tq": "PNTQ"
+ },
+ "work": {
+  "W": [
+   "PN",
+   "PNTQ",
+   "plain_twin",
+   "PN_twin",
+   "PNTQ_twin"
+  ],
+  "fresh": [
+   "plain",
+   "PN",
+   "PNTQ",
+   "plain_twin",
+   "PN_twin",
+   "PNTQ_twin"
+  ]
+ },
+ "notes": {
+  "NOTE_P1": "First write a brief note of at most 80 words: name the facts that bear on the question in a few words each (do not copy whole lines), then do any counting, adding or date arithmetic. Give dates as absolute dates (for example 7 May 2023), never relative ones such as 'yesterday' or 'last year'. If the question asks for advice or a suggestion, answer with a brief suggestion that uses what the memory says about the user.",
+  "NOTE_CN": "First write a short note on what the memory says that bears on the question."
+ },
+ "seed_rule": {
+  "seeds": [
+   65,
+   66
+  ],
+  "prior": [
+   56,
+   57,
+   58,
+   59,
+   60,
+   62,
+   64,
+   "63 if runs/fa_e1/rows63.jsonl exists"
+  ],
+  "builder": "fa_e1_cases.build_heldout + write_split (unchanged)",
+  "fallback": "guard failure on 65 -> 66 once; failure on 66 -> stop"
+ },
+ "clock": "PNTQ (and PNTQ_twin) only: fa_e10.tq_ids (template date_string and fa_e1.E1_DATE)"
+}
