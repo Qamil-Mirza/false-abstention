@@ -1,7 +1,8 @@
 # E11: a second Llama trigger on short memories: P1 with CN's note instructions — design (short)
 
-2026-11-29, Advisor, revised after a fresh-eyes review (same day; 6 PASS, 3 FAIL, all fixed below). Status: draft for
-the user's rulings. Nothing built, run on a pod or spent. The laptop reads quoted below are free, exploratory, dev (W)
+2026-11-29, Advisor, revised after a fresh-eyes review (same day; 6 PASS, 3 FAIL, all fixed below). Status: approved by
+the user 2026-12-01 ("Go on DE + TU only, and yes on the spend"); plan
+`research/plans/2026-12-01-fa-e11-llama-note-trigger.md`. Nothing built, run on a pod or spent yet. The laptop reads quoted below are free, exploratory, dev (W)
 only and not record-grade.
 
 ## Why
@@ -92,7 +93,10 @@ E10's, which gives the same classes as E9's on every spike reply; `spike3.py`, `
 The RC measures are reported under every outcome as a separate effect (a blanket shift to "unknown" on two-step
 questions), not as false abstention.
 
-## Needs the user's ruling
+## The user's rulings (2026-12-01)
+
+Both as recommended: the gate is on DE + TU; one pod session, cap = the stub's quote.
+The questions as asked:
 
 1. **Gate on direct lookups and updates only (recommended), or on all three tasks as in E10?** On W, two-step
    questions under the new instructions are refused whether or not the answer is there, so pooling them would let a
