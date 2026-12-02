@@ -368,3 +368,171 @@ def test_device_check_real(real):
     a7 = T.a7_saved()
     sub = {k: {i: a7[k][i] for i in ours[k]} for k in a7}
     assert T.device_compare(ours, sub)["pass"]
+
+
+# ---------------------------------------------------------------------------------------------- Task 3: arms and read-out
+
+def _ci(est, lo, hi):
+    return {"est": est, "ci95": [lo, hi]}
+
+
+def test_arm_list_counts():
+    W = T.arm_list("W")
+    k = {}
+    for a in W:
+        k[a["kind"]] = k.get(a["kind"], 0) + 1
+    assert k == {"found": 2, "random": 40, "agent": 2, "agent_random": 40, "kv": 2, "unit": 26, "full": 2,
+                 "machinery": 6}
+    assert {a["name"] for a in W if a["cont"]} == {f"A_found_{d}" for d in T.DIRS} | \
+        {f"B_{u}_{d}" for u in T.UNITS for d in T.DIRS}
+    for a in W:
+        assert (a["host"], a["donor"]) == {"I2B": ("B", "I"), "B2I": ("I", "B")}.get(a["dir"], (a["dir"][0], a["dir"][0]))
+    kv = T.arm_items(T.arm_by_name("A_kv_I2B"))
+    names = {it[0] for it in kv}
+    assert "model.layers.33.self_attn.k_proj.bias" in names and "model.layers.28.self_attn.v_proj.bias" in names
+    assert [it[1] for it in kv if it[0] == "model.layers.33.self_attn.k_proj.weight"] == [slice(128, 256)]
+    assert [it[1] for it in kv if it[0] == "model.layers.28.self_attn.v_proj.weight"] == [slice(0, 128)]
+    assert T.first_layer(T.arm_items(T.arm_by_name("A_rnd00_B2I"))) >= T.REUSE_LAYER
+    assert T.first_layer(T.arm_items(T.arm_by_name("full_I2B"))) == -1
+    S = T.arm_list("S63", leads=[{"unit": "mlp_24_29", "kind": "mlp", "bar_sets": T.lead_bar_sets("mlp_24_29")}])
+    assert sum(a["kind"] == "lead_bar" for a in S) == 40 and not any(a["kind"] in ("unit", "full") for a in S)
+
+
+def test_step0_precedence():
+    L = T.step0_label
+    gap, nogap, neg = _ci(2.0, 1.0, 3.0), _ci(0.1, -0.5, 0.6), _ci(-0.2, -1.0, 0.5)
+    r_hi, r_lo = _ci(0.9, 0.8, 1.0), _ci(0.6, 0.5, 0.7)
+    assert L(0.4, gap, gap, r_hi) == "Not measurable"                 # 1 wins over everything
+    assert L(0.5, nogap, neg, r_hi) == "No gap in either set-up"      # 0.5 is not "fewer than half"
+    assert L(0.9, nogap, nogap, r_hi) == "No gap in either set-up"    # G_A7 lower <= 0
+    assert L(0.9, nogap, gap, r_hi) == "Format"                       # G_A7 lower > 0, G in band, R lower >= 0.75
+    assert L(0.9, nogap, gap, r_lo) == "Unresolved"                   # format fails on R: not a gap either
+    assert L(0.9, gap, gap, r_hi) == "Gap"
+    assert L(0.9, _ci(0.5, 0.1, 1.2), gap, r_hi) == "Gap"             # lower > 0 even if the CI leaves the band
+    assert L(0.9, _ci(0.5, -0.1, 1.2), gap, r_hi) == "Unresolved"
+    assert L(0.9, _ci(0.0, -1.0, 1.0), _ci(0.1, 0.0, 0.3), r_hi) == "No gap in either set-up"   # inclusive band
+    assert L(0.9, _ci(-2.0, -3.0, -1.5), neg, r_hi) == "Unresolved"
+
+
+def test_partA_labels():
+    A = T.partA_label
+    hi, mid = _ci(0.8, 0.6, 1.0), _ci(0.4, 0.2, 0.6)
+    assert A("Gap", True, True, hi, hi) == "The heads' weights carry it"
+    assert A("Gap", True, True, hi, mid) == "The heads' weights contribute"
+    assert A("Gap", True, False, hi, hi) == "The heads' weights contribute"
+    assert A("Gap", False, True, mid, mid) == "The heads' weights contribute"
+    assert A("Gap", False, False, hi, hi) == "Not in the heads' weights"
+    assert A("Unresolved", True, True, hi, hi) == "The heads' weights contribute (gap not resolved)"
+    assert A("Unresolved", False, False, hi, hi) == "Not in the heads' weights (gap not resolved)"
+    assert A("Format", True, True, hi, hi) == "descriptive (step 0: Format)"
+    assert A("No gap in either set-up", True, True, hi, hi) == "descriptive (step 0: No gap in either set-up)"
+    assert A("Not measurable", True, True, hi, hi) == "not read (step 0: Not measurable)"
+
+
+def test_share_signs_unclipped():
+    bases = [f"b{i}" for i in range(30)]
+    C = T.boot_matrix(bases)
+    G = np.linspace(1.0, 3.0, 30)
+    s = T.share(0.5 * G, G, C, "I2B")                    # I->B: base's D rises by half the gap
+    assert s["est"] == pytest.approx(0.5) and s["ci95"][0] == pytest.approx(0.5) and not s["overshoot"]
+    s = T.share(-0.5 * G, G, C, "B2I")                   # B->I: instruct's D falls by half the gap: +0.5
+    assert s["est"] == pytest.approx(0.5)
+    s = T.share(0.5 * G, G, C, "B2I")                    # the wrong way: negative share
+    assert s["est"] == pytest.approx(-0.5)
+    s = T.share(3.0 * G, G, C, "I2B")                    # overshoot: rules see 3.0, display clips to 2
+    assert s["est"] == pytest.approx(3.0) and s["display"] == 2.0 and s["display_ci95"][1] == 2.0 and s["overshoot"]
+    assert T.partA_label("Gap", True, True, s, s) == "The heads' weights carry it"
+    s = T.share(-5.0 * G, G, C, "I2B")
+    assert s["display"] == -1.0 and s["est"] == pytest.approx(-5.0) and not s["overshoot"]
+    X = np.zeros((30, 21))
+    X[:, 0] = 1.0
+    X[:, 1:] = np.random.default_rng(0).normal(0, 0.1, (30, 20))
+    assert T.rule1_dir(X, C, "I2B")["verdict"] == "PASS" and T.rule1_dir(-X, C, "B2I")["verdict"] == "PASS"
+    assert T.rule1_dir(-X, C, "I2B")["verdict"] == "FAIL" and T.rule1_dir(X, C, "B2I")["verdict"] == "FAIL"
+
+
+def test_partB_lead_rule():
+    def u(a, b):
+        return {"I2B": {"share": _ci(a, a - 0.1, a + 0.1)}, "B2I": {"share": _ci(b, b - 0.1, b + 0.1)}}
+    pb = {"embed_norm": u(5.0, 5.0), "attn_30_35": u(0.5, 0.6), "mlp_24_29": u(0.9, 0.45), "mlp_30_35": u(0.6, 0.6),
+          "attn_0_5": u(0.2, 2.0), "mlp_0_5": u(0.39, 0.41)}
+    L = T.part_b_leads(pb)
+    assert [x["unit"] for x in L] == ["mlp_24_29", "mlp_30_35"]       # by mean share; embed never; attn_0_5 fails I2B
+    assert L[0]["kind"] == "mlp" and len(L[0]["bar_sets"]) == 20
+    assert T.part_b_leads({"attn_30_35": u(0.4, 0.5)})[0]["unit"] == "attn_30_35"     # CI lower 0.3: inclusive
+    assert T.part_b_leads({"attn_30_35": u(0.45, 0.39)}) == []        # B2I CI lower 0.29 < 0.3
+
+
+def test_lead_bars_seeded():
+    s = T.lead_bar_sets("mlp_24_29")
+    assert len(s) == 20 and len({tuple(x) for x in s}) == 20
+    for x in s:
+        assert len(x) == 6 == len(set(x)) and not set(x) & set(range(24, 30)) and all(0 <= l < 36 for l in x)
+        assert x == sorted(x)
+    assert T.lead_bar_sets("mlp_24_29") == s and T.lead_bar_sets("attn_24_29") == s   # seed 6902, block-determined
+    assert T.lead_bar_sets("mlp_24_29", seed=1) != s
+    assert T.lead_bar_sets("attn_0_5") != s
+    arm = {"kind": "lead_bar", "kind_": "attn", "layers": s[0]}
+    assert len(T.arm_items(arm)) == 48 and all(".self_attn." in n or "input_layernorm" in n for n in T.arm_items(arm))
+    with pytest.raises(ValueError):
+        T.lead_bar_sets("embed_norm")
+
+
+def test_bootstrap_by_base():
+    bases = ["a", "a", "b", "c", "c", "c", "d"]
+    C = T.boot_matrix(bases)
+    assert C.shape == (T.B_BOOT, 7)
+    assert np.array_equal(C[:, 0], C[:, 1]) and np.array_equal(C[:, 3], C[:, 5])  # a base's rows drawn together
+    assert np.allclose(C[:, [0, 2, 3, 6]].sum(1), 4)                              # 4 bases drawn per draw
+    assert np.array_equal(T.boot_matrix(bases), C)                                # seed 6901
+    import fa_e9_report as R
+    bt = R._Boot(bases, 2000, 6901)
+    assert np.array_equal(C, np.stack([bt.W[:, bt.idx[b]] for b in bases], axis=1))
+    m = T.boot_mean(np.arange(7.0), C)
+    assert m["est"] == pytest.approx(3.0) and m["ci95"][0] < 3.0 < m["ci95"][1]
+
+
+def test_arms_runner_and_readout_tiny(tiny, wdata, itok, tmp_path):
+    """End to end on the tiny pair: base cells, every W arm on 3 rows (resumable), the machinery checks, the read-out."""
+    nets, _ = tiny
+    rows = [x for x in wdata["rows"] if x["task"] == "DE"][:2] + [x for x in wdata["rows"] if x["task"] == "TU"][:1]
+    data = {**{k: wdata[k] for k in ("split", "excluded", "tokenizer")}, "rows": rows,
+            "populations": T.populations(rows),
+            "counts": {**wdata["counts"], "answerable": len(rows) + len(wdata["excluded"]), "usable": len(rows)}}
+    T.stage_base(nets, itok, rows, tmp_path / "base.jsonl")
+    arms = T.arm_list("W")
+    p = tmp_path / "arms" / "A_rnd03_I2B.jsonl"                      # a killed arm: one row written, no meta
+    T.stage_arms(nets, itok, rows, tmp_path, [T.arm_by_name("A_rnd03_I2B")], limit_rows=1)
+    assert len(p.read_text().splitlines()) == 1 and not (tmp_path / "arms" / "A_rnd03_I2B.meta.json").exists()
+    T.stage_arms(nets, itok, rows, tmp_path, arms, mach=T.mach_rows(data))
+    assert len(p.read_text().splitlines()) == 3
+    for a in arms:
+        m = json.loads((tmp_path / "arms" / f"{a['name']}.meta.json").read_text())
+        assert m["complete"] and m["checksum_ok"] and m["n_rows"] == (2 if a["rows"] == "mach" else 3)
+        assert m["reuse"] == (not a["cont"] and T.first_layer(T.arm_items(a, nets[a["host"]])) >= T.REUSE_LAYER)
+    one = json.loads((tmp_path / "arms" / "B_mlp_6_11_I2B.jsonl").read_text().splitlines()[0])
+    assert "abst" in one and one["arm"] == "B_mlp_6_11_I2B"
+    rep = T.readout(tmp_path, data, write=True)
+    mc = rep["machinery"]
+    assert mc["2_full_swap_reproduces_donor"]["pass"] and mc["2_self_swap_zero"]["pass"]
+    assert mc["2_restore_checksums"]["pass"] and mc["3_slicing"]["pass"] and mc["4_identical_ids"]["pass"]
+    assert mc["5_excluded_counted"]["pass"] and not mc["1_device"]["pass"]      # no device.json here
+    assert rep["read"] is False and "not read" in rep["step0"]["label_note"]
+    assert set(rep["step0"]["by_population"]) == {"DE", "RC", "TU", "all", "FA_instruct"}
+    assert {"found", "agent", "kv", "label"} <= set(rep["partA"])
+    assert len(rep["partB"]["units"]) == 13 and "additivity" in rep["partB"]
+    assert (tmp_path / "report.json").exists()
+
+
+def test_stub_tiny(tiny, wdata, itok, tmp_path):
+    nets, _ = tiny
+    out = T.stub_run(nets, itok, wdata, tmp_path / "timing_stub.json", load_s={"I": 0.0, "B": 0.0})
+    t = json.loads((tmp_path / "timing_stub.json").read_text())
+    assert t["n_rows_stub"] == 1 and t["row"]["task"] == "DE"
+    assert set(t["per_arm"]) == {a["name"] for a in T.arm_list("W")}
+    for v in t["per_arm"].values():
+        assert v["fixed_s"] >= 0 and v["row_s"] > 0 and isinstance(v["reuse"], bool)
+    assert {"load_s", "base_row_s", "device_row_s", "resid_row_s", "peak_gpu_gb", "peak_rss_gb", "estimate_W"} <= set(t)
+    e = t["estimate_W"]
+    assert e["n_rows"] == 448 and e["total_s"] > 0 and e["forwards"]["arms_main"] == 114
+    assert out["estimate_W"] == e
