@@ -426,3 +426,283 @@ def _continue(net, out, lg, tok, stop_ids, max_new) -> dict:
         r["cont"] = tok.decode(gens)
         r["abst"] = bool(MR.abstains(r["cont"]))
     return r
+
+
+# ---------------------------------------------------------------------------------------------- Task 2: rendering, probe
+
+MODES = ("chat", "plain")
+OUT = Path(os.environ.get("E13_OUT", ROOT / "runs/fa_e13/W"))
+A7_POD = ROOT / "runs/fa_e9_a7/pod"
+DEVICE_REF = ROOT / "runs/fa_e13/device_ref_laptop.json"   # top tokens from a reference run (A7 stored none)
+W_GEN = ROOT / "runs/fa_e9/gen/W/qwen3b/P1/b0/W"
+
+
+_TOK = {}
+
+
+def tok_instruct():
+    """The 3B-instruct tokenizer (E13_W_INSTRUCT if it holds one, else the pinned snapshot): the only tokenizer any
+    rendering uses. Base's tokenizer files are byte-identical; its chat template is never called."""
+    if "I" not in _TOK:
+        import fa_e1 as E1
+        w = weights_dir("I")
+        _TOK["I"] = E1.load_tokenizer("qwen3b", w if w is not None and (w / "tokenizer.json").exists() else None)
+    return _TOK["I"]
+
+
+def render(row: dict, rec: dict, mode: str, tok=None) -> list[int] | None:
+    """The ids both checkpoints read: the prompt rendered with the INSTRUCT tokenizer — chat = qwen_wrap (fa_e1.chat_ids
+    for "qwen3b", its default system line), plain = A7's plain text (fa_e1.chat_ids's "plain" path, no template) —
+    followed by the saved reply through the last 'Answer:' (gen_ids[:j]); the last id is P_ans's ':'. None when the
+    reply has no usable P_ans or the text does not end with 'Answer:'. Chat ids must equal the saved prompt ids."""
+    import fa_e1 as E1
+    tok = tok if tok is not None else tok_instruct()
+    if mode not in MODES:
+        raise ValueError(mode)
+    if not rec.get("p_ans_ok"):
+        return None
+    key = "qwen3b" if mode == "chat" else "qwen3b_base"            # the path selector only: plain = no template
+    if E1.chat_path(key, "P1") != {"chat": "qwen_wrap", "plain": "plain"}[mode]:
+        raise SystemExit(f"fa_e1.chat_path({key}) is not the {mode} path")
+    p = E1.chat_ids(tok, key, row["prompt"], "P1")
+    if mode == "chat" and p != list(rec["prompt_ids"]):
+        raise SystemExit(f"{row['case_id']}: chat render differs from the saved prompt ids")
+    ids = list(p) + list(rec["gen_ids"][:rec["j"]])
+    if not tok.decode(ids).endswith("Answer:") or tok.decode(ids[-1:]) != ":":
+        return None
+    return ids
+
+
+def gold_first(tok, gold: str) -> int:
+    import fa_e9_a5 as A5
+    return A5.first_tok(tok)(gold)
+
+
+def probe(model, ids, gold: int, **kw) -> dict:
+    """D, D_setmax, P, per-head DLA (L33h10, L28h2, L32h2), top token, p(gold) + p("unknown" set) at P_ans."""
+    return forward(getattr(model, "net", model), ids, gold, **kw)
+
+
+def load_rows(split: str = "W") -> dict:
+    """W answerable rows under P1 with their two renderings; rows without a usable P_ans excluded and counted
+    (machinery check 5). cls = the instruct reply's grade (fa_e9.grade_task): FA_instruct = 'abstain'."""
+    import fa_e9 as E9
+    from collections import Counter
+    if split != "W":
+        raise SystemExit(f"{split}: built after the committed freeze (Task 7)")
+    tok = tok_instruct()
+    rows, exc = [], []
+    for r, rec in E9.records("task", "W", "qwen3b", "P1"):
+        if r["set"] != "ANS":
+            continue
+        if not rec.get("p_ans_ok"):
+            exc.append({"id": r["case_id"], "task": r["task"], "why": "no usable P_ans"})
+            continue
+        ids = {m: render(r, rec, m, tok) for m in MODES}
+        if any(v is None for v in ids.values()):
+            exc.append({"id": r["case_id"], "task": r["task"], "why": "render does not end at 'Answer:'"})
+            continue
+        x = {"id": r["case_id"], "base": r["base_key"], "task": r["task"], "gold": r["gold"],
+             "gold_id": gold_first(tok, r["gold"]), "cls": E9.grade_task(r, rec["text"])["cls"],
+             "p_ans_chat": rec["p_ans"]}
+        for m in MODES:
+            x[m], x[f"sha_{m}"], x[f"n_{m}"] = ids[m], sha_ids(ids[m]), len(ids[m])
+        rows.append(x)
+    rows.sort(key=lambda x: x["id"])
+    tsha = sha_file(Path(tok.name_or_path) / "tokenizer.json")
+    counts = {"answerable": len(rows) + len(exc), "usable": len(rows), "excluded": len(exc),
+              "by_task": dict(sorted(Counter(x["task"] for x in rows).items())),
+              "FA_instruct": sum(x["cls"] == "abstain" for x in rows)}
+    return {"split": split, "rows": rows, "excluded": exc, "counts": counts,
+            "tokenizer": {"instruct_dir": Path(tok.name_or_path).name, "instruct_sha256": tsha}}
+
+
+def populations(rows: list[dict]) -> dict:
+    """Primary DE (direct lookups, ruling 1); beside RC (two-step), TU (updates), all, and instruct's own false
+    abstentions on W (FA_instruct)."""
+    out = {t: [x["id"] for x in rows if x["task"] == t] for t in ("DE", "RC", "TU")}
+    out["all"] = [x["id"] for x in rows]
+    out["FA_instruct"] = [x["id"] for x in rows if x["cls"] == "abstain"]
+    return out
+
+
+def mach_rows(data: dict, n: int = 2) -> list[dict]:
+    """The machinery checks' rows: the first n primary (DE) rows by case id."""
+    return [x for x in data["rows"] if x["task"] == "DE"][:n]
+
+
+def _jsonl(p: Path) -> list[dict]:
+    return [json.loads(l) for l in Path(p).read_text().splitlines() if l.strip()] if Path(p).exists() else []
+
+
+def _rec(x: dict, mode: str, extra: dict) -> dict:
+    return {"id": x["id"], "base": x["base"], "task": x["task"], "mode": mode, "ids_sha": x[f"sha_{mode}"],
+            "n_ids": x[f"n_{mode}"], "gold_id": x["gold_id"], **extra}
+
+
+def stage_base(nets: dict, tok, rows: list[dict], path: Path, models=("I", "B"), deadline: float | None = None) -> int:
+    """The four unswapped cells per row (model x chat/plain): probe at P_ans + the 16-token greedy continuation.
+    Resumable by (model, mode, id)."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    done = {(r["model"], r["mode"], r["id"]) for r in _jsonl(path)}
+    n = 0
+    with path.open("a") as f:
+        for k in models:
+            for m in MODES:
+                for x in rows:
+                    if (k, m, x["id"]) in done:
+                        continue
+                    if deadline and time.time() > deadline:
+                        return n
+                    t0 = time.perf_counter()
+                    y = forward(nets[k], x[m], x["gold_id"], cont=True, tok=tok)
+                    f.write(json.dumps(_rec(x, m, {"model": k, **y, "s": round(time.perf_counter() - t0, 4)})) + "\n")
+                    f.flush()
+                    n += 1
+    return n
+
+
+def check_ids(recs: list[dict], rows: list[dict]) -> dict:
+    """Machinery check 4: every record of a (row, rendering) carries the one ids sha rendered for it, whatever the
+    model or arm."""
+    want = {(x["id"], m): x[f"sha_{m}"] for x in rows for m in MODES}
+    bad = [(r["id"], r.get("mode", "chat"), r.get("model", r.get("arm"))) for r in recs
+           if want.get((r["id"], r.get("mode", "chat"))) != r["ids_sha"]]
+    return {"ok": not bad, "n_records": len(recs), "n_bad": len(bad), "bad": bad[:5]}
+
+
+# ---------------------------------------------------------------------------------------------- device check (1)
+
+def a7_saved() -> dict:
+    """A7's pod (A40) P1 values on its 99 answerable rows: instruct (chat) and base (plain): D, L33h10 DLA, gold id."""
+    out = {}
+    for k, f in (("I", "qwen3b.jsonl"), ("B", "qwen3b_base.jsonl")):
+        out[k] = {x["id"]: {"D": x["D"], "L33h10": x["heads"]["L33h10"], "gold_id": x["gold_id"]}
+                  for x in _jsonl(A7_POD / f) if x["variant"] == "P1" and "skip" not in x}
+    return out
+
+
+def device_values(nets: dict, rows: list[dict], models=("I", "B")) -> dict:
+    """Our values on A7's rows: instruct reads chat, base reads plain (A7's set-up)."""
+    a7 = a7_saved()
+    mode = {"I": "chat", "B": "plain"}
+    out = {}
+    for k in models:
+        out[k] = {}
+        for x in rows:
+            if x["id"] in a7[k]:
+                y = forward(nets[k], x[mode[k]], x["gold_id"])
+                out[k][x["id"]] = {"gold_id": x["gold_id"], **{f: y[f] for f in ("D", "dla_L33h10", "top_token", "P")}}
+    return out
+
+
+def device_compare(ours: dict, a7: dict, ref: dict | None = None, tol: float = TOL_DEVICE) -> dict:
+    """Machinery check 1: |ΔD| (instruct chat, base plain) and |ΔDLA L33h10| (instruct) <= tol on every A7 row; the
+    same top token as `ref` (a reference run of ours) on every row it covers. A7's records hold no top token, so
+    without a reference that part is recorded as not compared. A gold-id mismatch stops the run."""
+    rows = sorted(set(a7["I"]) & set(a7["B"]))
+    miss = [(k, i) for k in ("I", "B") for i in rows if i not in ours.get(k, {})]
+    for k in ("I", "B"):
+        for i in rows:
+            if i in ours.get(k, {}) and ours[k][i]["gold_id"] != a7[k][i]["gold_id"]:
+                raise SystemExit(f"device check: {k} {i} gold id {ours[k][i]['gold_id']} vs A7 {a7[k][i]['gold_id']}")
+    dI = [abs(ours["I"][i]["D"] - a7["I"][i]["D"]) for i in rows if i in ours.get("I", {})]
+    hI = [abs(ours["I"][i]["dla_L33h10"] - a7["I"][i]["L33h10"]) for i in rows if i in ours.get("I", {})]
+    dB = [abs(ours["B"][i]["D"] - a7["B"][i]["D"]) for i in rows if i in ours.get("B", {})]
+    hB = [abs(ours["B"][i]["dla_L33h10"] - a7["B"][i]["L33h10"]) for i in rows if i in ours.get("B", {})]
+    tt = {"n_compared": 0, "n_same": 0, "diff": []}
+    if ref:
+        for k in ("I", "B"):
+            for i in rows:
+                if i in ours.get(k, {}) and i in ref.get(k, {}) and "top_token" in ref[k][i]:
+                    tt["n_compared"] += 1
+                    same = ours[k][i]["top_token"] == ref[k][i]["top_token"]
+                    tt["n_same"] += same
+                    if not same:
+                        tt["diff"].append([k, i, ours[k][i]["top_token"], ref[k][i]["top_token"]])
+        tt["note"] = "top token compared with the reference run (A7 stores no top token)"
+    else:
+        tt["note"] = "A7 stores no top token; not compared (no reference run given)"
+    mx = lambda v: max(v) if v else None  # noqa: E731
+    ok = (not miss and all(v <= tol for v in dI + hI + dB) and tt["n_same"] == tt["n_compared"])
+    return {"pass": bool(ok), "tol": tol, "n_rows": len(rows), "missing": miss[:5], "n_missing": len(miss),
+            "I_D_max_abs": mx(dI), "I_dla_L33h10_max_abs": mx(hI), "B_D_max_abs": mx(dB),
+            "beside": {"B_dla_L33h10_max_abs": mx(hB)}, "top_token": tt}
+
+
+def stage_device(nets: dict, rows: list[dict], path: Path, ref_path: Path | None = DEVICE_REF, models=("I", "B"),
+                 meta: dict | None = None) -> dict:
+    ours = device_values(nets, rows, models)
+    ref = json.loads(Path(ref_path).read_text())["values"] if ref_path and Path(ref_path).exists() else None
+    res = {**(device_compare(ours, a7_saved(), ref) if set(models) == {"I", "B"} else {"pass": None}),
+           "ref": str(Path(ref_path).relative_to(ROOT)) if ref and Path(ref_path).is_relative_to(ROOT) else None,
+           **(meta or {}), "values": ours}
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    Path(path).write_text(json.dumps(res, indent=1) + "\n")
+    return res
+
+
+# ---------------------------------------------------------------------------------------------- engines
+
+def check_engine(net) -> None:
+    c = net.config
+    assert (c.num_hidden_layers, c.num_attention_heads, c.num_key_value_heads, c.hidden_size) == \
+        (N_LAYERS, N_HEADS, N_KV, HIDDEN), c
+    assert dims(net)[2] == HEAD_DIM
+    assert net.lm_head.weight.data_ptr() == net.model.embed_tokens.weight.data_ptr(), "lm_head is not tied"
+    assert len(list(net.named_parameters())) == 434
+    assert all(next(net.parameters()).dtype == p.dtype for p in net.parameters())
+
+
+class Ctx:
+    """Both checkpoints (fp32, TF32 off via fa_e1.engine), the instruct tokenizer, timings."""
+
+    def __init__(self, engines: dict, tok, device: str, load_s: dict):
+        self.engines, self.tok, self.device, self.load_s = engines, tok, device, load_s
+        self.nets = {k: e.net for k, e in engines.items()}
+
+    @classmethod
+    def load(cls, device: str = "cpu", models=("I", "B"), threads: int = 16) -> "Ctx":
+        import fa_e1 as E1
+        engines, load_s = {}, {}
+        for k in models:
+            t0 = time.time()
+            e = E1.engine(KEYS[k], device, threads, weights=weights_dir(k))
+            check_engine(e.net)
+            assert e.net.dtype.is_floating_point and str(e.net.dtype) == "torch.float32"
+            if device != "cpu":
+                assert not e.torch.backends.cuda.matmul.allow_tf32 and not e.torch.backends.cudnn.allow_tf32
+            engines[k], load_s[k] = e, round(time.time() - t0, 1)
+        return cls(engines, tok_instruct(), device, load_s)
+
+    def fingerprint(self) -> dict:
+        return {k: e.fingerprint() for k, e in self.engines.items()}
+
+
+# ---------------------------------------------------------------------------------------------- rows file
+
+def rows_path(out: Path | None = None) -> Path:
+    return Path(out or OUT) / "rows.json"
+
+
+def write_rows(out: Path | None = None) -> dict:
+    """rows.json: every usable row with both renderings' ids (so the GPU job needs no case generator), exclusions,
+    counts, populations and the tokenizer sha."""
+    d = load_rows("W")
+    d["populations"] = populations(d["rows"])
+    p = rows_path(out)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(d) + "\n")
+    return d
+
+
+def get_rows(out: Path | None = None) -> dict:
+    """rows.json (built by `prep` when absent); every row's ids re-hashed against its stored sha."""
+    p = rows_path(out)
+    d = json.loads(p.read_text()) if p.exists() else write_rows(out)
+    for x in d["rows"]:
+        for m in MODES:
+            if sha_ids(x[m]) != x[f"sha_{m}"]:
+                raise SystemExit(f"rows.json: {x['id']} {m} ids differ from their sha")
+    return d

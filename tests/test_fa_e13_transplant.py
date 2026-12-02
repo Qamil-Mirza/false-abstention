@@ -240,3 +240,131 @@ def test_full_swap_reproduces_donor(real):
             assert abs(T.forward(B, x["chat"], x["gold_id"])["D"] - dI) <= T.TOL_FULL
         with T.swap(I, B, T.arm_items(T.arm_by_name("full_B2I"), I)):
             assert abs(T.forward(I, x["chat"], x["gold_id"])["D"] - dB) <= T.TOL_FULL
+
+
+# ---------------------------------------------------------------------------------------------- Task 2: rendering, probe, base
+
+@pytest.fixture(scope="module")
+def wdata():
+    return T.load_rows("W")
+
+
+@pytest.fixture(scope="module")
+def itok():
+    return T.tok_instruct()
+
+
+def test_render_uses_instruct_template_only(monkeypatch, wdata, itok):
+    import fa_e1 as E1
+    import fa_e9 as E9
+    called = []
+    real_load = E1.load_tokenizer
+
+    def guard(key, snap=None):
+        if key != "qwen3b":
+            raise AssertionError(f"rendering loaded the {key} tokenizer")
+        return real_load(key, snap)
+    monkeypatch.setattr(E1, "load_tokenizer", guard)
+    cls = type(itok)
+    real_apply = cls.apply_chat_template
+
+    def spy(self, *a, **k):
+        called.append(self is itok)
+        return real_apply(self, *a, **k)
+    monkeypatch.setattr(cls, "apply_chat_template", spy)
+    r, rec = next((r, rec) for r, rec in E9.records("task", "W", "qwen3b", "P1") if r["set"] == "ANS" and rec["p_ans_ok"])
+    chat, plain = T.render(r, rec, "chat", itok), T.render(r, rec, "plain", itok)
+    assert called and all(called)                                    # only the instruct tokenizer's template
+    tc, tp = itok.decode(chat), itok.decode(plain)
+    assert tc.startswith("<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.")
+    assert "<|im_start|>" not in tp and "<|im_end|>" not in tp and tp.startswith("Below is your memory")
+    assert chat[:len(rec["prompt_ids"])] == list(rec["prompt_ids"])  # the saved generation's own ids
+    with pytest.raises(ValueError):
+        T.render(r, rec, "base_chat", itok)
+    # base's own template would differ (a different default system line): it is never used
+    btok = real_load("qwen3b_base", T.weights_dir("B"))
+    from memctl.analysis.jacobian import wrap_chat
+    assert "You are Qwen, created by Alibaba Cloud" not in wrap_chat(btok, r["prompt"])
+    assert wdata["tokenizer"]["instruct_sha256"] == T.sha_file(Path(itok.name_or_path) / "tokenizer.json")
+
+
+def test_pans_is_last_answer_colon(wdata, itok):
+    for x in wdata["rows"]:
+        for m in T.MODES:
+            ids = x[m]
+            assert itok.decode(ids).endswith("Answer:") and itok.decode(ids[-1:]) == ":"
+            assert x[f"sha_{m}"] == T.sha_ids(ids) and x[f"n_{m}"] == len(ids)
+        assert x["p_ans_chat"] == len(x["chat"]) - 1
+
+
+def test_nm_rows_excluded_counted(wdata):
+    c = wdata["counts"]
+    assert c["answerable"] == 450 and c["usable"] == 448 == len(wdata["rows"])
+    assert c["excluded"] == 2 and all(e["why"] == "no usable P_ans" for e in wdata["excluded"])
+    assert {e["id"] for e in wdata["excluded"]}.isdisjoint({x["id"] for x in wdata["rows"]})
+    pops = T.populations(wdata["rows"])
+    assert set(pops) == {"DE", "RC", "TU", "all", "FA_instruct"}
+    assert (len(pops["DE"]), len(pops["RC"]), len(pops["TU"]), len(pops["all"])) == (148, 150, 150, 448)
+    assert set(pops["FA_instruct"]) <= set(pops["all"]) and len(pops["FA_instruct"]) == c["FA_instruct"] > 0
+    assert c["by_task"] == {"DE": 148, "RC": 150, "TU": 150}
+
+
+def test_ids_identical_across_models(tiny, wdata, itok, tmp_path):
+    nets, _ = tiny
+    rows = wdata["rows"][:2]
+    T.stage_base(nets, itok, rows, tmp_path / "base.jsonl")
+    recs = [json.loads(l) for l in (tmp_path / "base.jsonl").read_text().splitlines()]
+    assert len(recs) == 2 * 2 * 2                                   # rows x models x renderings
+    for x in rows:
+        for m in T.MODES:
+            got = {r["ids_sha"] for r in recs if r["id"] == x["id"] and r["mode"] == m}
+            assert got == {x[f"sha_{m}"]}
+    assert T.check_ids(recs, rows)["ok"]
+    bad = [dict(recs[0], ids_sha="0" * 64)] + recs[1:]
+    assert not T.check_ids(bad, rows)["ok"]
+    T.stage_base(nets, itok, rows, tmp_path / "base.jsonl")              # resumable: nothing redone
+    assert len((tmp_path / "base.jsonl").read_text().splitlines()) == 8
+    assert all("abst" in r and len(r["gen_ids"]) <= T.MAX_NEW for r in recs)
+
+
+def test_device_check_a7():
+    a7 = {"I": {"r1": {"D": 1.0, "L33h10": 10.0, "gold_id": 5}, "r2": {"D": -2.0, "L33h10": 9.0, "gold_id": 6}},
+          "B": {"r1": {"D": 0.5, "L33h10": 5.0, "gold_id": 5}, "r2": {"D": -3.0, "L33h10": 4.0, "gold_id": 6}}}
+    ours = {"I": {"r1": {"D": 1.004, "dla_L33h10": 10.009, "gold_id": 5, "top_token": 7},
+                  "r2": {"D": -2.0, "dla_L33h10": 9.0, "gold_id": 6, "top_token": 8}},
+            "B": {"r1": {"D": 0.5, "dla_L33h10": 5.5, "gold_id": 5, "top_token": 7},
+                  "r2": {"D": -3.009, "dla_L33h10": 4.0, "gold_id": 6, "top_token": 9}}}
+    r = T.device_compare(ours, a7)
+    assert r["pass"] and r["n_rows"] == 2 and r["top_token"]["n_compared"] == 0
+    assert "A7 stores no top token" in r["top_token"]["note"]
+    assert r["beside"]["B_dla_L33h10_max_abs"] == pytest.approx(0.5)     # base DLA is recorded, not gated
+    ours["I"]["r2"]["D"] = -2.011
+    assert not T.device_compare(ours, a7)["pass"]
+    ours["I"]["r2"]["D"] = -2.0
+    ref = {"I": {"r1": {"top_token": 7}, "r2": {"top_token": 8}}, "B": {"r1": {"top_token": 7}, "r2": {"top_token": 1}}}
+    r = T.device_compare(ours, a7, ref)
+    assert not r["pass"] and r["top_token"]["n_compared"] == 4 and r["top_token"]["n_same"] == 3
+    ref["B"]["r2"]["top_token"] = 9
+    assert T.device_compare(ours, a7, ref)["pass"]
+    ours["B"]["r1"]["gold_id"] = 99
+    with pytest.raises(SystemExit):
+        T.device_compare(ours, a7)
+
+
+def test_a7_records_have_no_top_token():
+    """Why the device check's top-token part uses a reference run: A7 saved D, gold id and head DLA only."""
+    a7 = T.a7_saved()
+    assert len(a7["I"]) == len(a7["B"]) == 99
+    x = next(iter(a7["I"].values()))
+    assert "top_token" not in x and {"D", "L33h10", "gold_id"} <= set(x)
+
+
+@pytest.mark.model
+@TWO
+def test_device_check_real(real):
+    ctx, data = real
+    rows = [x for x in data["rows"] if x["id"] in T.a7_saved()["I"]][:5]
+    ours = T.device_values(ctx.nets, rows)
+    a7 = T.a7_saved()
+    sub = {k: {i: a7[k][i] for i in ours[k]} for k in a7}
+    assert T.device_compare(ours, sub)["pass"]
