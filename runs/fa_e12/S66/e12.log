@@ -1,0 +1,14 @@
+{"cmd": "device", "pass": true, "s": 39.9}
+{"cmd": "gen66", "rows": 695, "s": 245.7}
+{"cmd": "arms", "rows": 445, "s": 886.1}
+{
+ "read": true,
+ "wording": "The found heads (L12, L15) carry a localised part of the push toward 'unknown', but switching them off alone releases few false abstentions; and they push toward 'unknown' on unanswerable rows too (they write 'unknown'); their state at the answer position carries part of the P1-NOTE vs P1 difference, not enough to release",
+ "verdicts": {
+  "1": "FAIL",
+  "1m": "PASS",
+  "2": "FAIL",
+  "3": "FAIL",
+  "3m": "PASS"
+ }
+}
