@@ -456,6 +456,8 @@ VERDICT_MODES = ("zero", "cmean")
 ARM_CHUNK, AMP_SCALE = 40, 2.0
 SEED_E6 = 1205
 TOL_DEVICE, TOL_SELF = 1e-3, 1e-4
+N_MODEL_TESTS = 13                                      # model-marked tests in tests/test_fa_e12_heads.py (pod 2 runs all)
+MODEL_TESTS_FILE = "model_tests.txt"                    # pod 2's pytest output under runs/fa_e12/<split>/ (check 4)
 W_COUNTS = {"FA": 62, "C": 238, "TA": 200, "switch": 56, "names_gold": 30}
 QWEN_FOUND, QWEN_LAYERS = [(28, 2), (33, 10)], 36       # F27 (E2 Qwen), for the depth comparison only
 MODE_LABEL = {"zero": "zero-ablation (judged)", "cmean": "C-mean patching (agreement)",
@@ -472,7 +474,7 @@ def code_files() -> tuple:
     import fa_e11 as X11
     first = ("scripts/fa_e12_heads.py", "scripts/fa_e12_sanity.py", "scripts/fa_e2_heads.py")
     rest = tuple(f for f in X11.code_files() + ("scripts/exp56_common.py",) if f not in first)
-    return first + rest
+    return first + rest + ("tests/test_fa_e12_heads.py", "tests/conftest.py", "pyproject.toml")
 
 
 def code_shas() -> dict:
@@ -488,7 +490,7 @@ def constants() -> dict:
             "TOL_DEVICE": TOL_DEVICE, "TOL_SELF": TOL_SELF, "P_GATE": Q.P_GATE, "Q_RAND": Q.Q_RAND,
             "R_MAX": Q.R_MAX, "R_UB_PCT": Q.R_UB_PCT, "R_INF": Q.R_INF, "SEEDS_HO": list(SEEDS_HO),
             "PRIOR_BASE": list(PRIOR_BASE), "PRIOR_IF_PRESENT": list(PRIOR_IF_PRESENT), "GEN_ARM": GEN_ARM,
-            "W_COUNTS": W_COUNTS}
+            "W_COUNTS": W_COUNTS, "N_MODEL_TESTS": N_MODEL_TESTS}
 
 
 def found_sets(ranking: dict) -> dict:
@@ -664,8 +666,11 @@ DECISION_RULES = {
     "machinery": "Nothing is read unless: W classes (62 FA, 238 C, 200 TA, 56 switch, 30 names_gold); W ids re-rendered "
                  "and seed-66 records' ids equal the pinned-clock render; pod 2's device check on the frozen 20 + 20 W "
                  "rows passes (class equal to the saved record, |runner m − full-forward m| <= 1e-3 for pn, |m − pod "
-                 "1's m| <= 1e-3); the self-donor arm leaves m unchanged (<= 1e-4) on every switch row; the base arm "
-                 "(B1 b = 0) reproduces every row's base class."}
+                 "1's m| <= 1e-3) and carries this freeze's sha; pod 2's run of the 13 model tests passes (all, none "
+                 "skipped, this freeze's sha); the self-donor arm leaves m unchanged (<= 1e-4) on every switch row; the "
+                 "base arm (B1 b = 0) reproduces every row's base class. If any fails, report.json holds only the "
+                 "machinery block (no verdict, wording, measure or E6 pick) and stdout only the failed names. "
+                 "report.json is written once."}
 
 WORDING = {
     "A1": "{heads} hold the refusal: switching them off releases false abstentions beyond random heads (as Qwen's rule 1)",
@@ -743,6 +748,12 @@ def build_freeze() -> dict:
                                                  "default_rng(1203), first 20 (fa_e12_heads.device_pick)",
                          "pass": "class equal to the saved record; pn |runner m − full-forward m| <= 1e-3; both "
                                  "prompts |m − pod 1's m| <= 1e-3", "pod1_file_sha256": sha_file(DEVICE_W)},
+        "model_tests": {"n_expected": N_MODEL_TESTS, "file": f"runs/fa_e12/<split>/{MODEL_TESTS_FILE}",
+                        "rule": "pod 2, before device: E12_SLOW=1 E12_TEST_DEVICE=cuda HF_HUB_OFFLINE=1 python -m pytest "
+                                "-q -m model tests/test_fa_e12_heads.py with E12_WEIGHTS set; machinery check 4 passes "
+                                "only if the file's first line is '# freeze_sha256 <this freeze>' and its summary says "
+                                "13 passed with no failed, skipped, error, xfailed or xpassed; a failing run stops the "
+                                "pod (rc 10) after the file is written"},
         "e6": {"seed": SEED_E6, "rule": "fa_e12_heads.e6_pick: 5 FA rows released (-> gold) under the found k2 set "
                                         "(zero) and 5 switch rows released under the found k2 P1 donor; per kind the "
                                         "sorted released ids permuted by a fresh numpy default_rng(1205), the first "
@@ -1185,12 +1196,96 @@ def e6_pick(rs: list[dict], n_each: int = 5, seed: int = SEED_E6) -> list[dict]:
     return out
 
 
+def model_tests_check(path: Path, sha: str) -> dict:
+    """Machinery check 4 from pod 2's pytest output: first line '# freeze_sha256 <sha>', a summary line with exactly
+    N_MODEL_TESTS passed and no failed / skipped / error / xfailed / xpassed."""
+    import re
+    path = Path(path)
+    if not path.exists():
+        return {"pass": False, "why": "missing"}
+    lines = path.read_text().splitlines()
+    head_ok = bool(lines) and lines[0].strip() == f"# freeze_sha256 {sha}"
+    summ = [l for l in lines if re.search(r"\d+ (passed|failed|error|errors|skipped)\b.* in [\d.]+s", l)]
+    if not summ:
+        return {"pass": False, "why": "no pytest summary line", "freeze_sha_ok": head_ok}
+    counts = {}
+    for n, k in re.findall(r"(\d+) (passed|failed|errors?|skipped|deselected|xfailed|xpassed|warnings?)", summ[-1]):
+        k = {"error": "errors", "warning": "warnings"}.get(k, k)
+        counts[k] = counts.get(k, 0) + int(n)
+    bad = {k: v for k, v in counts.items() if k in ("failed", "errors", "skipped", "xfailed", "xpassed") and v}
+    ok = head_ok and counts.get("passed") == N_MODEL_TESTS and not bad
+    return {"pass": ok, "freeze_sha_ok": head_ok, "counts": counts, "n_expected": N_MODEL_TESTS,
+            "summary": summ[-1].strip("= ").strip()}
+
+
+def device_file_check(dev: dict | None, ref: dict, sha: str) -> dict:
+    """Machinery check 3 from pod 2's device file: device_ok on both prompts, and the file carries this freeze's sha."""
+    if dev is None:
+        return {"pass": False, "why": "missing"}
+    ok = device_ok({p: dev[p] for p in PROMPTS}, ref)
+    ok["freeze_sha_ok"] = dev.get("freeze_sha256") == sha
+    ok["pass"] = bool(ok["pass"] and ok["freeze_sha_ok"])
+    return ok
+
+
+def k4_gap_note(ranking: dict) -> str:
+    h = {x["rank"]: x for x in ranking["heads"]}
+    a, b = h[4], h[5]
+    return (f"k4 rank 4/5 gap {a['s'] - b['s']:.3f} (L{a['layer']}h{a['head']} vs L{b['layer']}h{b['head']}); k4 is "
+            "secondary, nothing changes")
+
+
+def report_body(mach: dict, rs: list[dict], pop: dict, ranking: dict, info: dict) -> dict:
+    """The report from the machinery block and the arm records. Any failed check seals it: only the shas, the split,
+    `read` = False, the failed check names and the machinery block; nothing is evaluated (the spec: nothing is read)."""
+    failed = [k for k, v in mach.items() if not v["pass"]]
+    out = {"freeze_sha256": info["freeze_sha256"], "split": info["split"], "heldout_sha256": info["heldout_sha256"],
+           "read": not failed, "failed_checks": failed, "machinery": mach}
+    if failed:
+        out["note"] = "NOT READ: a machinery check failed; nothing else is computed or written (spec)"
+        return out
+    fs = found_sets(ranking)
+    ev = evaluate(rs, pop, fs["k2"], ranking["found_k2_late"])
+    names = sorted({a for r in rs for a in r["arms"]})
+    out.update({
+        "classes": info["classes"], "populations": {k: len(v) for k, v in pop.items() if isinstance(v, list)},
+        "switch_bases": info["switch_bases"], "wording": ev["wording"]["text"], "evaluation": ev,
+        "descriptive": {
+            "D": {rule: {mode: {k: {"found": v["found"], "random": v["random"]}
+                                for k, v in (ev["rules"][rule].get(mode) or {}).items()} for mode in modes}
+                  for rule, modes in (("1m", MODES), ("3m", ("donor", "cmean_beside")))},
+            "per_FA_row": per_fa_rows(rs),
+            "arms": {a: arm_metrics(rs, a) for a in names},
+            "b1": b1_block(rs) if rs else None,
+            "amplify": {"found": arm_metrics(rs, "amp_found") if rs else None,
+                        "random_C_to_unknown": [arm_metrics(rs, f"amp_{t}")["C_to_unknown"] for t in SET_TAGS[1:]]
+                        if rs else None},
+            "depth": {"llama_found_k2": [[l, h, round(l / N_LAYERS, 3)] for l, h in fs["k2"]],
+                      "qwen_found_k2": [[l, h, round(l / QWEN_LAYERS, 3)] for l, h in QWEN_FOUND],
+                      "rule": "relative depth = 0-based layer / number of layers"}},
+        "e6": e6_pick(rs) if rs and not ev["missing_rows"] else "after a complete run",
+        "notes": {"amendment_2": "rules 1m and 3m were added after the W read (W is dev; this split decides); rule 1m "
+                                 "is not the rule Qwen passed",
+                  "rule_3": "a rule 3 or 3m FAIL on about 27 bases means 'not shown', not 'absent'",
+                  "k4_rank_gap": k4_gap_note(ranking)}})
+    return out
+
+
+def report_stdout(out: dict) -> dict:
+    if not out["read"]:
+        return {"read": False, "failed_checks": out["failed_checks"]}
+    return {"read": True, "wording": out["wording"],
+            "verdicts": {k: v["verdict"] for k, v in out["evaluation"]["rules"].items()}}
+
+
 def report(fz_path, committed: bool = True) -> dict:
-    """runs/fa_e12/<split>/report.json: the machinery checks, rules 1, 1m, 2, 3, 3m and the three-part wording (only if
-    every machinery check passes), every descriptive measure, the E6 picks."""
+    """runs/fa_e12/<split>/report.json, written once: the machinery checks; only if all pass, rules 1, 1m, 2, 3, 3m,
+    the three-part wording, every descriptive measure and the E6 picks (report_body)."""
     fz, sha = check_freeze(fz_path, committed)
     ho = heldout(committed)
     split, root = ho["split"], split_root(ho["split"])
+    if (Path(root) / "report.json").exists():
+        raise SystemExit(f"{root}/report.json exists: the held-out split is read once (write-once report)")
     meta = run_meta(root, sha, sha_file(HELDOUT), record=False)
     if meta.get("freeze_sha256") != sha:
         raise SystemExit("not run under this freeze (run_meta.json)")
@@ -1209,14 +1304,12 @@ def report(fz_path, committed: bool = True) -> dict:
     wpop = populations(w_base("pn"), w_base("p1"))                      # raises if a W id differs (check 2)
     w_counts = {k: len(wpop[k]) for k in W_COUNTS}
     dev_p = root / "device_check.json"
-    dev = json.loads(dev_p.read_text()) if dev_p.exists() else None
-    dev_ok = device_ok({p: dev[p] for p in PROMPTS}, json.loads(DEVICE_W.read_text())) if dev else {"pass": False,
-                                                                                                    "why": "missing"}
     mach = {"1_W_classes": {"got": w_counts, "want": W_COUNTS, "pass": w_counts == W_COUNTS},
             "2_ids_rerendered": {"W": "w_base re-rendered every W row (raises otherwise)", "heldout_mismatch": ids_bad,
                                  "pass": not ids_bad},
-            "3_device_check_pod2": dev_ok,
-            "4_interventions": {"note": "unit tests before the freeze (tests/test_fa_e12_heads.py)", "pass": True},
+            "3_device_check_pod2": device_file_check(json.loads(dev_p.read_text()) if dev_p.exists() else None,
+                                                     json.loads(DEVICE_W.read_text()), sha),
+            "4_model_tests": model_tests_check(root / MODEL_TESTS_FILE, sha),
             "5_self_donor": self_donor_check(rs),
             "6_exclusions": {"NM": len(pop["nm"]), "switch_excluded": len(pop["switch_excluded"]),
                              "n_other_base": sum(Q.map_cls(x["rec"].get("cls", "")) == "other" for x in base_pn),
@@ -1224,42 +1317,15 @@ def report(fz_path, committed: bool = True) -> dict:
             "B1_b0_reproduces_base": base_reproduced(rs),
             "7_W_sanity": {"file": "runs/fa_e12/W/sanity_summary.json", "sha256": fz["W"]["sanity_summary"]["sha256"],
                            "pass": True}}
-    read = all(v["pass"] for v in mach.values())
-    ranking = json.loads(RANKING.read_text())
-    fs = found_sets(ranking)
-    ev = evaluate(rs, pop, fs["k2"], ranking["found_k2_late"])
-    names = sorted({a for r in rs for a in r["arms"]})
-    out = {"freeze_sha256": sha, "split": split, "heldout_sha256": sha_file(HELDOUT),
-           "classes": dict(Counter(x["klass"] for x in base_pn)),
-           "populations": {k: len(v) for k, v in pop.items() if isinstance(v, list)},
-           "switch_bases": len({x["row"]["base_key"] for x in base_pn if x["row"]["case_id"] in set(pop["switch"])}),
-           "machinery": mach, "read": read,
-           "wording": ev["wording"]["text"] if read else
-           f"NOT READ: machinery check(s) failed: {[k for k, v in mach.items() if not v['pass']]}",
-           "evaluation": ev,
-           "descriptive": {
-               "D": {rule: {mode: {k: {"found": v["found"], "random": v["random"]} for k, v in (ev["rules"][rule].get(mode)
-                                                                                                 or {}).items()}
-                            for mode in modes}
-                     for rule, modes in (("1m", MODES), ("3m", ("donor", "cmean_beside")))},
-               "per_FA_row": per_fa_rows(rs),
-               "arms": {a: arm_metrics(rs, a) for a in names},
-               "b1": b1_block(rs) if rs else None,
-               "amplify": {"found": arm_metrics(rs, "amp_found") if rs else None,
-                           "random_C_to_unknown": [arm_metrics(rs, f"amp_{t}")["C_to_unknown"] for t in SET_TAGS[1:]]
-                           if rs else None},
-               "depth": {"llama_found_k2": [[l, h, round(l / N_LAYERS, 3)] for l, h in fs["k2"]],
-                         "qwen_found_k2": [[l, h, round(l / QWEN_LAYERS, 3)] for l, h in QWEN_FOUND],
-                         "rule": "relative depth = 0-based layer / number of layers"}},
-           "e6": e6_pick(rs) if rs and not ev["missing_rows"] else "after a complete run",
-           "notes": {"amendment_2": "rules 1m and 3m were added after the W read (W is dev; this split decides); rule 1m "
-                                    "is not the rule Qwen passed",
-                     "rule_3": "a rule 3 or 3m FAIL on about 27 bases means 'not shown', not 'absent'"}}
+    info = {"freeze_sha256": sha, "split": split, "heldout_sha256": sha_file(HELDOUT),
+            "classes": dict(Counter(x["klass"] for x in base_pn)),
+            "switch_bases": len({x["row"]["base_key"] for x in base_pn if x["row"]["case_id"] in set(pop["switch"])})}
+    out = report_body(mach, rs, pop, json.loads(RANKING.read_text()), info)
     (root / "report.json").write_text(json.dumps(out, indent=1, default=float) + "\n")
     return out
 
 
-def device_rerun(e, U: list[int], fz: dict, out: Path) -> dict:
+def device_rerun(e, U: list[int], fz: dict, out: Path, sha: str) -> dict:
     """Pod 2, first: machinery check 3 again on the frozen 20 + 20 W rows (same picks as pod 1), against the saved
     records and pod 1's margins. Writes `out`; returns the pass block."""
     dc = {}
@@ -1270,7 +1336,7 @@ def device_rerun(e, U: list[int], fz: dict, out: Path) -> dict:
         dc[p] = device_check(e, base, U)
     ok = device_ok(dc, json.loads(DEVICE_W.read_text()))
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({**dc, "check": ok}, indent=1, default=float) + "\n")
+    out.write_text(json.dumps({"freeze_sha256": sha, **dc, "check": ok}, indent=1, default=float) + "\n")
     return ok
 
 
@@ -1298,9 +1364,7 @@ def main(argv=None) -> int:
         print(json.dumps(build66(a.freeze, committed=True), default=str))
         return 0
     if a.cmd == "report":
-        r = report(a.freeze, committed)
-        print(json.dumps({"read": r["read"], "wording": r["wording"],
-                          "verdicts": {k: v["verdict"] for k, v in r["evaluation"]["rules"].items()}}, indent=1))
+        print(json.dumps(report_stdout(report(a.freeze, committed)), indent=1))
         return 0
     if a.cmd in ("gen66", "arms") or (a.cmd == "device" and a.freeze):
         fz, sha = check_freeze(a.freeze, committed)
@@ -1310,7 +1374,7 @@ def main(argv=None) -> int:
         t0 = time.time()
         if a.cmd == "device":
             out = Path(a.out) if a.out else split_root(heldout(committed)["split"]) / "device_check.json"
-            ok = device_rerun(e, U, fz, out)
+            ok = device_rerun(e, U, fz, out, sha)
             print(json.dumps({"cmd": "device", "pass": ok["pass"], "s": round(time.time() - t0, 1)}))
             return 0 if ok["pass"] else 9
         n = gen66(e, sha, committed, dl) if a.cmd == "gen66" else stage_arms(e, U, sha, committed, a.limit, dl)

@@ -133,7 +133,7 @@ def _no_other_model():
 def eng():
     _no_other_model()
     t0 = time.time()
-    e = H.engine()
+    e = H.engine(os.environ.get("E12_TEST_DEVICE", "cpu"))              # pod 2: cuda, weights from E12_WEIGHTS
     print(f"\n[engine] load {time.time() - t0:.1f} s")
     return e
 
@@ -847,7 +847,9 @@ def test_freeze_roundtrip(tmp_path, monkeypatch):
     assert set(got["wording"]["lines"]) == {"A1", "A2", "A3", "B1", "B2", "C1", "C2", "C3"}
     assert len(got["device_check"]["picks"]["pn"]) == 20 and got["e6"]["seed"] == 1205
     assert set(got["code"]) >= {"scripts/fa_e12_heads.py", "scripts/fa_e12_sanity.py", "scripts/fa_e2_heads.py",
-                                "scripts/fa_e11.py", "scripts/fa_e10.py"}
+                                "scripts/fa_e11.py", "scripts/fa_e10.py", "tests/test_fa_e12_heads.py",
+                                "tests/conftest.py", "pyproject.toml"}
+    assert got["model_tests"]["n_expected"] == H.N_MODEL_TESTS == 13
     with pytest.raises(SystemExit, match="not committed"):
         H.check_freeze(p)                                            # tmp file: not tracked
     for path, val in ((("code", "scripts/fa_e10.py"), "0" * 64), (("W", "ranking", "sha256"), "0" * 64),
@@ -887,12 +889,17 @@ def test_pod2_files():
     for need in ("scripts", "memctl", "runs/fa_e12/freeze.json", "runs/fa_e12/heldout.json", "runs/fa_e12/timing.json",
                  "runs/fa_e12/W", "runs/fa_e11/gen/W/llama3b/PN", "runs/fa_e10/inputs", "runs/fa_e10/inputs.sha256",
                  "runs/fa_e1/rows66.jsonl", "runs/fa_e1/rows66.sha256.json", "runs/fa_e1/pod_files",
-                 "runs/fa_e1/pod_files.sha256", "runs/exp55/rows_W.jsonl", "runs/exp54/cases54.jsonl"):
+                 "runs/fa_e1/pod_files.sha256", "runs/exp55/rows_W.jsonl", "runs/exp54/cases54.jsonl",
+                 "tests/test_fa_e12_heads.py", "tests/conftest.py", "pyproject.toml"):
         assert need in bundle, need
     sh = (ROOT / "scripts/fa_e12_pod2.sh").read_text()
     assert subprocess.run(["bash", "-n", str(ROOT / "scripts/fa_e12_pod2.sh")]).returncode == 0
     assert "FREEZE_SHA" in sh and "SPLIT_SHA" in sh and "--no-git-check" in sh
     assert "for st in device:200 gen66:300 arms:300 report:90; do" in sh          # the pod-2 order
+    t = sh.index("-m pytest -q -m model")
+    assert sh.index("export E12_WEIGHTS") < t < sh.index("for st in device:200")   # model tests first, pod weights
+    assert "E12_SLOW=1 E12_TEST_DEVICE=cuda HF_HUB_OFFLINE=1" in sh and '$OUT/model_tests.txt' in sh
+    assert '# freeze_sha256 $FREEZE_SHA' in sh and "exit 10" in sh and '"pytest>=8.0"' in sh
     assert "scripts/fa_e12_heads.py $name $ARGS $extra" in sh
     assert 'RC=9; break' in sh                                                  # a device-check fail stops the pod
 
@@ -929,3 +936,78 @@ def test_row_arms_one_switch_row(eng, base_pn, base_p1, pop, U, tmp_path):
     assert a["base"]["cls"] == "abstention" and abs(a["selfdonor"]["m"] - a["base"]["m"]) <= H.TOL_SELF
     assert a["k2_found_zero"]["m"] < a["base"]["m"] - 1.0
     assert all({"m", "cls", "cls_raw", "top_in_U", "text", "stop"} <= set(v) for v in a.values())
+
+
+# ---------------------------------------------------------------------------------------------- GATE fixes (no model)
+
+def _mach(fail: str | None = None) -> dict:
+    keys = ("1_W_classes", "2_ids_rerendered", "3_device_check_pod2", "4_model_tests", "5_self_donor",
+            "6_exclusions", "B1_b0_reproduces_base", "7_W_sanity")
+    return {k: {"pass": k != fail} for k in keys}
+
+
+_RANKING_SYN = {"found_k2": [list(h) for h in FOUND2], "found_k4": [list(h) for h in FOUND4], "found_k2_late": False,
+                "heads": [{"layer": 15, "head": 19, "rank": 1, "s": 3.78}, {"layer": 12, "head": 16, "rank": 2, "s": 1.73},
+                          {"layer": 27, "head": 11, "rank": 3, "s": 1.21}, {"layer": 10, "head": 12, "rank": 4, "s": 1.163},
+                          {"layer": 12, "head": 11, "rank": 5, "s": 1.141}]}
+_INFO = {"freeze_sha256": "fz", "split": "S66", "heldout_sha256": "ho", "classes": {"FA": 28}, "switch_bases": 14}
+
+
+def test_report_sealed_when_machinery_fails():
+    """One failed machinery check: report.json and stdout carry the machinery block and the failed names only: no
+    verdict, wording, evaluation, measure, E6 pick or class count."""
+    rows, pop = _syn()
+    out = H.report_body(_mach("B1_b0_reproduces_base"), rows, pop, _RANKING_SYN, _INFO)
+    assert out["read"] is False and out["failed_checks"] == ["B1_b0_reproduces_base"]
+    assert set(out) == {"freeze_sha256", "split", "heldout_sha256", "read", "failed_checks", "machinery", "note"}
+    blob = json.dumps(out)
+    for word in ('"verdict"', '"wording"', '"evaluation"', '"descriptive"', "release", '"e6"', '"rules"', '"classes"',
+                 '"populations"', "PASS", "FAIL", '"A1"', '"D"', '"m":', '"per_FA_row"'):
+        assert word not in blob, word
+    so = H.report_stdout(out)
+    assert so == {"read": False, "failed_checks": ["B1_b0_reproduces_base"]}
+    ok = H.report_body(_mach(), rows, pop, _RANKING_SYN, _INFO)
+    assert ok["read"] is True and ok["failed_checks"] == [] and ok["wording"] == ok["evaluation"]["wording"]["text"]
+    assert ok["notes"]["k4_rank_gap"].startswith("k4 rank 4/5 gap 0.022 (L10h12 vs L12h11)")
+    so = H.report_stdout(ok)
+    assert so["read"] is True and so["wording"] == ok["wording"] and so["verdicts"]["1"] == "PASS"
+
+
+def test_model_tests_check(tmp_path):
+    f = tmp_path / "model_tests.txt"
+    assert H.model_tests_check(f, "fz") == {"pass": False, "why": "missing"}
+    good = "# freeze_sha256 fz\n" + "." * 13 + "\n13 passed, 33 deselected, 2 warnings in 95.31s (0:01:35)\n"
+    f.write_text(good)
+    r = H.model_tests_check(f, "fz")
+    assert r["pass"] is True and r["counts"] == {"passed": 13, "deselected": 33, "warnings": 2}
+    assert H.model_tests_check(f, "other")["pass"] is False                          # another freeze's file
+    for bad in ("12 passed, 1 skipped, 33 deselected in 90.0s", "12 passed, 1 failed, 33 deselected in 90.0s",
+                "12 passed, 34 deselected in 90.0s", "13 passed, 1 error, 33 deselected in 90.0s", "no summary"):
+        f.write_text("# freeze_sha256 fz\n" + bad + "\n")
+        assert H.model_tests_check(f, "fz")["pass"] is False, bad
+
+
+def test_model_test_count():
+    """N_MODEL_TESTS = the number of model-marked tests in this file (pod 2 runs them all, E12_SLOW=1: none skipped)."""
+    src = Path(__file__).read_text()
+    assert src.count("@pytest.mark.model\n") == H.N_MODEL_TESTS
+
+
+def test_report_write_once(tmp_path, monkeypatch):
+    monkeypatch.setattr(H, "check_freeze", lambda p, committed=True: ({}, "fz"))
+    monkeypatch.setattr(H, "heldout", lambda committed=True: {"split": "S66"})
+    monkeypatch.setattr(H, "split_root", lambda split: tmp_path)
+    (tmp_path / "report.json").write_text("{}")
+    with pytest.raises(SystemExit, match="once"):
+        H.report("fz.json")
+
+
+def test_device_rerun_records_freeze_sha():
+    """machinery check 3 reads pod 2's device file only if it carries this freeze's sha."""
+    good = {"pn": [{"case_id": "a", "laptop_cls": "abstention", "pod_cls": "abstention", "m": 2.0, "dm": 1e-5}],
+            "p1": [{"case_id": "b", "laptop_cls": "gold", "pod_cls": "gold", "m": -3.0, "dm": 0.5}]}
+    ref = {"pn": [{"case_id": "a", "m": 2.0}], "p1": [{"case_id": "b", "m": -3.0}]}
+    assert H.device_file_check({**good, "freeze_sha256": "fz"}, ref, "fz")["pass"] is True
+    assert H.device_file_check({**good, "freeze_sha256": "old"}, ref, "fz")["pass"] is False
+    assert H.device_file_check(good, ref, "fz")["pass"] is False
+    assert H.device_file_check(None, ref, "fz") == {"pass": False, "why": "missing"}

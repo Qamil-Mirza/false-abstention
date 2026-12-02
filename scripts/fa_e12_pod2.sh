@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # E12 pod 2 (research/plans/2026-12-01-fa-e12-llama-heads.md Task 5; spec "Amendment"): the held-out split under the
 # committed E12 freeze and heldout.json (FREEZE_SHA, SPLIT_SHA checked here; no git on the pod, so the Python stages
-# run with --no-git-check after these checks). Order: device (machinery check 3 on the frozen 20 + 20 W rows; a fail
-# stops the pod and nothing else is written), gen66 (pn, then p1), arms, report. Every output lives under $OUT, which
+# run with --no-git-check after these checks). Order: the 13 model tests (machinery check 4, output in
+# $OUT/model_tests.txt; a fail stops the pod, rc 10), device (machinery check 3 on the frozen 20 + 20 W rows; a fail
+# stops the pod, rc 9), gen66 (pn, then p1), arms, report. Every output lives under $OUT, which
 # equals the launcher's OUTREL (pod 1 wrote pod.done under OUT=W/pod while pod_wait.sh watched OUTREL/pod.done).
 # Setup from scripts/fa_e12_pod.sh. NOT launched without the user's own line in the Executor pane.
 set -euo pipefail
@@ -45,7 +46,8 @@ for f in scripts/fa_e1.py scripts/fa_e1_cases.py scripts/fa_screen.py scripts/fa
          runs/fa_e12/W/ranking.json runs/fa_e12/W/head_means.npz runs/fa_e12/W/head_means_C.npz \
          runs/fa_e12/W/device_check.json runs/fa_e12/W/pn_records.sha256 runs/fa_e12/W/sanity_summary.json \
          runs/exp55/rows_W.jsonl runs/exp54/cases54.jsonl runs/exp51/cases51_counts.json runs/exp54/freeze.json \
-         runs/fa_e10/inputs.sha256 research/plans/2026-12-01-fa-e12-llama-heads.md \
+         runs/fa_e10/inputs.sha256 research/plans/2026-12-01-fa-e12-llama-heads.md tests/test_fa_e12_heads.py \
+         tests/conftest.py pyproject.toml \
          docs/superpowers/specs/2026-12-01-fa-e12-llama-heads-design.md; do
   test -e "$f" || { log "missing $f"; exit 3; }; done
 [ -n "${FREEZE_SHA:-}" ] && [ "$FREEZE_SHA" != PENDING ] && [ "$(sha "$FZ")" = "$FREEZE_SHA" ] \
@@ -75,7 +77,7 @@ until nvidia-smi >/dev/null 2>&1; do [ $(( $(date +%s) - T0 )) -lt 120 ] || { lo
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader | tee -a "$OUT/pod.log"
 TORCH_VERSION=$($PY -c "import torch; print(torch.__version__)"); echo "torch==${TORCH_VERSION}" > "$OUT/constraints.txt"
 timeout 900 $PY -m pip install -q -c "$OUT/constraints.txt" "transformers==5.17.0" accelerate "huggingface_hub[hf_xet]" \
-  numpy safetensors scikit-learn scipy 2>&1 | tail -3
+  numpy safetensors scikit-learn scipy "pytest>=8.0" 2>&1 | tail -3
 $PY -c "import transformers; assert transformers.__version__ == '5.17.0'" || { log "install check failed"; exit 4; }
 $PY -m pip freeze 2>/dev/null > "$OUT/env.txt" || true
 log "install done at +$(( $(date +%s) - T0 )) s"
@@ -104,6 +106,16 @@ W=$(weights llama3b) || { log "weights llama3b failed"; exit 6; }
 export E12_WEIGHTS="$W"
 ARGS="--freeze $FZ --no-git-check"
 RC=0
+# machinery check 4: the model tests on this device with the pod weights (E12_SLOW=1: the device-check test runs too,
+# none skipped); report reads pass / fail from this file. A fail stops the pod (ruling: arms from a device whose
+# intervention tests fail are unreadable anyway, so the rest of the budget is not spent).
+[ "$(left)" -gt 300 ] || { log "skipping model tests: $(left) s left"; exit 8; }
+echo "# freeze_sha256 $FREEZE_SHA" > "$OUT/model_tests.txt"
+set +e; E12_SLOW=1 E12_TEST_DEVICE=cuda HF_HUB_OFFLINE=1 timeout "$(( $(left) - 30 ))" \
+  $PY -m pytest -q -m model -p no:cacheprovider tests/test_fa_e12_heads.py >> "$OUT/model_tests.txt" 2>&1
+rc=$?; set -e
+log "model tests rc $rc at +$(( $(date +%s) - T0 )) s: $(tail -1 "$OUT/model_tests.txt")"
+[ "$rc" = 0 ] || { log "model tests FAILED (machinery check 4): stop, nothing else is run"; exit 10; }
 # stage: min seconds left to start it (gen66 / arms stop themselves 120 s before the timeout via --deadline-s)
 for st in device:200 gen66:300 arms:300 report:90; do
   name=${st%%:*}; need=${st#*:}
