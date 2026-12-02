@@ -18,6 +18,7 @@ import functools
 import hashlib
 import itertools
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -83,9 +84,16 @@ def outcome(e, x: dict, arm_out: dict) -> str:
 
 # ---------------------------------------------------------------------------------------------- engine
 
+def weights_dir() -> Path | None:
+    """A pod-style weights dir (bundled pod_files + sha-checked shards), from E12_WEIGHTS; None = the HF snapshot.
+    On the pod the gated Llama repo is never looked up: engine and tokenizer both load from this dir."""
+    w = os.environ.get("E12_WEIGHTS")
+    return Path(w) if w else None
+
+
 def engine(device: str = "cpu", threads: int = 16):
     import fa_e1 as E1
-    e = E1.engine(KEY, device, threads)
+    e = E1.engine(KEY, device, threads, weights=weights_dir())
     check_engine(e)
     return e
 
@@ -224,7 +232,7 @@ def rows(split: str, prompt: str) -> list[dict]:
 @functools.lru_cache(maxsize=1)
 def _tok():
     import fa_e1 as E1
-    return E1.load_tokenizer(KEY)
+    return E1.load_tokenizer(KEY, weights_dir())
 
 
 def _saved_records(prompt: str) -> dict[str, dict]:
@@ -433,7 +441,7 @@ def main(argv=None) -> int:
     import argparse
     import time
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=("counts", "means", "find", "dla", "rank"))
+    ap.add_argument("cmd", choices=("counts", "means", "find", "dla", "rank", "device"))
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--threads", type=int, default=16)
     ap.add_argument("--limit", type=int)
@@ -458,6 +466,12 @@ def main(argv=None) -> int:
         res = stage_means(e, base_pn, limit=a.limit)
     elif a.cmd == "find":
         res = {"rows": stage_find(e, base_pn, U, limit=a.limit, chunk=a.chunk)}
+    elif a.cmd == "device":
+        dc = {"pn": device_check(e, base_pn, U, n=a.limit or N_DEVICE),
+              "p1": device_check(e, w_base("p1"), U, n=a.limit or N_DEVICE)}
+        OUT_W.mkdir(parents=True, exist_ok=True)
+        (OUT_W / "device_check.json").write_text(json.dumps(dc, indent=1, default=float) + "\n")
+        res = {"n": {k: len(v) for k, v in dc.items()}}
     else:
         res = {"rows": stage_dla(e, base_pn, U, limit=a.limit)}
     print(json.dumps({**res, "cmd": a.cmd, "s": round(time.time() - t0, 1)}))
