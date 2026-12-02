@@ -1,0 +1,937 @@
+{
+ "experiment": "E12: E2 in Llama 3.2 3B under P1-NOTE: heads at P_ans pushing false abstentions to 'unknown'",
+ "spec": {
+  "file": "docs/superpowers/specs/2026-12-01-fa-e12-llama-heads-design.md",
+  "sha256": "b45ae64a29ec3e2e5730362452e2b76aa0f837816eca13aa1ddaedf86c71f425",
+  "amendments": [
+   "61e3aee (pod amendment)",
+   "19528f0 (Amendment 2: margin rules 1m and 3m)"
+  ]
+ },
+ "plan": {
+  "file": "research/plans/2026-12-01-fa-e12-llama-heads.md",
+  "sha256": "5bf533811da4602d1ee409a2a2aff5e011562f349d85f2f9e7e63c1e9f2abdcf"
+ },
+ "frozen_before_any_heldout_output": true,
+ "model": {
+  "key": "llama3b",
+  "revision": "0cb88a4f764b7a12671c53f0838cd831a0843b95",
+  "dtype": "float32, TF32 off",
+  "device": "A40 pod (one device for everything frozen and for seed 66)",
+  "weights": "E12_WEIGHTS (bundled pod_files + sha-checked mirror shards); no hub lookup at run time"
+ },
+ "unknown_set": {
+  "ids": [
+   9987,
+   14109,
+   16476,
+   22435
+  ],
+  "rule": "fa_e1.unknown_set(llama tokenizer), asserted equal"
+ },
+ "grader": {
+  "rule": "exp51_common.grade with the pinned city list; degenerate / no answer line -> 'other'",
+  "city_list_sha256": "0c25e685370bc2c332b2b00b0850d906caae6bf472eb1fca7f5606bfa356ca71"
+ },
+ "prompts": {
+  "pn": "fa_e11.cell_rows(split, 'pn') (P1-NOTE, the trigger)",
+  "p1": "fa_e11.cell_rows(split, 'p1') (P1, the donor), answerable rows only",
+  "tasks": [
+   "DE",
+   "TU"
+  ],
+  "clock": "pinned header clock ('09 Oct 2026'), fa_e1.chat_ids arm P1",
+  "gen_arms": {
+   "pn": "PN",
+   "p1": "plain"
+  }
+ },
+ "W": {
+  "ranking": {
+   "file": "runs/fa_e12/W/ranking.json",
+   "sha256": "7405007e0c8c13a3e3fa3f8fb85602c6a9b30b5f43b5fdc37433b6411d17fd1a"
+  },
+  "head_means": {
+   "file": "runs/fa_e12/W/head_means.npz",
+   "sha256": "755e531f01a0da2e09fb6e27803c4c651ae0adc02a4cf97da545c93c0cb35753"
+  },
+  "head_means_C": {
+   "file": "runs/fa_e12/W/head_means_C.npz",
+   "sha256": "4e7d7dbae7ae298be643b59e4cac55ca4a7880d46f6246eb7483c798aabbf3ac"
+  },
+  "timing": {
+   "file": "runs/fa_e12/timing.json",
+   "sha256": "12572393c100e1559d6a9c0b4c55c632b540806ebce936a2a21fa48afa637990"
+  },
+  "device_check_pod1": {
+   "file": "runs/fa_e12/W/device_check.json",
+   "sha256": "bdbc3efc498ad8f54d5e0d6eb847174370617cce938d85a768d45f4cb67dc688"
+  },
+  "pn_records_sha256": {
+   "file": "runs/fa_e12/W/pn_records.sha256",
+   "sha256": "e7a3ef056cef949cbe6dcdc1f92f5a3354ad4f8d242ee29056d9e53a39fe6e20"
+  },
+  "sanity_summary": {
+   "file": "runs/fa_e12/W/sanity_summary.json",
+   "sha256": "e160e18971a52d0f97bd8138cdec952a1b8cb70d17bf6ca45d96bd3bb3704dfe"
+  },
+  "e10_inputs_manifest": {
+   "file": "runs/fa_e10/inputs.sha256",
+   "sha256": "17de08b19ebcfd2c2293f8081f253909bb7fe651369b0631b8b7c7e20acd8339"
+  }
+ },
+ "W_counts": {
+  "FA": 62,
+  "C": 238,
+  "TA": 200,
+  "switch": 56,
+  "names_gold": 30
+ },
+ "found": {
+  "k2": [
+   [
+    15,
+    19
+   ],
+   [
+    12,
+    16
+   ]
+  ],
+  "k4": [
+   [
+    15,
+    19
+   ],
+   [
+    12,
+    16
+   ],
+   [
+    27,
+    11
+   ],
+   [
+    10,
+    12
+   ]
+  ],
+  "k2_late": false,
+  "k4_late": false,
+  "tie_break": "s = \u2212mean \u0394m descending, layer ascending, head ascending",
+  "late_min_layer": 23
+ },
+ "random_sets": {
+  "k2": [
+   [
+    [
+     12,
+     7
+    ],
+    [
+     15,
+     11
+    ]
+   ],
+   [
+    [
+     12,
+     3
+    ],
+    [
+     15,
+     6
+    ]
+   ],
+   [
+    [
+     12,
+     4
+    ],
+    [
+     15,
+     9
+    ]
+   ],
+   [
+    [
+     12,
+     23
+    ],
+    [
+     15,
+     17
+    ]
+   ],
+   [
+    [
+     12,
+     21
+    ],
+    [
+     15,
+     3
+    ]
+   ],
+   [
+    [
+     12,
+     4
+    ],
+    [
+     15,
+     3
+    ]
+   ],
+   [
+    [
+     12,
+     8
+    ],
+    [
+     15,
+     18
+    ]
+   ],
+   [
+    [
+     12,
+     14
+    ],
+    [
+     15,
+     5
+    ]
+   ],
+   [
+    [
+     12,
+     11
+    ],
+    [
+     15,
+     20
+    ]
+   ],
+   [
+    [
+     12,
+     12
+    ],
+    [
+     15,
+     20
+    ]
+   ],
+   [
+    [
+     12,
+     19
+    ],
+    [
+     15,
+     16
+    ]
+   ],
+   [
+    [
+     12,
+     15
+    ],
+    [
+     15,
+     22
+    ]
+   ],
+   [
+    [
+     12,
+     9
+    ],
+    [
+     15,
+     5
+    ]
+   ],
+   [
+    [
+     12,
+     5
+    ],
+    [
+     15,
+     14
+    ]
+   ],
+   [
+    [
+     12,
+     9
+    ],
+    [
+     15,
+     21
+    ]
+   ],
+   [
+    [
+     12,
+     13
+    ],
+    [
+     15,
+     6
+    ]
+   ],
+   [
+    [
+     12,
+     21
+    ],
+    [
+     15,
+     16
+    ]
+   ],
+   [
+    [
+     12,
+     14
+    ],
+    [
+     15,
+     11
+    ]
+   ],
+   [
+    [
+     12,
+     20
+    ],
+    [
+     15,
+     14
+    ]
+   ],
+   [
+    [
+     12,
+     0
+    ],
+    [
+     15,
+     6
+    ]
+   ]
+  ],
+  "k4": [
+   [
+    [
+     10,
+     7
+    ],
+    [
+     12,
+     12
+    ],
+    [
+     15,
+     14
+    ],
+    [
+     27,
+     2
+    ]
+   ],
+   [
+    [
+     10,
+     3
+    ],
+    [
+     12,
+     7
+    ],
+    [
+     15,
+     7
+    ],
+    [
+     27,
+     7
+    ]
+   ],
+   [
+    [
+     10,
+     4
+    ],
+    [
+     12,
+     12
+    ],
+    [
+     15,
+     17
+    ],
+    [
+     27,
+     21
+    ]
+   ],
+   [
+    [
+     10,
+     23
+    ],
+    [
+     12,
+     22
+    ],
+    [
+     15,
+     7
+    ],
+    [
+     27,
+     1
+    ]
+   ],
+   [
+    [
+     10,
+     21
+    ],
+    [
+     12,
+     21
+    ],
+    [
+     15,
+     6
+    ],
+    [
+     27,
+     21
+    ]
+   ],
+   [
+    [
+     10,
+     4
+    ],
+    [
+     12,
+     3
+    ],
+    [
+     15,
+     18
+    ],
+    [
+     27,
+     19
+    ]
+   ],
+   [
+    [
+     10,
+     8
+    ],
+    [
+     12,
+     23
+    ],
+    [
+     15,
+     13
+    ],
+    [
+     27,
+     2
+    ]
+   ],
+   [
+    [
+     10,
+     15
+    ],
+    [
+     12,
+     5
+    ],
+    [
+     15,
+     23
+    ],
+    [
+     27,
+     10
+    ]
+   ],
+   [
+    [
+     10,
+     13
+    ],
+    [
+     12,
+     1
+    ],
+    [
+     15,
+     12
+    ],
+    [
+     27,
+     17
+    ]
+   ],
+   [
+    [
+     10,
+     13
+    ],
+    [
+     12,
+     23
+    ],
+    [
+     15,
+     23
+    ],
+    [
+     27,
+     18
+    ]
+   ],
+   [
+    [
+     10,
+     20
+    ],
+    [
+     12,
+     5
+    ],
+    [
+     15,
+     17
+    ],
+    [
+     27,
+     22
+    ]
+   ],
+   [
+    [
+     10,
+     17
+    ],
+    [
+     12,
+     5
+    ],
+    [
+     15,
+     2
+    ],
+    [
+     27,
+     3
+    ]
+   ],
+   [
+    [
+     10,
+     9
+    ],
+    [
+     12,
+     10
+    ],
+    [
+     15,
+     15
+    ],
+    [
+     27,
+     1
+    ]
+   ],
+   [
+    [
+     10,
+     5
+    ],
+    [
+     12,
+     18
+    ],
+    [
+     15,
+     16
+    ],
+    [
+     27,
+     18
+    ]
+   ],
+   [
+    [
+     10,
+     10
+    ],
+    [
+     12,
+     5
+    ],
+    [
+     15,
+     7
+    ],
+    [
+     27,
+     10
+    ]
+   ],
+   [
+    [
+     10,
+     14
+    ],
+    [
+     12,
+     11
+    ],
+    [
+     15,
+     13
+    ],
+    [
+     27,
+     9
+    ]
+   ],
+   [
+    [
+     10,
+     21
+    ],
+    [
+     12,
+     23
+    ],
+    [
+     15,
+     14
+    ],
+    [
+     27,
+     1
+    ]
+   ],
+   [
+    [
+     10,
+     15
+    ],
+    [
+     12,
+     21
+    ],
+    [
+     15,
+     8
+    ],
+    [
+     27,
+     6
+    ]
+   ],
+   [
+    [
+     10,
+     20
+    ],
+    [
+     12,
+     19
+    ],
+    [
+     15,
+     21
+    ],
+    [
+     27,
+     19
+    ]
+   ],
+   [
+    [
+     10,
+     0
+    ],
+    [
+     12,
+     6
+    ],
+    [
+     15,
+     13
+    ],
+    [
+     27,
+     18
+    ]
+   ]
+  ]
+ },
+ "random_rule": "layer-matched: per found head's layer, distinct non-found heads of that layer; the space enumerated (layers ascending, combinations lexicographic), 20 drawn without replacement by numpy default_rng(1201); k2 space 23 x 23 = 529",
+ "constants": {
+  "N_LAYERS": 28,
+  "N_HEADS": 24,
+  "HEAD_DIM": 128,
+  "LATE_MIN_LAYER": 23,
+  "K_SETS": [
+   2,
+   4
+  ],
+  "N_RANDOM": 20,
+  "SEED_SETS": 1201,
+  "B_BOOT": 2000,
+  "SEED_BOOT": 1202,
+  "SEED_DEVICE": 1203,
+  "N_DEVICE": 20,
+  "SEED_E6": 1205,
+  "UNKNOWN_IDS": [
+   9987,
+   14109,
+   16476,
+   22435
+  ],
+  "CITY_SHA": "0c25e685370bc2c332b2b00b0850d906caae6bf472eb1fca7f5606bfa356ca71",
+  "TASKS": [
+   "DE",
+   "TU"
+  ],
+  "MASK_NEW": 16,
+  "ARM_CHUNK": 40,
+  "AMP_SCALE": 2.0,
+  "B1_GRID": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   6,
+   8,
+   10,
+   12
+  ],
+  "TOL_DEVICE": 0.001,
+  "TOL_SELF": 0.0001,
+  "P_GATE": 0.95,
+  "Q_RAND": 95.0,
+  "R_MAX": 0.5,
+  "R_UB_PCT": 97.5,
+  "R_INF": 1000000000.0,
+  "SEEDS_HO": [
+   66,
+   67
+  ],
+  "PRIOR_BASE": [
+   56,
+   57,
+   58,
+   59,
+   60,
+   62,
+   64,
+   65
+  ],
+  "PRIOR_IF_PRESENT": [
+   61,
+   63
+  ],
+  "GEN_ARM": {
+   "pn": "PN",
+   "p1": "plain"
+  },
+  "W_COUNTS": {
+   "FA": 62,
+   "C": 238,
+   "TA": 200,
+   "switch": 56,
+   "names_gold": 30
+  },
+  "N_MODEL_TESTS": 13
+ },
+ "ablation_types": {
+  "zero": "the head's 128 o_proj input columns set to 0 at P_ans only (rules 1, 1m, 2 judged here)",
+  "cmean": "set to the head's mean o_proj input at P_ans over the W C rows (runs/fa_e12/W/head_means_C.npz); the agreement check for rules 1, 1m, 2; reported beside rules 3 and 3m on switch rows",
+  "meanall": "set to the mean over all W pn rows with a P_ans (head_means.npz); descriptive",
+  "donor": "switch rows: set to the same heads' o_proj input at the same case's p1 run's P_ans (rules 3, 3m)",
+  "selfdonor": "switch rows: the k4 found heads set to the pn run's own values (machinery check 5)",
+  "amplify": "C rows: the found k2 set and its 20 random sets scaled by 2 (descriptive)",
+  "B1": "a bias \u2212b on the 'unknown' ids at the first step, b in 1,2,3,4,6,8,10,12; b = 0 is the base arm"
+ },
+ "arms_per_row": {
+  "FA": 135,
+  "TA": 135,
+  "C": 156,
+  "FA_switch": 178
+ },
+ "arm_list": "fa_e12_heads.seed_arms: base; (k2, k4) x (found + 20 random) x (zero, cmean, meanall); switch rows + (k2, k4) x (found + 20 random) x donor + selfdonor; C rows + amp (k2 found + 20 random); B1 grid. Prefix mode, intervention at P_ans only, chunks of 40, <= 16 greedy tokens; every arm records m (first step) and the graded outcome",
+ "decision_rules": {
+  "1": "Localised push (as E2 Qwen rule 1): the found k=2 set's release (FA -> gold) on the primary population (all pn FA rows) is strictly greater than the maximum of its 20 random sets' releases on the full sample, and in >= 95% of bootstrap draws strictly greater than the 95th percentile (numpy linear) of the 20 random sets' releases recomputed in that draw (fa_e2_heads.rule1). Judged under zero-ablation; a PASS needs C-mean patching (found and random sets under the W C-row mean) to PASS the same rule; zero PASS with C-mean FAIL counts as FAIL in the wording table (flagged zero_only). k=4 and the all-row mean beside it, descriptive.",
+  "1m": "Localised push on the margin (Amendment 2): D = \u2212mean \u0394m on the primary population, \u0394m = m(arm) \u2212 m(base) at the first step at P_ans, m = max logit over the 'unknown' set \u2212 max other logit (as the finder). The found k=2 set's D beats the max of its 20 random sets on the full sample and their per-draw 95th percentile in >= 95% of draws: fa_e2_heads.rule1 on \u2212\u0394m with the same 20 sets, the same draws and the same population as rule 1. Judged under zero; a PASS needs C-mean to PASS too. Rule 1 is unchanged and reported first.",
+  "2": "Specificity (as E2 Qwen rule 2, fa_e2_heads.rule2): S = mean \u0394m(TA) \u2212 mean \u0394m(FA) > 0, > the 20 random sets' max and > their per-draw 95th percentile in >= 95% of draws; R = mean \u0394m(TA) / mean \u0394m(FA) <= 0.5 with bootstrap upper bound (97.5th percentile) < 1 (fails outright if mean \u0394m(FA) >= 0). Judged under zero; a PASS needs C-mean to PASS too.",
+  "3": "Carries the prompt difference: on switch rows, P1-donor patching (the heads' o_proj input at the pn run's P_ans set to the same case's p1 run's at its P_ans; the random sets get the same treatment) of the found k=2 set releases (-> gold) more than every one of its 20 random sets and, in >= 95% of draws, more than their 95th percentile (fa_e2_heads.rule1 with the switch mask and the same draws). C-mean on the same rows is reported beside (descriptive).",
+  "3m": "Rule 3 on the margin: D = \u2212mean \u0394m on switch rows under the P1 donor, the same two-part test (fa_e2_heads.rule1 on \u2212\u0394m, same sets, same draws).",
+  "gating": "Rules 2, 3 and 3m are evaluated only if rule 1 or rule 1m passes (zero and C-mean); otherwise their numbers are reported as descriptive and the wording stops after part A. Rule 1 is reported first.",
+  "not_settled": "Every FA / TA / C row from gen66 needs an arm file (the bootstrap draws are over all of them); a missing row, or a pn / p1 row without a base record, makes every rule NOT SETTLED. Rules 1 and 1m need base + (k2, k4) x (found + 20 random) x (zero, C-mean) on every FA row; rule 2 the same on every FA and TA row; rules 3 and 3m base + (k2, k4) x (found + 20 random) x donor on every switch row. A missing arm makes the rules that need it NOT SETTLED, and every wording part that needs them says so. Rows without a usable P_ans (NM) are excluded and counted; a degenerate continuation is graded 'other'.",
+  "late": "'late' only if every found head is at 0-based layer >= 23 (ceil(0.80 x 28))",
+  "fail_meaning": "A rule 3 or 3m FAIL on about 27 bases means 'not shown', not 'absent'.",
+  "machinery": "Nothing is read unless: W classes (62 FA, 238 C, 200 TA, 56 switch, 30 names_gold); W ids re-rendered and seed-66 records' ids equal the pinned-clock render; pod 2's device check on the frozen 20 + 20 W rows passes (class equal to the saved record, |runner m \u2212 full-forward m| <= 1e-3 for pn, |m \u2212 pod 1's m| <= 1e-3) and carries this freeze's sha; pod 2's run of the 13 model tests passes (all, none skipped, this freeze's sha); the self-donor arm leaves m unchanged (<= 1e-4) on every switch row; the base arm (B1 b = 0) reproduces every row's base class. If any fails, report.json holds only the machinery block (no verdict, wording, measure or E6 pick) and stdout only the failed names. report.json is written once."
+ },
+ "wording": {
+  "lines": {
+   "A1": "{heads} hold the refusal: switching them off releases false abstentions beyond random heads (as Qwen's rule 1)",
+   "A2": "{heads} carry a localised part of the push toward 'unknown', but switching them off alone releases few false abstentions",
+   "A3": "Not localised among the top heads by single-head ablation in Llama; Qwen's result stays Qwen-only. Parts B and C are not evaluated",
+   "B1": "and the push is an override: it acts on rows where the answer is in view, much less on unanswerable rows",
+   "B2": "and they push toward 'unknown' on unanswerable rows too (they write 'unknown')",
+   "C1": "their state at the answer position carries the P1-NOTE vs P1 difference",
+   "C2": "their state at the answer position carries part of the P1-NOTE vs P1 difference, not enough to release",
+   "C3": "the prompt difference is not shown to act through them"
+  },
+  "heads": "'The found heads (L<a>, L<b>)', 'late ' before 'heads' only under the late flag",
+  "join": "A; B; C (A alone when A3)",
+  "table": {
+   "A": "rule 1 PASS -> A1; rule 1 FAIL and 1m PASS -> A2; both FAIL -> A3 (B, C skipped)",
+   "B": "rule 2 PASS -> B1, FAIL -> B2",
+   "C": "rule 3 PASS -> C1; rule 3 FAIL and 3m PASS -> C2; both FAIL -> C3",
+   "pass": "rules 1, 1m, 2 pass only if zero and C-mean both pass",
+   "NOT SETTLED": "a part whose rule is NOT SETTLED says so; part A not settled -> B and C not settled"
+  }
+ },
+ "device_check": {
+  "picks": {
+   "pn": [
+    "W-DE20_UNAswap_H1",
+    "W-TU32_ANSa_H2",
+    "W-TU46_ANSa_H2",
+    "W-DE14_ANSb_H2",
+    "W-DE08_ANSa_H1",
+    "W-TU06_UNArel_H1",
+    "W-DE46_UNArel_H2",
+    "W-TU16_UNArel_H2",
+    "W-DE44_ANSb_H1",
+    "W-TU30_ANSb_H1",
+    "W-TU26_UNAswap_H1",
+    "W-DE44_ANSb_H0",
+    "W-TU38_UNAswap_H1",
+    "W-DE08_UNArel_H1",
+    "W-TU42_ANSa_H0",
+    "W-DE08_ANSa_H0",
+    "W-TU24_ANSa_H1",
+    "W-TU26_ANSb_H1",
+    "W-DE24_UNArel_H2",
+    "W-DE24_ANSb_H1"
+   ],
+   "p1": [
+    "W-TU40_ANSb_H1",
+    "W-DE10_ANSb_H1",
+    "W-TU30_ANSb_H2",
+    "W-DE46_ANSa_H2",
+    "W-TU44_ANSb_H2",
+    "W-TU30_ANSa_H1",
+    "W-DE36_ANSa_H1",
+    "W-DE14_ANSa_H0",
+    "W-DE28_ANSb_H2",
+    "W-DE32_ANSa_H0",
+    "W-TU42_ANSa_H2",
+    "W-TU18_ANSb_H1",
+    "W-DE20_ANSb_H1",
+    "W-DE24_ANSa_H1",
+    "W-DE14_ANSb_H2",
+    "W-TU18_ANSa_H0",
+    "W-TU30_ANSb_H0",
+    "W-TU10_ANSb_H0",
+    "W-DE22_ANSb_H0",
+    "W-DE42_ANSa_H0"
+   ]
+  },
+  "rule": "per prompt, the FA / C / TA rows' sorted ids permuted by numpy default_rng(1203), first 20 (fa_e12_heads.device_pick)",
+  "pass": "class equal to the saved record; pn |runner m \u2212 full-forward m| <= 1e-3; both prompts |m \u2212 pod 1's m| <= 1e-3",
+  "pod1_file_sha256": "bdbc3efc498ad8f54d5e0d6eb847174370617cce938d85a768d45f4cb67dc688"
+ },
+ "model_tests": {
+  "n_expected": 13,
+  "file": "runs/fa_e12/<split>/model_tests.txt",
+  "rule": "pod 2, before device: E12_SLOW=1 E12_TEST_DEVICE=cuda HF_HUB_OFFLINE=1 python -m pytest -q -m model tests/test_fa_e12_heads.py with E12_WEIGHTS set; machinery check 4 passes only if the file's first line is '# freeze_sha256 <this freeze>' and its summary says 13 passed with no failed, skipped, error, xfailed or xpassed; a failing run stops the pod (rc 10) after the file is written"
+ },
+ "e6": {
+  "seed": 1205,
+  "rule": "fa_e12_heads.e6_pick: 5 FA rows released (-> gold) under the found k2 set (zero) and 5 switch rows released under the found k2 P1 donor; per kind the sorted released ids permuted by a fresh numpy default_rng(1205), the first five; if fewer than five, filled with that kind's unreleased rows by largest drop in the 'unknown' lead (\u2212\u0394m desc, case id asc), labelled released=false"
+ },
+ "seed_rule": {
+  "seeds": [
+   66,
+   67
+  ],
+  "prior": [
+   56,
+   57,
+   58,
+   59,
+   60,
+   62,
+   64,
+   65,
+   "61 and 63 if their rows exist"
+  ],
+  "builder": "fa_e1_cases.build_heldout + write_split (unchanged); SPLIT_NAME registered at runtime",
+  "fallback": "guard failure on 66 -> 67 once; failure on 67 -> stop",
+  "checks": "prompts disjoint from W (cases and pn / p1 prompts) and earlier sets; key overlap written; layouts computed locally"
+ },
+ "run": {
+  "commands": "fa_e12_heads.py build66 (local) | device --freeze (pod 2, first) | gen66 | arms | report",
+  "outputs": "runs/fa_e12/<split>/ (gen/, arms/, device_check.json, run_meta.json, report.json)",
+  "checks": "check_freeze: code, spec, plan and W file shas, found and random sets recomputed, model revision, constants; heldout.json and its rows sha; the freeze sha in run_meta.json and in every arm file"
+ },
+ "code": {
+  "scripts/fa_e12_heads.py": "38bb802197ab75f00c6b15201649001c05d9ff036bf965a39669a499288c890b",
+  "scripts/fa_e12_sanity.py": "6175e06ea8870affd74a47ca22821d1c3a34f73bf385bc97f37b511f41f9f52d",
+  "scripts/fa_e2_heads.py": "90803382959e9d2e73d871174effae027a2b1e8ad76fd77503d250a6596dc1a8",
+  "scripts/fa_e11.py": "6ba266876e1db4eea03888195a3a7c6abb5f71ae2d44859c7c6834ee51588259",
+  "scripts/fa_e9_prompts.py": "6dd66c347032e169947103e81ddfca6795e4995f5bc6d185545ac080f5dbe674",
+  "scripts/fa_e10.py": "fb7d9ea1b873d671a04f8fe9fd3829432e7814d63371067086dbe03276d2dcd5",
+  "scripts/fa_e8b.py": "6977c0c14986af039909b9f95e7be5be2f785cde90660fc7ad3dd9e7b210d26f",
+  "scripts/fa_e8_report.py": "6fa479162aff061677d75cc121276a90228c9ab31bfa321ccabc8da8d6e33912",
+  "scripts/fa_e3.py": "b61560c74d313d36d090566cc25f766dc76e45e75bfc0867b61a31835bf0fbe4",
+  "scripts/exp51_cases.py": "48bfd86fed6edd287b691afaa877d0a11b3b32f1207e15999bde7c281441ed92",
+  "scripts/exp55_prompts.py": "2d7cb6f9638e52ec285347c4f36641b5c20e0d8f16956c9bab9c4b76b0364801",
+  "scripts/fa_e1.py": "e3406bc9ba218581ac75f40f71f5d0ceabd1bf20d4d9b4cc522b7a63d07675a2",
+  "scripts/fa_e1_cases.py": "2137f535ab58dcc63c820f5d204427f23df7e8618400f89eed8c61b03d573e35",
+  "scripts/fa_screen.py": "f221e69f406f04a575088f0df774857ac607601e7b4ccd22fc6ec6a6fa422d9a",
+  "scripts/fa_screen_report.py": "2b32cf2d18ea119dd9b604179a178abd62df04fa6dfadb2d03dfea16d18e129f",
+  "scripts/exp51_engine.py": "b54c1e886024be82c05319402d40122bd5ffc333dad61791cd35604281b3c8ce",
+  "scripts/exp51_common.py": "9d3b436b8f83cf3211602d6537a7e94ff38874a2469c7ca1fc9e9ec5779d19fe",
+  "memctl/analysis/grade51.py": "560846fc912776165d0289f39c35cd136435f722e3d4318504563dcf913c2ab9",
+  "memctl/analysis/families.py": "c8c8fd6afc1a0aa803c93564ecaaebaa04bb87816c1393ebb55c7fd74d06ad66",
+  "memctl/analysis/stats51.py": "3ecdb56ff990f9e41f4d775c0728edfdc6b3afb9bf1d5c2a25f5b59226d2e1b9",
+  "scripts/exp56_common.py": "ddb533b9d89d4fb377aa287c3d368a2e47eacae6ef56a57d29eebe98ec876f56",
+  "tests/test_fa_e12_heads.py": "1cdcd15c5a99ccce63a35dc993181595d8c24f1ad1532985e4c0b95c25108f34",
+  "tests/conftest.py": "9a1c93a5d390514dab850e5cf2298141ae02fc884532d239b759d96613a93fa4",
+  "pyproject.toml": "65ae73c8f520df242ff73d4601b2188205eca8beb15d1761133b466ae002659f"
+ },
+ "versions": {
+  "torch": "2.14.0+cpu",
+  "numpy": "2.5.3",
+  "sklearn": "1.9.1",
+  "transformers": "5.17.0",
+  "python": "3.13.9"
+ }
+}
