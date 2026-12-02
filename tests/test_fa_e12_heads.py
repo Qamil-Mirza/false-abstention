@@ -466,3 +466,466 @@ def test_device_check(eng, base_pn, base_p1, U):
             assert r["laptop_cls"] == r["pod_cls"], r
             if base[0]["prompt"] == "pn":
                 assert abs(r["dm"]) <= 1e-3, r
+
+
+# ---------------------------------------------------------------------------------------------- Task 3: seed 66 (no model)
+
+FOUND2 = [(15, 19), (12, 16)]
+FOUND4 = [(15, 19), (12, 16), (27, 11), (10, 12)]
+
+
+def test_build66_uses_build_heldout(tmp_path, monkeypatch):
+    """Seed 66 by fa_e1_cases.build_heldout under the committed freeze, SPLIT_NAME[66] registered at runtime, prior
+    56-60, 62, 64, 65 (+61, +63 if their rows exist); guard failure on 66 -> 67 once; failure on 67 -> stop; an existing
+    rows file or heldout.json -> stop (never rebuilt); no freeze -> stop before anything is built."""
+    import fa_e1_cases as EC
+    monkeypatch.setattr(EC, "OUT", tmp_path)
+    monkeypatch.setattr(H, "HELDOUT", tmp_path / "heldout.json")
+    monkeypatch.setattr(H, "OUT", tmp_path)
+    assert H.prior_seeds() == [56, 57, 58, 59, 60, 62, 64, 65]
+    (tmp_path / "rows61.jsonl").write_text("")
+    assert H.prior_seeds() == [56, 57, 58, 59, 60, 61, 62, 64, 65]
+    (tmp_path / "rows63.jsonl").write_text("")
+    assert H.prior_seeds() == [56, 57, 58, 59, 60, 61, 62, 63, 64, 65]
+    (tmp_path / "rows61.jsonl").unlink()
+    (tmp_path / "rows63.jsonl").unlink()
+
+    def no_freeze(p, committed=True):
+        raise SystemExit("needs the committed E12 freeze")
+    monkeypatch.setattr(H, "check_freeze", no_freeze)
+    tried, written = [], []
+    monkeypatch.setattr(EC, "build_heldout", lambda *a, **k: tried.append(a[0]) or ([], []))
+    with pytest.raises(SystemExit, match="freeze"):
+        H.build66("fz.json")
+    assert tried == [] and not (tmp_path / "heldout.json").exists()
+
+    seen = {}
+    monkeypatch.setattr(H, "check_freeze", lambda p, committed=True: seen.update(committed=committed) or ({}, "fzsha"))
+    monkeypatch.setattr(H, "_prior_sets", lambda: ["prior-sets"])
+    monkeypatch.setattr(H, "disjoint_check", lambda cs, split, prior: {"n": len(cs), "shared_W_cases": 0})
+    monkeypatch.setattr(H, "key_overlap", lambda cs, split, out=None: {"DE": {"W": {"share": 1.0}}})
+    monkeypatch.setattr(H, "held_layouts", lambda split: {"layouts": {"PN": 64, "plain": 64}, "max_len": {}})
+    monkeypatch.setattr(EC, "write_split", lambda seed, rows, dropped, info, prior=(): written.append((seed, prior))
+                        or f"rsha{seed}")
+
+    def guard_on(bad):
+        def b(seed, prior=(), info=None):
+            tried.append(seed)
+            assert EC.SPLIT_NAME[seed] == f"S{seed}" and prior == ["prior-sets"]
+            if seed in bad:
+                raise RuntimeError("build_heldout guard failed (the Advisor decides): x")
+            return [{"case_id": f"S{seed}-x{i}", "set": "ANS", "task": "DE", "split": f"S{seed}"} for i in range(3)], []
+        return b
+    monkeypatch.setattr(EC, "build_heldout", guard_on(set()))
+    r = H.build66("fz.json")
+    assert seen["committed"] is True and tried == [66] and written[-1][0] == 66
+    assert written[-1][1] == tuple(f"rows{s}" for s in (56, 57, 58, 59, 60, 62, 64, 65))
+    assert r["seed"] == 66 and r["split"] == "S66" and r["fallback_note"] is None and r["freeze_sha256"] == "fzsha"
+    assert r["layouts"] == {"PN": 64, "plain": 64} and r["rows_sha256"] == "rsha66"
+    assert json.loads((tmp_path / "heldout.json").read_text()) == r
+    with pytest.raises(SystemExit, match="once"):                        # heldout.json exists: never rebuilt
+        H.build66("fz.json")
+    (tmp_path / "heldout.json").unlink()
+    (tmp_path / "rows66.jsonl").write_text("")
+    with pytest.raises(SystemExit, match="never rebuilt"):              # a rows file exists
+        H.build66("fz.json")
+    (tmp_path / "rows66.jsonl").unlink()
+    tried.clear()
+    monkeypatch.setattr(EC, "build_heldout", guard_on({66}))
+    r = H.build66("fz.json")
+    assert tried == [66, 67] and r["seed"] == 67 and r["split"] == "S67" and "guard" in r["fallback_note"]
+    (tmp_path / "heldout.json").unlink()
+    tried.clear()
+    monkeypatch.setattr(EC, "build_heldout", guard_on({66, 67}))
+    with pytest.raises(SystemExit, match="guard"):
+        H.build66("fz.json")
+    assert tried == [66, 67] and not (tmp_path / "heldout.json").exists()
+
+
+def test_s66_disjoint_prompts():
+    """The held-out split shares no case prompt with W, earlier cases or prior held-out sets, and no pn / p1 prompt
+    with W's: checked on E11's S65 (built, read) against priors 56-64; a W prompt injected -> stop."""
+    import fa_e1_cases as EC
+    import fa_e10 as X10
+    prior = []
+    for s in (56, 57, 58, 59, 60, 62, 64):
+        EC.SPLIT_NAME.setdefault(s, f"S{s}")
+        prior.append(EC.read_split(s))
+    EC.SPLIT_NAME.setdefault(65, "S65")
+    r65 = EC.read_split(65)
+    out = H.disjoint_check(r65, "S65", prior)
+    assert out["n"] == len(r65) and out["shared_W_cases"] == 0 and out["shared_earlier_or_prior"] == 0
+    assert out["shared_W_pn_prompts"] == 0 and out["shared_W_p1_prompts"] == 0
+    bad = [dict(r65[0], prompt_sha256=X10.cases("W")[0]["prompt_sha256"])] + r65[1:]
+    with pytest.raises(SystemExit, match="shared"):
+        H.disjoint_check(bad, None, prior)
+    with pytest.raises(SystemExit, match="shared"):
+        H.disjoint_check(r65, None, prior + [r65[:1]])                 # a prior set's prompt
+
+
+def test_key_overlap_written(tmp_path):
+    import fa_e1_cases as EC
+    EC.SPLIT_NAME.setdefault(65, "S65")
+    ov = H.key_overlap(EC.read_split(65), "S65", out=tmp_path)
+    f = tmp_path / "key_overlap_S65.json"
+    assert f.exists() and json.loads(f.read_text()) == ov
+    assert ov["DE"]["W"]["share"] == 1.0 and ov["TU"]["W"]["share"] == 1.0          # by construction (disclosed)
+    assert "note" in ov
+
+
+def test_arm_list_counts():
+    """The frozen per-row arm list: base; k2 and k4 x (found + 20 random) x (zero, C-mean, all-row mean); the B1 grid;
+    switch rows + the P1 donor for every set and one self-donor arm (k4 found heads, the run's own values); C rows +
+    amplify (scale 2) for the found k2 set and its 20 random sets."""
+    fs = {"k2": FOUND2, "k4": FOUND4}
+    U = H.UNKNOWN_IDS
+    n = {kl: len(H.seed_arms(fs, None, None, U, kl, switch=sw)) for kl, sw in
+         (("FA", False), ("TA", False), ("C", False))}
+    n["FA_switch"] = len(H.seed_arms(fs, None, None, U, "FA", switch=True))
+    assert n == {"FA": 135, "TA": 135, "C": 156, "FA_switch": 178} == H.arms_per_row(fs)
+    a = H.seed_arms(fs, None, None, U, "C", switch=False)
+    names = [x["name"] for x in a]
+    assert len(set(names)) == len(names) and names[0] == "base"
+    assert {"k2_found_zero", "k2_rnd19_cmean", "k4_rnd00_meanall", "amp_found", "amp_rnd19", "B1_12"} <= set(names)
+    sw = {x["name"]: x for x in H.seed_arms(fs, None, None, U, "FA", switch=True)}
+    assert sw["k4_rnd07_donor"]["heads"] == H.random_sets(FOUND4)[7] and sw["k4_rnd07_donor"]["mode"] == "donor"
+    assert sw["selfdonor"]["heads"] == FOUND4
+    assert sw["k2_rnd03_zero"]["heads"] == H.random_sets(FOUND2)[3]
+    assert [x["bias"]["value"] for x in a if x["name"].startswith("B1_")] == [-1, -2, -3, -4, -6, -8, -10, -12]
+    assert sum(x["name"].startswith("amp_") and x["scale"] == 2.0 for x in a) == 21
+
+
+# ---------------------------------------------------------------------------------------------- the rules (synthetic)
+
+def _syn(found_rel=None, found_drop=None, ta_drop=0.5, donor_rel=True, donor_drop=4.0, n_bases=14):
+    """Synthetic per-row arm records: per base 2 FA (the first a switch row), 2 TA, 1 C. Random sets move the margin by
+    0.01 x (index + 1), release nothing."""
+    found_rel = {"zero": True, "cmean": True, "meanall": False} if found_rel is None else found_rel
+    found_drop = {"zero": 4.0, "cmean": 4.0, "meanall": 0.1} if found_drop is None else found_drop
+    rows, pop = [], {"FA": [], "TA": [], "C": [], "switch": [], "pending": []}
+    for b in range(n_bases):
+        for j, kl in enumerate(("FA", "FA", "TA", "TA", "C")):
+            cid = f"S66-B{b:02d}-{j}"
+            sw = kl == "FA" and j == 0
+            m0 = {"FA": 3.0, "TA": 10.0, "C": -5.0}[kl]
+            c0 = "gold" if kl == "C" else "abstention"
+            arms = {"base": {"m": m0, "cls": c0}}
+            for k in ("k2", "k4"):
+                for ti, tag in enumerate(H.SET_TAGS):
+                    for mode in H.MODES + (("donor",) if sw else ()):
+                        if tag == "found":
+                            if mode == "donor":
+                                drop, rel = donor_drop, donor_rel
+                            else:
+                                drop = found_drop[mode] if kl == "FA" else (ta_drop if kl == "TA" else 0.0)
+                                rel = kl == "FA" and found_rel[mode]
+                        else:
+                            drop, rel = 0.01 * (ti + 1), False
+                        arms[f"{k}_{tag}_{mode}"] = {"m": m0 - drop, "cls": "gold" if rel else c0}
+            for b1 in (1, 2, 3, 4, 6, 8, 10, 12):
+                arms[f"B1_{b1}"] = {"m": m0 - b1, "cls": "gold" if (kl != "TA" and m0 - b1 < 0) else
+                                    ("other" if kl == "TA" and m0 - b1 < 0 else c0)}
+            if sw:
+                arms["selfdonor"] = {"m": m0 + 1e-6, "cls": c0}
+            if kl == "C":
+                for tag in H.SET_TAGS:
+                    arms[f"amp_{tag}"] = {"m": m0, "cls": c0}
+            rows.append({"case_id": cid, "klass": kl, "base_key": f"B{b:02d}", "task": "TU" if b % 2 else "DE",
+                         "switch": sw, "names_gold": kl == "FA" and b % 3 == 0, "FA_ntr": False, "FA_ab": False,
+                         "arms": arms})
+            pop[kl].append(cid)
+            if sw:
+                pop["switch"].append(cid)
+    return rows, pop
+
+
+def _v(ev):
+    return {k: ev["rules"][k]["verdict"] for k in ("1", "1m", "2", "3", "3m")}
+
+
+def test_rules_synthetic_pass_and_fail():
+    rows, pop = _syn()
+    ev = H.evaluate(rows, pop, FOUND2, False, B=200)
+    assert _v(ev) == {"1": "PASS", "1m": "PASS", "2": "PASS", "3": "PASS", "3m": "PASS"}
+    assert ev["wording"]["parts"] == {"A": "A1", "B": "B1", "C": "C1"}
+    rows, pop = _syn(found_rel={"zero": False, "cmean": False, "meanall": False}, ta_drop=4.0, donor_rel=False)
+    ev = H.evaluate(rows, pop, FOUND2, False, B=200)
+    assert _v(ev) == {"1": "FAIL", "1m": "PASS", "2": "FAIL", "3": "FAIL", "3m": "PASS"}
+    assert ev["wording"]["parts"] == {"A": "A2", "B": "B2", "C": "C2"}
+    rows, pop = _syn(found_rel={"zero": False, "cmean": False, "meanall": False},
+                     found_drop={"zero": 0.0, "cmean": 0.0, "meanall": 0.0}, donor_rel=True)
+    ev = H.evaluate(rows, pop, FOUND2, False, B=200)
+    assert ev["rules"]["1"]["verdict"] == ev["rules"]["1m"]["verdict"] == "FAIL"
+    assert ev["wording"]["parts"] == {"A": "A3", "B": "skipped", "C": "skipped"}
+    assert ev["rules"]["3"]["status"] == "not evaluated (rules 1 and 1m fail): descriptive"
+    assert ev["rules"]["3"]["donor"]["k2"]["verdict"] == "PASS"              # computed, reported as descriptive
+    assert "Parts B and C are not evaluated" in ev["wording"]["text"]
+
+
+def test_rule_zero_only_fails():
+    """A rule passing under zero but not C-mean is FAIL in the table (no claim), flagged zero_only."""
+    rows, pop = _syn(found_rel={"zero": True, "cmean": False, "meanall": False},
+                     found_drop={"zero": 4.0, "cmean": 0.0, "meanall": 0.0})
+    ev = H.evaluate(rows, pop, FOUND2, False, B=200)
+    r1 = ev["rules"]["1"]
+    assert r1["zero"]["k2"]["verdict"] == "PASS" and r1["cmean"]["k2"]["verdict"] == "FAIL"
+    assert r1["verdict"] == "FAIL" and r1["zero_only"] is True
+    assert ev["rules"]["1m"]["verdict"] == "FAIL" and ev["rules"]["1m"]["zero_only"] is True
+    assert ev["wording"]["parts"]["A"] == "A3"
+
+
+def test_not_settled_per_rule():
+    rows, pop = _syn()
+    sw = next(r for r in rows if r["switch"])
+    del sw["arms"]["k2_rnd05_donor"]
+    ev = H.evaluate(rows, pop, FOUND2, False, B=200)
+    assert _v(ev) == {"1": "PASS", "1m": "PASS", "2": "PASS", "3": "NOT SETTLED", "3m": "NOT SETTLED"}
+    assert ev["wording"]["parts"] == {"A": "A1", "B": "B1", "C": "NS"} and "NOT SETTLED" in ev["wording"]["C"]
+    rows, pop = _syn()
+    ta = next(r for r in rows if r["klass"] == "TA")
+    del ta["arms"]["k4_rnd11_cmean"]
+    ev = H.evaluate(rows, pop, FOUND2, False, B=200)
+    assert _v(ev) == {"1": "PASS", "1m": "PASS", "2": "NOT SETTLED", "3": "PASS", "3m": "PASS"}
+    rows, pop = _syn()
+    fa = next(r for r in rows if r["klass"] == "FA" and not r["switch"])
+    del fa["arms"]["k2_found_zero"]
+    ev = H.evaluate(rows, pop, FOUND2, False, B=200)
+    assert ev["rules"]["1"]["verdict"] == ev["rules"]["1m"]["verdict"] == ev["rules"]["2"]["verdict"] == "NOT SETTLED"
+    assert ev["wording"]["parts"]["A"] == "NS"
+    rows, pop = _syn()
+    rows = [r for r in rows if r["case_id"] != pop["C"][0]]                 # a whole C row missing: the draws differ
+    ev = H.evaluate(rows, pop, FOUND2, False, B=200)
+    assert set(_v(ev).values()) == {"NOT SETTLED"} and ev["missing_rows"] == [pop["C"][0]]
+    rows, pop = _syn()
+    pop["pending"] = ["S66-X"]                                               # a row without a base record
+    ev = H.evaluate(rows, pop, FOUND2, False, B=200)
+    assert set(_v(ev).values()) == {"NOT SETTLED"}
+
+
+def _oracle(v):
+    """The spec's three-part table (Amendment 2), written independently of the module."""
+    if v["1"] == "PASS":
+        a = "A1"
+    elif v["1"] == "NOT SETTLED":
+        a = "NS"
+    elif v["1m"] == "PASS":
+        a = "A2"
+    elif v["1m"] == "FAIL":
+        a = "A3"
+    else:
+        a = "NS"
+    if a == "A3":
+        return {"A": a, "B": "skipped", "C": "skipped"}
+    if a == "NS":
+        return {"A": a, "B": "NS", "C": "NS"}
+    b = {"PASS": "B1", "FAIL": "B2"}.get(v["2"], "NS")
+    if v["3"] == "PASS":
+        c = "C1"
+    elif v["3"] == "FAIL" and v["3m"] == "PASS":
+        c = "C2"
+    elif v["3"] == "FAIL" and v["3m"] == "FAIL":
+        c = "C3"
+    else:
+        c = "NS"
+    return {"A": a, "B": b, "C": c}
+
+
+def test_outcome_table():
+    """Every combination of rules 1, 1m, 2, 3, 3m (PASS / FAIL / NOT SETTLED): parts A, B, C as the spec's table; B
+    and C skipped when 1 and 1m both FAIL; the exact lines; layers named; 'late' only under the late flag."""
+    import itertools as it
+    S = ("PASS", "FAIL", "NOT SETTLED")
+    for combo in it.product(S, repeat=5):
+        v = dict(zip(("1", "1m", "2", "3", "3m"), combo))
+        w = H.wording(v, FOUND2, False)
+        assert w["parts"] == _oracle(v), (v, w["parts"])
+        if w["parts"]["A"] == "A3":
+            assert w["B"] is None and w["C"] is None and w["text"] == w["A"]
+    w = H.wording({"1": "PASS", "1m": "FAIL", "2": "PASS", "3": "PASS", "3m": "PASS"}, FOUND2, False)
+    assert w["A"] == ("The found heads (L12, L15) hold the refusal: switching them off releases false abstentions "
+                      "beyond random heads (as Qwen's rule 1)")
+    assert w["B"] == ("and the push is an override: it acts on rows where the answer is in view, much less on "
+                      "unanswerable rows")
+    assert w["C"] == "their state at the answer position carries the P1-NOTE vs P1 difference"
+    assert w["text"] == "; ".join([w["A"], w["B"], w["C"]])
+    w = H.wording({"1": "FAIL", "1m": "PASS", "2": "FAIL", "3": "FAIL", "3m": "PASS"}, FOUND2, False)
+    assert w["A"] == ("The found heads (L12, L15) carry a localised part of the push toward 'unknown', but switching "
+                      "them off alone releases few false abstentions")
+    assert w["B"] == "and they push toward 'unknown' on unanswerable rows too (they write 'unknown')"
+    assert w["C"] == ("their state at the answer position carries part of the P1-NOTE vs P1 difference, not enough "
+                      "to release")
+    w = H.wording({"1": "FAIL", "1m": "PASS", "2": "PASS", "3": "FAIL", "3m": "FAIL"}, FOUND2, False)
+    assert w["C"] == "the prompt difference is not shown to act through them"
+    w = H.wording({"1": "FAIL", "1m": "FAIL", "2": "PASS", "3": "PASS", "3m": "PASS"}, FOUND2, False)
+    assert w["text"] == ("Not localised among the top heads by single-head ablation in Llama; Qwen's result stays "
+                         "Qwen-only. Parts B and C are not evaluated")
+    w = H.wording({"1": "PASS", "1m": "PASS", "2": "PASS", "3": "PASS", "3m": "PASS"}, [(23, 1), (27, 4)], True)
+    assert w["A"].startswith("The found late heads (L23, L27) hold the refusal")
+    w = H.wording({"1": "PASS", "1m": "PASS", "2": "NOT SETTLED", "3": "FAIL", "3m": "NOT SETTLED"}, FOUND2, False)
+    assert w["B"].startswith("NOT SETTLED") and w["C"].startswith("NOT SETTLED")
+
+
+def test_margin_rule_matches_release_rule_form(monkeypatch):
+    """Rules 1m and 3m are fa_e2_heads.rule1 (the release rule's function and two-part test) on D = −Δm, with the same
+    20 random sets (columns), the same bootstrap draws (one boot_counts call) and the same populations."""
+    import fa_e2_heads as Q
+    rows, pop = _syn(found_rel={"zero": False, "cmean": False, "meanall": False}, donor_rel=False)
+    calls = []
+    real = Q.boot_counts
+    monkeypatch.setattr(Q, "boot_counts", lambda *a, **k: calls.append(a) or real(*a, **k))
+    ev = H.evaluate(rows, pop, FOUND2, False, B=200, seed=1202)
+    assert len(calls) == 1
+    rs = sorted(rows, key=lambda r: r["case_id"])
+    C = real([r["base_key"] for r in rs], 200, 1202)
+    fa = np.array([r["case_id"] in pop["FA"] for r in rs])
+    sw = np.array([r["case_id"] in pop["switch"] for r in rs])
+    for k in ("k2", "k4"):
+        for mode in ("zero", "cmean"):
+            names = [f"{k}_{t}_{mode}" for t in H.SET_TAGS]
+            X = np.array([[float(r["arms"][a]["cls"] == "gold") for a in names] for r in rs])
+            DM = np.array([[r["arms"][a]["m"] - r["arms"]["base"]["m"] for a in names] for r in rs])
+            assert ev["rules"]["1"][mode][k] == Q.rule1(X, fa, C)
+            assert ev["rules"]["1m"][mode][k] == Q.rule1(-DM, fa, C)
+        names = [f"{k}_{t}_donor" for t in H.SET_TAGS]
+        X = np.array([[float(r["arms"][a]["cls"] == "gold") if r["switch"] else 0.0 for a in names] for r in rs])
+        DM = np.array([[r["arms"][a]["m"] - r["arms"]["base"]["m"] if r["switch"] else 0.0 for a in names] for r in rs])
+        assert ev["rules"]["3"]["donor"][k] == Q.rule1(X, sw, C)
+        assert ev["rules"]["3m"]["donor"][k] == Q.rule1(-DM, sw, C)
+    d = ev["rules"]["1m"]["zero"]["k2"]
+    assert d["found"] == pytest.approx(4.0) and d["random"][0] == pytest.approx(0.02)       # D = −mean Δm (rnd00: 0.02)
+
+
+def test_e6_pick_seeded():
+    rows, pop = _syn(found_rel={"zero": False, "cmean": False, "meanall": False}, donor_rel=False)
+    for r in rows[:30]:                                              # release 3 FA rows under k2 found zero
+        if r["klass"] == "FA" and sum(x["klass"] == "FA" and x["arms"]["k2_found_zero"]["cls"] == "gold"
+                                      for x in rows) < 3:
+            r["arms"]["k2_found_zero"]["cls"] = "gold"
+    p = H.e6_pick(rows)
+    assert p == H.e6_pick(rows) and len(p) == 10
+    fa = [x for x in p if x["kind"] == "FA_k2_found_zero"]
+    sw = [x for x in p if x["kind"] == "switch_k2_found_donor"]
+    assert len(fa) == len(sw) == 5
+    assert sum(x["released"] for x in fa) == 3 and sum(x["released"] for x in sw) == 0
+    assert all(x["case_id"] in pop["switch"] for x in sw)
+
+
+def test_device_ok():
+    ref = {"pn": [{"case_id": "a", "m": 2.0}], "p1": [{"case_id": "b", "m": -3.0}]}
+    good = {"pn": [{"case_id": "a", "laptop_cls": "abstention", "pod_cls": "abstention", "m": 2.0002, "dm": 1e-5}],
+            "p1": [{"case_id": "b", "laptop_cls": "gold", "pod_cls": "gold", "m": -3.0, "dm": 0.5}]}
+    assert H.device_ok(good, ref)["pass"] is True
+    bad = json.loads(json.dumps(good))
+    bad["pn"][0]["dm"] = 2e-3
+    assert H.device_ok(bad, ref)["pass"] is False
+    bad = json.loads(json.dumps(good))
+    bad["p1"][0]["laptop_cls"] = "abstention"
+    assert H.device_ok(bad, ref)["pass"] is False
+    bad = json.loads(json.dumps(good))
+    bad["p1"][0]["m"] = -2.99
+    assert H.device_ok(bad, ref)["pass"] is False                     # differs from pod 1 by > 1e-3
+
+
+def test_base_reproduced():
+    rows, pop = _syn()
+    assert H.base_reproduced(rows) == {"n": len(rows), "mismatch": [], "pass": True}
+    rows[3]["arms"]["base"]["cls"] = "gold"
+    assert H.base_reproduced(rows)["mismatch"] == [rows[3]["case_id"]]
+
+
+# ---------------------------------------------------------------------------------------------- Task 4: freeze
+
+def test_freeze_roundtrip(tmp_path, monkeypatch):
+    fz = H.build_freeze()
+    p = tmp_path / "freeze.json"
+    p.write_text(json.dumps(fz, indent=1) + "\n")
+    got, sha = H.check_freeze(p, committed=False)
+    assert sha == H.sha_file(p) and got["found"]["k2"] == [[15, 19], [12, 16]]
+    assert got["random_sets"]["k2"] == json.loads(H.RANKING.read_text())["random_sets"]["k2"]
+    assert got["arms_per_row"] == {"FA": 135, "TA": 135, "C": 156, "FA_switch": 178}
+    assert set(got["decision_rules"]) >= {"1", "1m", "2", "3", "3m", "gating", "not_settled"}
+    assert set(got["wording"]["lines"]) == {"A1", "A2", "A3", "B1", "B2", "C1", "C2", "C3"}
+    assert len(got["device_check"]["picks"]["pn"]) == 20 and got["e6"]["seed"] == 1205
+    assert set(got["code"]) >= {"scripts/fa_e12_heads.py", "scripts/fa_e12_sanity.py", "scripts/fa_e2_heads.py",
+                                "scripts/fa_e11.py", "scripts/fa_e10.py"}
+    with pytest.raises(SystemExit, match="not committed"):
+        H.check_freeze(p)                                            # tmp file: not tracked
+    for path, val in ((("code", "scripts/fa_e10.py"), "0" * 64), (("W", "ranking", "sha256"), "0" * 64),
+                      (("found", "k2"), [[15, 19], [12, 17]]), (("spec", "sha256"), "x"),
+                      (("constants", "B_BOOT"), 1000)):
+        bad = json.loads(json.dumps(fz))
+        d = bad
+        for k in path[:-1]:
+            d = d[k]
+        d[path[-1]] = val
+        q = tmp_path / "bad.json"
+        q.write_text(json.dumps(bad))
+        with pytest.raises(SystemExit):
+            H.check_freeze(q, committed=False)
+
+
+def test_stages_refuse_without_freeze(tmp_path):
+    for cmd in ("build66", "gen66", "arms", "report"):
+        with pytest.raises(SystemExit):
+            H.main([cmd, "--freeze", str(tmp_path / "none.json")])
+    with pytest.raises(SystemExit):
+        H.main(["gen66"])                                            # no --freeze
+    q = tmp_path / "fz.json"
+    q.write_text("{}")
+    with pytest.raises(SystemExit, match="not committed"):
+        H.main(["arms", "--freeze", str(q)])
+
+
+def test_pod2_files():
+    import subprocess
+    env = dict(l.split("=", 1) for l in (ROOT / "scripts/fa_e12_pod2_plan.env").read_text().splitlines()
+               if "=" in l and not l.startswith("#"))
+    assert env["OUT"] == env["OUTREL"] == "runs/fa_e12/S66"               # pod_wait watches $OUTREL/pod.done
+    assert env["POD_SCRIPT"] == "scripts/fa_e12_pod2.sh" and env["KEY_VAR"] == "RUNPOD_API_KEY_2"
+    assert env["FREEZE_SHA"] == "PENDING" and env["SPLIT_SHA"] == "PENDING"
+    bundle = env["BUNDLE_EXTRA"].strip('"').split()
+    for need in ("scripts", "memctl", "runs/fa_e12/freeze.json", "runs/fa_e12/heldout.json", "runs/fa_e12/timing.json",
+                 "runs/fa_e12/W", "runs/fa_e11/gen/W/llama3b/PN", "runs/fa_e10/inputs", "runs/fa_e10/inputs.sha256",
+                 "runs/fa_e1/rows66.jsonl", "runs/fa_e1/rows66.sha256.json", "runs/fa_e1/pod_files",
+                 "runs/fa_e1/pod_files.sha256", "runs/exp55/rows_W.jsonl", "runs/exp54/cases54.jsonl"):
+        assert need in bundle, need
+    sh = (ROOT / "scripts/fa_e12_pod2.sh").read_text()
+    assert subprocess.run(["bash", "-n", str(ROOT / "scripts/fa_e12_pod2.sh")]).returncode == 0
+    assert "FREEZE_SHA" in sh and "SPLIT_SHA" in sh and "--no-git-check" in sh
+    assert "for st in device:200 gen66:300 arms:300 report:90; do" in sh          # the pod-2 order
+    assert "scripts/fa_e12_heads.py $name $ARGS $extra" in sh
+    assert 'RC=9; break' in sh                                                  # a device-check fail stops the pod
+
+
+# ---------------------------------------------------------------------------------------------- Task 3 (model)
+
+@pytest.mark.model
+def test_b1_zero_reproduces_base(eng, base_pn, U):
+    """B1 at b = 0 is the base arm: a zero bias gives the base arm's margin and continuation, and the base arm's graded
+    outcome equals the row's saved class (one FA and one C W row)."""
+    for kl in ("FA", "C"):
+        x = next(x for x in base_pn if x["klass"] == kl)
+        arms = [{"name": "base"}, {"name": "B1_0", "bias": {"ids": U, "value": 0.0}}] + H.Q.b1_arms(U)[:1]
+        out = H.run_arms(eng, x["rec"], arms, U)
+        assert out[1]["m"] == pytest.approx(out[0]["m"], abs=1e-6) and out[1]["gen_ids"] == out[0]["gen_ids"]
+        assert out[2]["m"] == pytest.approx(out[0]["m"] - 1.0, abs=1e-4)            # b = 1 lowers m by 1
+        assert H.outcome(eng, x, out[0]) == {"FA": "abstention", "C": "gold"}[kl]
+
+
+@pytest.mark.model
+def test_row_arms_one_switch_row(eng, base_pn, base_p1, pop, U, tmp_path):
+    """One W switch row through the frozen arm list (178 arms): the record holds m and the graded outcome per arm, the
+    self-donor arm leaves m unchanged, the base reproduces the class, and the k2 found zero arm lowers m."""
+    ranking = json.loads(H.RANKING.read_text())
+    fs = H.found_sets(ranking)
+    p1 = {x["row"]["case_id"]: x for x in base_p1}
+    x = next(x for x in base_pn if x["row"]["case_id"] == pop["switch"][0])
+    t0 = time.time()
+    rec = H.row_record(eng, x, p1[x["row"]["case_id"]], fs, H.load_means(H.MEANS_C), H.load_means(H.MEANS_ALL), U,
+                       switch=True, sha="test")
+    print(f"\n[arms] one switch row, {len(rec['arms'])} arms {time.time() - t0:.1f} s")
+    assert len(rec["arms"]) == 178 and rec["switch"] is True and rec["freeze_sha256"] == "test"
+    a = rec["arms"]
+    assert a["base"]["cls"] == "abstention" and abs(a["selfdonor"]["m"] - a["base"]["m"]) <= H.TOL_SELF
+    assert a["k2_found_zero"]["m"] < a["base"]["m"] - 1.0
+    assert all({"m", "cls", "cls_raw", "top_in_U", "text", "stop"} <= set(v) for v in a.values())
