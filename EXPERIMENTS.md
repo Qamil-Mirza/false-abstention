@@ -559,3 +559,49 @@ Gmail pod 7uma9wcl1qm6uf; report `runs/fa_e11/report.json` (f585af4).
 - Decision: continue, narrowed to update questions. Next, E2's head search in Llama on P1-NOTE vs P1 (its own design
   and spend).
 - Actual cost: gmail A40, 1,377 s, about $0.23.
+
+## §65. E12: E2 in Llama, which heads push Llama 3.2 3B toward "unknown" under P1-NOTE (seed 66; closed)
+
+Status: **closed 2026-12-01 (STATE F40, D-103).** Design `docs/superpowers/specs/2026-12-01-fa-e12-llama-heads-design.md`
+(bf45a43; amendment 1 61e3aee: A40 pods; amendment 2 19528f0: margin rules) and plan
+`research/plans/2026-12-01-fa-e12-llama-heads.md`. W search on pod 1 (d2f1901). Freeze `runs/fa_e12/freeze.json` (sha
+fb426f18…, 274df77; passed a fresh GATE review on the second pass). Seed 66 built under it (326cde3, no fallback).
+Report `runs/fa_e12/S66/report.json` (e6cd891).
+
+**Before**
+- **Contract line:** §4 E2 "in a second family", deciding H-override beyond Qwen (§2).
+- **Result that would change the plan:** rule 1 PASS → localised in two families; FAIL → Qwen-only; rule 2 decides
+  override vs "writes 'unknown'"; rule 3 whether the heads carry the prompt difference.
+- **Alternative it rules out:** a diffuse push (random same-layer heads do as well); a uniform push on every row; that
+  the prompt difference acts at the answer position through other heads.
+- **Pre-registration:** single-head zero-ablation finder on 62 W false abstentions (672 heads); found k = 2 (primary)
+  and k = 4; 20 layer-matched random sets (seed 1201); bootstrap by base (B 2000, seed 1202). Rules 1 (release), 2
+  (S and R), 3 (P1-donor release); after the W read, 1m and 3m (the same tests on the lead drop D). Rules 1, 1m and 2
+  need zero and C-mean to agree. Three-part wording fixed in the freeze.
+
+**Result**
+
+| Rule | Found pair (L15h19 + L12h16) | Best of 20 random pairs | Verdict |
+|---|---|---|---|
+| 1, release, zero / C-mean | 0.143<!-- src: runs/fa_e12/S66/report.json#/evaluation/rules/1/zero/k2/found --> / 0.036<!-- src: runs/fa_e12/S66/report.json#/evaluation/rules/1/cmean/k2/found --> | 0.018<!-- src: runs/fa_e12/S66/report.json#/evaluation/rules/1/zero/k2/random_max --> / 0.000<!-- src: runs/fa_e12/S66/report.json#/evaluation/rules/1/cmean/k2/random_max --> | FAIL (C-mean share 0.87<!-- src: runs/fa_e12/S66/report.json#/evaluation/rules/1/cmean/k2/share_draws_gt_q95 -->) |
+| 1m, lead drop, zero / C-mean | 5.96<!-- src: runs/fa_e12/S66/report.json#/evaluation/rules/1m/zero/k2/found --> / 4.70<!-- src: runs/fa_e12/S66/report.json#/evaluation/rules/1m/cmean/k2/found --> | 1.16<!-- src: runs/fa_e12/S66/report.json#/evaluation/rules/1m/zero/k2/random_max --> / 1.32<!-- src: runs/fa_e12/S66/report.json#/evaluation/rules/1m/cmean/k2/random_max --> | PASS |
+| 2, R = drop on TA / drop on FA, zero / C-mean | 0.78<!-- src: runs/fa_e12/S66/report.json#/evaluation/rules/2/zero/k2/R --> / 0.65<!-- src: runs/fa_e12/S66/report.json#/evaluation/rules/2/cmean/k2/R --> (≤ 0.5 needed) | — | FAIL |
+| 3, P1 donor, release | 0<!-- src: runs/fa_e12/S66/report.json#/evaluation/rules/3/donor/k2/found --> | 0<!-- src: runs/fa_e12/S66/report.json#/evaluation/rules/3/donor/k2/random_max --> | FAIL |
+| 3m, P1 donor, lead drop | 3.41<!-- src: runs/fa_e12/S66/report.json#/evaluation/rules/3m/donor/k2/found --> | 1.04<!-- src: runs/fa_e12/S66/report.json#/evaluation/rules/3m/donor/k2/random_max --> | PASS |
+
+- Wording: "The found heads (L12, L15) carry a localised part of the push toward 'unknown', but switching them off
+  alone releases few false abstentions; and they push toward 'unknown' on unanswerable rows too (they write 'unknown');
+  their state at the answer position carries part of the P1-NOTE vs P1 difference, not enough to release".
+- k = 4 (adds L27h11, L10h12; secondary): release 0.214<!-- src: runs/fa_e12/S66/report.json#/descriptive/arms/k4_found_zero/release_FA --> zero,
+  0.054<!-- src: runs/fa_e12/S66/report.json#/descriptive/arms/k4_found_cmean/release_FA --> C-mean.
+- Checks before the read: 13 model tests on the pod; device rerun against the saved records and pod 1; B1 b = 0
+  reproduces every base class; self-donor no-op; no rows excluded. On W the laptop's partial run matched the pod's
+  ranking.
+- What it shows: Llama's strongest answer-position heads are mid depth, take most of the lead for "unknown" but not
+  enough to flip it, and push on unanswerable rows too. What it does not show: heads that act only together; why the
+  note instructions trigger Llama.
+
+**After**
+- Significance table changed? Yes: H-override stays Qwen-only; Llama's row reads "partly localised, not an override".
+- Decision: narrow (D-103). Next: "why this checkpoint" in Qwen (FA-Q1), the head-transplant design.
+- Actual cost: pod 1 about $0.27, pod 2 about $0.23 (gmail A40).

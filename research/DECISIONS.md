@@ -821,3 +821,25 @@ the user has made the decision.
 - **Sources.** The user, Advisor pane, 2026-12-01: "Go on DE + TU only, and yes on the spend"; Executor pane: "Go E11:
   pod cap $0.54"; Advisor pane: "Go on the records, then design the Llama head search". E11 design and plan eb70003,
   freeze 741e679, fresh split ca71a12, results f585af4.
+
+## D-103 (2026-12-01) — E12 is recorded: Llama's heads are a partial push, not Qwen's override; narrow
+
+- **Recorded.** F40: in Llama 3.2 3B under P1-NOTE, two mid-depth heads (L15h19, L12h16) carry a large, localised
+  part of the push toward "unknown" on held-out seed 66 (rule 1m PASS) but switching them off releases few false
+  abstentions (rule 1 FAIL), they push on unanswerable rows nearly as hard (rule 2 FAIL: they write "unknown"), and
+  their P1 state moves the margin but releases nothing (3m PASS, 3 FAIL).
+- **Reading.** H-override is shown in Qwen 2.5 3B only. False abstention is a behaviour at least two families show
+  under their own triggers (F38, F39), but the localised override through option-reading heads (F27, F30, F36) does
+  not carry to Llama. "Why only Qwen" is therefore "why this checkpoint is triggered by P1 through these heads".
+- **Decision (Advisor's recommendation, the user's Go): narrow.** The paper claims the override in Qwen and reports
+  Llama as a second family with a different, partly localised push. The next step returns to "why this checkpoint"
+  (FA-Q1): the user asked for the head-transplant design (2026-12-01).
+- **Rulings it rests on (the user, 2026-12-01).** Primary population = all false abstentions; run on pods after the
+  laptop memory guard stopped the W search (amendment 61e3aee); margin rules 1m and 3m added after the W read
+  (amendment 19528f0).
+- **Spend.** E12 pod 1 qert3dd9xxceoh (W, gmail A40), 1,643 s, about $0.27 (9 min of compute; a waiter path bug kept
+  it up); pod 2 eu1sulsifrco5q (seed 66), 1,401 s, about $0.23. Drafted in the E12 spend drafts (e598845);
+  `selfdoubt/SPEND.md` stays frozen. Gmail balance about $0.78.
+- **Sources.** The user, Advisor pane, 2026-12-01: "All refusals, and run it on the laptop"; the move to pods (yes in
+  the Executor pane); "Go on adding the margin rules"; "Go on the records, then design the head transplant"; Executor
+  pane: "Go E12 pod 1: cap $0.30", "Go E12 pod 2: cap $0.29". E12 design bf45a43, freeze 274df77, results e6cd891.
