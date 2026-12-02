@@ -6,7 +6,7 @@
 
 **Goal:** Find the heads at Llama 3.2 3B's answer position that push P1-NOTE's false abstentions toward "unknown" with a
 causal search on W, then test them once on fresh seed 66 against 20 layer-matched random sets (rules 1–2, as E2 Qwen),
-plus a P1-donor rule (rule 3).
+plus a P1-donor rule (rule 3), and margin versions 1m and 3m (spec Amendment 2).
 
 **Architecture:** A new `scripts/fa_e12_heads.py` ports `fa_e2_heads.py` to Llama (28 layers × 24 heads; constants
 parameterised, not imported) and reuses functions that take the engine as a parameter. W base records are E11's pod
@@ -43,7 +43,8 @@ machinery checks are there and are not repeated here).
 3. **Self-donor is a no-op:** P1-donor patching with the pn run's own `o_proj` input leaves margins unchanged. Test in
    Task 1.
 4. **Random-set spaces:** 529 (two layers) and 231 (one layer) for k = 2; 20 distinct sets. Test in Task 1.
-5. **Rule 3 only after rule 1 PASS;** the outcome table maps every combination (incl. NOT SETTLED). Test in Task 4.
+5. **Rules 2, 3 and 3m only after rule 1 or 1m PASS;** the three-part wording maps every combination (incl. NOT
+   SETTLED). Test in Task 3 (`test_outcome_table`).
 
 ---
 
@@ -86,7 +87,9 @@ inputs; ids re-rendered and compared); `populations(base_pn, base_p1) -> {"FA", 
   full seed-66 arm list); `runs/fa_e12/timing.json`; send the Advisor the run-time quote.
 - [ ] **Step 2: tests:** `test_build66_uses_build_heldout` (fallback 67 once; existing rows file → stop; prior list);
   `test_s66_disjoint_prompts`; `test_key_overlap_written`; `test_b1_zero_reproduces_base`;
-  `test_outcome_table` (every rule combination, incl. rule 3 skipped on rule 1 FAIL and NOT SETTLED).
+  `test_outcome_table` (every combination of rules 1, 1m, 2, 3, 3m incl. parts B and C skipped when 1 and 1m both
+  FAIL, a rule passing under zero but not C-mean, and NOT SETTLED); `test_margin_rule_matches_release_rule_form` (1m
+  and 3m use the same 20 sets, draws and two-part test as 1 and 3, on −mean Δm).
 - [ ] **Steps 3–5:** FAIL → implement (`build66` after the freeze, `gen66` pn on DE + TU, p1 on answerable DE + TU,
   `arms`, `report`) → PASS; commit.
 
@@ -103,7 +106,7 @@ inputs; ids re-rendered and compared); `populations(base_pn, base_p1) -> {"FA", 
 - [ ] **Step 1:** `build66` (local); commit the split metadata (not rows). Pod 2 on its quote and the user's line;
   `device` rerun first (must pass).
 - [ ] **Step 2:** `gen66` (pn, then p1) → classes, populations, switch rows.
-- [ ] **Step 3:** `arms`: base; found k = 2 and k = 4 with their 20 random sets under zero, C-mean, all-row mean; the P1
+- [ ] **Step 3:** `arms` (every arm records the first-step margin m as well as the graded outcome): base; found k = 2 and k = 4 with their 20 random sets under zero, C-mean, all-row mean; the P1
   donor on switch rows (found + random, k = 2 and 4); C-mean on switch rows; amplify; the B1 grid.
-- [ ] **Step 4:** `report` → `runs/fa_e12/report.json`: rules 1–3, the outcome-table wording, every descriptive measure,
+- [ ] **Step 4:** `report` → `runs/fa_e12/report.json`: rules 1, 1m, 2, 3, 3m, the three-part wording, every descriptive measure,
   machinery checks, E6 picks. Commit; send the Advisor the wording. Record files only on the user's Go.

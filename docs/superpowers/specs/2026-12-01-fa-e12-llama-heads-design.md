@@ -2,7 +2,8 @@
 
 2026-12-01, Advisor. Status: the user's rulings given 2026-12-01 ("All refusals, and run it on the laptop"); revised
 after a fresh-eyes review (same day; 6 PASS, 2 FAIL, all 15 fixes applied). **Amended the same day: the run moves to
-a pod** (see "Amendment"; ruling 2 replaced). Tasks 1–2 built; nothing spent. The W reads quoted below are from E11's
+a pod** (see "Amendment"; ruling 2 replaced), and again after pod 1's W read: **margin rules 1m and 3m added** (the
+user's "Go on adding the margin rules", 2026-12-01; see "Amendment 2"). Pod 1 (W) run, about $0.27. The W reads quoted below are from E11's
 saved pod replies (dev) and are exploratory.
 
 ## Why
@@ -18,7 +19,8 @@ search").
 - **Line filled:** §4 E2 "in a second family", deciding H-override beyond Qwen (§2).
 - **Result that changes the plan:** rule 1 PASS → the paper says the push is localised in two families, with the
   layers named; FAIL → "not localised among the top heads by single-head ablation" in Llama, and the Qwen result
-  stays Qwen-only. Rule 2 decides "override the answer" vs "the found heads write 'unknown'". Rule 3 (new) decides
+  stays Qwen-only; rule 1 FAIL with rule 1m PASS → "a localised part of the push, but these heads alone release few
+  false abstentions" (Amendment 2). Rule 2 decides "override the answer" vs "the found heads write 'unknown'". Rule 3 (new) decides
   whether the found heads' state at the answer position carries the difference between the two prompts.
 - **Alternatives it rules out:** a diffuse push (random heads of the same layers do as well); a uniform push toward
   "unknown" on every row (B1 reference: S = 0, R = 1); and, through rule 3, that the prompt difference acts at the
@@ -98,23 +100,44 @@ search").
    C-mean agrees.
 3. **Carries the prompt difference (new, secondary):** on switch rows, P1-donor patching of the found k = 2 set
    releases more than every one of its 20 random sets under the same patch, and in ≥ 95% of draws more than their 95th
-   percentile. Evaluated only if rule 1 passes (a donor effect at heads that are not localised is reported as
-   descriptive).
+   percentile. Evaluated only if rule 1 or rule 1m passes (a donor effect at heads that are not localised is reported
+   as descriptive).
+1m. **Localised push, on the margin (added after the W read; Amendment 2):** the found k = 2 set's mean drop in the
+   "unknown" lead on the primary population, D = −mean Δm (m and Δm as in the search, first step at P_ans), beats the
+   maximum of its 20 random sets on the full sample, and in ≥ 95% of bootstrap draws beats their 95th percentile.
+   Judged under zero; claimed only if C-mean patching passes the same rule. Rule 1 is unchanged and reported first.
+3m. **Carries the prompt difference, on the margin (added; Amendment 2):** on switch rows, the found k = 2 set's mean
+   drop in the "unknown" lead under P1-donor patching beats its 20 random sets under the same patch by the same
+   two-part rule. Evaluated only if rule 1 or rule 1m passes.
+- Rule 2 already uses the margin; it is evaluated when rule 1 or rule 1m passes.
 - **"Late":** only if every found head is at 0-based layer ≥ 23 (ceil(0.80 × 28); Qwen's 29 = ceil(0.80 × 36)).
   Parameterised in the new module, not imported.
 
-| Rule 1 | Rule 2 | Rule 3 | Wording |
-|---|---|---|---|
-| FAIL (or zero and C-mean disagree) | any | not evaluated | "Not localised among the top heads by single-head ablation" in Llama; Qwen's result stays Qwen-only |
-| PASS | PASS | PASS | Localised override in Llama by the found heads (layers named), and their state at the answer position carries the P1-NOTE vs P1 difference |
-| PASS | PASS | FAIL | Localised override by the found heads; the prompt difference is not shown to act through them |
-| PASS | FAIL | PASS | "The found heads (layers named) write 'unknown'", and their state carries the prompt difference |
-| PASS | FAIL | FAIL | "The found heads (layers named) write 'unknown'" |
-| any verdict arm missing a primary, TA, C or switch row | | | That rule NOT SETTLED |
+The wording is built from three parts, each fixed here (first matching line wins in each part).
 
-A rule 3 FAIL on about 27 bases means "not shown", not "absent".
+**Part A, localisation (rules 1 and 1m; a rule passes only if zero and C-mean both pass):**
 
-- **Descriptive, every outcome:** k = 4 under every rule; release on the note-names-gold subset and on TU only; FA
+| Rule 1 | Rule 1m | Wording |
+|---|---|---|
+| PASS | any | The found heads (layers named) hold the refusal: switching them off releases false abstentions beyond random heads (as Qwen's rule 1) |
+| FAIL | PASS | "The found heads (layers named) carry a localised part of the push toward 'unknown', but switching them off alone releases few false abstentions" |
+| FAIL | FAIL | "Not localised among the top heads by single-head ablation" in Llama; Qwen's result stays Qwen-only. Parts B and C are not evaluated |
+
+**Part B, specificity (rule 2), only if part A is not the last line:** PASS → "… and the push is an override: it acts
+on rows where the answer is in view, much less on unanswerable rows"; FAIL → "… and they push toward 'unknown' on
+unanswerable rows too (they write 'unknown')".
+
+**Part C, the prompt difference (rules 3 and 3m), only if part A is not the last line:** rule 3 PASS → "their state at
+the answer position carries the P1-NOTE vs P1 difference"; rule 3 FAIL and 3m PASS → "their state at the answer
+position carries part of the P1-NOTE vs P1 difference, not enough to release"; both FAIL → "the prompt difference is
+not shown to act through them".
+
+Any verdict arm missing a primary, TA, C or switch row: that rule NOT SETTLED, and every part that needs it says so.
+A rule 3 or 3m FAIL on about 27 bases means "not shown", not "absent".
+
+- **Descriptive, every outcome:** rule 1m's D for the found set and the 20 random sets under zero and C-mean, and
+  per-row on FA rows (how far each refusal is from flipping: the base margin and the margin after ablation); k = 4
+  under every rule; release on the note-names-gold subset and on TU only; FA
   flips, C → "unknown", d; B1 bar (a bias on the "unknown" logits, grid as E2 Qwen, b = 0 must reproduce every base
   class); amplify (doubling the found heads on C rows); the found heads' depth against Qwen's.
 - **E6:** the user reads 10 raw seed-66 outputs (5 FA rows released under the found set, 5 switch rows under the P1
@@ -140,6 +163,19 @@ own measured quote, cap = the quote, and the user's own launch line.
   The laptop's means and its 11 find rows are a cross-device check only, reported beside (max |Δ| of the means; per-arm
   |Δm| on the 11 rows), never inputs. Reason: near-tied heads could swap ranks if some rows ran on CPU and others on
   GPU, and the cost of redoing them on the pod is a few minutes.
+
+## Amendment 2 (2026-12-01, after pod 1's W read): margin rules
+
+Pod 1 (W, dev; `runs/fa_e12/W/`, d2f1901) found L15h19 and L12h16 (layers 15 and 12, not late). One at a time they
+lower the "unknown" lead by 3.78 and 1.73 on W FA rows; the other 23 heads of layer 15 average 0.01 (largest 0.80), of
+layer 12 0.09 (largest 1.14). Together they lower it by about 5.3 on a typical row (range 1.9–8.6), which flips few
+refusals: W release 5/62 under zero, 1/62 under C-mean, 0/56 under the P1 donor; 0 for every random set read; no TA
+release and no C damage. So rule 1 (released rows) would likely read "not localised" on seed 66 through the C-mean
+check, hiding a margin effect about 40 times the layer-mates'.
+
+The user chose to add margin versions of rules 1 and 3 (1m, 3m) beside the unchanged rules ("Go on adding the margin
+rules", 2026-12-01). They were added after reading W, which is allowed (W is dev; seed 66 decides) and is disclosed
+with the result. Rule 1m is not the rule Qwen passed; the paper does not equate them.
 
 ## Machinery checks (must pass, or nothing is read)
 
@@ -171,4 +207,6 @@ own measured quote, cap = the quote, and the user's own launch line.
 - The found heads come from single-head ablation; interacting heads can be missed.
 - The primary population is small (about 60 per split) and mostly update questions; lookups contribute about 6.
 - The note-names-gold rule is a substring match and counts some notes that name the gold only as the old city.
+- Rules 1m and 3m were added after the W read (Amendment 2). The margin is the first-step lead only; a margin drop
+  that does not release is a partial effect, not a cause of the refusal.
 - Rule 3 tests the answer position only: the P1 donor's state also carries its different note and its answer.
