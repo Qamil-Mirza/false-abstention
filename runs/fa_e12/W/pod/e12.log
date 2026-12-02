@@ -1,0 +1,11 @@
+{"n": {"pn": 20, "p1": 20}, "cmd": "device", "s": 18.2}
+{"n_all": 500, "n_C": 238, "cmd": "means", "s": 69.2}
+{"rows": 62, "cmd": "find", "s": 103.6}
+{"rows": 62, "cmd": "dla", "s": 7.9}
+{"n_rows": 62, "n_bases": 29, "found_k2": [[15, 19], [12, 16]], "found_k4": [[15, 19], [12, 16], [27, 11], [10, 12]], "found_k2_late": false, "found_k4_late": false, "spearman_s_vs_dla": 0.1913484678120047}
+182
+    "switch_release": 0.0
+   }
+  }
+ }
+}
