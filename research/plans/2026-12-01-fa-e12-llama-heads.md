@@ -10,7 +10,8 @@ plus a P1-donor rule (rule 3).
 
 **Architecture:** A new `scripts/fa_e12_heads.py` ports `fa_e2_heads.py` to Llama (28 layers × 24 heads; constants
 parameterised, not imported) and reuses functions that take the engine as a parameter. W base records are E11's pod
-replies (pn) and E9's (p1, via E10's imported inputs). Prefix mode, interventions at P_ans only. Laptop fp32, $0.
+replies (pn) and E9's (p1, via E10's imported inputs). Prefix mode, interventions at P_ans only. fp32 (TF32 off) on A40 pods: pod 1 for W, pod 2 for seed 66
+(spec "Amendment", 2026-12-01; replaces "laptop, $0").
 
 **Tech Stack:** Python, torch/transformers fp32 on CPU; fa_e2_heads, fa_e11, fa_e10, fa_e1, fa_e1_cases, fa_screen_report,
 exp51_common.
@@ -20,7 +21,10 @@ machinery checks are there and are not repeated here).
 
 ## Global Constraints
 
-- Model `llama3b`, E10/E11's revision, fp32, laptop CPU, one model process at a time. $0 (the user's ruling 2).
+- Model `llama3b`, E10/E11's revision, fp32 with TF32 off, A40 pod; weights and tokenizer from `--weights` (no hub
+  lookup). Two pod sessions, each on a measured quote and the user's own line (spec "Amendment").
+- One device for everything frozen: means and ranking computed on pod 1. The laptop's means and 11 find rows are a
+  cross-check written beside (`runs/fa_e12/W/laptop_crosscheck.json`), never inputs.
 - Prompts: pn = `fa_e11.cell_rows(split, "pn")`, p1 = `fa_e11.cell_rows(split, "p1")`; pinned clock (no TQ).
 - Rows DE + TU only. Primary population = all pn FA rows (the user's ruling 1). p1 generated on answerable rows only.
 - Constants: `N_LAYERS, N_HEADS, HEAD_DIM = 28, 24, 128`; `LATE_MIN_LAYER = 23`; k = 2 (primary), 4; 20 random sets,
@@ -68,7 +72,8 @@ inputs; ids re-rendered and compared); `populations(base_pn, base_p1) -> {"FA", 
   (all W rows, pn and p1); `test_switch_needs_both_pans`; `test_nm_rows_excluded`; `test_device_check` (20 seeded
   rows per prompt; same class; |Δm| ≤ 1e-3 for pn).
 - [ ] **Steps 2–4:** FAIL → implement → PASS.
-- [ ] **Step 5:** `means`, `find` (672 single-head zero arms on the 62 W FA rows), `dla`, `rank`.
+- [ ] **Step 5 (pod 1):** `device` (machinery check 3) first; then `means`, `find` (672 single-head zero arms on all
+  62 W FA rows), `dla`, `rank`; the laptop cross-check. Pod 1 needs its own quote (stub-measured) and the user's line.
 - [ ] **Step 6: W dev sanity** (descriptive): found sets and 5 random sets on W FA/TA/C under zero and C-mean, and on W
   switch rows under the P1 donor. Commit `runs/fa_e12/W/` summaries; send the Advisor the found sets, their layers and
   the sanity table.
@@ -77,7 +82,7 @@ inputs; ids re-rendered and compared); `populations(base_pn, base_p1) -> {"FA", 
 
 **Files:** Modify `scripts/fa_e12_heads.py`, tests.
 
-- [ ] **Step 1: timing** from real units (one pn generation, one p1 generation, one W row × 672 finder arms, one row's
+- [ ] **Step 1: timing** on pod 1, from real units (one pn generation, one p1 generation, one W row × 672 finder arms, one row's
   full seed-66 arm list); `runs/fa_e12/timing.json`; send the Advisor the run-time quote.
 - [ ] **Step 2: tests:** `test_build66_uses_build_heldout` (fallback 67 once; existing rows file → stop; prior list);
   `test_s66_disjoint_prompts`; `test_key_overlap_written`; `test_b1_zero_reproduces_base`;
@@ -95,7 +100,8 @@ inputs; ids re-rendered and compared); `populations(base_pn, base_p1) -> {"FA", 
 
 ### Task 5: Seed 66 run, report
 
-- [ ] **Step 1:** `build66`; commit the split metadata (not rows).
+- [ ] **Step 1:** `build66` (local); commit the split metadata (not rows). Pod 2 on its quote and the user's line;
+  `device` rerun first (must pass).
 - [ ] **Step 2:** `gen66` (pn, then p1) → classes, populations, switch rows.
 - [ ] **Step 3:** `arms`: base; found k = 2 and k = 4 with their 20 random sets under zero, C-mean, all-row mean; the P1
   donor on switch rows (found + random, k = 2 and 4); C-mean on switch rows; amplify; the B1 grid.

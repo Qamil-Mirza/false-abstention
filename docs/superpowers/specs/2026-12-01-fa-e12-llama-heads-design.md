@@ -1,8 +1,9 @@
 # E12: E2 in Llama — which heads push Llama 3.2 3B to "unknown" under P1-NOTE — design
 
 2026-12-01, Advisor. Status: the user's rulings given 2026-12-01 ("All refusals, and run it on the laptop"); revised
-after a fresh-eyes review (same day; 6 PASS, 2 FAIL, all 15 fixes applied). Nothing built, run or spent. The W reads
-quoted below are from E11's saved pod replies (dev) and are exploratory.
+after a fresh-eyes review (same day; 6 PASS, 2 FAIL, all 15 fixes applied). **Amended the same day: the run moves to
+a pod** (see "Amendment"; ruling 2 replaced). Tasks 1–2 built; nothing spent. The W reads quoted below are from E11's
+saved pod replies (dev) and are exploratory.
 
 ## Why
 
@@ -47,7 +48,8 @@ search").
 
 ## Design
 
-- **Model and prompts:** Llama 3.2 3B Instruct, E10/E11's pinned snapshot, fp32, laptop CPU. Prompts: P1-NOTE (`pn`,
+- **Model and prompts:** Llama 3.2 3B Instruct, E10/E11's pinned snapshot, fp32 with TF32 off (`fa_e1.engine`), on an A40 pod (the
+  GPU type of the saved E9/E11 records; see "Amendment"). Prompts: P1-NOTE (`pn`,
   the trigger) and P1 (`p1`, the donor), plain rows, pinned header clock ("09 Oct 2026"). Chat ids are re-rendered
   and must equal the saved `prompt_ids` on every W row (E11's PN records carry a wrong clock label in their engine
   fingerprint; the ids, not the label, are the check).
@@ -120,14 +122,32 @@ A rule 3 FAIL on about 27 bases means "not shown", not "absent".
 
 ## The user's rulings (2026-12-01)
 
-Both as recommended: the primary population is all false abstentions; the run is on the laptop, $0.
+Both as recommended: the primary population is all false abstentions; the run is on the laptop, $0. Ruling 2 is
+replaced by the amendment below.
+
+## Amendment (2026-12-01, after the laptop run was stopped)
+
+At 16:20 PT Claude Code's memory guard stopped the W chain during `find`: Llama in fp32 needs about 19 GB on the
+23 GB laptop. By then the means were done (56 min) and 11 of 62 find rows were saved; the W counts matched (62 / 238 /
+200 / 56 / 30). The user said yes, in the Executor's pane, to moving E12 to a gmail pod. Each pod session runs on its
+own measured quote, cap = the quote, and the user's own launch line.
+
+- **Pod 1 (W, before the freeze):** means, `find` on all 62 rows, `dla`, `rank`, the device check and the W sanity
+  table. Rough size from the Executor: 10–15 min, about $0.10–0.15; the measured quote replaces it.
+- **Pod 2 (after the committed freeze):** seed 66 generation (pn, then p1), arms and report, priced from Task 3's
+  timing measured on pod 1. Built locally (`build66`) as before.
+- **One device for everything frozen.** The means and the W ranking that enter the freeze are computed on the pod.
+  The laptop's means and its 11 find rows are a cross-device check only, reported beside (max |Δ| of the means; per-arm
+  |Δm| on the 11 rows), never inputs. Reason: near-tied heads could swap ranks if some rows ran on CPU and others on
+  GPU, and the cost of redoing them on the pod is a few minutes.
 
 ## Machinery checks (must pass, or nothing is read)
 
 1. W classes from E11's records equal E11's report (62 FA, 238 gold, 200 TA on DE + TU); 56 switch rows.
 2. Re-rendered pn and p1 chat ids equal the saved `prompt_ids` on every W row.
-3. Device check: 20 W rows of each prompt (pn and p1), picked by a seeded rule in the freeze, give the pod's class on
-   the laptop and |Δm| ≤ 1e-3 (pn).
+3. Device check: 20 W rows of each prompt (pn and p1), picked by a seeded rule in the freeze, regenerated on the pod,
+   give the saved records' class and |Δm| ≤ 1e-3 (pn). Pod 1 runs it before `find`; pod 2 reruns it before seed 66 is
+   generated (same rows; it must pass again, or nothing from pod 2 is read).
 4. Head interventions: zero-scale at P_ans equals zeroed weights at P_ans (≤ 1e-5); logits at P_ans − 1 unchanged; the
    24 per-head direct-logit reads of a layer sum to the layer's attention read (≤ 1e-4); batched arms equal separate
    runs on two W rows.
@@ -141,10 +161,8 @@ Both as recommended: the primary population is all false abstentions; the run is
 - Design on W only; seed 66 after the committed freeze and a fresh review at the freeze (pass/fail). New module;
   nothing frozen is edited (fa_e2_heads is Qwen-specific: `N_LAYERS`, `N_HEADS`, `LATE_MIN_LAYER` are 36, 16, 29;
   `random_sets`, `all_single_heads` and `ranking` are ported, functions that take the engine are reused).
-- Laptop, $0 (the user's ruling 2). Orientation, to be replaced by timing real units before the run: W means and
-  search about 1.5–2 h; seed-66 base generations about 4 h (pn on about 447 DE + TU rows at 12–18 s per row, p1 on about
-  250 answerable rows at about 31 s per row: the E11 stub rates, d7e66c2); seed-66 arms about 4–5 h (E2 Qwen measured
-  6.4 h for 710 rows). About 10–11 h in all, overnight.
+- Two gmail pod sessions (A40), as in the amendment; ask before each; the Executor needs the user's own line in its
+  pane. The laptop orientation (about 10–11 h, overnight) is withdrawn; times come from Task 3's timing on pod 1.
 - Builds go to the Executor; record files on the user's Go; Lab protocol before the build, Lab report after.
 
 ## Disclosed limits
