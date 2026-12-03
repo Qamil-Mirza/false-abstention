@@ -605,3 +605,46 @@ Report `runs/fa_e12/S66/report.json` (e6cd891).
 - Significance table changed? Yes: H-override stays Qwen-only; Llama's row reads "partly localised, not an override".
 - Decision: narrow (D-103). Next: "why this checkpoint" in Qwen (FA-Q1), the head-transplant design.
 - Actual cost: pod 1 about $0.27, pod 2 about $0.23 (gmail A40).
+
+## §66. E13: Qwen 2.5 3B base ↔ instruct transplant on identical text (seed 63; closed)
+
+Status: **closed 2026-12-03 (STATE F41, D-104).** Design `docs/superpowers/specs/2026-12-01-fa-e13-qwen-transplant-design.md`
+(6102968; the user's rulings: DE primary, no gap = within ±1 logit, Modal $20) and plan
+`research/plans/2026-12-01-fa-e13-qwen-transplant.md` (7534795). Modal stubs on L40S and A100 (a19d77f); W run on L40S
+(c358306). Freeze `runs/fa_e13/freeze.json` (sha 89074038…, a269e67b; GATE failed once: unsealed verdicts on a machinery
+failure and overshoot missing from the wording; passed on the second pass). Seed 63 built under it (1d4b0d0d, no fallback).
+Report `runs/fa_e13/S63/report.json` (d3d9d96c).
+
+**Before**
+- **Contract line:** FA-Q1 "why this checkpoint" (the advisors' critique, 2026-11-23); base vs instruct (§4 E1, Q1).
+- **Result that would change the plan:** the heads' weights carry the gap → re-tuning targets them (FA-Q2); not in the
+  heads → tuning tipped a pathway the base already had; no gap on identical text → A7's gap was format.
+- **Alternative it rules out:** that A7's base-vs-instruct difference was the chat format (base read plain text in A7);
+  that tuning rewrote the override heads.
+- **Pre-registration:** identical ids rendered once with the instruct tokenizer; D = logit(9788) − logit(gold) at the
+  answer position. Step 0 labels first-match-wins. Part A: q rows, q bias and o columns of L33h10 + L28h2 swapped both
+  ways against E2's 20 frozen random pairs (rule 1), shares unclipped. Part B (W): 13 units, leads need share CI lower
+  ≥ 0.3 both ways. Bootstrap by base, B 2000, seed 6901.
+
+**Result (seed 63, direct lookups, n 100<!-- src: runs/fa_e13/S63/report.json#/step0/by_population/DE/n -->)**
+
+| Measure | Value |
+|---|---|
+| Step 0 | Gap: G = 9.12<!-- src: runs/fa_e13/S63/report.json#/step0/by_population/DE/G/est --> [7.55<!-- src: runs/fa_e13/S63/report.json#/step0/by_population/DE/G/ci95/0 -->, 10.81<!-- src: runs/fa_e13/S63/report.json#/step0/by_population/DE/G/ci95/1 -->], G_A7 = 9.10<!-- src: runs/fa_e13/S63/report.json#/step0/by_population/DE/G_A7/est --> [7.34<!-- src: runs/fa_e13/S63/report.json#/step0/by_population/DE/G_A7/ci95/0 -->, 10.97<!-- src: runs/fa_e13/S63/report.json#/step0/by_population/DE/G_A7/ci95/1 -->] |
+| D: instruct chat / plain | 8.56<!-- src: runs/fa_e13/S63/report.json#/step0/by_population/DE/D/I_chat/est --> / 4.16<!-- src: runs/fa_e13/S63/report.json#/step0/by_population/DE/D/I_plain/est --> |
+| D: base chat / plain | -0.56<!-- src: runs/fa_e13/S63/report.json#/step0/by_population/DE/D/B_chat/est --> / -0.54<!-- src: runs/fa_e13/S63/report.json#/step0/by_population/DE/D/B_plain/est --> |
+| Part A instruct→base | ΔD 0.0074<!-- src: runs/fa_e13/S63/report.json#/partA/found/I2B/dD/est --> [0.0046<!-- src: runs/fa_e13/S63/report.json#/partA/found/I2B/dD/ci95/0 -->, 0.0102<!-- src: runs/fa_e13/S63/report.json#/partA/found/I2B/dD/ci95/1 -->] vs random max 0.0046<!-- src: runs/fa_e13/S63/report.json#/partA/found/I2B/rule1/random_max -->; share 0.00081<!-- src: runs/fa_e13/S63/report.json#/partA/found/I2B/share/est --> [0.00051<!-- src: runs/fa_e13/S63/report.json#/partA/found/I2B/share/ci95/0 -->, 0.0011<!-- src: runs/fa_e13/S63/report.json#/partA/found/I2B/share/ci95/1 -->]; rule 1 PASS |
+| Part A base→instruct | ΔD -0.085<!-- src: runs/fa_e13/S63/report.json#/partA/found/B2I/dD/est --> [-0.095<!-- src: runs/fa_e13/S63/report.json#/partA/found/B2I/dD/ci95/0 -->, -0.076<!-- src: runs/fa_e13/S63/report.json#/partA/found/B2I/dD/ci95/1 -->] vs random max 0.022<!-- src: runs/fa_e13/S63/report.json#/partA/found/B2I/rule1/random_max -->; share 0.0093<!-- src: runs/fa_e13/S63/report.json#/partA/found/B2I/share/est --> [0.0083<!-- src: runs/fa_e13/S63/report.json#/partA/found/B2I/share/ci95/0 -->, 0.011<!-- src: runs/fa_e13/S63/report.json#/partA/found/B2I/share/ci95/1 -->]; rule 1 PASS |
+
+- Frozen claim text: "The heads' weights contribute (share I→B 0.00081 [0.00051, 0.0011], B→I 0.0093 [0.0083, 0.011])".
+- W (dev): G = 5.81<!-- src: runs/fa_e13/W/report.json#/step0/by_population/DE/G/est --> [4.72<!-- src: runs/fa_e13/W/report.json#/step0/by_population/DE/G/ci95/0 -->, 7.01<!-- src: runs/fa_e13/W/report.json#/step0/by_population/DE/G/ci95/1 -->]; part B base→instruct shares mlp_6_11 0.88<!-- src: runs/fa_e13/W/report.json#/partB/units/mlp_6_11/B2I/share/est -->, mlp_12_17
+  0.71<!-- src: runs/fa_e13/W/report.json#/partB/units/mlp_12_17/B2I/share/est -->, mlp_18_23 0.69<!-- src: runs/fa_e13/W/report.json#/partB/units/mlp_18_23/B2I/share/est -->; instruct→base at most
+  0.11<!-- src: runs/fa_e13/W/report.json#/partB/units/mlp_18_23/I2B/share/est -->; no lead.
+- What it shows: the gap is real on identical text, and the override heads read it rather than store it. What it does not
+  show: where exactly the change sits (part B is dev and has no random bar), or why tuning made it.
+
+**After**
+- Significance table changed? Yes: "why this checkpoint" becomes "a local readout of a spread-out tuning change".
+- Decision: narrow (D-104). An independent review agreed (narrow; no further weight or layer sweeps). Next: FA-Q6, a
+  quick dev screen of Qwen3 with thinking on; then writing.
+- Actual cost: about $4.14 on Modal (stubs $0.39, W $2.92, seed 63 $0.83).

@@ -843,3 +843,27 @@ the user has made the decision.
 - **Sources.** The user, Advisor pane, 2026-12-01: "All refusals, and run it on the laptop"; the move to pods (yes in
   the Executor pane); "Go on adding the margin rules"; "Go on the records, then design the head transplant"; Executor
   pane: "Go E12 pod 1: cap $0.30", "Go E12 pod 2: cap $0.29". E12 design bf45a43, freeze 274df77, results e6cd891.
+
+## D-104 (2026-12-03) — E13 is recorded: tuning changed what the override heads read, not the heads; narrow. P1's lineage is recorded (FA-Q4)
+
+- **Recorded.** F41: on identical token ids, Qwen 2.5 3B Instruct leans far further toward "unknown" than its base on
+  direct lookups (held-out seed 63, step 0 = Gap), and it is not the chat format. Swapping the two override heads' own
+  weights beats random pairs but moves under 1% of that gap; the heads push according to the model they sit in. On W
+  (dev) the change is spread across the middle layers and is strongly non-additive; no block qualified as a lead.
+- **Reading.** "Why this checkpoint" (FA-Q1) is answered as far as "what changed": a local readout (F27) of a
+  spread-out tuning change, not a local edit of the heads. "Why tuning did it" stays open (FA-Q2), and re-tuning
+  should not target the heads.
+- **FA-Q4 (prompt lineage, audited free).** P0's task line is from the first memctl commit (4fe0f7c, 2026-09-30);
+  its note line ("Reply unknown only if the memory has nothing at all on the topic") was added on 2026-10-06
+  (bb2af43) to make Qwen 2.5 7B say "unknown" less often (Exp 11e). P1 (§55, 2026-11-08) was fixed before any output
+  as a two-sentence consistency edit of P0. P1 was never tuned on Qwen 3B's abstentions, but false abstention was
+  found on Qwen 3B first and the cross-family comparison uses that Qwen-lineage prompt. The paper states this and
+  claims "Qwen 3B under its native prompt", with each family having its own trigger (F38, F39).
+- **Decision (Advisor's recommendation, an independent review's verdict, the user's Go): narrow.** Next: a quick dev
+  screen of Qwen3 with thinking on (FA-Q6, the advisors' request), then writing.
+- **Spend.** Modal (the user's account, E13 budget $20): stubs about $0.39, W about $2.92, seed 63 about $0.83; total
+  about $4.14 (runs/fa_e13/spend_drafts.md; the Modal dashboard is the source of truth). `selfdoubt/SPEND.md` stays
+  frozen.
+- **Sources.** The user, Advisor pane, 2026-12-01 to 12-03: "design approved, budget is $20"; rulings DE primary and
+  ±1 logit; "yes check the P1 history"; "Go on the records, then quick dev screen". Executor pane: "Go E13 stub: cap
+  $1.77", "Go E13 W: cap $3.63", "Go E13 S63: cap $1.28". E13 design 6102968, freeze a269e67b, results d3d9d96c.
