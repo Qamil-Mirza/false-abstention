@@ -1,0 +1,23 @@
+{
+ "head": "e7886842e9b8513cec2305581a9b2a7e5c00468e",
+ "stage": "STUB",
+ "gpu": "A100-40GB",
+ "steps": [
+  {
+   "name": "model_tests",
+   "rc": 0,
+   "s": 30.9
+  },
+  {
+   "name": "device",
+   "rc": 0,
+   "s": 50.2
+  },
+  {
+   "name": "stub",
+   "rc": 0,
+   "s": 136.8
+  }
+ ],
+ "total_s": 236.2
+}

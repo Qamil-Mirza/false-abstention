@@ -1,0 +1,24 @@
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights:   1%|          | 4/434 [00:00<00:10, 39.19it/s]Loading weights:   8%|▊         | 35/434 [00:00<00:02, 195.93it/s]Loading weights:  15%|█▍        | 63/434 [00:00<00:01, 229.90it/s]Loading weights:  20%|██        | 88/434 [00:00<00:01, 236.00it/s]Loading weights:  29%|██▊       | 124/434 [00:00<00:01, 278.88it/s]Loading weights:  37%|███▋      | 159/434 [00:00<00:00, 288.23it/s]Loading weights:  45%|████▍     | 195/434 [00:00<00:00, 309.50it/s]Loading weights:  53%|█████▎    | 228/434 [00:00<00:00, 315.69it/s]Loading weights:  60%|█████▉    | 260/434 [00:00<00:00, 303.37it/s]Loading weights:  68%|██████▊   | 293/434 [00:01<00:00, 302.09it/s]Loading weights:  76%|███████▌  | 328/434 [00:01<00:00, 301.85it/s]Loading weights:  84%|████████▍ | 364/434 [00:01<00:00, 317.75it/s]Loading weights:  92%|█████████▏| 399/434 [00:01<00:00, 322.30it/s]Loading weights: 100%|██████████| 434/434 [00:01<00:00, 296.16it/s]
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights:   3%|▎         | 11/434 [00:00<00:06, 61.34it/s]Loading weights:   6%|▌         | 27/434 [00:00<00:03, 102.06it/s]Loading weights:  15%|█▍        | 64/434 [00:00<00:01, 202.06it/s]Loading weights:  23%|██▎       | 99/434 [00:00<00:01, 251.53it/s]Loading weights:  29%|██▉       | 127/434 [00:00<00:01, 212.18it/s]Loading weights:  35%|███▍      | 151/434 [00:00<00:01, 172.95it/s]Loading weights:  39%|███▉      | 171/434 [00:00<00:01, 175.69it/s]Loading weights:  44%|████▍     | 191/434 [00:01<00:01, 141.96it/s]Loading weights:  48%|████▊     | 208/434 [00:01<00:02, 98.88it/s] Loading weights:  53%|█████▎    | 232/434 [00:01<00:01, 118.57it/s]Loading weights:  62%|██████▏   | 268/434 [00:01<00:01, 163.61it/s]Loading weights:  70%|███████   | 305/434 [00:01<00:00, 203.68it/s]Loading weights:  79%|███████▊  | 341/434 [00:01<00:00, 236.09it/s]Loading weights:  87%|████████▋ | 376/434 [00:02<00:00, 255.08it/s]Loading weights:  95%|█████████▍| 412/434 [00:02<00:00, 278.83it/s]Loading weights: 100%|██████████| 434/434 [00:02<00:00, 195.63it/s]
+18:17:21 loaded ('I', 'B') on cuda: {'I': 9.2, 'B': 3.7}
+{
+ "path": "/work/runs/fa_e13/stub_A100/timing_stub.json",
+ "n_rows": 448,
+ "load_s": 12.899999999999999,
+ "device_s": 35.6004,
+ "base_s": 455.1232,
+ "resid_cache_s": 132.16,
+ "arms_s": 5513.860000000001,
+ "machinery_s": 5.1419999999999995,
+ "total_s": 6154.7856,
+ "total_h": 1.7096626666666668,
+ "forwards": {
+  "base_cells_per_row": 4,
+  "arms_main": 114,
+  "arms_reuse": 84,
+  "arms_cont": 28,
+  "machinery_arms": 6,
+  "device_rows": 99
+ },
+ "peak_gpu_gb": 25.99
+}

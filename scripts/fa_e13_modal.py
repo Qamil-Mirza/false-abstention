@@ -146,11 +146,19 @@ def job(blob: bytes, cfg: dict) -> bytes:
     for c in cfg["cmds"]:
         steps.append((c, [sys.executable, "scripts/fa_e13_transplant.py", *c.split(), "--device", "cuda"]))
     status = {"head": bm["head"], "stage": cfg["stage"], "gpu": cfg["gpu"], "steps": []}
+    hard_s = cfg["hard_s"]
     for name, cmd in steps:
+        left = hard_s - (time.time() - t0)                       # keep ~3 min for copy-back before Modal's kill
+        if name != "model_tests":
+            cmd = [*cmd, "--deadline-s", str(int(max(30, left - 240)))]
         note(f"start {name}: {' '.join(cmd[1:])}")
         ts = time.time()
         with open(out / f"{name.split()[0]}.out", "a") as f:
-            rc = subprocess.run(cmd, cwd=work, env=env, stdout=f, stderr=subprocess.STDOUT).returncode
+            try:
+                rc = subprocess.run(cmd, cwd=work, env=env, stdout=f, stderr=subprocess.STDOUT,
+                                    timeout=max(20, left - 150)).returncode
+            except subprocess.TimeoutExpired:
+                rc = -9
         status["steps"].append({"name": name, "rc": rc, "s": round(time.time() - ts, 1)})
         note(f"end {name} rc {rc} in {time.time() - ts:.0f}s")
         if rc != 0:
@@ -184,7 +192,7 @@ def main():
             raise SystemExit("refusing S63: runs/fa_e13/freeze.json missing or not committed")
     blob, meta = bundle(data_paths)
     run_id = f"{stage}-{gpu}-{time.strftime('%Y%m%dT%H%M%S')}"
-    cfg = {"stage": stage, "gpu": gpu, "cmds": cmds, "outrel": outrel, "run_id": run_id,
+    cfg = {"stage": stage, "gpu": gpu, "cmds": cmds, "outrel": outrel, "run_id": run_id, "hard_s": hard_s,
            "model_tests": e.get("E13_MODEL_TESTS", "1") == "1"}
     print(json.dumps({"run_id": run_id, "bundle": meta, "hard_s": hard_s, "cfg": cfg}), flush=True)
     data = job.with_options(gpu=gpu, timeout=hard_s).remote(blob, cfg)
