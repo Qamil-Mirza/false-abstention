@@ -1,0 +1,13 @@
+{
+ "head": "a13c3e61129cf5daf2eb01786e64e13073b17321",
+ "stage": "STUB",
+ "gpu": "L40S",
+ "steps": [
+  {
+   "name": "stub",
+   "rc": 0,
+   "s": 122.5
+  }
+ ],
+ "total_s": 136.8
+}
