@@ -1,0 +1,129 @@
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights:   2%|▏         | 9/434 [00:00<00:04, 89.00it/s]Loading weights:   9%|▉         | 39/434 [00:00<00:01, 202.50it/s]Loading weights:  17%|█▋        | 75/434 [00:00<00:01, 269.24it/s]Loading weights:  26%|██▌       | 111/434 [00:00<00:01, 302.51it/s]Loading weights:  34%|███▍      | 149/434 [00:00<00:00, 324.05it/s]Loading weights:  42%|████▏     | 183/434 [00:00<00:00, 327.86it/s]Loading weights:  51%|█████     | 220/434 [00:00<00:00, 339.23it/s]Loading weights:  59%|█████▉    | 257/434 [00:00<00:00, 347.41it/s]Loading weights:  69%|██████▉   | 299/434 [00:00<00:00, 369.29it/s]Loading weights:  77%|███████▋  | 336/434 [00:01<00:00, 367.40it/s]Loading weights:  86%|████████▌ | 373/434 [00:01<00:00, 362.27it/s]Loading weights:  94%|█████████▍| 410/434 [00:01<00:00, 361.12it/s]Loading weights: 100%|██████████| 434/434 [00:01<00:00, 335.31it/s]
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights:   1%|          | 5/434 [00:00<00:08, 48.48it/s]Loading weights:   9%|▉         | 40/434 [00:00<00:01, 211.72it/s]Loading weights:  18%|█▊        | 78/434 [00:00<00:01, 284.43it/s]Loading weights:  28%|██▊       | 121/434 [00:00<00:00, 338.85it/s]Loading weights:  37%|███▋      | 159/434 [00:00<00:00, 335.73it/s]Loading weights:  45%|████▍     | 195/434 [00:00<00:00, 328.10it/s]Loading weights:  56%|█████▌    | 242/434 [00:00<00:00, 369.70it/s]Loading weights:  65%|██████▍   | 280/434 [00:00<00:00, 345.45it/s]Loading weights:  73%|███████▎  | 317/434 [00:00<00:00, 351.64it/s]Loading weights:  84%|████████▎ | 363/434 [00:01<00:00, 380.99it/s]Loading weights:  93%|█████████▎| 402/434 [00:01<00:00, 358.97it/s]Loading weights: 100%|██████████| 434/434 [00:01<00:00, 344.92it/s]
+18:24:47 loaded ('I', 'B') on cuda: {'I': 8.0, 'B': 2.1}
+{"pass": true, "I_D_max_abs": 0.0003204345703125, "I_dla_L33h10_max_abs": 6.103515625e-05, "B_D_max_abs": 8.96453857421875e-05}
+18:30:05 base: 1792 cells written
+18:31:17 A_found_I2B: 448 rows, fixed 0.657 s, rows 70.585 s, reuse False
+18:31:58 residual cache for B: 448 rows, 41.1 s
+18:32:12 A_rnd00_I2B: 448 rows, fixed 0.646 s, rows 13.894 s, reuse True
+18:32:27 A_rnd01_I2B: 448 rows, fixed 0.642 s, rows 13.871 s, reuse True
+18:32:42 A_rnd02_I2B: 448 rows, fixed 0.64 s, rows 14.108 s, reuse True
+18:32:56 A_rnd03_I2B: 448 rows, fixed 0.632 s, rows 14.205 s, reuse True
+18:33:12 A_rnd04_I2B: 448 rows, fixed 0.637 s, rows 14.633 s, reuse True
+18:33:26 A_rnd05_I2B: 448 rows, fixed 0.638 s, rows 13.893 s, reuse True
+18:33:41 A_rnd06_I2B: 448 rows, fixed 0.637 s, rows 13.929 s, reuse True
+18:33:55 A_rnd07_I2B: 448 rows, fixed 0.636 s, rows 13.742 s, reuse True
+18:34:10 A_rnd08_I2B: 448 rows, fixed 0.636 s, rows 13.898 s, reuse True
+18:34:24 A_rnd09_I2B: 448 rows, fixed 0.639 s, rows 13.645 s, reuse True
+18:34:38 A_rnd10_I2B: 448 rows, fixed 0.636 s, rows 13.815 s, reuse True
+18:34:53 A_rnd11_I2B: 448 rows, fixed 0.636 s, rows 13.744 s, reuse True
+18:35:07 A_rnd12_I2B: 448 rows, fixed 0.638 s, rows 13.893 s, reuse True
+18:35:22 A_rnd13_I2B: 448 rows, fixed 0.641 s, rows 13.756 s, reuse True
+18:35:36 A_rnd14_I2B: 448 rows, fixed 0.635 s, rows 13.751 s, reuse True
+18:35:51 A_rnd15_I2B: 448 rows, fixed 0.635 s, rows 14.18 s, reuse True
+18:36:06 A_rnd16_I2B: 448 rows, fixed 0.639 s, rows 14.319 s, reuse True
+18:36:21 A_rnd17_I2B: 448 rows, fixed 0.64 s, rows 14.39 s, reuse True
+18:36:35 A_rnd18_I2B: 448 rows, fixed 0.633 s, rows 13.83 s, reuse True
+18:36:50 A_rnd19_I2B: 448 rows, fixed 0.632 s, rows 13.869 s, reuse True
+18:37:04 A_agent_I2B: 448 rows, fixed 0.632 s, rows 13.579 s, reuse True
+18:37:19 A_agrnd00_I2B: 448 rows, fixed 0.634 s, rows 13.924 s, reuse True
+18:37:33 A_agrnd01_I2B: 448 rows, fixed 0.632 s, rows 13.625 s, reuse True
+18:37:47 A_agrnd02_I2B: 448 rows, fixed 0.64 s, rows 13.825 s, reuse True
+18:38:02 A_agrnd03_I2B: 448 rows, fixed 0.637 s, rows 13.61 s, reuse True
+18:38:16 A_agrnd04_I2B: 448 rows, fixed 0.639 s, rows 13.827 s, reuse True
+18:38:31 A_agrnd05_I2B: 448 rows, fixed 0.638 s, rows 13.729 s, reuse True
+18:38:45 A_agrnd06_I2B: 448 rows, fixed 0.629 s, rows 13.822 s, reuse True
+18:39:00 A_agrnd07_I2B: 448 rows, fixed 0.632 s, rows 14.228 s, reuse True
+18:39:15 A_agrnd08_I2B: 448 rows, fixed 0.638 s, rows 14.424 s, reuse True
+18:39:30 A_agrnd09_I2B: 448 rows, fixed 0.641 s, rows 14.522 s, reuse True
+18:39:45 A_agrnd10_I2B: 448 rows, fixed 0.642 s, rows 13.774 s, reuse True
+18:39:59 A_agrnd11_I2B: 448 rows, fixed 0.639 s, rows 14.018 s, reuse True
+18:40:13 A_agrnd12_I2B: 448 rows, fixed 0.642 s, rows 13.592 s, reuse True
+18:40:28 A_agrnd13_I2B: 448 rows, fixed 0.639 s, rows 13.885 s, reuse True
+18:40:42 A_agrnd14_I2B: 448 rows, fixed 0.644 s, rows 13.655 s, reuse True
+18:40:57 A_agrnd15_I2B: 448 rows, fixed 0.641 s, rows 13.828 s, reuse True
+18:41:11 A_agrnd16_I2B: 448 rows, fixed 0.64 s, rows 13.731 s, reuse True
+18:41:26 A_agrnd17_I2B: 448 rows, fixed 0.637 s, rows 13.982 s, reuse True
+18:41:40 A_agrnd18_I2B: 448 rows, fixed 0.638 s, rows 13.857 s, reuse True
+18:41:55 A_agrnd19_I2B: 448 rows, fixed 0.632 s, rows 13.89 s, reuse True
+18:42:10 A_kv_I2B: 448 rows, fixed 0.644 s, rows 14.266 s, reuse True
+18:43:27 A_found_B2I: 448 rows, fixed 0.635 s, rows 76.669 s, reuse False
+18:44:10 residual cache for I: 448 rows, 43.4 s
+18:44:25 A_rnd00_B2I: 448 rows, fixed 0.637 s, rows 13.928 s, reuse True
+18:44:39 A_rnd01_B2I: 448 rows, fixed 0.637 s, rows 13.9 s, reuse True
+18:44:54 A_rnd02_B2I: 448 rows, fixed 0.632 s, rows 13.758 s, reuse True
+18:45:08 A_rnd03_B2I: 448 rows, fixed 0.629 s, rows 13.918 s, reuse True
+18:45:23 A_rnd04_B2I: 448 rows, fixed 0.636 s, rows 13.695 s, reuse True
+18:45:37 A_rnd05_B2I: 448 rows, fixed 0.637 s, rows 13.904 s, reuse True
+18:45:52 A_rnd06_B2I: 448 rows, fixed 0.633 s, rows 13.706 s, reuse True
+18:46:06 A_rnd07_B2I: 448 rows, fixed 0.635 s, rows 13.872 s, reuse True
+18:46:21 A_rnd08_B2I: 448 rows, fixed 0.636 s, rows 13.755 s, reuse True
+18:46:35 A_rnd09_B2I: 448 rows, fixed 0.638 s, rows 14.016 s, reuse True
+18:46:50 A_rnd10_B2I: 448 rows, fixed 0.634 s, rows 14.056 s, reuse True
+18:47:05 A_rnd11_B2I: 448 rows, fixed 0.632 s, rows 14.463 s, reuse True
+18:47:20 A_rnd12_B2I: 448 rows, fixed 0.633 s, rows 14.547 s, reuse True
+18:47:35 A_rnd13_B2I: 448 rows, fixed 0.63 s, rows 14.001 s, reuse True
+18:47:49 A_rnd14_B2I: 448 rows, fixed 0.631 s, rows 14.0 s, reuse True
+18:48:04 A_rnd15_B2I: 448 rows, fixed 0.634 s, rows 13.738 s, reuse True
+18:48:18 A_rnd16_B2I: 448 rows, fixed 0.635 s, rows 13.854 s, reuse True
+18:48:33 A_rnd17_B2I: 448 rows, fixed 0.632 s, rows 13.671 s, reuse True
+18:48:47 A_rnd18_B2I: 448 rows, fixed 0.632 s, rows 13.827 s, reuse True
+18:49:01 A_rnd19_B2I: 448 rows, fixed 0.636 s, rows 13.742 s, reuse True
+18:49:16 A_agent_B2I: 448 rows, fixed 0.636 s, rows 13.844 s, reuse True
+18:49:30 A_agrnd00_B2I: 448 rows, fixed 0.636 s, rows 13.808 s, reuse True
+18:49:45 A_agrnd01_B2I: 448 rows, fixed 0.632 s, rows 13.841 s, reuse True
+18:50:00 A_agrnd02_B2I: 448 rows, fixed 0.636 s, rows 14.23 s, reuse True
+18:50:14 A_agrnd03_B2I: 448 rows, fixed 0.636 s, rows 13.994 s, reuse True
+18:50:30 A_agrnd04_B2I: 448 rows, fixed 0.636 s, rows 14.692 s, reuse True
+18:50:44 A_agrnd05_B2I: 448 rows, fixed 0.635 s, rows 13.985 s, reuse True
+18:50:59 A_agrnd06_B2I: 448 rows, fixed 0.63 s, rows 13.966 s, reuse True
+18:51:13 A_agrnd07_B2I: 448 rows, fixed 0.642 s, rows 13.715 s, reuse True
+18:51:28 A_agrnd08_B2I: 448 rows, fixed 0.639 s, rows 13.83 s, reuse True
+18:51:42 A_agrnd09_B2I: 448 rows, fixed 0.637 s, rows 13.598 s, reuse True
+18:51:56 A_agrnd10_B2I: 448 rows, fixed 0.635 s, rows 13.781 s, reuse True
+18:52:11 A_agrnd11_B2I: 448 rows, fixed 0.634 s, rows 13.727 s, reuse True
+18:52:25 A_agrnd12_B2I: 448 rows, fixed 0.635 s, rows 13.753 s, reuse True
+18:52:39 A_agrnd13_B2I: 448 rows, fixed 0.636 s, rows 13.621 s, reuse True
+18:52:54 A_agrnd14_B2I: 448 rows, fixed 0.63 s, rows 13.726 s, reuse True
+18:53:08 A_agrnd15_B2I: 448 rows, fixed 0.635 s, rows 13.884 s, reuse True
+18:53:23 A_agrnd16_B2I: 448 rows, fixed 0.636 s, rows 13.865 s, reuse True
+18:53:38 A_agrnd17_B2I: 448 rows, fixed 0.634 s, rows 14.124 s, reuse True
+18:53:53 A_agrnd18_B2I: 448 rows, fixed 0.636 s, rows 14.314 s, reuse True
+18:54:08 A_agrnd19_B2I: 448 rows, fixed 0.636 s, rows 14.596 s, reuse True
+18:54:23 A_kv_B2I: 448 rows, fixed 0.642 s, rows 14.076 s, reuse True
+18:55:36 B_attn_0_5_I2B: 448 rows, fixed 0.792 s, rows 73.094 s, reuse False
+18:56:49 B_mlp_0_5_I2B: 448 rows, fixed 1.567 s, rows 70.518 s, reuse False
+18:57:58 B_attn_6_11_I2B: 448 rows, fixed 0.767 s, rows 69.096 s, reuse False
+18:59:09 B_mlp_6_11_I2B: 448 rows, fixed 1.516 s, rows 69.341 s, reuse False
+19:00:20 B_attn_12_17_I2B: 448 rows, fixed 0.766 s, rows 70.221 s, reuse False
+19:01:33 B_mlp_12_17_I2B: 448 rows, fixed 1.524 s, rows 71.434 s, reuse False
+19:02:44 B_attn_18_23_I2B: 448 rows, fixed 0.772 s, rows 69.981 s, reuse False
+19:04:53 B_mlp_18_23_I2B: 448 rows, fixed 1.6 s, rows 127.461 s, reuse False
+19:06:06 B_attn_24_29_I2B: 448 rows, fixed 0.765 s, rows 72.064 s, reuse False
+19:07:19 B_mlp_24_29_I2B: 448 rows, fixed 1.512 s, rows 71.992 s, reuse False
+19:08:32 B_attn_30_35_I2B: 448 rows, fixed 0.754 s, rows 72.183 s, reuse False
+19:09:51 B_mlp_30_35_I2B: 448 rows, fixed 1.501 s, rows 76.708 s, reuse False
+19:11:07 B_embed_norm_I2B: 448 rows, fixed 1.008 s, rows 74.98 s, reuse False
+19:12:07 full_I2B: 448 rows, fixed 5.412 s, rows 54.912 s, reuse False
+19:13:24 B_attn_0_5_B2I: 448 rows, fixed 0.695 s, rows 76.071 s, reuse False
+19:14:41 B_mlp_0_5_B2I: 448 rows, fixed 1.45 s, rows 76.093 s, reuse False
+19:15:55 B_attn_6_11_B2I: 448 rows, fixed 0.762 s, rows 73.421 s, reuse False
+19:17:09 B_mlp_6_11_B2I: 448 rows, fixed 1.74 s, rows 71.987 s, reuse False
+19:18:23 B_attn_12_17_B2I: 448 rows, fixed 0.764 s, rows 73.542 s, reuse False
+19:19:37 B_mlp_12_17_B2I: 448 rows, fixed 1.583 s, rows 72.01 s, reuse False
+19:20:52 B_attn_18_23_B2I: 448 rows, fixed 0.768 s, rows 73.872 s, reuse False
+19:22:04 B_mlp_18_23_B2I: 448 rows, fixed 1.712 s, rows 70.95 s, reuse False
+19:23:17 B_attn_24_29_B2I: 448 rows, fixed 0.752 s, rows 72.15 s, reuse False
+19:24:31 B_mlp_24_29_B2I: 448 rows, fixed 1.499 s, rows 71.77 s, reuse False
+19:25:47 B_attn_30_35_B2I: 448 rows, fixed 0.753 s, rows 75.657 s, reuse False
+19:27:05 B_mlp_30_35_B2I: 448 rows, fixed 1.509 s, rows 76.505 s, reuse False
+19:30:38 B_embed_norm_B2I: 448 rows, fixed 1.051 s, rows 212.104 s, reuse False
+19:31:45 full_B2I: 448 rows, fixed 13.496 s, rows 53.059 s, reuse False
+19:31:45 M_self_found_I: 2 rows, fixed 0.653 s, rows 0.054 s, reuse True
+19:31:46 M_self_attn_30_35_I: 2 rows, fixed 0.711 s, rows 0.052 s, reuse True
+19:31:46 residual cache for B: 2 rows, 0.1 s
+19:31:47 M_self_found_B: 2 rows, fixed 0.648 s, rows 0.053 s, reuse True
+19:31:48 M_self_attn_30_35_B: 2 rows, fixed 0.748 s, rows 0.053 s, reuse True
+19:31:49 M_slice_L33_I2B: 2 rows, fixed 0.662 s, rows 0.052 s, reuse True
+19:31:49 M_layer_L33_I2B: 2 rows, fixed 0.656 s, rows 0.051 s, reuse True
+{"read": true, "settled": true, "step0": "Gap"}

@@ -1,0 +1,1 @@
+{"arm": "A_rnd18_I2B", "kind": "random", "dir": "I2B", "host": "B", "donor": "I", "complete": true, "checksum_ok": true, "n_rows": 448, "n_this_pass": 448, "n_items": 6, "first_layer": 28, "reuse": true, "cont": false, "s_fixed": 0.633, "s_rows": 13.83}

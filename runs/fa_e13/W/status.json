@@ -1,0 +1,18 @@
+{
+ "head": "b580070a39a36a9a9324689eefe7cd898d496527",
+ "stage": "W",
+ "gpu": "L40S",
+ "steps": [
+  {
+   "name": "model_tests",
+   "rc": 0,
+   "s": 25.3
+  },
+  {
+   "name": "run",
+   "rc": 0,
+   "s": 4036.9
+  }
+ ],
+ "total_s": 4077.5
+}

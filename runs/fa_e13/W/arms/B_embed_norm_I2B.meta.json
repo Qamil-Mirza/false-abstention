@@ -1,0 +1,1 @@
+{"arm": "B_embed_norm_I2B", "kind": "unit", "dir": "I2B", "host": "B", "donor": "I", "complete": true, "checksum_ok": true, "n_rows": 448, "n_this_pass": 448, "n_items": 2, "first_layer": -1, "reuse": false, "cont": true, "s_fixed": 1.008, "s_rows": 74.98}
