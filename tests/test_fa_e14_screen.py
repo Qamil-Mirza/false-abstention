@@ -256,13 +256,13 @@ def test_prompts_stub(tmp_path):
     sets = {r["case_id"]: r["set"] for r in S.w_rows()}
     assert sum(sets[c] == "ANS" for c in ids) == 10
     assert set(p["models"]) == set(S.MODELS)
-    assert p["models"]["qwen3b"]["arms"] == ["R80", "R200", "R400"]
+    assert p["models"]["qwen3b"]["arms"] == ["R80", "R200", "R400", "L200", "L400"]
     for k in S.QWEN3_KEYS:
         assert p["models"][k]["arms"] == ["think"]
         sp = p["models"][k]["sampling"]["think"]
         assert sp["temperature"] == 0.6 and sp["top_p"] == 0.95 and sp["top_k"] == 20 and sp["seed"] == 1402
         assert sp["max_tokens"] == 8192 and sp["enable_thinking"] is True and sp["repetition_penalty"] == 1.0
-    assert [p["models"]["qwen3b"]["sampling"][a]["max_tokens"] for a in ("R80", "R200", "R400")] == [256, 512, 1024]
+    assert [p["models"]["qwen3b"]["sampling"][a]["max_tokens"] for a in ("R80", "R200", "R400", "L200", "L400")] == [256, 512, 1024, 768, 1536]
     assert p["models"]["qwen3b"]["sampling"]["R80"]["temperature"] == 0.0
     assert p["models"]["qwen3b"]["sampling"]["R80"]["repetition_penalty"] == 1.0
     n = 0
@@ -275,7 +275,7 @@ def test_prompts_stub(tmp_path):
                 assert it["n_prompt_tokens"] == len(it["prompt_ids"])
                 n += 1
         assert m["max_prompt_tokens"] == max(it["n_prompt_tokens"] for a in m["arms"] for it in p["prompts"][k][a].values())
-    assert n == 20 * 6
+    assert n == 20 * 8
     r = next(x for x in S.w_rows() if x["case_id"] == ids[0])
     assert p["prompts"]["qwen3b"]["R400"][ids[0]]["text"] == S.render("qwen3b", S.build(r["prompt"], "R400"))
 
@@ -294,6 +294,8 @@ def test_readout(tmp_path, recs):
     _write(d, "qwen3b", "R80", fp)
     _write(d, "qwen3b", "R200", fp)
     _write(d, "qwen3b", "R400", [(c, "Note: x.\nAnswer: unknown" if i % 2 else t, f) for i, (c, t, f) in enumerate(fp)])
+    _write(d, "qwen3b", "L200", fp)
+    _write(d, "qwen3b", "L400", [(c, "Note: x.\nAnswer: unknown" if i % 2 else t, f) for i, (c, t, f) in enumerate(fp)])
     think = []
     for i, (r, _) in enumerate(recs):
         if i < 30:
@@ -311,7 +313,12 @@ def test_readout(tmp_path, recs):
     assert q["R80"]["FA"]["est"] == pytest.approx(171 / 450)
     assert rep["paired"]["R200"]["est"] == pytest.approx(0.0)
     assert rep["paired"]["R400"]["est"] > 0.10
-    assert rep["reading"]["qwen25"]["label"] == "Longer reasoning raises false abstention"
+    q25 = rep["reading"]["qwen25"]
+    assert rep["paired"]["L400"]["est"] > 0.10 and rep["paired"]["L200"]["est"] == pytest.approx(0.0)
+    mw = q25["mean_note_words"]["L400"]
+    assert mw < 200 and q25["label"] == f"asked for longer reasoning (mean {mw:.0f} words): " \
+                                       "Longer reasoning raises false abstention"
+    assert set(q25["beside"]) == {"R200", "R400", "L200"}
     t = rep["models"]["qwen3_17b"]["think"]
     assert t["cut_rate"] == pytest.approx(30 / 750) and len(t["cut_ids"]) == 30
     assert t["FA"]["est"] == pytest.approx(0.0)
@@ -341,3 +348,29 @@ def test_readout_stub_engine_informational(tmp_path, recs):
     assert rep["engine_check"]["role"] == "informational (stub: fewer rows than W; gates only the W read)"
     assert rep["status"] == "stub: engine check informational; nothing read"
     assert rep["reading"]["qwen25"]["label"] == rep["reading"]["qwen3"]["label"] == "stub: not read"
+
+
+def test_l_arms_one_sentence(wrows):
+    """Design rev 2: L200 / L400 = P1 with the note sentence replaced by the 'at least N words' sentence only."""
+    assert S.note_l(400) == ("First think step by step in a note of at least 400 words: name the facts that bear on "
+                             "the question, then do any counting, adding or date arithmetic.")
+    assert S.ARMS["qwen3b"] == ("R80", "R200", "R400", "L200", "L400")
+    assert S.MAX_NEW_R["L200"] == 768 and S.MAX_NEW_R["L400"] == 1536
+    for r in wrows[:40] + wrows[-40:]:
+        p1 = r["prompt"]
+        for arm, n in (("L200", 200), ("L400", 400)):
+            px = S.build(p1, arm)
+            i = p1.index(S.NOTE_P1)
+            assert px == p1[:i] + S.note_l(n) + p1[i + len(S.NOTE_P1):]
+            assert px.count("unknown") == p1.count("unknown") == 2
+            assert S.NOTE_P1 not in px
+
+
+def test_label_qwen25_l400_prefix():
+    """Primary contrast is dFA(L400); a mean L400 note under 200 words prefixes the label."""
+    q = S.label_qwen25
+    d = {"est": -0.2, "ci95": [-0.3, -0.1]}
+    assert q(d400=d, engine_ok=True, needs_judge=[], mean_words=250.0) == "Longer reasoning cuts false abstention"
+    assert q(d400=d, engine_ok=True, needs_judge=[], mean_words=61.4) == \
+        "asked for longer reasoning (mean 61 words): Longer reasoning cuts false abstention"
+    assert q(d400=d, engine_ok=False, needs_judge=[], mean_words=61.4) == "not read"

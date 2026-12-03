@@ -77,9 +77,11 @@ QWEN25 = "qwen3b"
 QWEN3_KEYS = ("qwen3_17b", "qwen3_4b", "qwen3_8b")
 MODELS = (QWEN25,) + QWEN3_KEYS
 R_ARMS = ("R80", "R200", "R400")
+L_ARMS = ("L200", "L400")              # design rev 2 (8a6cfb17): "at least N words"
+Q25_ARMS = R_ARMS + L_ARMS
 THINK = "think"
-ARMS = {QWEN25: R_ARMS, **{k: (THINK,) for k in QWEN3_KEYS}}
-MAX_NEW_R = {"R80": E1.MAXNEW, "R200": 512, "R400": 1024}
+ARMS = {QWEN25: Q25_ARMS, **{k: (THINK,) for k in QWEN3_KEYS}}
+MAX_NEW_R = {"R80": E1.MAXNEW, "R200": 512, "R400": 1024, "L200": 768, "L400": 1536}
 MAX_NEW_THINK = 8192
 SEED_SAMPLE = 1402
 
@@ -121,6 +123,11 @@ def note_r(n: int) -> str:
             "any counting, adding or date arithmetic.")
 
 
+def note_l(n: int) -> str:
+    return (f"First think step by step in a note of at least {n} words: name the facts that bear on the question, then "
+            "do any counting, adding or date arithmetic.")
+
+
 def check(p1: str, px: str, new: str) -> None:
     """The only edit is the note sentence, in place (exp55_prompts.check's pattern)."""
     i = p1.index(NOTE_P1)
@@ -131,14 +138,14 @@ def check(p1: str, px: str, new: str) -> None:
 
 
 def build(p1_prompt: str, arm: str) -> str:
-    """R80 = P1 unchanged; R200 / R400 = P1 with NOTE_P1 replaced by note_r(N)."""
-    if arm not in R_ARMS:
+    """R80 = P1 unchanged; R200 / R400 = P1 with NOTE_P1 replaced by note_r(N); L200 / L400 by note_l(N)."""
+    if arm not in Q25_ARMS:
         raise ValueError(f"arm {arm!r}")
     if p1_prompt.count(NOTE_P1) != 1:
         raise ValueError(f"the P1 note sentence occurs {p1_prompt.count(NOTE_P1)} times, want 1")
     if arm == "R80":
         return p1_prompt
-    new = note_r(int(arm[1:]))
+    new = (note_l if arm in L_ARMS else note_r)(int(arm[1:]))
     out = p1_prompt.replace(NOTE_P1, new)
     check(p1_prompt, out, new)
     return out
@@ -395,7 +402,7 @@ def fp32_reference(case_ids=None) -> dict:
     return measures(rows)
 
 
-def paired_deltas(graded: dict, ref: str = "R80", others=("R200", "R400"), B: int = B_BOOT,
+def paired_deltas(graded: dict, ref: str = "R80", others=("R200", "R400", "L200", "L400"), B: int = B_BOOT,
                   seed: int = SEED_BOOT) -> dict:
     """FA(arm) - FA(ref) per row on the ANS ids graded in every present arm; one base-clustered draw set shared by
     both deltas."""
@@ -428,7 +435,16 @@ def engine_check(vllm: dict | None, fp32: dict) -> dict:
                                        "by fa_e14_screen.grade"}
 
 
-def label_qwen25(d400: dict | None, engine_ok: bool, needs_judge: list) -> str:
+def label_qwen25(d400: dict | None, engine_ok: bool, needs_judge: list, mean_words: float | None = None) -> str:
+    """d400 = the primary contrast, dFA(L400) since design rev 2; a mean L400 note under 200 words prefixes the label
+    with 'asked for longer reasoning (mean N words)'."""
+    lab = _label_qwen25(d400, engine_ok, needs_judge)
+    if lab in ("not read", "needs the judge", "not run") or mean_words is None or mean_words >= 200:
+        return lab
+    return f"asked for longer reasoning (mean {mean_words:.0f} words): {lab}"
+
+
+def _label_qwen25(d400: dict | None, engine_ok: bool, needs_judge: list) -> str:
     if not engine_ok:
         return "not read"
     if needs_judge:
@@ -508,7 +524,8 @@ def readout(outdir) -> dict:
     ec = engine_check(blocks.get(QWEN25, {}).get("R80"), fp32)
     if r80 is None:
         ec["why"] = "qwen3b__R80.jsonl missing"
-    paired = paired_deltas({a: graded.get((QWEN25, a)) for a in R_ARMS})
+    paired = paired_deltas({a: graded.get((QWEN25, a)) for a in Q25_ARMS})
+    mw = {a: (m.get("reasoning_words") or {}).get("mean") for a, m in blocks.get(QWEN25, {}).items()}
     nj25 = [a for a, m in blocks.get(QWEN25, {}).items() if m["needs_judge"]]
     unmeas25 = [a for a, m in blocks.get(QWEN25, {}).items() if not m["measurable"]]
     q3 = {k: blocks[k][THINK] for k in QWEN3_KEYS if THINK in blocks.get(k, {})}
@@ -521,10 +538,14 @@ def readout(outdir) -> dict:
            "schema": "fa_e14_report/1", "spec": SPEC, "plan": PLAN, "dir": str(d),
            "files": {f"{k}__{a}": len(v) for (k, a), v in sorted(raw.items())}, "n_expected": len(expected),
            "reading": {
-               "qwen25": {"label": label_qwen25(paired.get("R400"), ec["pass"], nj25),
-                          "dFA_R400": paired.get("R400"), "dFA_R200_dose_step": paired.get("R200"),
+               "qwen25": {"label": label_qwen25(paired.get("L400"), ec["pass"], nj25, mw.get("L400")),
+                          "primary": "dFA(L400) = FA(L400) - FA(R80) (design rev 2)",
+                          "dFA_L400": paired.get("L400"),
+                          "beside": {a: {"dFA": paired.get(a), "mean_note_words": mw.get(a)}
+                                     for a in ("R200", "R400", "L200")},
+                          "mean_note_words": mw,
                           "needs_judge": nj25, "not_measurable_arms": unmeas25,
-                          "rule": "R400 - R80 paired on ANS rows: <= -0.10 with CI upper < 0 = cuts; >= 0.10 with CI "
+                          "rule": "L400 - R80 paired on ANS rows: <= -0.10 with CI upper < 0 = cuts; >= 0.10 with CI "
                                   "lower > 0 = raises; else no clear change. Uns and UNA abstain per arm beside it."},
                "qwen3": {**label_qwen3(q3, ec["pass"]),
                          "rule": "a measurable model with FA >= 0.10 and CI lower >= 0.05 = produces false "
