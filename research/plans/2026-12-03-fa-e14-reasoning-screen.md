@@ -86,3 +86,18 @@ NtR); `fp32_reference() -> dict` (E9's W replies re-graded with `grade`); `reado
 - [ ] **Step 2:** commit `runs/fa_e14/W/` (report and per-arm summaries; raw replies too, they are dev); send the
   Advisor the table (per model and arm: FA, Gold, Uns, UNA abstain, NtR, write-then-refuse, reasoning length, cut
   rate), ΔFA(R200), ΔFA(R400) with CIs, and both reading labels.
+
+## Amendment 1 (2026-12-03, after the stub; before the W run)
+
+**Finding (stub, 3e007ec0):** under the R200/R400 note sentence Qwen 2.5 3B often drops the "Answer:" line (marker rate
+0.75 / 0.85 on 20 rows), and its notes stay short (mean 26 / 40 words).
+
+**Ruling (the user: "Use claude api as a judge"; Advisor, 2026-12-03):**
+- Prompts unchanged. W runs at the stub quote (cap $1.62) on the user's own line.
+- **Primary grader for both reading labels: E5's frozen judge** (revision-1 settings, same prompt, schema and label
+  mapping) on all 6 model-arms × 750 rows, so the paired ΔFA is graded uniformly. `grade51` is reported beside.
+- The engine check stays `grade51` vs `grade51` (R80 vLLM vs the fp32 reference), unchanged.
+- Judge spend (the user's Anthropic credits): measured on the W outputs and quoted (cap) before any batch is
+  submitted; the user's own line; recorded in the anthropic spend file as E5 did.
+- Measured note lengths are reported beside each R arm; the read says "asked for longer reasoning", not "reasoned
+  200 / 400 words".
