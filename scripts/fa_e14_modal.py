@@ -150,7 +150,7 @@ def job(prompts: bytes, cfg: dict) -> bytes:
     status = {"stage": cfg["stage"], "gpu": cfg["gpu"], "prompts_sha256": cfg["prompts_sha256"], "steps": []}
     for key in cfg["models"]:
         left = cfg["hard_s"] - (time.time() - t0)
-        deadline = time.time() + left - 300                 # no new arm starts within ~5 min of the cap
+        deadline = time.time() + left - cfg["margin_s"]      # no new arm starts within margin_s of the cap
         note(f"start {key}")
         ts = time.time()
         with open(out / f"worker__{key}.out", "a") as f:
@@ -191,7 +191,7 @@ def main():
     models = [m for m in e["E14_MODELS"].split(",") if m]
     run_id = f"{stage}-{gpu}-{time.strftime('%Y%m%dT%H%M%S')}"
     head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    cfg = {"stage": stage, "gpu": gpu, "hard_s": hard_s, "outrel": outrel, "run_id": run_id, "models": models,
+    cfg = {"stage": stage, "gpu": gpu, "hard_s": hard_s, "margin_s": int(e.get("E14_MARGIN_S", "300")), "outrel": outrel, "run_id": run_id, "models": models,
            "prompts_sha256": sha256(prompts), "head": head}
     print(json.dumps({"run_id": run_id, "cfg": cfg}), flush=True)
     data = job.with_options(gpu=gpu, timeout=hard_s).remote(prompts, cfg)
