@@ -1,7 +1,9 @@
 # E14: reasoning and false abstention, a quick dev screen (W only)
 
-**Status:** design rev 1 (Advisor, 2026-12-03). The user asked for "a quick dev screen", then for Qwen 2.5 3B with a
-longer reasoning budget at 400 words and a 200-word middle. Not built, nothing spent.
+**Status:** design rev 2 (Advisor, 2026-12-03). The user asked for "a quick dev screen", then for Qwen 2.5 3B with a
+longer reasoning budget at 400 words and a 200-word middle. Rev 2 (after the stub, the user): grade every arm with E5's
+Claude judge ("Use claude api as a judge"; grade51 beside; the engine check stays grade51), and add the "at least N
+words" arms ("add the at least N words version"). Nothing read on W yet.
 
 ## Why
 
@@ -51,6 +53,8 @@ The advisors asked us to rerun with reasoning on (2026-11-23, issue #49; FA-Q6).
 | Qwen 2.5 3B Instruct (E1's revision) | R80 = P1 | none | greedy | 256 (E9) |
 | Qwen 2.5 3B Instruct | R200 | the note sentence, below | greedy | 512 |
 | Qwen 2.5 3B Instruct | R400 | the note sentence, below | greedy | 1,024 |
+| Qwen 2.5 3B Instruct | L200 (rev 2) | the note sentence, "at least" form | greedy | 768 |
+| Qwen 2.5 3B Instruct | L400 (rev 2) | the note sentence, "at least" form | greedy | 1,536 |
 | Qwen3 1.7B, 4B, 8B (E5's revisions; 4B pinned at build) | thinking on, P1 | `enable_thinking=True` | temperature 0.6, top_p 0.95, top_k 20, one sample, fixed seed | 8,192 |
 
 The R200 and R400 prompts replace exactly one sentence of P1, and a check asserts nothing else differs:
@@ -58,6 +62,9 @@ The R200 and R400 prompts replace exactly one sentence of P1, and a check assert
   not copy whole lines), then do any counting, adding or date arithmetic."
 - R200 / R400: "First think step by step in a note of up to N words: name the facts that bear on the question, then
   do any counting, adding or date arithmetic." (N = 200 or 400)
+- L200 / L400 (rev 2, the user, 2026-12-03, after the stub showed R200 / R400 notes of only 26 / 40 words): "First
+  think step by step in a note of at least N words: name the facts that bear on the question, then do any counting,
+  adding or date arithmetic." (N = 200 or 400)
 
 The "unknown" rule and every other sentence stay byte-identical. No new instruction (such as "check whether the memory
 answers the question") is added, so length and step-by-step reasoning are the only change. Thinking off for Qwen3 is
@@ -72,11 +79,14 @@ judge", and the E5 judge is used only on the user's line, with its own quote.
 generation, graded the same way. If it misses, nothing is read and the engine goes back to the user.
 
 **Reading (fixed now, before any output; descriptive, dev).** Base-clustered bootstrap, B 2,000, seed 1401.
-- Qwen 2.5 3B, paired on the same answerable rows: ΔFA = FA(R400) − FA(R80), and ΔFA(R200).
-  - "Longer reasoning cuts false abstention" if ΔFA(R400) ≤ −0.10 with its CI upper bound < 0.
-  - "Longer reasoning raises false abstention" if ΔFA(R400) ≥ 0.10 with its CI lower bound > 0.
+- Qwen 2.5 3B, paired on the same answerable rows (rev 2: the primary contrast is L400, since R400 did not lengthen
+  the notes): ΔFA = FA(L400) − FA(R80), with ΔFA(L200), ΔFA(R200) and ΔFA(R400) beside.
+  - "Longer reasoning cuts false abstention" if ΔFA(L400) ≤ −0.10 with its CI upper bound < 0.
+  - "Longer reasoning raises false abstention" if ΔFA(L400) ≥ 0.10 with its CI lower bound > 0.
   - Otherwise "no clear change".
-  - R200 is reported beside it as the dose step; Uns and the UNA abstain rate are reported for every arm, so a cut
+  - If L400's measured mean note length on W is under 200 words, the label is prefixed "asked for longer reasoning
+    (mean N words)", because the arm did not reach the length it names.
+  - The other arms are reported beside it as dose steps, each with its measured note length; Uns and the UNA abstain rate are reported for every arm, so a cut
     bought by answering unanswerable rows is visible.
 - Qwen3 thinking on: "thinking on produces false abstention" if a measurable model has FA ≥ 0.10 with lower bound ≥
   0.05; otherwise "no false abstention with thinking on (dev)".
