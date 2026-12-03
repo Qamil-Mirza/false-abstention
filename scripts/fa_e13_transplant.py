@@ -885,6 +885,22 @@ def partA_label(step0: str, pass_i2b: bool, pass_b2i: bool, s_i2b: dict, s_b2i: 
     return f"descriptive (step 0: {step0})"
 
 
+WORDING_TEMPLATE = "<label> (share I→B x [lo, hi], B→I y [lo, hi])"   # Advisor's wording amendment (dev, pre-freeze)
+
+
+def _fmt(v) -> str:
+    return "n/a" if v is None else f"{v:.2g}"
+
+
+def partA_text(label: str | None, s_i2b: dict, s_b2i: dict) -> str | None:
+    """The part A label as printed: the spec's label unchanged, then both shares (displayed = clipped values, two
+    significant figures) with their 95% intervals, in WORDING_TEMPLATE's fixed form."""
+    if label is None:
+        return None
+    f = lambda s: f"{_fmt(s.get('display'))} [{_fmt(s['display_ci95'][0])}, {_fmt(s['display_ci95'][1])}]"  # noqa: E731
+    return f"{label} (share I→B {f(s_i2b)}, B→I {f(s_b2i)})"
+
+
 def lead_bar_sets(unit: str, n: int = N_BAR, seed: int = SEED_LEAD) -> list[list[int]]:
     """A lead's bar: n distinct sets of six layers drawn without replacement from the 30 layers outside its block,
     each by a fresh numpy default_rng(seed) stream (the same draws for an attention or an MLP lead of one block)."""
@@ -1064,6 +1080,9 @@ def readout(out: Path | None = None, data: dict | None = None, split: str = "W",
     A["label_if_read"] = partA_label(label, f["I2B"]["rule1"]["verdict"] == "PASS", f["B2I"]["rule1"]["verdict"] == "PASS",
                                      f["I2B"]["share"], f["B2I"]["share"])
     A["label"] = A["label_if_read"] if rep["read"] else None
+    A["label_text_if_read"] = partA_text(A["label_if_read"], f["I2B"]["share"], f["B2I"]["share"])
+    A["label_text"] = A["label_text_if_read"] if rep["read"] else None
+    A["wording_template"] = WORDING_TEMPLATE
     A["beside_populations"] = {p: {d: boot_mean(_dD(arms, cells, f"A_found_{d}", DIRS[d][0], q),
                                                 boot_matrix([by[i]["base"] for i in q])) for d in DIRS}
                                for p, q in pops.items() if q and p != PRIMARY}
