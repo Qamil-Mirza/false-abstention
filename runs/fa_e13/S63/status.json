@@ -1,0 +1,28 @@
+{
+ "head": "1d4b0d0dfe390fd0f92be868fa85ad4ed088ba19",
+ "stage": "S63",
+ "gpu": "L40S",
+ "steps": [
+  {
+   "name": "model_tests",
+   "rc": 0,
+   "s": 22.5
+  },
+  {
+   "name": "gen63",
+   "rc": 0,
+   "s": 118.5
+  },
+  {
+   "name": "prep",
+   "rc": 0,
+   "s": 6.4
+  },
+  {
+   "name": "run",
+   "rc": 0,
+   "s": 988.6
+  }
+ ],
+ "total_s": 1152.2
+}

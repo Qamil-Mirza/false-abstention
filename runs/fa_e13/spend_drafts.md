@@ -7,4 +7,5 @@
 | 2026-12-03 | stub (model tests + device + stub) | A100-40GB | ~260 | 0.000767 | ~0.20 | same |
 | 2026-12-03 | image builds (CPU) | - | ~95 | - | <0.01 | same |
 | 2026-12-03 | W run (model tests + device + base + 120 arms + readout) | L40S | ~4100 | 0.000712 | ~2.92 | user "Go E13 W: cap $3.63" |
-| | **Total so far** | | | | **~3.31** | |
+| 2026-12-03 | seed 63 (model tests + gen63 + prep + run) | L40S | ~1170 | 0.000712 | ~0.83 | user "Go E13 S63: cap $1.28" |
+| | **Total E13** | | | | **~4.14** | of $20 |

@@ -1,0 +1,10 @@
+[20:33:02 +16s] bundle head 1d4b0d0dfe390fd0f92be868fa85ad4ed088ba19 data 2 files ok; weights 18 files ok; cfg {'stage': 'S63', 'gpu': 'L40S', 'cmds': ['gen63', 'prep', 'run'], 'outrel': 'runs/fa_e13/S63', 'run_id': 'S63-L40S-20261203T123041', 'hard_s': 1800, 'model_tests': True}
+[20:33:03 +16s] start model_tests: -m pytest -q -m model tests/test_fa_e13_transplant.py
+[20:33:25 +39s] end model_tests rc 0 in 22s
+[20:33:25 +39s] start gen63: scripts/fa_e13_transplant.py gen63 --device cuda --deadline-s 1521
+[20:35:24 +157s] end gen63 rc 0 in 119s
+[20:35:24 +157s] start prep: scripts/fa_e13_transplant.py prep --device cuda --deadline-s 1402
+[20:35:30 +164s] end prep rc 0 in 6s
+[20:35:30 +164s] start run: scripts/fa_e13_transplant.py run --device cuda --deadline-s 1396
+[20:51:59 +1152s] end run rc 0 in 989s
+[20:51:59 +1152s] done
