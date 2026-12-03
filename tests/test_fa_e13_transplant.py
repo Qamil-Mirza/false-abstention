@@ -566,3 +566,185 @@ def test_W_report_has_template():
     want = T.partA_text(A["label_if_read"], A["found"]["I2B"]["share"], A["found"]["B2I"]["share"])
     assert A["label_text_if_read"] == want and A["label_text"] == (want if r["read"] else None)
     assert A["label_text"].startswith(A["label"] + " (share I→B ")
+
+
+def test_W_report_unchanged_by_readout(tmp_path):
+    """Re-running readout on the committed W outputs reproduces the committed W report exactly (the S63 changes leave
+    W alone)."""
+    import shutil
+    w = ROOT / "runs/fa_e13/W"
+    if not (w / "base.jsonl").exists():
+        pytest.skip("W outputs not in this tree")
+    before = (w / "report.json").read_text()
+    r = T.readout(w, write=False)
+    assert json.dumps(r, indent=1, default=float) + "\n" == before
+
+
+# ---------------------------------------------------------------------------------------------- Tasks 6-7: freeze, seed 63
+
+def test_s63_arm_list_frozen():
+    S = T.arm_list("S63", T.LEADS)
+    kinds = {}
+    for a in S:
+        kinds[a["kind"]] = kinds.get(a["kind"], 0) + 1
+    assert kinds == {"found": 2, "random": 40, "machinery": 8}
+    assert T.LEADS == [] and not any(a["kind"] in ("agent", "agent_random", "kv", "unit", "full", "lead_bar")
+                                     for a in S)
+    assert [a["name"] for a in S if a["cont"]] == ["A_found_I2B", "A_found_B2I"]
+    assert {a["name"] for a in S if a["kind"] == "machinery"} >= {"M_full_I2B", "M_full_B2I"}
+    assert all(a["rows"] == "mach" for a in S if a["kind"] == "machinery")
+    assert T.arm_items(next(a for a in S if a["name"] == "M_full_I2B")) == T.arm_items(T.arm_by_name("full_I2B"))
+    assert T.s63_arm_names() == [a["name"] for a in S]
+    W = T.arm_list("W")
+    assert len(W) == 120 and [a["name"] for a in W if a["kind"] in ("found", "random")] == \
+        [a["name"] for a in S if a["kind"] in ("found", "random")]
+
+
+@pytest.fixture(scope="module")
+def fz_made():
+    return T.make_freeze()
+
+
+def test_freeze_contents(fz_made):
+    fz = fz_made
+    assert fz["leads"] == [] and fz["leads_note"] == "none cleared CI lower ≥ 0.3 in I→B"
+    assert fz["wording_template"] == T.WORDING_TEMPLATE
+    for k in ("KV_ARM_MOVES_QO_PLUS_KV", "UNRESOLVED_PARTA_RULE1_ONLY", "LEADS_ONLY_ON_GAP_AND_MACHINERY",
+              "LEAD_BAR_RNG_FRESH_6902_PER_LEAD", "CONT_STOP_IDS_INSTRUCT", "USE_CACHE_TRUE_ALL_FORWARDS",
+              "MACHINERY_ROWS_FIRST_2_DE"):
+        assert k in fz["rulings"]
+    dv = fz["deviations"]["TOP_TOKEN_CHECK_VS_LAPTOP_REF"]
+    assert dv["ref"] == "runs/fa_e13/device_ref_laptop.json" and "A7 saved no top tokens" in dv["note"]
+    assert dv["ref_sha256"] == T.sha_file(T.DEVICE_REF)
+    c = fz["constants"]
+    assert (c["B_BOOT"], c["SEED_BOOT"], c["BAND"], c["R_MIN"], c["CLIP"], c["OVERSHOOT"]) == (2000, 6901, 1.0, 0.75,
+                                                                                            [-1.0, 2.0], 1.2)
+    assert fz["seed"]["seed"] == 63 and fz["seed"]["fallback"] == 68
+    assert fz["seed"]["prior_base"] == [56, 57, 58, 59, 60, 62, 64, 65, 66] and fz["seed"]["prior_if_present"] == [61, 67]
+    g = fz["generation"]
+    assert (g["model"], g["arm"], g["max_new_tokens"], g["chat_path"], g["stop_ids"]) == \
+        ("qwen3b", "P1", 256, "qwen_wrap", [151645]) and g["revision"].startswith("aa8e7253")
+    assert fz["modal_image"]["python"] == "3.12" and fz["modal_image"]["torch"] == "torch==2.8.0"
+    assert fz["random_pairs"]["random"] == [[list(h) for h in s] for s in T.e2_sets()["random"]]
+    assert fz["W_result_dev"]["partA_text"].startswith("The heads' weights contribute (share I→B 0.0015")
+    assert fz["rows_W"]["counts"]["usable"] == 448 and fz["rows_W"]["populations_n"]["DE"] == 148
+    assert fz["s63_arms"] == T.s63_arm_names()
+
+
+def test_check_freeze_refuses(fz_made, tmp_path):
+    p = tmp_path / "freeze.json"
+    p.write_text(json.dumps(fz_made, indent=1) + "\n")
+    fz, sha = T.check_freeze(p, committed=False)
+    assert sha == T.sha_file(p)
+    with pytest.raises(SystemExit):
+        T.check_freeze(p, committed=True)                                # not tracked by git
+    for mut in (lambda f: f["code"].__setitem__("scripts/fa_e13_transplant.py", "0" * 64),
+                lambda f: f.__setitem__("leads", [{"unit": "mlp_6_11"}]),
+                lambda f: f["constants"].__setitem__("R_MIN", 0.7),
+                lambda f: f["generation"].__setitem__("max_new_tokens", 128),
+                lambda f: f["W_outputs"].__setitem__("report.json", "0" * 64),
+                lambda f: f.__setitem__("wording_template", "x"),
+                lambda f: f["s63_arms"].pop()):
+        g = json.loads(json.dumps(fz_made))
+        mut(g)
+        p.write_text(json.dumps(g))
+        with pytest.raises(SystemExit):
+            T.check_freeze(p, committed=False)
+    with pytest.raises(SystemExit):
+        T.check_freeze(tmp_path / "none.json", committed=False)
+
+
+def test_s63_refuses_without_committed_freeze(monkeypatch, tmp_path):
+    with pytest.raises(SystemExit):
+        T.load_rows("S63")                         # the guard is lifted only after the freeze check
+    with pytest.raises(SystemExit):
+        T.build63()
+    with pytest.raises(SystemExit):
+        T.main(["prep", "--split", "S63"])
+
+
+class _TinyEngine:
+    """An Engine51 with the tiny net and the real instruct tokenizer (gen63's code path: fa_e1.run_free)."""
+
+    def __new__(cls, net, tok):
+        import torch
+        import exp51_engine as EN
+        import fa_e1 as E1
+
+        class E(EN.Engine51):
+            def __init__(self):
+                self.torch, self.net, self.tok, self.key = torch, net, tok, "qwen3b"
+                self.stop_ids, self.edits, self.layers = set(T.GEN_STOP_IDS), None, net.model.layers
+                self.name, self.snapshot, self.n_layers, self.hidden = "tiny", Path("tiny"), 36, 64
+                self._offset, self._step_no, self._hooks = 0, None, []
+
+            def chat_ids(self, prompt, arm="P1"):
+                return E1.chat_ids(self.tok, "qwen3b", prompt, arm)
+        return E()
+
+
+def _s63_like(rows_w: list[dict]) -> list[dict]:
+    """W case rows in S63's form (split renamed): the P1 prompt and every field gen63 / prep63 read."""
+    import fa_e9 as E9
+    by = {r["case_id"]: r for r in E9.rows("task", "W", "P1")}
+    return [{**by[x["id"]], "split": "S63"} for x in rows_w]
+
+
+def test_gen63_tiny(tiny, wdata, itok, tmp_path):
+    nets, _ = tiny
+    e = _TinyEngine(nets["I"], itok)
+    rows = _s63_like(wdata["rows"][:2])
+    r = T.gen63(e, rows, tmp_path, layout=2)
+    assert r["complete"] and r["n_have"] == 2 and r["generated_this_pass"] == 2
+    man = json.loads(T.gen_manifest_path(tmp_path).read_text())
+    assert man["settings"] == json.loads(json.dumps(T.gen_settings())) and man["n"] == 2 and man["layout"] == 2
+    recs = T.s63_records(tmp_path, rows)
+    for (row, rec), x in zip(recs, wdata["rows"][:2]):
+        assert rec["prompt_ids"] == x["chat"][:len(rec["prompt_ids"])] and rec["arm"] == "P1"
+        assert len(rec["gen_ids"]) <= 256 and rec["stop_rule"] == "last_marker_answer_line"
+    r2 = T.gen63(e, rows, tmp_path, layout=2)                       # resumable: nothing regenerated
+    assert r2["generated_this_pass"] == 0 and r2["replies_sha256"] == r["replies_sha256"]
+    f = T._gen_files(rows, tmp_path)[rows[0]["case_id"]]
+    f.write_text(f.read_text().replace('"P1"', '"P2"', 1))
+    with pytest.raises(SystemExit):
+        T.check_gen(rows, tmp_path)
+    with pytest.raises(SystemExit):
+        T.gen63(e, rows, tmp_path, layout=2)                        # a changed reply is never re-manifested
+
+
+def test_prep63_tiny(tiny, wdata, itok, tmp_path):
+    """prep for S63 from saved replies (W's own records stand in for gen63's): both renderings, identical ids, the
+    same rows as W's prep for the same replies, the manifest sha recorded."""
+    import shutil
+    import fa_e1 as E1
+    nets, _ = tiny
+    xs = [x for x in wdata["rows"] if x["task"] == "DE"][:2] + [x for x in wdata["rows"] if x["task"] == "TU"][:1]
+    rows = _s63_like(xs)
+    for r in rows:
+        dst = E1.b0_path(T.gen_root(tmp_path), "qwen3b", "P1", "S63", r["case_id"])
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(T.W_GEN / f"{r['case_id']}.json", dst)
+    T.gen63(_TinyEngine(nets["I"], itok), rows, tmp_path, layout=2)      # all present: only the manifest is written
+    d = T.load_rows("S63", records=T.s63_records(tmp_path, rows))
+    assert [x["id"] for x in d["rows"]] == [x["id"] for x in xs]
+    for got, want in zip(d["rows"], xs):
+        for k in ("chat", "plain", "sha_chat", "sha_plain", "gold_id", "cls", "task", "base"):
+            assert got[k] == want[k], k
+    assert d["counts"]["usable"] == 3 and d["split"] == "S63"
+
+
+def test_s63_readout_tiny(tiny, wdata, itok, tmp_path):
+    nets, _ = tiny
+    rows = [x for x in wdata["rows"] if x["task"] == "DE"][:3]
+    data = {"split": "S63", "rows": rows, "excluded": [], "tokenizer": wdata["tokenizer"],
+            "populations": T.populations(rows), "counts": {**wdata["counts"], "answerable": 3, "usable": 3,
+                                                            "excluded": 0}}
+    T.stage_base(nets, itok, rows, tmp_path / "base.jsonl")
+    T.stage_arms(nets, itok, rows, tmp_path, T.arm_list("S63", T.LEADS), mach=T.mach_rows(data))
+    rep = T.readout(tmp_path, data, "S63", T.LEADS)
+    assert rep["settled"] and set(rep["partA"]) >= {"found", "label_text_if_read", "wording_template"}
+    assert "agent" not in rep["partA"] and "kv" not in rep["partA"] and rep["partB"]["leads"] == []
+    mc = rep["machinery"]
+    assert mc["2_full_swap_reproduces_donor"]["pass"] and mc["2_full_swap_reproduces_donor"]["I2B"]["arm"] == "M_full_I2B"
+    assert mc["2_self_swap_zero"]["pass"] and mc["3_slicing"]["pass"] and mc["2_restore_checksums"]["pass"]
+    assert rep["claims"]["from"].startswith("S63 only")

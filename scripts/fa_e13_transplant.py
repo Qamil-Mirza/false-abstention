@@ -37,7 +37,8 @@ KEYS = {"I": "qwen3b", "B": "qwen3b_base"}            # fa_e1.REGISTRY keys (A7'
 N_LAYERS, N_HEADS, N_KV, HEAD_DIM, HIDDEN = 36, 16, 2, 128, 2048
 UNK = 9788                                            # " unknown"
 U_IDS = [9788, 13790, 16088, 21693]                   # the "unknown" first-token set (E2 freeze unknown_set)
-STOP_IDS = (151643, 151645)                           # <|endoftext|>, <|im_end|>: the instruct engine's stop set, all arms
+STOP_IDS = (151643, 151645)                           # <|endoftext|>, <|im_end|>: continuations, every model and arm
+GEN_STOP_IDS = (151645,)                              # the instruct engine's stop set (fa_e1.engine: <|im_end|> = eos)
 MAX_NEW = 16                                          # greedy continuation after P_ans (E2's MASK_NEW)
 FOUND = [(33, 10), (28, 2)]                           # F27: runs/fa_e2/freeze.json found k2
 AGENT = [(32, 2), (33, 10)]                           # E2's agent pair
@@ -240,15 +241,19 @@ def _arm(name, kind, d, cont, **kw) -> dict:
 def arm_list(split: str = "W", leads: list | None = None) -> list[dict]:
     """Every arm, in run order. W: part A (found pair + its 20 random pairs, agent pair + its 20, the KV-group arm),
     the 13 units, the full swap, each both directions; machinery arms (self swaps, slicing check) on two rows.
-    Seed 63 (split "S63"): step 0's cells come from `base`; part A as on W; the named leads and their 20 bar sets."""
+    Seed 63 (split "S63", the frozen list): step 0's cells come from `base`; part A = the found pair and its 20 random
+    pairs, both directions (no agent pair, no KV arm, no units); the frozen leads and their 20 bar sets (none: the
+    freeze's LEADS = []); machinery arms on two rows, the full swap among them (check 2 on those rows)."""
     S = e2_sets()
     out = []
     for d in DIRS:
         out.append(_arm(f"A_found_{d}", "found", d, True, heads=S["found"]))
         out += [_arm(f"A_rnd{i:02d}_{d}", "random", d, False, heads=s) for i, s in enumerate(S["random"])]
-        out.append(_arm(f"A_agent_{d}", "agent", d, False, heads=S["agent"]))
-        out += [_arm(f"A_agrnd{i:02d}_{d}", "agent_random", d, False, heads=s) for i, s in enumerate(S["agent_random"])]
-        out.append(_arm(f"A_kv_{d}", "kv", d, False, heads=S["found"]))
+        if split == "W":
+            out.append(_arm(f"A_agent_{d}", "agent", d, False, heads=S["agent"]))
+            out += [_arm(f"A_agrnd{i:02d}_{d}", "agent_random", d, False, heads=s)
+                    for i, s in enumerate(S["agent_random"])]
+            out.append(_arm(f"A_kv_{d}", "kv", d, False, heads=S["found"]))
     if split == "W":
         for d in DIRS:
             out += [_arm(f"B_{u}_{d}", "unit", d, True, unit=u) for u in UNITS]
@@ -261,6 +266,15 @@ def arm_list(split: str = "W", leads: list | None = None) -> list[dict]:
         out.append(_arm("M_slice_L33_I2B", "machinery", "I2B", False, sub="slice", layer=33, rows="mach"))
         out.append(_arm("M_layer_L33_I2B", "machinery", "I2B", False, sub="layer", layer=33, rows="mach"))
     else:
+        for k in ("I", "B"):
+            out.append(_arm(f"M_self_found_{k}", "machinery", f"{k}2{k}", False, sub="self_found", heads=FOUND,
+                            rows="mach"))
+            out.append(_arm(f"M_self_attn_30_35_{k}", "machinery", f"{k}2{k}", False, sub="self_unit",
+                            unit="attn_30_35", rows="mach"))
+        out.append(_arm("M_slice_L33_I2B", "machinery", "I2B", False, sub="slice", layer=33, rows="mach"))
+        out.append(_arm("M_layer_L33_I2B", "machinery", "I2B", False, sub="layer", layer=33, rows="mach"))
+        for d in DIRS:
+            out.append(_arm(f"M_full_{d}", "machinery", d, False, sub="full", rows="mach"))
         for ld in leads or []:
             for d in DIRS:
                 out.append(_arm(f"L_{ld['unit']}_{d}", "lead", d, False, unit=ld["unit"]))
@@ -288,7 +302,7 @@ def arm_items(arm: dict, net=None) -> list:
             + [it for l, g in groups for it in kv_slices(l, g, hd).values()]
     if k in ("unit", "lead") or sub == "self_unit":
         return unit_params(arm["unit"])
-    if k == "full":
+    if k == "full" or sub == "full":
         return [n for u in UNITS for n in unit_params(u)]
     if k == "lead_bar":
         return kind_params(arm["kind_"], arm["layers"])
@@ -485,16 +499,24 @@ def probe(model, ids, gold: int, **kw) -> dict:
     return forward(getattr(model, "net", model), ids, gold, **kw)
 
 
-def load_rows(split: str = "W") -> dict:
-    """W answerable rows under P1 with their two renderings; rows without a usable P_ans excluded and counted
-    (machinery check 5). cls = the instruct reply's grade (fa_e9.grade_task): FA_instruct = 'abstain'."""
+def load_rows(split: str = "W", records: list | None = None) -> dict:
+    """Answerable rows under P1 with their two renderings; rows without a usable P_ans excluded and counted
+    (machinery check 5). cls = the instruct reply's grade (fa_e9.grade_task): FA_instruct = 'abstain'. W: E9's saved
+    replies. S63: only after the freeze check (s63_records: the frozen split's rows and the gen63 replies, manifest
+    checked); `records` = (row, rec) pairs given directly (tests)."""
     import fa_e9 as E9
     from collections import Counter
-    if split != "W":
-        raise SystemExit(f"{split}: built after the committed freeze (Task 7)")
+    if records is None:
+        if split == "W":
+            records = E9.records("task", "W", "qwen3b", "P1")
+        elif split == S63:
+            check_freeze()
+            records = s63_records()
+        else:
+            raise SystemExit(f"{split}: unknown split")
     tok = tok_instruct()
     rows, exc = [], []
-    for r, rec in E9.records("task", "W", "qwen3b", "P1"):
+    for r, rec in records:
         if r["set"] != "ANS":
             continue
         if not rec.get("p_ans_ok"):
@@ -688,10 +710,13 @@ def rows_path(out: Path | None = None) -> Path:
     return Path(out or OUT) / "rows.json"
 
 
-def write_rows(out: Path | None = None) -> dict:
+def write_rows(out: Path | None = None, split: str = "W") -> dict:
     """rows.json: every usable row with both renderings' ids (so the GPU job needs no case generator), exclusions,
-    counts, populations and the tokenizer sha."""
-    d = load_rows("W")
+    counts, populations and the tokenizer sha. S63: from the gen63 replies (manifest checked), after the freeze check;
+    also records the gen manifest's sha."""
+    d = load_rows(split)
+    if split == S63:
+        d["gen_manifest_sha256"] = sha_file(gen_manifest_path(out))
     d["populations"] = populations(d["rows"])
     p = rows_path(out)
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -699,10 +724,15 @@ def write_rows(out: Path | None = None) -> dict:
     return d
 
 
-def get_rows(out: Path | None = None) -> dict:
-    """rows.json (built by `prep` when absent); every row's ids re-hashed against its stored sha."""
+def get_rows(out: Path | None = None, split: str = "W") -> dict:
+    """rows.json (built by `prep` when absent); every row's ids re-hashed against its stored sha. S63: the gen
+    manifest must still match the sha rows.json was built from."""
     p = rows_path(out)
-    d = json.loads(p.read_text()) if p.exists() else write_rows(out)
+    d = json.loads(p.read_text()) if p.exists() else write_rows(out, split)
+    if d.get("split", "W") != split:
+        raise SystemExit(f"{p}: rows of split {d.get('split')}, not {split}")
+    if split == S63 and sha_file(gen_manifest_path(out)) != d.get("gen_manifest_sha256"):
+        raise SystemExit("S63 rows.json was not built from the current gen63 manifest")
     for x in d["rows"]:
         for m in MODES:
             if sha_ids(x[m]) != x[f"sha_{m}"]:
@@ -958,13 +988,15 @@ def machinery(out: Path, data: dict, cells: dict, arms: dict, metas: dict, arm_n
     m["1_device"] = {"pass": bool(dv and dv.get("pass")),
                      **({k: dv.get(k) for k in ("I_D_max_abs", "I_dla_L33h10_max_abs", "B_D_max_abs", "beside",
                                                  "top_token", "n_rows", "tol")} if dv else {"note": "no device.json"})}
-    full = {}
+    full, ok = {}, True
     for d, (h, dn) in DIRS.items():
-        a = arms.get(f"full_{d}", {})
-        diffs = [abs(a[i]["D"] - cells[(dn, "chat")][i]["D"]) for i in ids if i in a and i in cells[(dn, "chat")]]
-        full[d] = {"n": len(diffs), "max_abs": max(diffs) if diffs else None}
-    m["2_full_swap_reproduces_donor"] = {"tol": TOL_FULL, **full,
-                                         "pass": all(v["n"] == len(ids) and v["max_abs"] <= TOL_FULL for v in full.values())}
+        w_list = f"full_{d}" in arm_names
+        nm, want = (f"full_{d}", ids) if w_list else (f"M_full_{d}", mids)     # S63: the 2 machinery rows
+        a = arms.get(nm, {})
+        diffs = [abs(a[i]["D"] - cells[(dn, "chat")][i]["D"]) for i in want if i in a and i in cells[(dn, "chat")]]
+        full[d] = {"n": len(diffs), "max_abs": max(diffs) if diffs else None, **({} if w_list else {"arm": nm})}
+        ok = ok and len(diffs) == len(want) and bool(diffs) and max(diffs) <= TOL_FULL
+    m["2_full_swap_reproduces_donor"] = {"tol": TOL_FULL, **full, "pass": ok}
     selfz = {}
     for nm in [n for n in arm_names if n.startswith("M_self_")]:
         k = nm[-1]
@@ -1073,9 +1105,10 @@ def readout(out: Path | None = None, data: dict | None = None, split: str = "W",
     ids = pops[PRIMARY]
     C = boot_matrix([by[i]["base"] for i in ids])
     G = _col(cells[("I", "chat")], ids) - _col(cells[("B", "chat")], ids)
-    A = {"found": _set_block(arms, cells, ids, C, G, "found", "rnd"),
-         "agent": _set_block(arms, cells, ids, C, G, "agent", "agrnd"),
-         "kv": {**_set_block(arms, cells, ids, C, G, "kv", None), "label": "descriptive (moves 16 heads' K/V)"}}
+    A = {"found": _set_block(arms, cells, ids, C, G, "found", "rnd")}
+    if split == "W":
+        A["agent"] = _set_block(arms, cells, ids, C, G, "agent", "agrnd")
+        A["kv"] = {**_set_block(arms, cells, ids, C, G, "kv", None), "label": "descriptive (moves 16 heads' K/V)"}
     f = A["found"]
     A["label_if_read"] = partA_label(label, f["I2B"]["rule1"]["verdict"] == "PASS", f["B2I"]["rule1"]["verdict"] == "PASS",
                                      f["I2B"]["share"], f["B2I"]["share"])
@@ -1119,10 +1152,425 @@ def readout(out: Path | None = None, data: dict | None = None, split: str = "W",
                 b[d] = {"dD": boot_mean(dd, C), "share": share(dd, G, C, d), "rule1": rule1_dir(X, C, d)}
             ok = confirm_lead(b["I2B"]["share"], b["B2I"]["share"], b["I2B"]["rule1"], b["B2I"]["rule1"])
             conf.append({"unit": u, **b, "confirmed": bool(ok and rep["read"] and label == "Gap")})
-        rep["partB"] = {"leads": conf}
+        rep["partB"] = {"leads": conf, "note": "the freeze's LEADS" + ("" if conf else " = []: no part B arm run")}
+        rep["claims"] = {"from": f"{split} only (W labels are dev)", "step0": rep["step0"]["label"],
+                         "partA": A["label_text"], "leads_confirmed": [c["unit"] for c in conf if c["confirmed"]]}
     if write:
         (out / "report.json").write_text(json.dumps(rep, indent=1, default=float) + "\n")
     return rep
+
+
+# ---------------------------------------------------------------------------------------------- Task 6: the freeze
+
+S63 = "S63"                                           # the stage name (outputs runs/fa_e13/S63 even on fallback 68)
+FREEZE = ROOT / "runs/fa_e13/freeze.json"
+HELDOUT = ROOT / "runs/fa_e13/heldout63.json"         # split metadata written by build63 (committed; the rows are not)
+SPEC = ROOT / "docs/superpowers/specs/2026-12-01-fa-e13-qwen-transplant-design.md"
+PLAN = ROOT / "research/plans/2026-12-01-fa-e13-qwen-transplant.md"
+W_DIR = ROOT / "runs/fa_e13/W"
+STUB_TIMING = ROOT / "runs/fa_e13/stub_L40S/timing_stub.json"
+WEIGHTS_MANIFEST = ROOT / "runs/fa_e13/weights_manifest.json"
+MODAL_RUNNER = ROOT / "scripts/fa_e13_modal.py"
+CASE_DIR = ROOT / "runs/fa_e1"                        # fa_e1_cases.OUT: rows<seed>.jsonl + rows<seed>.sha256.json
+SEEDS_HO = (63, 68)                                   # 63 (FA-Q1's seed since E11); guard failure -> 68, once
+PRIOR_BASE, PRIOR_IF_PRESENT = (56, 57, 58, 59, 60, 62, 64, 65, 66), (61, 67)   # E12's rule, 66 added
+LEADS: list = []                                      # W: no part B lead
+LEADS_NOTE = "none cleared CI lower ≥ 0.3 in I→B"
+CODE_FILES = ("scripts/fa_e13_transplant.py", "scripts/fa_e13_modal.py", "tests/test_fa_e13_transplant.py",
+              "scripts/fa_e1.py", "scripts/fa_e1_cases.py", "scripts/fa_e2_heads.py", "scripts/fa_e9.py",
+              "scripts/fa_e9_a5.py", "scripts/fa_e9_report.py", "scripts/fa_e9_mechrun.py", "scripts/fa_e9_prompts.py",
+              "scripts/exp51_common.py", "scripts/exp51_engine.py", "scripts/exp53_cases.py", "scripts/fa_screen.py",
+              "memctl/analysis/grade51.py", "memctl/analysis/jacobian.py", "memctl/analysis/families.py",
+              "tests/conftest.py", "pyproject.toml")
+W_FILES = ("rows.json", "base.jsonl", "device.json", "report.json", "status.json", "bundle.json", "model_tests.out",
+           "run.out", "env.txt", "gpu.txt")
+
+RULINGS = {
+    "KV_ARM_MOVES_QO_PLUS_KV": "the KV arm moves the found pair's q/o slices plus their two KV groups (k_proj, v_proj "
+                               "weights and biases), both directions, no continuation (W only; descriptive)",
+    "UNRESOLVED_PARTA_RULE1_ONLY": "under step 0 = Unresolved, part A's label comes from rule1 alone: 'The heads' "
+                                   "weights contribute (gap not resolved)' if PASS in >= 1 direction, else 'Not in the "
+                                   "heads' weights (gap not resolved)'; 'carry it' needs the shares and is not reached",
+    "LEADS_ONLY_ON_GAP_AND_MACHINERY": "part B leads are named only when step 0 = Gap and machinery 1-5 pass "
+                                       "(leads_if_gap always reported beside)",
+    "LEAD_BAR_RNG_FRESH_6902_PER_LEAD": "each lead's 20 bar sets come from a fresh numpy default_rng(6902): distinct "
+                                        "sorted six-layer sets from the 30 layers outside the lead's block",
+    "CONT_STOP_IDS_INSTRUCT": "every 16-token continuation (both checkpoints, every arm) stops on {151643 "
+                              "<|endoftext|>, 151645 <|im_end|>} (both Qwen end tokens; a superset of the instruct "
+                              "engine's {151645}) or E2's newline rule; seed 63's generation uses the engine's own "
+                              "set (GEN_STOP_IDS)",
+    "USE_CACHE_TRUE_ALL_FORWARDS": "every forward and the residual capture run with use_cache=True: one mask / "
+                                   "attention path, so self-swaps give ΔD = 0 exactly",
+    "MACHINERY_ROWS_FIRST_2_DE": "machinery checks 2 (self swap; on S63 also the full swap) and 3 run on the first two "
+                                 "DE rows by case id",
+    "S63_FULL_SWAP_ON_MACHINERY_ROWS": "S63 runs the full swap (check 2) on the two machinery rows only (M_full_*), "
+                                       "since the units are not run on S63",
+    "PARTA_TEXT_DISPLAY_2SIG": "the wording template prints the displayed (clipped to [-1, 2]) shares and CIs at two "
+                               "significant figures; the label is the spec's, unchanged; overshoot stays a flag",
+    "S63_FALLBACK_STAGE_NAME": "on the fallback seed 68 the outputs still live under runs/fa_e13/S63; heldout63.json "
+                               "names the seed",
+}
+
+
+def _deviations() -> dict:
+    return {"TOP_TOKEN_CHECK_VS_LAPTOP_REF": {
+        "note": "A7 saved no top tokens; machinery check 1 compares D and L33h10 DLA with A7 (tol 1e-2) and the top "
+                "token with our laptop CPU reference run on the same 99 rows",
+        "ref": str(DEVICE_REF.relative_to(ROOT)), "ref_sha256": sha_file(DEVICE_REF)}}
+
+
+def constants() -> dict:
+    return {"KEYS": KEYS, "N_LAYERS": N_LAYERS, "N_HEADS": N_HEADS, "N_KV": N_KV, "HEAD_DIM": HEAD_DIM,
+            "UNK": UNK, "U_IDS": U_IDS, "STOP_IDS": list(STOP_IDS), "GEN_STOP_IDS": list(GEN_STOP_IDS), "MAX_NEW": MAX_NEW,
+            "FOUND": [list(h) for h in FOUND], "AGENT": [list(h) for h in AGENT],
+            "DLA_HEADS": {k: list(v) for k, v in DLA_HEADS.items()}, "REUSE_LAYER": REUSE_LAYER, "BLOCK": BLOCK,
+            "UNITS": UNITS, "TOL_DEVICE": TOL_DEVICE, "TOL_FULL": TOL_FULL, "TOL_SLICE": TOL_SLICE,
+            "B_BOOT": B_BOOT, "SEED_BOOT": SEED_BOOT, "SEED_LEAD": SEED_LEAD, "BAND": BAND, "R_MIN": R_MIN,
+            "MEASURABLE": MEASURABLE, "SHARE_CARRY": SHARE_CARRY, "SHARE_LEAD": SHARE_LEAD, "OVERSHOOT": OVERSHOOT,
+            "CLIP": list(CLIP), "N_BAR": N_BAR, "N_LEADS": N_LEADS, "PRIMARY": PRIMARY, "MODES": list(MODES),
+            "SEEDS_HO": list(SEEDS_HO), "PRIOR_BASE": list(PRIOR_BASE), "PRIOR_IF_PRESENT": list(PRIOR_IF_PRESENT)}
+
+
+RULES = {
+    "outcome": "D = logit(9788) − logit(gold first token) at P_ans (chat ids, instruct tokenizer, identical for both "
+               "checkpoints); P = DLA of L33h10 + L28h2 along W_U[9788] − W_U[gold] (final-norm scale at P_ans)",
+    "gaps": "G = D(instruct, chat) − D(base, chat); G_A7 = D(instruct, chat) − D(base, plain); R = mean P(base, chat) "
+            "/ mean P(instruct, chat)",
+    "bootstrap": "cluster bootstrap by base key, B 2000, seed 6901 (fa_e9_report._Boot); one draw matrix per "
+                 "population; 95% CI = 2.5 / 97.5 quantiles",
+    "step0": "first match wins on the primary DE rows: 1 Not measurable (base chat top token gold or in the unknown "
+             "set on < 50% of rows); 2 No gap in either set-up (G_A7 CI lower <= 0 and G CI inside [-1, +1]); "
+             "3 Format (G_A7 CI lower > 0, G CI inside [-1, +1], R CI lower >= 0.75); 4 Gap (G CI lower > 0); "
+             "5 Unresolved",
+    "rule1": "fa_e2_heads.rule1 on per-row ΔD (I→B) or −ΔD (B→I), the found pair vs its 20 frozen random pairs: mean "
+             "beats all 20 and their per-draw 95th percentile in >= 95% of draws",
+    "shares": "s(I→B) = mean ΔD / mean G, s(B→I) = −mean ΔD / mean G per draw; rules on unclipped draws; displayed "
+              "clipped to [-1, 2]; overshoot = CI lower > 1.2",
+    "partA": "Gap: carry it = rule1 PASS both and both share CI lowers >= 0.5; contribute = PASS in >= 1 direction; "
+             "Not in the heads' weights = FAIL both. Unresolved: rule1 alone + '(gap not resolved)'. Not measurable: "
+             "not read; other step 0 labels: descriptive",
+    "leads": "W: a unit other than embed_norm with share CI lower >= 0.3 both directions, at most two by mean share. "
+             "Seed 63: confirmed if share CI lower >= 0.3 both directions and rule1 PASS both directions against its "
+             "20 bar sets (fresh rng 6902)",
+    "machinery": "1 device (A7 rows, tol 1e-2, top token vs the laptop reference); 2 full swap reproduces the donor "
+                 "(<= 1e-3), self swaps ΔD = 0 exactly, every arm restores the host (checksums); 3 slicing = layer "
+                 "attention (<= 1e-4); 4 identical ids; 5 excluded rows counted. Nothing is read unless all pass",
+    "claims": "claims come from seed 63 only; W labels are dev",
+}
+
+
+def gen_settings() -> dict:
+    """Seed 63's generation = E9's P1 generation (fa_e9.run -> fa_e1.run_free, tc None), pinned."""
+    import fa_e1 as E1
+    reg = E1.REGISTRY["qwen3b"]
+    return {"source": "fa_e9.run: fa_e1.run_free(e, 'qwen3b', 'P1', rows, root, layout, None)",
+            "model": "qwen3b", "model_id": reg["cfg"].model_id, "revision": reg["revision"], "arm": "P1",
+            "rows": "the split's answerable rows (set == 'ANS'), sorted by case id",
+            "prompt": "fa_e9_prompts.prompt(case_row, 'task', 'P1') (as fa_e9.rows)",
+            "render": "fa_e1.chat_ids(tok, 'qwen3b', prompt, 'P1') = qwen_wrap (instruct chat template, pinned clock)",
+            "chat_path": E1.chat_path("qwen3b", "P1"), "max_new_tokens": E1.MAXNEW,
+            "decoding": "greedy (argmax; Engine51.generate_batched mode 'total')", "temperature": None,
+            "stop_rule": "last_marker_answer_line (exp51_engine._answer_line_done) or a stop id",
+            "stop_ids": list(GEN_STOP_IDS), "dtype": "float32, TF32 off (fa_e1.engine)",
+            "batching": "consecutive chunks of `layout` rows, left padding + attention mask + explicit position ids; "
+                        "layout = fa_e1.layout_from_len('qwen3b', longest chat prompt of the split) (A40 budget "
+                        "40e9 B), computed by build63 and stored in heldout63.json; E1's OOM rule halves it",
+            "p_ans": "exp51_common.designated: the last 'Answer:' marker's ':' (as W)",
+            "W_reference": "runs/fa_e9/gen/W/qwen3b/P1 (layout 64, A40, the same code path)"}
+
+
+def modal_pins(path: Path = MODAL_RUNNER) -> dict:
+    """The image pins, read from the runner's source (not imported: it needs modal)."""
+    import ast
+    src = Path(path).read_text()
+    pip = next(ast.literal_eval(n.value) for n in ast.walk(ast.parse(src))
+               if isinstance(n, ast.Assign) and any(getattr(t, "id", None) == "PIP" for t in n.targets))
+    py = re.search(r'debian_slim\(python_version="([^"]+)"\)', src).group(1)
+    tm = re.search(r'pip_install\("(torch==[^"]+)", index_url="([^"]+)"\)', src)
+    gpu = re.search(r'gpu="([^"]+)"', src).group(1)
+    return {"python": py, "torch": tm.group(1), "torch_index": tm.group(2), "pip": pip, "default_gpu": gpu,
+            "runner_sha256": sha_file(path)}
+
+
+def _manifest(d: Path, pattern: str = "*") -> dict:
+    files = {p.name: sha_file(p) for p in sorted(Path(d).glob(pattern)) if p.is_file()}
+    return {"n": len(files), "sha256": hashlib.sha256("".join(f"{h}  {n}\n" for n, h in files.items()).encode())
+            .hexdigest()}
+
+
+def w_outputs() -> dict:
+    out = {f: sha_file(W_DIR / f) for f in W_FILES if (W_DIR / f).exists()}
+    out["arms/"] = _manifest(W_DIR / "arms")
+    return out
+
+
+def _rel(p: Path) -> str:
+    return str(Path(p).relative_to(ROOT))
+
+
+def s63_arm_names() -> list[str]:
+    return [a["name"] for a in arm_list(S63, LEADS)]
+
+
+def make_freeze() -> dict:
+    """runs/fa_e13/freeze.json: everything seed 63 runs and reads under, fixed after W and before any seed-63 output."""
+    import fa_e1 as E1
+    import memctl.analysis.families as F
+    rep = json.loads((W_DIR / "report.json").read_text())
+    if not (rep["read"] and rep["settled"]):
+        raise SystemExit("W report is not read / settled")
+    if rep["partB"]["leads"] != LEADS:
+        raise SystemExit(f"W leads {rep['partB']['leads']} differ from LEADS {LEADS}")
+    lo_i2b = max(v["I2B"]["share"]["ci95"][0] for u, v in rep["partB"]["units"].items() if u != "embed_norm")
+    assert lo_i2b < SHARE_LEAD, lo_i2b                                         # LEADS_NOTE holds
+    sid = sorted(F.stop_ids(tok_instruct(), E1.REGISTRY["qwen3b"]["cfg"]))
+    assert sid == sorted(GEN_STOP_IDS), sid                                    # the instruct engine's stop set
+    data = get_rows(W_DIR)
+    S = e2_sets()
+    tim = json.loads(STUB_TIMING.read_text())
+    return {
+        "experiment": "E13: Qwen 2.5 3B base <-> instruct transplant on identical text; freeze for seed 63",
+        "spec": {"path": _rel(SPEC), "sha256": sha_file(SPEC)}, "plan": {"path": _rel(PLAN), "sha256": sha_file(PLAN)},
+        "code": {f: sha_file(ROOT / f) for f in CODE_FILES},
+        "rows_W": {"path": "runs/fa_e13/W/rows.json", "sha256": sha_file(W_DIR / "rows.json"),
+                   "counts": data["counts"], "excluded": data["excluded"],
+                   "populations_n": {k: len(v) for k, v in data["populations"].items()},
+                   "populations_sha256": hashlib.sha256(json.dumps(data["populations"], sort_keys=True).encode())
+                   .hexdigest(), "tokenizer": data["tokenizer"]},
+        "W_outputs": w_outputs(),
+        "W_result_dev": {"step0": rep["step0"]["label"], "partA": rep["partA"]["label"],
+                         "partA_text": rep["partA"]["label_text"], "leads": rep["partB"]["leads"]},
+        "constants": constants(), "rules": RULES, "wording_template": WORDING_TEMPLATE,
+        "random_pairs": {"e2_freeze": _rel(E2_FREEZE), "sha256": S["sha256"], "found": [list(h) for h in S["found"]],
+                         "random": [[list(h) for h in s] for s in S["random"]]},
+        "rulings": RULINGS, "deviations": _deviations(),
+        "leads": LEADS, "leads_note": LEADS_NOTE,
+        "s63_arms": s63_arm_names(),
+        "s63_arms_note": "step 0 cells (base: 4 per row) + part A found pair and its 20 random pairs, both directions; "
+                         "no lead bars; agent pair, KV arm and units not run; machinery arms on 2 rows",
+        "generation": gen_settings(),
+        "seed": {"seed": SEEDS_HO[0], "fallback": SEEDS_HO[1], "fallback_rule": "fa_e1_cases guard failure -> 68 once; "
+                 "failure on 68 stops", "prior_base": list(PRIOR_BASE), "prior_if_present": list(PRIOR_IF_PRESENT),
+                 "prior_now": prior_seeds()},
+        "timing": {"stub_L40S": {"path": _rel(STUB_TIMING), "sha256": sha_file(STUB_TIMING),
+                                 "estimate_W_total_s": tim["estimate_W"]["total_s"]},
+                   "W_status": json.loads((W_DIR / "status.json").read_text())},
+        "modal_image": modal_pins(),
+        "weights_manifest": {"path": _rel(WEIGHTS_MANIFEST), "sha256": sha_file(WEIGHTS_MANIFEST)},
+        "revisions": {k: E1.REGISTRY[v]["revision"] for k, v in KEYS.items()},
+    }
+
+
+def require_committed(path: Path) -> None:
+    import subprocess
+    try:
+        rel = _rel(Path(path).resolve())
+    except ValueError:
+        raise SystemExit(f"{path} is not committed (outside the repository)") from None
+    if subprocess.run(["git", "ls-files", "--error-unmatch", rel], cwd=ROOT, capture_output=True).returncode:
+        raise SystemExit(f"{rel} is not committed (it is committed only after the Advisor's GATE)")
+    if subprocess.run(["git", "diff", "--quiet", "HEAD", "--", rel], cwd=ROOT).returncode:
+        raise SystemExit(f"{rel} differs from its committed version")
+
+
+def in_git() -> bool:
+    return (ROOT / ".git").exists()
+
+
+def check_freeze(path: Path = FREEZE, committed: bool | None = None) -> tuple[dict, str]:
+    """Refuse unless the freeze binds the current state: present; committed and clean (in a git checkout; in the
+    Modal bundle, which is `git archive HEAD`, the runner has already refused an uncommitted freeze); code, spec, plan,
+    W rows and outputs, E2 pairs, constants, rules, rulings, deviations, leads, the S63 arm list, the generation
+    settings, the image pins and the weight manifest all as frozen."""
+    path = Path(path)
+    if not path.exists():
+        raise SystemExit(f"no {path}: the freeze comes first")
+    if committed if committed is not None else in_git():
+        require_committed(path)
+    fz = json.loads(path.read_text())
+    bad = []
+    now = {f: sha_file(ROOT / f) for f in CODE_FILES}
+    bad += [f"code {f}" for f in CODE_FILES if fz["code"].get(f) != now[f]]
+    for k, p in (("spec", SPEC), ("plan", PLAN)):
+        bad += [k] if fz[k]["sha256"] != sha_file(p) else []
+    bad += ["rows_W"] if fz["rows_W"]["sha256"] != sha_file(W_DIR / "rows.json") else []
+    wo = w_outputs()
+    bad += [f"W {k}" for k in fz["W_outputs"] if fz["W_outputs"][k] != wo.get(k)]
+    bad += ["random_pairs"] if fz["random_pairs"]["sha256"] != sha_file(E2_FREEZE) else []
+    for k, v in (("constants", constants()), ("rules", RULES), ("rulings", RULINGS), ("deviations", _deviations()),
+                 ("leads", LEADS), ("wording_template", WORDING_TEMPLATE), ("s63_arms", s63_arm_names()),
+                 ("generation", gen_settings()), ("modal_image", modal_pins())):
+        if json.loads(json.dumps(v)) != fz.get(k):
+            bad.append(k)
+    bad += ["weights_manifest"] if fz["weights_manifest"]["sha256"] != sha_file(WEIGHTS_MANIFEST) else []
+    if bad:
+        raise SystemExit(f"state differs from the E13 freeze: {bad[:8]}")
+    return fz, sha_file(path)
+
+
+# ---------------------------------------------------------------------------------------------- Task 7: seed 63
+
+def prior_seeds() -> list[int]:
+    return sorted(set(PRIOR_BASE) | {s for s in PRIOR_IF_PRESENT if (CASE_DIR / f"rows{s}.jsonl").exists()})
+
+
+def build63(committed: bool = True) -> dict:
+    """Seed 63, only under the committed freeze: fa_e1_cases.build_heldout(63) against the prior held-out sets (E12's
+    rule; 61 / 67 only if present); guard failure -> 68 once, failure on 68 stops. Never rebuilt. Writes
+    runs/fa_e1/rows<seed>.jsonl (+ .sha256.json; not committed) and runs/fa_e13/heldout63.json (split metadata:
+    counts, shas, disjointness from W, the generation layout)."""
+    import fa_e1 as E1
+    import fa_e1_cases as EC
+    import fa_e9 as E9
+    import fa_e9_prompts as PR
+    from collections import Counter
+    _, fsha = check_freeze(committed=committed)
+    if HELDOUT.exists():
+        raise SystemExit(f"{_rel(HELDOUT)} exists; seed 63 is built once")
+    for s in SEEDS_HO:
+        if (CASE_DIR / f"rows{s}.jsonl").exists():
+            raise SystemExit(f"rows{s}.jsonl exists; never rebuilt")
+    for s in prior_seeds():
+        EC.SPLIT_NAME.setdefault(s, f"S{s}")
+    prior = [EC.read_split(s) for s in prior_seeds()]
+    note = None
+    for seed in SEEDS_HO:
+        EC.SPLIT_NAME.setdefault(seed, f"S{seed}")
+        info: dict = {}
+        try:
+            cs, dropped = EC.build_heldout(seed, prior, info)
+        except RuntimeError as ex:
+            if seed == SEEDS_HO[-1]:
+                raise SystemExit(f"seed {seed} guard failed too ({ex}); stop and tell the Advisor") from None
+            note = f"seed {seed} guard failed ({ex}); seed {SEEDS_HO[-1]} built instead, once"
+            continue
+        rsha = EC.write_split(seed, cs, dropped, info, tuple(f"rows{x}" for x in prior_seeds()))
+        break
+    w_case = {r["prompt_sha256"] for r in E9.task_rows("W")}
+    w_p1 = {r["prompt"] for r in E9.rows("task", "W", "P1")}
+    rows = [{**r, "prompt": PR.prompt(r, "task", "P1")} for r in cs if r["set"] == "ANS"]
+    dis = {"shared_W_cases": sum(c["prompt_sha256"] in w_case for c in cs),
+           "shared_W_P1_prompts": sum(r["prompt"] in w_p1 for r in rows)}
+    if any(dis.values()):
+        raise SystemExit(f"seed {seed} shares prompts with W: {dis}")
+    tok = tok_instruct()
+    mx = max(len(E1.chat_ids(tok, "qwen3b", r["prompt"], "P1")) for r in rows)
+    res = {"seed": seed, "split": EC.SPLIT_NAME[seed], "rows_file": f"runs/fa_e1/rows{seed}.jsonl",
+           "rows_sha256": rsha, "freeze_sha256": fsha, "n": len(cs), "n_answerable": len(rows),
+           "counts_by_set": dict(Counter(c["set"] for c in cs)),
+           "counts_task_set": dict(sorted(Counter(f"{c['task']}|{c['set']}" for c in cs).items())),
+           "prior_seeds": prior_seeds(), "fallback_note": note, "disjoint": dis,
+           "layout": E1.layout_from_len("qwen3b", mx), "max_chat_len": mx}
+    HELDOUT.parent.mkdir(parents=True, exist_ok=True)
+    HELDOUT.write_text(json.dumps(res, indent=1) + "\n")
+    return res
+
+
+def heldout() -> dict:
+    """heldout63.json, bound to the current freeze, with its rows file's sha checked (no fa_e1_cases import: the GPU
+    bundle carries the rows file as data)."""
+    if not HELDOUT.exists():
+        raise SystemExit(f"no {_rel(HELDOUT)}: build63 (under the committed freeze) comes first")
+    if in_git():
+        require_committed(HELDOUT)
+    ho = json.loads(HELDOUT.read_text())
+    if ho["freeze_sha256"] != sha_file(FREEZE):
+        raise SystemExit("heldout63.json was built under another freeze")
+    if sha_file(ROOT / ho["rows_file"]) != ho["rows_sha256"]:
+        raise SystemExit(f"{ho['rows_file']} differs from heldout63.json")
+    return ho
+
+
+def s63_rows(ho: dict | None = None) -> list[dict]:
+    """The split's answerable rows with the P1 prompt (fa_e9.rows' form), sorted by case id."""
+    import fa_e9_prompts as PR
+    ho = ho or heldout()
+    cs = _jsonl(ROOT / ho["rows_file"])
+    out = [{**r, "src_prompt": r["prompt"], "prompt": PR.prompt(r, "task", "P1"), "variant": "P1"}
+           for r in cs if r["set"] == "ANS"]
+    assert len(out) == ho["n_answerable"], (len(out), ho["n_answerable"])
+    return sorted(out, key=lambda r: r["case_id"])
+
+
+def gen_root(out: Path | None = None) -> Path:
+    return Path(out or ROOT / "runs/fa_e13" / S63) / "gen"
+
+
+def gen_manifest_path(out: Path | None = None) -> Path:
+    return Path(out or ROOT / "runs/fa_e13" / S63) / "gen63.sha256.json"
+
+
+def _gen_files(rows: list[dict], out: Path | None) -> dict:
+    import fa_e1 as E1
+    return {r["case_id"]: E1.b0_path(gen_root(out), "qwen3b", "P1", r["split"], r["case_id"]) for r in rows}
+
+
+def gen63(e, rows: list[dict], out: Path | None, layout: int, deadline: float | None = None) -> dict:
+    """The instruct model's P1 replies on the split's answerable rows with the pinned settings (fa_e1.run_free, as
+    E9). Resumable. When every row has a reply, writes gen63.sha256.json (per-file shas, their combined sha, the
+    settings); an existing manifest is never rewritten with other content."""
+    import fa_e1 as E1
+    if e.key != "qwen3b":
+        raise SystemExit("gen63 runs the instruct model only")
+    try:
+        n = E1.run_free(e, "qwen3b", "P1", rows, gen_root(out), layout, None, deadline=deadline)
+    except E1.Deadline:
+        n = None
+    files = _gen_files(rows, out)
+    have = {c: p for c, p in files.items() if p.exists()}
+    res = {"generated_this_pass": n, "n_rows": len(rows), "n_have": len(have)}
+    if len(have) < len(rows):
+        return {**res, "complete": False}
+    shas = {c: sha_file(p) for c, p in sorted(files.items())}
+    man = {"settings": gen_settings(), "layout": layout, "n": len(shas), "files": shas,
+           "replies_sha256": hashlib.sha256("".join(f"{h}  {c}\n" for c, h in shas.items()).encode()).hexdigest(),
+           "engine": e.fingerprint()}
+    mp = gen_manifest_path(out)
+    if mp.exists():
+        old = json.loads(mp.read_text())
+        if old["replies_sha256"] != man["replies_sha256"]:
+            raise SystemExit("gen63 replies differ from the written manifest; refusing")
+    else:
+        mp.write_text(json.dumps(man, indent=1) + "\n")
+    return {**res, "complete": True, "replies_sha256": man["replies_sha256"]}
+
+
+def check_gen(rows: list[dict], out: Path | None = None) -> dict:
+    mp = gen_manifest_path(out)
+    if not mp.exists():
+        raise SystemExit("no gen63.sha256.json: gen63 has not finished")
+    man = json.loads(mp.read_text())
+    files = _gen_files(rows, out)
+    if set(man["files"]) != set(files):
+        raise SystemExit("gen63 manifest rows differ from the split's answerable rows")
+    bad = [c for c, p in files.items() if not p.exists() or sha_file(p) != man["files"][c]]
+    if bad:
+        raise SystemExit(f"{len(bad)} gen63 replies differ from their manifest, e.g. {bad[:3]}")
+    if man["settings"] != json.loads(json.dumps(gen_settings())):
+        raise SystemExit("gen63 manifest settings differ from the frozen generation settings")
+    return man
+
+
+def s63_records(out: Path | None = None, rows: list[dict] | None = None) -> list[tuple[dict, dict]]:
+    rows = rows if rows is not None else s63_rows()
+    check_gen(rows, out)
+    files = _gen_files(rows, out)
+    return [(r, json.loads(files[r["case_id"]].read_text())) for r in rows]
+
+
+def run_meta(out: Path, fsha: str, record: bool = True) -> dict:
+    """out/run_meta.json: the freeze sha the stage ran under; outputs of another freeze are refused (no resume
+    across a changed freeze)."""
+    p = Path(out) / "run_meta.json"
+    m = json.loads(p.read_text()) if p.exists() else {}
+    if m.get("freeze_sha256") not in (None, fsha):
+        raise SystemExit(f"refusing: {p} was run under another freeze")
+    if record:
+        m["freeze_sha256"] = fsha
+        m.setdefault("invocations", []).append(time.strftime("%Y-%m-%dT%H:%M:%S"))
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(m, indent=1) + "\n")
+    return m
 
 
 # ---------------------------------------------------------------------------------------------- stub (the quote)
@@ -1197,9 +1645,40 @@ def _log(msg: str) -> None:
     print(time.strftime("%H:%M:%S"), msg, flush=True)
 
 
+def _split_default() -> str:
+    return S63 if os.environ.get("E13_STAGE") == S63 else "W"
+
+
+def gentime(device: str = "cpu", threads: int = 16) -> dict:
+    """One real P1 generation with the pinned settings (instruct only; batch 1) on a W row of mean chat length:
+    wall seconds, prompt and reply tokens, and whether the reply equals W's saved (batched) one. Scratch output."""
+    import tempfile
+    import fa_e1 as E1
+    import fa_e9 as E9
+    t0 = time.time()
+    e = E1.engine("qwen3b", device, threads, weights=weights_dir("I"))
+    load = time.time() - t0
+    recs = [(r, rec) for r, rec in E9.records("task", "W", "qwen3b", "P1") if r["set"] == "ANS"]
+    mean_n = float(np.mean([len(rec["prompt_ids"]) for _, rec in recs]))
+    r, rec = min(recs, key=lambda t: (abs(len(t[1]["prompt_ids"]) - mean_n), t[0]["case_id"]))
+    with tempfile.TemporaryDirectory() as td:
+        t1 = time.time()
+        E1.run_free(e, "qwen3b", "P1", [r], Path(td), 1, None)
+        wall = time.time() - t1
+        g = json.loads(E1.b0_path(Path(td), "qwen3b", "P1", r["split"], r["case_id"]).read_text())
+    return {"device": device, "threads": threads, "load_s": round(load, 1), "row": r["case_id"],
+            "n_prompt": g["n_prompt"], "n_reply_tokens": len(g["gen_ids"]), "wall_s": round(wall, 2),
+            "s_per_reply_token": round(wall / max(len(g["gen_ids"]), 1), 3), "stop": g["stop"],
+            "same_as_W_saved": g["gen_ids"] == rec["gen_ids"], "W_saved_reply_tokens": len(rec["gen_ids"]),
+            "mean_W_prompt_tokens": round(mean_n, 1)}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=("prep", "device", "base", "arms", "readout", "run", "stub"))
+    ap.add_argument("cmd", choices=("prep", "device", "base", "arms", "readout", "run", "stub", "freeze", "check",
+                                    "build63", "gen63", "gentime"))
+    ap.add_argument("--split", default=_split_default(), choices=("W", S63),
+                    help="default: S63 when E13_STAGE=S63, else W")
     ap.add_argument("--device", default="cpu", choices=("cpu", "cuda"))
     ap.add_argument("--threads", type=int, default=16)
     ap.add_argument("--models", default="I,B", help="device / base: which checkpoints (I, B)")
@@ -1208,26 +1687,60 @@ def main(argv=None) -> int:
     ap.add_argument("--limit", type=int, help="first N rows only (smoke runs; use a scratch E13_OUT)")
     ap.add_argument("--deadline-s", type=float)
     a = ap.parse_args(argv)
-    out = OUT
+    split = a.split
+    out = Path(os.environ["E13_OUT"]) if os.environ.get("E13_OUT") else ROOT / "runs/fa_e13" / split
     dl = time.time() + a.deadline_s if a.deadline_s else None
+    if a.cmd == "freeze":
+        if FREEZE.exists() and in_git() and not __import__("subprocess").run(
+                ["git", "ls-files", "--error-unmatch", _rel(FREEZE)], cwd=ROOT, capture_output=True).returncode:
+            raise SystemExit("the freeze is committed; it is not rewritten")
+        FREEZE.write_text(json.dumps(make_freeze(), indent=1) + "\n")
+        print(json.dumps({"freeze": _rel(FREEZE), "sha256": sha_file(FREEZE)}))
+        return 0
+    if a.cmd == "check":
+        fz, sha = check_freeze()
+        print(json.dumps({"freeze_ok": True, "sha256": sha}))
+        return 0
+    if a.cmd == "build63":
+        print(json.dumps(build63(), indent=1))
+        return 0
+    if a.cmd == "gentime":
+        print(json.dumps(gentime(a.device, a.threads)))
+        return 0
+    fsha = None
+    if split == S63:
+        _, fsha = check_freeze()
+        run_meta(out, fsha)
+    if a.cmd == "gen63":
+        if split != S63:
+            raise SystemExit("gen63 is the seed-63 stage (E13_STAGE=S63 or --split S63)")
+        ho = heldout()
+        ctx = Ctx.load(a.device, ("I",), a.threads)
+        _log(f"loaded instruct on {a.device}: {ctx.load_s}; layout {ho['layout']}")
+        r = gen63(ctx.engines["I"], s63_rows(ho), out, ho["layout"], dl)
+        print(json.dumps(r))
+        return 0 if r["complete"] else 3
     if a.cmd == "prep":
-        d = write_rows(out)
+        d = write_rows(out, split)
         print(json.dumps({"rows": str(rows_path(out)), "sha256": sha_file(rows_path(out)), **d["counts"]}))
         return 0
-    data = get_rows(out)
+    data = get_rows(out, split)
     rows = data["rows"][:a.limit] if a.limit else data["rows"]
+    leads = LEADS if split == S63 else None
     if a.cmd == "readout":
-        r = readout(out, data)
+        r = readout(out, data, split, leads)
         print(json.dumps({"read": r["read"], "settled": r["settled"], "step0": r["step0"].get("label_if_read"),
-                          "partA": (r.get("partA") or {}).get("label_if_read"), "machinery": r["machinery"]["pass"]}))
+                          "partA": (r.get("partA") or {}).get("label_text_if_read"),
+                          "machinery": r["machinery"]["pass"]}))
         return 0
     models = tuple(a.models.split(",")) if a.cmd in ("device", "base") else ("I", "B")
     ctx = Ctx.load(a.device, models, a.threads)
     _log(f"loaded {models} on {a.device}: {ctx.load_s}")
+    w_rows = get_rows(W_DIR)["rows"]                       # the device check reads A7's rows from W
     if a.cmd == "device" and a.ref_out:
         p = Path(a.ref_out)
         ref = json.loads(p.read_text()) if p.exists() else {"values": {}, "engine": {}}
-        vals = device_values(ctx.nets, rows, models)
+        vals = device_values(ctx.nets, w_rows, models)
         ref["values"].update(vals)
         ref["engine"].update(ctx.fingerprint())
         a7 = a7_saved()
@@ -1239,7 +1752,7 @@ def main(argv=None) -> int:
         print(json.dumps(ref["vs_A7"]))
         return 0
     if a.cmd in ("device", "run"):
-        r = stage_device(ctx.nets, rows, out / "device.json", models=models, meta={"engine": ctx.fingerprint()})
+        r = stage_device(ctx.nets, w_rows, out / "device.json", models=models, meta={"engine": ctx.fingerprint()})
         print(json.dumps({k: r.get(k) for k in ("pass", "I_D_max_abs", "I_dla_L33h10_max_abs", "B_D_max_abs")}))
         if a.cmd == "device":
             return 0 if r["pass"] in (True, None) else 1
@@ -1249,14 +1762,15 @@ def main(argv=None) -> int:
     if a.cmd in ("base", "run"):
         _log(f"base: {stage_base(ctx.nets, ctx.tok, rows, out / 'base.jsonl', models, dl)} cells written")
     if a.cmd in ("arms", "run"):
-        arms = arm_list("W")
+        arms = arm_list(split, leads)
         if a.only:
             want = set(a.only.split(","))
             arms = [x for x in arms if x["name"] in want]
         stage_arms(ctx.nets, ctx.tok, rows, out, arms, mach=mach_rows(data), deadline=dl, log=_log)
     if a.cmd == "run":
-        r = readout(out, data)
-        print(json.dumps({"read": r["read"], "settled": r["settled"], "step0": r["step0"].get("label_if_read")}))
+        r = readout(out, data, split, leads)
+        print(json.dumps({"read": r["read"], "settled": r["settled"], "step0": r["step0"].get("label_if_read"),
+                          "partA": (r.get("partA") or {}).get("label_text_if_read")}))
     if a.cmd == "stub":
         p = Path(os.environ.get("E13_STUB_OUT", ROOT / "runs/fa_e13")) / "timing_stub.json"
         t = stub_run(ctx.nets, ctx.tok, data, p, ctx.load_s)
