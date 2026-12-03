@@ -924,10 +924,12 @@ def _fmt(v) -> str:
 
 def partA_text(label: str | None, s_i2b: dict, s_b2i: dict) -> str | None:
     """The part A label as printed: the spec's label unchanged, then both shares (displayed = clipped values, two
-    significant figures) with their 95% intervals, in WORDING_TEMPLATE's fixed form."""
+    significant figures) with their 95% intervals, in WORDING_TEMPLATE's fixed form; a share whose overshoot flag is
+    set (CI lower > 1.2) is followed by ", overshoot" (GATE fix 2)."""
     if label is None:
         return None
-    f = lambda s: f"{_fmt(s.get('display'))} [{_fmt(s['display_ci95'][0])}, {_fmt(s['display_ci95'][1])}]"  # noqa: E731
+    f = lambda s: (f"{_fmt(s.get('display'))} [{_fmt(s['display_ci95'][0])}, {_fmt(s['display_ci95'][1])}]"  # noqa: E731
+                   + (", overshoot" if s.get("overshoot") else ""))
     return f"{label} (share I→B {f(s_i2b)}, B→I {f(s_b2i)})"
 
 
@@ -1069,6 +1071,27 @@ def _set_block(arms, cells, ids, C, G, tag: str, rnd_tag: str | None, extra: boo
     return out
 
 
+SEALED = "report_sealed.json"
+
+
+def _seal(out: Path, rep: dict, write: bool) -> dict:
+    """S63 with failed machinery: every verdict-bearing field (labels, label texts, verdicts, shares, *_if_read,
+    *_if_gap, part A / B blocks, step 0 numbers, claims) goes to report_sealed.json; report.json keeps the machinery
+    block, the counts and 'machinery failed: not read' (Advisor's GATE fix 1)."""
+    keep = ("split", "machinery", "settled", "missing", "read", "counts", "populations_n")
+    pub = {k: rep[k] for k in keep if k in rep}
+    pub["status"] = "machinery failed: not read"
+    pub["step0"] = {"status": "machinery failed: not read"}
+    blob = json.dumps(rep, indent=1, default=float) + "\n"
+    pub["sealed"] = {"file": SEALED, "sha256": hashlib.sha256(blob.encode()).hexdigest(),
+                     "note": "verdicts sealed because the machinery checks failed; the file is opened only on the "
+                             "user's decision"}
+    if write:
+        (Path(out) / SEALED).write_text(blob)
+        (Path(out) / "report.json").write_text(json.dumps(pub, indent=1, default=float) + "\n")
+    return pub
+
+
 def readout(out: Path | None = None, data: dict | None = None, split: str = "W", leads: list | None = None,
             write: bool = True) -> dict:
     """Machinery 1–5, step 0 (primary DE; every population beside), part A (found pair vs its 20 random pairs, both
@@ -1155,6 +1178,8 @@ def readout(out: Path | None = None, data: dict | None = None, split: str = "W",
         rep["partB"] = {"leads": conf, "note": "the freeze's LEADS" + ("" if conf else " = []: no part B arm run")}
         rep["claims"] = {"from": f"{split} only (W labels are dev)", "step0": rep["step0"]["label"],
                          "partA": A["label_text"], "leads_confirmed": [c["unit"] for c in conf if c["confirmed"]]}
+    if split == S63 and not mc["pass"]:
+        return _seal(out, rep, write)
     if write:
         (out / "report.json").write_text(json.dumps(rep, indent=1, default=float) + "\n")
     return rep
@@ -1206,7 +1231,12 @@ RULINGS = {
     "S63_FULL_SWAP_ON_MACHINERY_ROWS": "S63 runs the full swap (check 2) on the two machinery rows only (M_full_*), "
                                        "since the units are not run on S63",
     "PARTA_TEXT_DISPLAY_2SIG": "the wording template prints the displayed (clipped to [-1, 2]) shares and CIs at two "
-                               "significant figures; the label is the spec's, unchanged; overshoot stays a flag",
+                               "significant figures; the label is the spec's, unchanged; a share with the overshoot "
+                               "flag is followed by ', overshoot' (Advisor's GATE fix 2)",
+    "S63_SEALED_ON_MACHINERY_FAIL": "S63: when machinery 1-5 do not all pass, report.json carries only the machinery "
+                                    "block, the counts and 'machinery failed: not read'; every label, verdict, share "
+                                    "and *_if_read / *_if_gap value goes to report_sealed.json, opened only on the "
+                                    "user's decision (Advisor's GATE fix 1)",
     "S63_FALLBACK_STAGE_NAME": "on the fallback seed 68 the outputs still live under runs/fa_e13/S63; heldout63.json "
                                "names the seed",
 }

@@ -552,7 +552,9 @@ def test_partA_text_template():
     big = {"est": 3.2, "ci95": [2.5, 4.0], "display": 2.0, "display_ci95": [2.0, 2.0], "overshoot": True}
     neg = {"est": -0.5, "ci95": [-0.9, -0.2], "display": -0.5, "display_ci95": [-0.9, -0.2], "overshoot": False}
     assert T.partA_text("Not in the heads' weights (gap not resolved)", big, neg) == \
-        "Not in the heads' weights (gap not resolved) (share I→B 2 [2, 2], B→I -0.5 [-0.9, -0.2])"
+        "Not in the heads' weights (gap not resolved) (share I→B 2 [2, 2], overshoot, B→I -0.5 [-0.9, -0.2])"
+    assert T.partA_text("x", neg, big) == "x (share I→B -0.5 [-0.9, -0.2], B→I 2 [2, 2], overshoot)"
+    assert "overshoot" not in t
     assert T.partA_text(None, s1, s2) is None
 
 
@@ -741,10 +743,59 @@ def test_s63_readout_tiny(tiny, wdata, itok, tmp_path):
                                                             "excluded": 0}}
     T.stage_base(nets, itok, rows, tmp_path / "base.jsonl")
     T.stage_arms(nets, itok, rows, tmp_path, T.arm_list("S63", T.LEADS), mach=T.mach_rows(data))
+    (tmp_path / "device.json").write_text(json.dumps({"pass": True}))      # machinery passes: the read path
     rep = T.readout(tmp_path, data, "S63", T.LEADS)
-    assert rep["settled"] and set(rep["partA"]) >= {"found", "label_text_if_read", "wording_template"}
+    assert rep["read"] and rep["settled"] and set(rep["partA"]) >= {"found", "label_text_if_read", "wording_template"}
     assert "agent" not in rep["partA"] and "kv" not in rep["partA"] and rep["partB"]["leads"] == []
     mc = rep["machinery"]
     assert mc["2_full_swap_reproduces_donor"]["pass"] and mc["2_full_swap_reproduces_donor"]["I2B"]["arm"] == "M_full_I2B"
     assert mc["2_self_swap_zero"]["pass"] and mc["3_slicing"]["pass"] and mc["2_restore_checksums"]["pass"]
     assert rep["claims"]["from"].startswith("S63 only")
+
+
+_SEALED_KEYS = {"label", "label_text", "verdict", "share", "shares", "leads", "leads_if_gap", "claims", "rule1",
+                "dD", "G", "G_A7", "R", "D", "P", "by_population", "units", "found"}
+
+
+def _bad_keys(x, path=""):
+    out = []
+    if isinstance(x, dict):
+        for k, v in x.items():
+            if k in _SEALED_KEYS or k.endswith("_if_read") or k.endswith("_if_gap") or "verdict" in k:
+                out.append(f"{path}/{k}")
+            out += _bad_keys(v, f"{path}/{k}")
+    elif isinstance(x, list):
+        for i, v in enumerate(x):
+            out += _bad_keys(v, f"{path}[{i}]")
+    return out
+
+
+def test_s63_sealed_when_machinery_fails(tiny, wdata, itok, tmp_path):
+    """S63 with failed machinery (no device.json here): report.json carries only the machinery block, the counts and
+    'machinery failed: not read'; every label / verdict / share / *_if_read value goes to report_sealed.json."""
+    nets, _ = tiny
+    rows = [x for x in wdata["rows"] if x["task"] == "DE"][:3]
+    data = {"split": "S63", "rows": rows, "excluded": [], "tokenizer": wdata["tokenizer"],
+            "populations": T.populations(rows), "counts": {**wdata["counts"], "answerable": 3, "usable": 3,
+                                                            "excluded": 0}}
+    T.stage_base(nets, itok, rows, tmp_path / "base.jsonl")
+    T.stage_arms(nets, itok, rows, tmp_path, T.arm_list("S63", T.LEADS), mach=T.mach_rows(data))
+    rep = T.readout(tmp_path, data, "S63", T.LEADS)
+    pub = json.loads((tmp_path / "report.json").read_text())
+    assert pub == json.loads(json.dumps(rep, default=float))
+    assert not pub["machinery"]["pass"] and pub["read"] is False and pub["settled"]
+    assert pub["status"] == "machinery failed: not read"
+    assert "opened only on the user's decision" in pub["sealed"]["note"]
+    assert _bad_keys(pub) == [], _bad_keys(pub)
+    sealed = json.loads((tmp_path / "report_sealed.json").read_text())
+    assert pub["sealed"]["sha256"] == T.sha_file(tmp_path / "report_sealed.json")
+    A = sealed["partA"]
+    assert A["label_if_read"] and A["label_text_if_read"] and A["found"]["I2B"]["rule1"]["verdict"] in ("PASS", "FAIL")
+    assert "share" in A["found"]["B2I"] and sealed["step0"]["label_if_read"]
+    assert _bad_keys(sealed)
+    # machinery passing (a device.json that passes): not sealed, no sealed file written
+    (tmp_path / "device.json").write_text(json.dumps({"pass": True}))
+    (tmp_path / "report_sealed.json").unlink()
+    rep2 = T.readout(tmp_path, data, "S63", T.LEADS)
+    assert rep2["read"] and "sealed" not in rep2 and not (tmp_path / "report_sealed.json").exists()
+    assert rep2["partA"]["label_text"]
