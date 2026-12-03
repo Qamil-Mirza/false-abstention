@@ -1,0 +1,4 @@
+[22:13:39 +39s] prompts 0665c51e9b8b ok; weights 40 files ok; cfg {'stage': 'STUB', 'gpu': 'L40S', 'hard_s': 1800, 'outrel': 'runs/fa_e14/STUB', 'run_id': 'STUB-L40S-20261203T141255', 'models': ['qwen3b', 'qwen3_17b', 'qwen3_4b', 'qwen3_8b'], 'prompts_sha256': '0665c51e9b8b7413d2139eed73f6ee15509507833164bc276c749d985f272b9e', 'head': '8348810daf591adf25ec200c2657d27016a1bf6e'}
+[22:13:40 +40s] start qwen3b
+[22:14:07 +67s] end qwen3b rc 1 in 27s
+[22:14:07 +67s] done

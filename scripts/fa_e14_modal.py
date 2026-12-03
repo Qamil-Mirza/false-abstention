@@ -31,8 +31,9 @@ APP = modal.App("fa-e14")
 WVOL = modal.Volume.from_name("fa-e14-weights", create_if_missing=True)
 OVOL = modal.Volume.from_name("fa-e14-out", create_if_missing=True)
 VLLM = "vllm==0.11.0"
+TRANSFORMERS = "transformers==4.57.1"          # vllm 0.11.0 breaks on transformers 5.x (all_special_tokens_extended)
 IMAGE = (modal.Image.debian_slim(python_version="3.12")
-         .pip_install(VLLM, "huggingface_hub[hf_xet]")
+         .pip_install(VLLM, TRANSFORMERS, "huggingface_hub[hf_xet]")
          .env({"VLLM_LOGGING_LEVEL": "WARNING"}))
 FETCH_IMAGE = modal.Image.debian_slim(python_version="3.12").pip_install("huggingface_hub[hf_xet]==1.33.0")
 PATTERNS = ["*.safetensors", "*.json", "*.txt", "*.model", "*.jinja"]
