@@ -6,4 +6,6 @@
 | 2026-12-03 | stub attempt 1 (failed: transformers 5.x) | ~100 | 0.000676 | ~0.07 | same |
 | 2026-12-03 | stub attempt 2 | ~480 | 0.000676 | ~0.32 | same |
 | 2026-12-03 | image builds (CPU) | - | - | ~0.02 | same |
-| | **Total so far** | | | **~0.43** | |
+| 2026-12-03 | re-stub L attempt 1 (stopped at load: 300 s margin > 400 s cap room) | ~135 | 0.000676 | ~0.09 | user "Go E14 re-stub: cap $0.27" |
+| 2026-12-03 | re-stub L attempt 2 | ~135 | 0.000676 | ~0.09 | same |
+| | **Total so far** | | | **~0.61** | |

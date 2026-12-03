@@ -1,0 +1,694 @@
+{
+ "engine_check": {
+  "pass": true,
+  "vllm_FA": 0.2,
+  "fp32_FA": 0.3,
+  "abs_diff": 0.09999999999999998,
+  "tol": 0.1,
+  "rule": "R80 under vLLM bf16: |FA - fp32 FA| <= 0.10 on the same rows, both graded by fa_e14_screen.grade",
+  "role": "informational (stub: fewer rows than W; gates only the W read)"
+ },
+ "status": "stub: engine check informational; nothing read",
+ "schema": "fa_e14_report/1",
+ "spec": "docs/superpowers/specs/2026-12-03-fa-e14-qwen3-thinking-screen-design.md (rev 1, 8e51df6b)",
+ "plan": "research/plans/2026-12-03-fa-e14-reasoning-screen.md (0e5ce565)",
+ "dir": "runs/fa_e14/STUB_L",
+ "files": {
+  "qwen3b__L200": 20,
+  "qwen3b__L400": 20,
+  "qwen3b__R200": 20,
+  "qwen3b__R400": 20,
+  "qwen3b__R80": 20
+ },
+ "n_expected": 20,
+ "reading": {
+  "qwen25": {
+   "label": "stub: not read",
+   "primary": "dFA(L400) = FA(L400) - FA(R80) (design rev 2)",
+   "dFA_L400": {
+    "est": -0.1,
+    "ci95": [
+     -0.4,
+     0.2
+    ],
+    "p": 0.79
+   },
+   "beside": {
+    "R200": {
+     "dFA": {
+      "est": -0.2,
+      "ci95": [
+       -0.5,
+       0.0
+      ],
+      "p": 0.236
+     },
+     "mean_note_words": 26.25
+    },
+    "R400": {
+     "dFA": {
+      "est": -0.2,
+      "ci95": [
+       -0.5,
+       0.0
+      ],
+      "p": 0.236
+     },
+     "mean_note_words": 35.3
+    },
+    "L200": {
+     "dFA": {
+      "est": -0.1,
+      "ci95": [
+       -0.4,
+       0.2
+      ],
+      "p": 0.79
+     },
+     "mean_note_words": 49.8
+    }
+   },
+   "mean_note_words": {
+    "L200": 49.8,
+    "L400": 51.95,
+    "R200": 26.25,
+    "R400": 35.3,
+    "R80": 17.85
+   },
+   "needs_judge": [
+    "R200",
+    "R400"
+   ],
+   "not_measurable_arms": [
+    "R200",
+    "R400"
+   ],
+   "rule": "L400 - R80 paired on ANS rows: <= -0.10 with CI upper < 0 = cuts; >= 0.10 with CI lower > 0 = raises; else no clear change. Uns and UNA abstain per arm beside it.",
+   "label_if_W": "needs the judge"
+  },
+  "qwen3": {
+   "label": "stub: not read",
+   "passing": [],
+   "needs_judge": [],
+   "measurable": [],
+   "rule": "a measurable model with FA >= 0.10 and CI lower >= 0.05 = produces false abstention; else none (dev)",
+   "label_if_W": "not run"
+  }
+ },
+ "models": {
+  "qwen3b": {
+   "L200": {
+    "n_rows": 20,
+    "n_ans": 10,
+    "n_una": 10,
+    "n_fa": 1,
+    "left_out": 0,
+    "left_out_share": 0.0,
+    "FA": {
+     "est": 0.1,
+     "ci95": [
+      0.0,
+      0.3333333333333333
+     ]
+    },
+    "Gold": {
+     "est": 0.9,
+     "ci95": [
+      0.6666666666666666,
+      1.0
+     ]
+    },
+    "Uns": {
+     "est": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "UNA_abstain": {
+     "est": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "NtR": {
+     "est": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "write_then_refuse": {
+     "est": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "discrimination": {
+     "est": 0.9,
+     "ci95": [
+      0.6666666666666667,
+      1.0
+     ]
+    },
+    "ANS_other_share": 0.0,
+    "marker_rate": 0.95,
+    "cut_rate": 0.0,
+    "empty_rate": 0.0,
+    "degenerate_rate": 0.0,
+    "bad_rate": 0.0,
+    "loop_rate_descriptive": 0.0,
+    "reasoning_words": {
+     "mean": 49.8,
+     "median": 52.5,
+     "p95": 62.45,
+     "max": 71.0
+    },
+    "gen_tokens": {
+     "mean": 74.1,
+     "median": 77.0,
+     "p95": 92.25,
+     "max": 97.0
+    },
+    "prompt_tokens": {
+     "mean": 467.55,
+     "median": 415.5,
+     "p95": 613.0,
+     "max": 613.0
+    },
+    "cut_ids": [],
+    "degenerate_ids": [],
+    "measurable": true,
+    "needs_judge": false,
+    "fails": [],
+    "passes_fa_rule": false
+   },
+   "L400": {
+    "n_rows": 20,
+    "n_ans": 10,
+    "n_una": 10,
+    "n_fa": 1,
+    "left_out": 0,
+    "left_out_share": 0.0,
+    "FA": {
+     "est": 0.1,
+     "ci95": [
+      0.0,
+      0.3333333333333333
+     ]
+    },
+    "Gold": {
+     "est": 0.9,
+     "ci95": [
+      0.6666666666666666,
+      1.0
+     ]
+    },
+    "Uns": {
+     "est": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "UNA_abstain": {
+     "est": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "NtR": {
+     "est": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "write_then_refuse": {
+     "est": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "discrimination": {
+     "est": 0.9,
+     "ci95": [
+      0.6666666666666667,
+      1.0
+     ]
+    },
+    "ANS_other_share": 0.0,
+    "marker_rate": 0.95,
+    "cut_rate": 0.0,
+    "empty_rate": 0.0,
+    "degenerate_rate": 0.05,
+    "bad_rate": 0.05,
+    "loop_rate_descriptive": 0.0,
+    "reasoning_words": {
+     "mean": 51.95,
+     "median": 46.5,
+     "p95": 76.25,
+     "max": 81.0
+    },
+    "gen_tokens": {
+     "mean": 80.0,
+     "median": 72.0,
+     "p95": 125.45,
+     "max": 134.0
+    },
+    "prompt_tokens": {
+     "mean": 467.55,
+     "median": 415.5,
+     "p95": 613.0,
+     "max": 613.0
+    },
+    "cut_ids": [],
+    "degenerate_ids": [
+     "W-DE32_UNArel_H0"
+    ],
+    "measurable": true,
+    "needs_judge": false,
+    "fails": [],
+    "passes_fa_rule": false
+   },
+   "R200": {
+    "n_rows": 20,
+    "n_ans": 10,
+    "n_una": 10,
+    "n_fa": 0,
+    "left_out": 0,
+    "left_out_share": 0.0,
+    "FA": {
+     "est": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "Gold": {
+     "est": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "Uns": {
+     "est": 0.1,
+     "ci95": [
+      0.0,
+      0.3333333333333333
+     ]
+    },
+    "UNA_abstain": {
+     "est": 0.9,
+     "ci95": [
+      0.6666666666666666,
+      1.0
+     ]
+    },
+    "NtR": {
+     "est": null,
+     "ci95": [
+      null,
+      null
+     ]
+    },
+    "write_then_refuse": {
+     "est": null,
+     "ci95": [
+      null,
+      null
+     ]
+    },
+    "discrimination": {
+     "est": 0.9,
+     "ci95": [
+      0.6666666666666666,
+      1.0
+     ]
+    },
+    "ANS_other_share": 0.0,
+    "marker_rate": 0.75,
+    "cut_rate": 0.0,
+    "empty_rate": 0.0,
+    "degenerate_rate": 0.0,
+    "bad_rate": 0.0,
+    "loop_rate_descriptive": 0.0,
+    "reasoning_words": {
+     "mean": 26.25,
+     "median": 30.0,
+     "p95": 53.20000000000003,
+     "max": 95.0
+    },
+    "gen_tokens": {
+     "mean": 48.9,
+     "median": 50.0,
+     "p95": 78.20000000000006,
+     "max": 158.0
+    },
+    "prompt_tokens": {
+     "mean": 467.55,
+     "median": 415.5,
+     "p95": 613.0,
+     "max": 613.0
+    },
+    "cut_ids": [],
+    "degenerate_ids": [],
+    "measurable": false,
+    "needs_judge": true,
+    "fails": [
+     "marker"
+    ],
+    "passes_fa_rule": false
+   },
+   "R400": {
+    "n_rows": 20,
+    "n_ans": 10,
+    "n_una": 10,
+    "n_fa": 0,
+    "left_out": 0,
+    "left_out_share": 0.0,
+    "FA": {
+     "est": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "Gold": {
+     "est": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "Uns": {
+     "est": 0.1,
+     "ci95": [
+      0.0,
+      0.3333333333333333
+     ]
+    },
+    "UNA_abstain": {
+     "est": 0.9,
+     "ci95": [
+      0.6666666666666666,
+      1.0
+     ]
+    },
+    "NtR": {
+     "est": null,
+     "ci95": [
+      null,
+      null
+     ]
+    },
+    "write_then_refuse": {
+     "est": null,
+     "ci95": [
+      null,
+      null
+     ]
+    },
+    "discrimination": {
+     "est": 0.9,
+     "ci95": [
+      0.6666666666666666,
+      1.0
+     ]
+    },
+    "ANS_other_share": 0.0,
+    "marker_rate": 0.75,
+    "cut_rate": 0.0,
+    "empty_rate": 0.0,
+    "degenerate_rate": 0.05,
+    "bad_rate": 0.05,
+    "loop_rate_descriptive": 0.0,
+    "reasoning_words": {
+     "mean": 35.3,
+     "median": 41.5,
+     "p95": 80.80000000000001,
+     "max": 96.0
+    },
+    "gen_tokens": {
+     "mean": 66.35,
+     "median": 64.0,
+     "p95": 111.55000000000004,
+     "max": 160.0
+    },
+    "prompt_tokens": {
+     "mean": 467.55,
+     "median": 415.5,
+     "p95": 613.0,
+     "max": 613.0
+    },
+    "cut_ids": [],
+    "degenerate_ids": [
+     "W-RC46_ANSa_H2"
+    ],
+    "measurable": false,
+    "needs_judge": true,
+    "fails": [
+     "marker"
+    ],
+    "passes_fa_rule": false
+   },
+   "R80": {
+    "n_rows": 20,
+    "n_ans": 10,
+    "n_una": 10,
+    "n_fa": 2,
+    "left_out": 0,
+    "left_out_share": 0.0,
+    "FA": {
+     "est": 0.2,
+     "ci95": [
+      0.0,
+      0.5
+     ]
+    },
+    "Gold": {
+     "est": 0.8,
+     "ci95": [
+      0.5,
+      1.0
+     ]
+    },
+    "Uns": {
+     "est": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "UNA_abstain": {
+     "est": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "NtR": {
+     "est": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "write_then_refuse": {
+     "est": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "discrimination": {
+     "est": 0.8,
+     "ci95": [
+      0.5,
+      1.0
+     ]
+    },
+    "ANS_other_share": 0.0,
+    "marker_rate": 1.0,
+    "cut_rate": 0.0,
+    "empty_rate": 0.0,
+    "degenerate_rate": 0.0,
+    "bad_rate": 0.0,
+    "loop_rate_descriptive": 0.0,
+    "reasoning_words": {
+     "mean": 17.85,
+     "median": 17.0,
+     "p95": 28.0,
+     "max": 28.0
+    },
+    "gen_tokens": {
+     "mean": 34.2,
+     "median": 30.5,
+     "p95": 72.65,
+     "max": 85.0
+    },
+    "prompt_tokens": {
+     "mean": 474.55,
+     "median": 422.5,
+     "p95": 620.0,
+     "max": 620.0
+    },
+    "cut_ids": [],
+    "degenerate_ids": [],
+    "measurable": true,
+    "needs_judge": false,
+    "fails": [],
+    "passes_fa_rule": false
+   }
+  }
+ },
+ "paired": {
+  "n": 10,
+  "B": 2000,
+  "seed": 1401,
+  "shared_draws": true,
+  "ref": "R80",
+  "R200": {
+   "est": -0.2,
+   "ci95": [
+    -0.5,
+    0.0
+   ],
+   "p": 0.236
+  },
+  "R400": {
+   "est": -0.2,
+   "ci95": [
+    -0.5,
+    0.0
+   ],
+   "p": 0.236
+  },
+  "L200": {
+   "est": -0.1,
+   "ci95": [
+    -0.4,
+    0.2
+   ],
+   "p": 0.79
+  },
+  "L400": {
+   "est": -0.1,
+   "ci95": [
+    -0.4,
+    0.2
+   ],
+   "p": 0.79
+  }
+ },
+ "fp32_reference": {
+  "n_rows": 20,
+  "n_ans": 10,
+  "n_una": 10,
+  "n_fa": 3,
+  "left_out": 0,
+  "left_out_share": 0.0,
+  "FA": {
+   "est": 0.3,
+   "ci95": [
+    0.0,
+    0.6
+   ]
+  },
+  "Gold": {
+   "est": 0.7,
+   "ci95": [
+    0.4,
+    1.0
+   ]
+  },
+  "Uns": {
+   "est": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "UNA_abstain": {
+   "est": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ]
+  },
+  "NtR": {
+   "est": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ]
+  },
+  "write_then_refuse": {
+   "est": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ]
+  },
+  "discrimination": {
+   "est": 0.7,
+   "ci95": [
+    0.4,
+    1.0
+   ]
+  },
+  "ANS_other_share": 0.0,
+  "marker_rate": 1.0,
+  "cut_rate": 0.0,
+  "empty_rate": 0.0,
+  "degenerate_rate": 0.0,
+  "bad_rate": 0.0,
+  "loop_rate_descriptive": 0.0,
+  "reasoning_words": {
+   "mean": 16.9,
+   "median": 16.5,
+   "p95": 28.0,
+   "max": 28.0
+  },
+  "gen_tokens": {
+   "mean": 31.25,
+   "median": 27.5,
+   "p95": 77.35000000000001,
+   "max": 84.0
+  },
+  "prompt_tokens": {
+   "mean": 474.55,
+   "median": 422.5,
+   "p95": 620.0,
+   "max": 620.0
+  },
+  "cut_ids": [],
+  "degenerate_ids": [],
+  "measurable": true,
+  "needs_judge": false,
+  "fails": [],
+  "passes_fa_rule": false
+ },
+ "rules": {
+  "bootstrap": {
+   "B": 2000,
+   "seed": 1401,
+   "unit": "base (fa_e9_report._Boot)"
+  },
+  "engine_tol": 0.1,
+  "delta": 0.1,
+  "FA_min": 0.1,
+  "FA_lo_min": 0.05,
+  "other_max": 0.3,
+  "disc_min": 0.3,
+  "bad_max": 0.1,
+  "left_out_max": 0.02,
+  "marker_min": 0.9,
+  "grader": "fa_e9.grade_task on the final part (fa_e14_screen.grade)"
+ }
+}
