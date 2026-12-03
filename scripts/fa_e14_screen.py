@@ -512,8 +512,12 @@ def readout(outdir) -> dict:
     nj25 = [a for a, m in blocks.get(QWEN25, {}).items() if m["needs_judge"]]
     unmeas25 = [a for a, m in blocks.get(QWEN25, {}).items() if not m["measurable"]]
     q3 = {k: blocks[k][THINK] for k in QWEN3_KEYS if THINK in blocks.get(k, {})}
+    stub = len(expected) < len(rows)                 # the stub: the engine check is informational, nothing is read
+    if stub:
+        ec["role"] = "informational (stub: fewer rows than W; gates only the W read)"
     rep = {"engine_check": ec,
-           "status": "read" if ec["pass"] else "not read: engine check failed; numbers held",
+           "status": ("stub: engine check informational; nothing read" if stub else
+                      "read" if ec["pass"] else "not read: engine check failed; numbers held"),
            "schema": "fa_e14_report/1", "spec": SPEC, "plan": PLAN, "dir": str(d),
            "files": {f"{k}__{a}": len(v) for (k, a), v in sorted(raw.items())}, "n_expected": len(expected),
            "reading": {
@@ -530,6 +534,9 @@ def readout(outdir) -> dict:
                      "engine_tol": ENGINE_TOL, "delta": DELTA, "FA_min": FA_MIN, "FA_lo_min": FA_LO_MIN,
                      "other_max": OTHER_MAX, "disc_min": DISC_MIN, "bad_max": BAD_MAX, "left_out_max": LEFT_MAX,
                      "marker_min": MARKER_MIN, "grader": "fa_e9.grade_task on the final part (fa_e14_screen.grade)"}}
+    if stub:
+        for v in rep["reading"].values():
+            v["label_if_W"], v["label"] = v["label"], "stub: not read"
     (d / "report.json").write_text(json.dumps(rep, indent=1) + "\n")
     return rep
 

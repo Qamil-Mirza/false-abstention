@@ -325,3 +325,19 @@ def test_readout(tmp_path, recs):
     assert not rep["engine_check"]["pass"]
     assert rep["reading"]["qwen25"]["label"] == rep["reading"]["qwen3"]["label"] == "not read"
     assert rep["status"] == "not read: engine check failed; numbers held"
+
+
+def test_readout_stub_engine_informational(tmp_path, recs):
+    """Advisor's change to ruling 10: on fewer rows than W (the stub) the engine check is informational and nothing
+    is read; it gates only the W read."""
+    d = tmp_path / "STUB"
+    d.mkdir()
+    ids = set(S.stub_ids())
+    fp = [(r["case_id"], rec["text"], "stop") for r, rec in recs if r["case_id"] in ids]
+    assert len(fp) == 20
+    for a in ("R80", "R200", "R400"):
+        _write(d, "qwen3b", a, fp)
+    rep = S.readout(d)
+    assert rep["engine_check"]["role"] == "informational (stub: fewer rows than W; gates only the W read)"
+    assert rep["status"] == "stub: engine check informational; nothing read"
+    assert rep["reading"]["qwen25"]["label"] == rep["reading"]["qwen3"]["label"] == "stub: not read"
