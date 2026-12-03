@@ -1,0 +1,9 @@
+# E14 spend drafts (Modal; estimates from published per-second rates, the dashboard is the source of truth)
+
+| Date (PT) | Run | Billed s (approx.) | Rate $/s | Est. $ | Approval |
+|---|---|---|---|---|---|
+| 2026-12-03 | weights fetch (CPU 2 cores, 4 GiB) | ~600 | 0.000035 | ~0.02 | user "Go E14 stub: cap $1.30" |
+| 2026-12-03 | stub attempt 1 (failed: transformers 5.x) | ~100 | 0.000676 | ~0.07 | same |
+| 2026-12-03 | stub attempt 2 | ~480 | 0.000676 | ~0.32 | same |
+| 2026-12-03 | image builds (CPU) | - | - | ~0.02 | same |
+| | **Total so far** | | | **~0.43** | |
