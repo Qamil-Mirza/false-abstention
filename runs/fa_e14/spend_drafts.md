@@ -18,4 +18,5 @@
 |---|---|---|---|---|
 | 2026-12-03 | judge stub STUB (Qwen 2.5) | 60 | 0.0623 | user "Go E14 judge stub: cap $0.30" |
 | 2026-12-03 | judge stub STUB_L (Qwen 2.5) | 100 | 0.1051 | same |
-| | **Total so far (Anthropic)** | | **0.1674** | |
+| 2026-12-03 | judge W (6 Qwen 2.5 arms x 750) | 4500 | 4.807 | user "Go E14 judge W: cap $7.00" |
+| | **Total (Anthropic)** | | **4.974** | |

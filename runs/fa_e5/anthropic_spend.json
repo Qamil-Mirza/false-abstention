@@ -279,7 +279,34 @@
    "usd": 0.1051,
    "input_tokens": 88357,
    "output_tokens": 3339
+  },
+  {
+   "name": "e14_W_00",
+   "batch_id": "msgbatch_01X2aieb3Hoa8bDqMnw28ybR",
+   "n": 2000,
+   "bound_usd": 3.0683,
+   "usd": 2.1356,
+   "input_tokens": 1788267,
+   "output_tokens": 69471
+  },
+  {
+   "name": "e14_W_01",
+   "batch_id": "msgbatch_01AcumrTxEXokHbU3cYccagF",
+   "n": 2000,
+   "bound_usd": 3.0701,
+   "usd": 2.1371,
+   "input_tokens": 1790055,
+   "output_tokens": 69415
+  },
+  {
+   "name": "e14_W_02",
+   "batch_id": "msgbatch_01VYhgEjtGSdoT7EpraofgUV",
+   "n": 500,
+   "bound_usd": 0.7673,
+   "usd": 0.5343,
+   "input_tokens": 447309,
+   "output_tokens": 17405
   }
  ],
- "total_usd": 33.4311
+ "total_usd": 38.2381
 }
