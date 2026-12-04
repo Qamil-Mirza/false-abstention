@@ -31,6 +31,16 @@ that is not measurable -> "not read". Guard beside: paired change in the UNA abs
 0.10 (point estimate) is flagged "bought on unanswerable rows". Mean note length per arm beside. Machinery checks (the
 freeze, the prompts file and the run bound to it, every prompt read as sent, E14's engine pins, the frozen judge) fail
 -> every verdict-bearing value goes to report_sealed.json, opened only on the user's decision (E13's rule).
+
+Drift canary (the Advisor's GATE fix to ruling 2, 2026-12-03). The same Modal job first runs R80 on 50 fixed W answerable
+rows (arm "R80_canary", FIRST in the prompts file's arm list; texts and ids exactly E14's committed prompts_W R80 items,
+R80's sampling). The rows: W's answerable rows split by task (DE / RC / TU); per-task counts = 50 x the task's share,
+floored, the leftover rows going to the largest remainders with ties broken by task name (W: 150 / 150 / 150 -> DE 17,
+RC 17, TU 16); then numpy default_rng(1602), one generator, tasks in name order, rng.choice(n_task, k, replace=False)
+over each task's case-id-sorted list. Readout grades the canary with grade51 (fa_e14_screen.grade) and compares the
+class with E14's committed W R80 reply (runs/fa_e14/W/qwen3b__R80.jsonl) on the same rows: agreement >= 0.90 or a
+machinery failure (sealed); a missing or incomplete canary file is a machinery failure too. The canary is never judged
+and never enters the S67 numbers.
 """
 from __future__ import annotations
 
@@ -68,6 +78,9 @@ GPU = "L40S"
 ENV_PKGS = ("torch", "vllm", "transformers", "triton", "xformers")
 RATE_USD_S = 0.000676                                  # Modal L40S + 4 CPU + 32 GiB, per second (E14's spend drafts)
 STARTUP_S = 40.0                                       # container start before the job body (E14's quote allowance)
+CANARY_ARM = "R80_canary"                              # the drift canary (Advisor's GATE fix, 2026-12-03)
+CANARY_SEED, CANARY_N, CANARY_MIN = 1602, 50, 0.90
+CANARY_GEN_S = 10.0                                    # quote: generation allowance for the 50-row canary arm
 
 OUT_ROOT = ROOT / "runs/fa_e16"
 FREEZE = OUT_ROOT / "freeze.json"
@@ -85,6 +98,7 @@ E14_W, E14_WN = ROOT / "runs/fa_e14/W", ROOT / "runs/fa_e14/W_N400"
 E14_PROMPTS = {"R80": ROOT / "runs/fa_e14/prompts_W.json", "N400": ROOT / "runs/fa_e14/prompts_W_N400.json",
                "L400": ROOT / "runs/fa_e14/prompts_W.json"}
 SEALED = "report_sealed.json"
+E14_R80 = ROOT / "runs/fa_e14/W/qwen3b__R80.jsonl"     # the canary's reference replies
 SCHEMA = "fa_e16/1"
 
 CODE_FILES = ("scripts/fa_e16_heldout.py", "tests/test_fa_e16_heldout.py", "scripts/fa_e16_s67.env",
@@ -94,7 +108,8 @@ CODE_FILES = ("scripts/fa_e16_heldout.py", "tests/test_fa_e16_heldout.py", "scri
               "scripts/fa_e9_prompts.py", "scripts/fa_e9_report.py", "scripts/fa_screen.py", "scripts/exp53_cases.py",
               "scripts/exp51_common.py", "memctl/analysis/grade51.py", "memctl/analysis/jacobian.py",
               "memctl/analysis/families.py", "tests/conftest.py", "pyproject.toml")
-E14_FILES = ("runs/fa_e14/prompts_W.json", "runs/fa_e14/prompts_W_N400.json", "runs/fa_e14/weights_manifest.json",
+E14_FILES = ("runs/fa_e14/W/qwen3b__R80.jsonl", "runs/fa_e14/prompts_W.json", "runs/fa_e14/prompts_W_N400.json",
+             "runs/fa_e14/weights_manifest.json",
              "runs/fa_e14/W/env.txt", "runs/fa_e14/W/status.json", "runs/fa_e14/W/timing__qwen3b.json",
              "runs/fa_e14/W/report.json", "runs/fa_e14/W/judge_manifest.json", "runs/fa_e14/W/judge_records.jsonl",
              "runs/fa_e14/W_N400/env.txt", "runs/fa_e14/W_N400/status.json",
@@ -129,7 +144,14 @@ RULES = {
                  "GPU L40S, qwen3b rc 0, nothing stopped; 4 prompts read as sent: every output line's n_prompt_tokens "
                  "equals the prompts file's; 5 engine pins: env.txt's torch / vllm / transformers / triton / xformers "
                  "equal E14 W's; 6 judge: the manifest's settings sha equals the frozen judge's and the requests file "
-                 "matches the outputs. Any failure -> every verdict-bearing value goes to report_sealed.json (E13)",
+                 "matches the outputs; 7 drift canary: qwen3b__R80_canary.jsonl holds exactly the 50 frozen W rows "
+                 "and its grade51 classes agree with E14's committed W R80 replies on >= 0.90 of the matching rows. "
+                 "Any failure -> every verdict-bearing value goes to report_sealed.json (E13)",
+    "canary": "R80_canary = R80 on 50 fixed W answerable rows (seed 1602, task-proportional), run first in the S67 job; "
+              "class = fa_e14_screen.grade(row, reply)['cls'] (answer_gold / abstain / answer_other) for the canary "
+              "reply and for E14's committed W R80 reply (runs/fa_e14/W/qwen3b__R80.jsonl) on the same row; agreement "
+              "= equal classes / matching rows; pass >= 0.90 and the file complete; never judged, never in the S67 "
+              "numbers",
     "settled": "every split row in every arm file and every judge request ok or left out after its retry; otherwise "
                "the report carries counts only ('not settled: not read'), no numbers",
     "claims": "the held-out claim comes from this read only; it is read once",
@@ -145,7 +167,15 @@ RULINGS = {
                               "because E14's runner refuses an uncommitted prompts file; rows67.jsonl stays uncommitted",
     "ENGINE_CHECK_BY_PINS": "no fp32 reference exists on seed 67, so E14's vLLM-vs-fp32 engine check is not repeated; "
                             "the engine is bound by E14's passing check plus identical image pins, weight manifest and "
-                            "the env.txt package lines (machinery 5)",
+                            "the env.txt package lines (machinery 5), and by the drift canary (machinery 7; the "
+                            "Advisor's GATE fix, 2026-12-03)",
+    "CANARY_ROUNDING": "per-task canary counts = floor(50 x task share of W's answerable rows), leftover rows to the "
+                       "largest remainders, ties by task name (W 150/150/150 -> DE 17, RC 17, TU 16); one "
+                       "default_rng(1602), tasks in name order, choice without replacement over case-id-sorted ids",
+    "CANARY_ARM_FIRST": "the canary is the prompts file's first arm (R80_canary), items = E14's prompts_W R80 items "
+                        "(text and ids re-rendered and checked equal), R80's sampling; fa_e14_modal.worker runs it "
+                        "before the S67 arms; readout / judge-requests skip its file",
+    "CANARY_MISSING_FAILS": "a missing, incomplete or unreadable canary file is a machinery failure (sealed)",
     "NO_NUMBERS_BEFORE_JUDGE": "readout writes no rate or delta (grade51 included) until the judge covers all three "
                                "arms; the judge is requested only when all three arm files are complete",
     "GUARD_ON_POINT_ESTIMATE": "the UNA guard flags a point-estimate drop > 0.10; its CI is reported beside",
@@ -160,6 +190,7 @@ def constants() -> dict:
     return {"MODEL": MODEL, "ARMS": list(ARMS), "REF": REF, "PRIMARY": PRIMARY, "SECONDARY": SECONDARY,
             "DELTA": DELTA, "GUARD_DROP": GUARD_DROP, "B_BOOT": B_BOOT, "SEED_BOOT": SEED_BOOT, "EPS": EPS,
             "STAGE": STAGE, "GPU": GPU, "ENV_PKGS": list(ENV_PKGS),
+            "CANARY_ARM": CANARY_ARM, "CANARY_SEED": CANARY_SEED, "CANARY_N": CANARY_N, "CANARY_MIN": CANARY_MIN,
             "measurability": {"other_max": S.OTHER_MAX, "disc_min": S.DISC_MIN, "bad_max": S.BAD_MAX,
                               "left_out_max": S.LEFT_MAX}}
 
@@ -263,6 +294,52 @@ def arms_block() -> dict:
     return out
 
 
+def canary_alloc() -> dict:
+    """Per-task canary counts in proportion to W's answerable task mix (largest remainder, ties by task name)."""
+    n = Counter(r["task"] for r in S.w_rows() if r["set"] == "ANS")
+    tot = sum(n.values())
+    q = {t: CANARY_N * n[t] / tot for t in sorted(n)}
+    k = {t: int(q[t]) for t in q}
+    for t in sorted(q, key=lambda t: (-(q[t] - k[t]), t))[:CANARY_N - sum(k.values())]:
+        k[t] += 1
+    return k
+
+
+def canary_ids() -> list[str]:
+    """The 50 canary rows: one numpy default_rng(1602), tasks in name order, choice without replacement over each
+    task's case-id-sorted answerable W ids; returned sorted."""
+    import numpy as np
+    rs = S.w_rows()
+    rng = np.random.default_rng(CANARY_SEED)
+    out = []
+    for t, k in sorted(canary_alloc().items()):
+        ids = sorted(r["case_id"] for r in rs if r["set"] == "ANS" and r["task"] == t)
+        out += [ids[i] for i in rng.choice(len(ids), k, replace=False)]
+    return sorted(out)
+
+
+def canary_block() -> dict:
+    ids = canary_ids()
+    return {"arm": CANARY_ARM, "seed": CANARY_SEED, "n": CANARY_N, "threshold": CANARY_MIN,
+            "allocation": canary_alloc(), "rounding": RULINGS["CANARY_ROUNDING"], "ids": ids,
+            "ids_sha256": sha_text("\n".join(ids)), "e14_r80_file": _rel(E14_R80), "e14_r80_sha256": sha_file(E14_R80),
+            "e14_prompts_file": _rel(E14_PROMPTS["R80"]), "sampling": _plain(S.sampling(MODEL, "R80")),
+            "rule": RULES["canary"], "position": "first arm of prompts_S67.json (before R80, N400, L400)"}
+
+
+def canary_items() -> dict:
+    """The canary arm's items: E14's R80 W items, re-rendered with E16's path and checked equal."""
+    e = e14_prompts("R80")["prompts"]
+    w = {r["case_id"]: r for r in S.w_rows()}
+    out = {}
+    for c in canary_ids():
+        text, ids = render_arm(w[c], "R80")
+        if text != e[c]["text"] or ids != e[c]["prompt_ids"]:
+            raise SystemExit(f"canary row {c} differs from E14's prompts_W R80 item")
+        out[c] = {"text": text, "prompt_ids": ids, "n_prompt_tokens": len(ids)}
+    return out
+
+
 def model_block() -> dict:
     import fa_e1 as E1
     snap = E1.snapshot(MODEL)
@@ -346,7 +423,7 @@ def quote(n_rows: int, hard_s: float | None = None) -> dict:
     measured $/record (E14 W usage), with E5's worst-case bound at E14's mean counted input."""
     m = e14_measured()
     hard_s = hard_s if hard_s is not None else float(run_env()["E14_HARD_S"])
-    gen_s = n_rows * sum(g["s_per_row"] for g in m["generation"].values())
+    gen_s = n_rows * sum(g["s_per_row"] for g in m["generation"].values()) + CANARY_GEN_S
     tot = STARTUP_S + m["job_overhead_s"] + m["worker_overhead_s"] + m["load_s"] + gen_s
     j_exp = n_rows * sum(v["usd_per_record"] for v in m["judge"].values())
     j_in = n_rows * sum(v["input_per_record"] for v in m["judge"].values())
@@ -354,6 +431,7 @@ def quote(n_rows: int, hard_s: float | None = None) -> dict:
     return {"n_rows": n_rows, "n_replies": 3 * n_rows,
             "modal": {"startup_s": STARTUP_S, "job_overhead_s": m["job_overhead_s"],
                       "worker_overhead_s": m["worker_overhead_s"], "load_s": m["load_s"], "generation_s": round(gen_s, 1),
+                      "canary_generation_s": CANARY_GEN_S,
                       "total_s": round(tot, 1), "rate_usd_s": RATE_USD_S, "expected_usd": round(tot * RATE_USD_S, 3),
                       "hard_s": hard_s, "cap_usd": round(hard_s * RATE_USD_S, 3)},
             "judge": {"n_requests_max": 3 * n_rows, "expected_usd": round(j_exp, 3),
@@ -385,6 +463,7 @@ def make_freeze() -> dict:
         "model": model_block(),
         "arms": arms_block(),
         "arms_w_reproduction": rep,
+        "canary": canary_block(),
         "constants": constants(), "rules": RULES, "labels": LABELS, "rulings": RULINGS,
         "judge": judge_block(),
         "bootstrap": {"B": B_BOOT, "seed": SEED_BOOT, "unit": "base_key (fa_e9_report._Boot)", "ci": "2.5 / 97.5"},
@@ -425,7 +504,7 @@ def freeze_diff(fz: dict, full: bool = False) -> list[str]:
             bad.append(k)
     seed_now = {k: v for k, v in fz["seed"].items() if k != "prior_at_freeze"}
     for k, v in (("constants", constants()), ("rules", RULES), ("labels", LABELS), ("rulings", RULINGS),
-                 ("judge", judge_block()), ("model", model_block()), ("arms", arms_block()),
+                 ("judge", judge_block()), ("model", model_block()), ("arms", arms_block()), ("canary", canary_block()),
                  ("modal_image", modal_pins()), ("engine_env", {"source": "runs/fa_e14/W/env.txt",
                                                                 "pins": env_pins(E14_W / "env.txt")}),
                  ("run_env", {"path": _rel(RUN_ENV), "values": run_env()})):
@@ -498,22 +577,27 @@ def rows_sha(rows: list[dict]) -> str:
 
 
 def build_prompts(rows: list[dict], meta: dict) -> dict:
-    """The runner's prompts file (fa_e14_prompts/1, read unchanged by fa_e14_modal.worker): qwen3b only, arms R80 /
-    N400 / L400, every row of the split."""
+    """The runner's prompts file (fa_e14_prompts/1, read unchanged by fa_e14_modal.worker): qwen3b only; arms
+    R80_canary FIRST (the 50 frozen W rows, E14's R80 items and sampling), then R80 / N400 / L400 on every row of the
+    split. case_ids lists the split's rows only."""
     out = {"schema": S.PROMPTS_SCHEMA, "stage": STAGE, "experiment": "E16", "spec": _rel(SPEC), "plan": _rel(PLAN),
            "stub": None, "case_ids": [r["case_id"] for r in rows], "rows_sha256": rows_sha(rows),
            "code_sha256": sha_file(Path(__file__)), "jsonl_schema": S.JSONL_SCHEMA, **meta,
            "models": {}, "prompts": {MODEL: {}}}
     pk = out["prompts"][MODEL]
+    pk[CANARY_ARM] = canary_items()
+    cids = sorted(pk[CANARY_ARM])
+    out["canary"] = {"arm": CANARY_ARM, "ids": cids, "ids_sha256": sha_text("\n".join(cids))}
     for a in ARMS:
         pa = pk.setdefault(a, {})
         for r in rows:
             text, ids = render_arm(r, a)
             pa[r["case_id"]] = {"text": text, "prompt_ids": ids, "n_prompt_tokens": len(ids)}
-    out["models"][MODEL] = {"model_id": S.MODEL_ID[MODEL], "revision": S.REVISIONS[MODEL], "arms": list(ARMS),
+    arms = [CANARY_ARM, *ARMS]
+    out["models"][MODEL] = {"model_id": S.MODEL_ID[MODEL], "revision": S.REVISIONS[MODEL], "arms": arms,
                             "stop_token_ids": S.stop_ids(MODEL),
-                            "max_prompt_tokens": max(x["n_prompt_tokens"] for a in ARMS for x in pk[a].values()),
-                            "sampling": {a: S.sampling(MODEL, a) for a in ARMS}}
+                            "max_prompt_tokens": max(x["n_prompt_tokens"] for a in arms for x in pk[a].values()),
+                            "sampling": {CANARY_ARM: S.sampling(MODEL, "R80"), **{a: S.sampling(MODEL, a) for a in ARMS}}}
     return out
 
 
@@ -605,7 +689,8 @@ def preflight() -> dict:
     if bad:
         raise SystemExit(f"{_rel(RUN_ENV)} differs: {bad}")
     P = json.loads(PROMPTS.read_text())
-    if P["freeze_sha256"] != fsha or P["models"][MODEL]["arms"] != list(ARMS):
+    if P["freeze_sha256"] != fsha or P["models"][MODEL]["arms"] != [CANARY_ARM, *ARMS] or \
+            sorted(P["prompts"][MODEL][CANARY_ARM]) != json.loads(FREEZE.read_text())["canary"]["ids"]:
         raise SystemExit("prompts file not bound to the freeze")
     if any(RUN_DIR.glob("*.jsonl")):
         raise SystemExit(f"{_rel(RUN_DIR)} already holds outputs")
@@ -617,10 +702,13 @@ def preflight() -> dict:
 # ---------------------------------------------------------------------------------------------- judge (E14's path)
 
 def raw_files(d, rows: dict) -> dict:
-    """arm -> the runner's lines (fa_e14_screen.load_jsonl against the split's case ids)."""
+    """arm -> the runner's lines (fa_e14_screen.load_jsonl against the split's case ids). The canary file is skipped
+    (it is read only by canary_check)."""
     out = {}
     for p in sorted(Path(d).glob("*__*.jsonl")):
         k, a = p.stem.split("__", 1)
+        if k == MODEL and a == CANARY_ARM:
+            continue
         if k != MODEL or a not in ARMS:
             raise ValueError(f"{p.name}: unknown (model, arm)")
         out[a] = S.load_jsonl(p, set(rows))
@@ -806,11 +894,13 @@ def reading(graded_j: dict, graded_51: dict, meas_j: dict, meas_51: dict, mean_w
 def context(d) -> dict:
     """The real files the machinery checks read (the freeze, heldout67.json, the prompts file, E14's env pins)."""
     ctx = {"freeze_ok": True, "freeze_why": None, "freeze_sha256": None, "heldout": None, "prompts": None,
-           "prompts_sha256": None, "env_pins": env_pins(E14_W / "env.txt"), "judge_sha256": J.settings_sha()}
+           "prompts_sha256": None, "env_pins": env_pins(E14_W / "env.txt"), "judge_sha256": J.settings_sha(),
+           "canary_ids": canary_ids()}
     try:
         fz, ctx["freeze_sha256"] = check_freeze(committed=True)
         ctx["env_pins"] = fz["engine_env"]["pins"]
         ctx["judge_sha256"] = fz["judge"]["settings_sha256"]
+        ctx["canary_ids"] = fz["canary"]["ids"]
         ctx["heldout"] = heldout(committed=True)
     except SystemExit as ex:
         ctx["freeze_ok"], ctx["freeze_why"] = False, str(ex)
@@ -818,6 +908,32 @@ def context(d) -> dict:
         ctx["prompts_sha256"] = sha_file(PROMPTS)
         ctx["prompts"] = json.loads(PROMPTS.read_text())
     return ctx
+
+
+def canary_check(d, ids: list[str]) -> dict:
+    """Machinery 7: the canary file complete on the frozen ids, grade51 classes vs E14's committed W R80 replies."""
+    p = Path(d) / f"{MODEL}__{CANARY_ARM}.jsonl"
+    out = {"pass": False, "file": p.name, "n_expected": len(ids), "threshold": CANARY_MIN}
+    if not p.exists():
+        return {**out, "why": "canary file missing"}
+    try:
+        xs = {x["case_id"]: x for x in S.load_jsonl(p, set(ids))}
+    except (ValueError, KeyError, json.JSONDecodeError) as ex:
+        return {**out, "why": f"canary file unreadable: {ex}"}
+    w = {r["case_id"]: r for r in S.w_rows()}
+    ref = {x["case_id"]: x for x in S.load_jsonl(E14_R80, set(w))}
+    match = sorted(set(xs) & set(ref))
+    cls = {c: (S.grade(w[c], xs[c]["text"], False, xs[c]["finish_reason"])["cls"],
+               S.grade(w[c], ref[c]["text"], False, ref[c]["finish_reason"])["cls"]) for c in match}
+    agree = sum(a == b for a, b in cls.values())
+    rate = agree / len(match) if match else None
+    comp = set(xs) == set(ids)
+    ok = comp and rate is not None and rate >= CANARY_MIN - EPS
+    why = None if ok else ("canary file incomplete" if not comp else f"class agreement {rate} < {CANARY_MIN}")
+    return {**out, "pass": ok, "why": why, "n": len(xs), "complete": comp, "n_matching": len(match),
+            "agree": agree, "agreement": rate,
+            "identical_text": sum(xs[c]["text"] == ref[c]["text"] for c in match),
+            "disagree": {c: {"canary": a, "e14": b} for c, (a, b) in cls.items() if a != b}}
 
 
 def machinery(d, raw: dict, rows: dict, ctx: dict) -> dict:
@@ -853,6 +969,7 @@ def machinery(d, raw: dict, rows: dict, ctx: dict) -> dict:
     except (SystemExit, FileNotFoundError) as ex:
         why = str(ex)
     checks["judge"] = {"pass": jok, "why": why}
+    checks["drift_canary"] = canary_check(d, ctx.get("canary_ids") or canary_ids())
     return {"pass": all(c["pass"] for c in checks.values()), "checks": checks}
 
 

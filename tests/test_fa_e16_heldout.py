@@ -96,11 +96,18 @@ def test_freeze_contents(fz_made):
     assert (c["DELTA"], c["GUARD_DROP"], c["PRIMARY"], c["SECONDARY"], c["REF"]) == (0.10, 0.10, "N400", "L400", "R80")
     assert fz["labels"]["pass"] == "a longer note cuts false abstention (held-out)"
     assert fz["labels"]["fail"] == "not confirmed" and fz["labels"]["guard_flag"] == "bought on unanswerable rows"
+    cy = fz["canary"]
+    assert (cy["arm"], cy["seed"], cy["n"], cy["threshold"]) == ("R80_canary", 1602, 50, 0.90)
+    assert cy["ids"] == H.canary_ids() and cy["ids_sha256"] == H.sha_text("\n".join(cy["ids"]))
+    assert cy["allocation"] == {"DE": 17, "RC": 17, "TU": 16} and "ties by task name" in cy["rounding"]
+    assert cy["e14_r80_file"] == "runs/fa_e14/W/qwen3b__R80.jsonl" and cy["e14_r80_sha256"] == H.sha_file(H.E14_R80)
+    assert cy["sampling"] == fz["arms"]["R80"]["sampling"] and "agreement" in cy["rule"]
+    assert "runs/fa_e14/W/qwen3b__R80.jsonl" in fz["e14_dependencies"]
     assert fz["model"]["revision"].startswith("aa8e7253") and fz["model"]["stop_token_ids"] == [151645, 151643]
     assert fz["run_env"]["values"]["E14_PROMPTS"] == "runs/fa_e16/prompts_S67.json"
     assert fz["run_env"]["values"]["E14_MODELS"] == "qwen3b" and fz["run_env"]["values"]["E14_OUTREL"] == "runs/fa_e16/S67"
     for k in ("SPLIT_ALL_SETS", "PROMPTS_FILE_COMMITTED", "ENGINE_CHECK_BY_PINS", "NO_NUMBERS_BEFORE_JUDGE",
-              "GUARD_ON_POINT_ESTIMATE", "READ_ONCE"):
+              "GUARD_ON_POINT_ESTIMATE", "READ_ONCE", "CANARY_ROUNDING", "CANARY_ARM_FIRST", "CANARY_MISSING_FAILS"):
         assert k in fz["rulings"]
     json.dumps(fz)                                                  # serialisable as written
 
@@ -125,6 +132,9 @@ def test_check_freeze_refuses(fz_made, tmp_path):
                 lambda f: f["engine_env"]["pins"].__setitem__("torch", "2.9.0"),
                 lambda f: f["weights_manifest"].__setitem__("sha256", "0" * 64),
                 lambda f: f["bootstrap"].__setitem__("seed", 1401),
+                lambda f: f["canary"].__setitem__("threshold", 0.8),
+                lambda f: f["canary"]["ids"].__setitem__(0, "W-DE00_ANSa_H1"),
+                lambda f: f["canary"].__setitem__("e14_r80_sha256", "0" * 64),
                 lambda f: f["spec"].__setitem__("sha256", "0" * 64)):
         g = json.loads(json.dumps(fz_made))
         mut(g)
@@ -240,7 +250,15 @@ def test_build67_fallback_and_prompts(mocked_build):
     P = json.loads(H.PROMPTS.read_text())
     assert P["schema"] == S.PROMPTS_SCHEMA and P["stage"] == "S67" and P["freeze_sha256"] == "f" * 64
     m = P["models"]["qwen3b"]
-    assert list(P["models"]) == ["qwen3b"] and m["arms"] == ["R80", "N400", "L400"]
+    assert list(P["models"]) == ["qwen3b"] and m["arms"] == ["R80_canary", "R80", "N400", "L400"]   # canary FIRST
+    e80 = H.e14_prompts("R80")["prompts"]
+    can = P["prompts"]["qwen3b"]["R80_canary"]
+    assert sorted(can) == H.canary_ids() == P["canary"]["ids"] and P["case_ids"] == [r["case_id"] for r in
+                                                                                     sorted(mocked_build["fake"], key=lambda r: r["case_id"])]
+    for c, x in can.items():
+        assert x["text"] == e80[c]["text"] and x["prompt_ids"] == e80[c]["prompt_ids"]
+    assert m["sampling"]["R80_canary"] == m["sampling"]["R80"]
+    assert m["max_prompt_tokens"] >= max(x["n_prompt_tokens"] for x in can.values())
     # what fa_e14_modal.worker reads, field by field
     assert max(m["sampling"][a]["max_tokens"] for a in m["arms"]) == 1536 and m["max_prompt_tokens"] > 0
     for a in m["arms"]:
@@ -248,6 +266,8 @@ def test_build67_fallback_and_prompts(mocked_build):
         for k in ("temperature", "top_p", "top_k", "min_p", "repetition_penalty", "presence_penalty",
                   "frequency_penalty", "max_tokens", "seed", "stop_token_ids", "skip_special_tokens"):
             assert k in s
+        if a == "R80_canary":
+            continue
         e = H.e14_prompts(a)["prompts"]
         for r in mocked_build["fake"]:
             x = P["prompts"]["qwen3b"][a][r["case_id"]]
@@ -328,9 +348,29 @@ def _plan(rows, fa: dict, una_abst: dict):
     return out
 
 
-def _write_run(d: Path, rows, plan, *, vllm="0.11.0", judge=True, left_out=()):
-    """Fake runner outputs + status + env + a judge pass (records written directly, no API)."""
+_E14R80 = {}
+
+
+def _write_canary(d: Path, mode: str | None):
+    """The canary file: E14's committed W R80 lines on the frozen ids ('ok'), only the first 40 ('partial'), every
+    reply turned into an abstention ('bad'), or none (None)."""
+    if not _E14R80:
+        _E14R80.update({json.loads(l)["case_id"]: json.loads(l) for l in H.E14_R80.read_text().splitlines() if l})
+    if mode is None:
+        return
+    ids = H.canary_ids()[:40] if mode == "partial" else H.canary_ids()
+    with (d / "qwen3b__R80_canary.jsonl").open("w") as f:
+        for c in ids:
+            x = dict(_E14R80[c])
+            if mode == "bad":
+                x["text"] = "Note: nothing in memory says where.\nAnswer: unknown"
+            f.write(json.dumps(x) + "\n")
+
+
+def _write_run(d: Path, rows, plan, *, vllm="0.11.0", judge=True, left_out=(), canary="ok"):
+    """Fake runner outputs (the canary first) + status + env + a judge pass (records written directly, no API)."""
     d.mkdir(parents=True, exist_ok=True)
+    _write_canary(d, canary)
     rd = {r["case_id"]: r for r in rows}
     for a in H.ARMS:
         with (d / f"qwen3b__{a}.jsonl").open("w") as f:
@@ -363,7 +403,7 @@ def _ctx(rows, **kw):
                        "prompts": {"qwen3b": {a: {r["case_id"]: {"n_prompt_tokens": 100} for r in rows}
                                               for a in H.ARMS}}},
            "env_pins": {"torch": "2.8.0", "transformers": "4.57.1", "triton": "3.4.0", "vllm": "0.11.0",
-                        "xformers": "0.0.32.post1"}, "judge_sha256": J.settings_sha()}
+                        "xformers": "0.0.32.post1"}, "judge_sha256": J.settings_sha(), "canary_ids": H.canary_ids()}
     ctx.update(kw)
     return ctx
 
@@ -493,7 +533,7 @@ def test_judge_requests_equal_e14(tmp_path):
     """E16's requests are E14's (fa_e14_judge.items) on the same rows, arms and replies: same custom ids and params."""
     rows = _rows(6, 3)
     plan = _plan(rows, {"R80": 0.5, "N400": 0.0, "L400": 0.0}, {a: 1.0 for a in H.ARMS})
-    rd = _write_run(tmp_path, rows, plan, judge=False)
+    rd = _write_run(tmp_path, rows, plan, judge=False, canary=None)    # fa_e14_judge.raw_files knows no canary arm
     ours = H.items(H.raw_files(tmp_path, rd), rd)
     theirs = FJ.items(FJ.raw_files(tmp_path))
     key = lambda it: (it["arm"], it["case_id"])                      # noqa: E731
@@ -508,7 +548,8 @@ def test_quote_from_e14():
     q = H.quote(700, hard_s=400)
     m = q["modal"]
     assert m["load_s"] == pytest.approx(66.65) and m["job_overhead_s"] == pytest.approx(38.1)
-    assert m["generation_s"] == pytest.approx(700 * (8.7 / 750 + 13.1 / 750 + 15.1 / 750), abs=0.1)
+    assert m["generation_s"] == pytest.approx(700 * (8.7 / 750 + 13.1 / 750 + 15.1 / 750) + 10.0, abs=0.1)
+    assert m["canary_generation_s"] == 10.0
     assert m["total_s"] < 400 and m["cap_usd"] == pytest.approx(400 * H.RATE_USD_S, abs=1e-3)
     j = q["judge"]
     assert j["n_requests_max"] == 2100 and 1.5 < j["expected_usd"] < 3.0
@@ -520,3 +561,74 @@ def test_runner_env_matches():
     assert env == {"E14_STAGE": "S67", "E14_GPU": "L40S", "E14_HARD_S": "400", "E14_MARGIN_S": "60",
                    "E14_PROMPTS": "runs/fa_e16/prompts_S67.json", "E14_MODELS": "qwen3b",
                    "E14_OUTREL": "runs/fa_e16/S67"}
+
+
+# ---------------------------------------------------------------------------------------------- drift canary (GATE fix)
+
+def test_canary_pick_deterministic_proportional():
+    import numpy as np
+    ids = H.canary_ids()
+    assert ids == H.canary_ids() and len(ids) == 50 and ids == sorted(set(ids))
+    w = {r["case_id"]: r for r in S.w_rows()}
+    assert all(w[c]["set"] == "ANS" for c in ids)
+    from collections import Counter
+    ans = Counter(r["task"] for r in S.w_rows() if r["set"] == "ANS")
+    assert ans == {"DE": 150, "RC": 150, "TU": 150}                  # equal mix: 16.67 each -> 17 / 17 / 16
+    assert Counter(w[c]["task"] for c in ids) == {"DE": 17, "RC": 17, "TU": 16} == H.canary_alloc()
+    rng = np.random.default_rng(1602)                                # the documented rule, recomputed by hand
+    want = []
+    for t, k in (("DE", 17), ("RC", 17), ("TU", 16)):
+        pool = sorted(c for c, r in w.items() if r["set"] == "ANS" and r["task"] == t)
+        want += [pool[i] for i in rng.choice(len(pool), k, replace=False)]
+    assert ids == sorted(want)
+
+
+def test_canary_agreement_on_matching_rows(tmp_path):
+    _write_canary(tmp_path, "ok")
+    r = H.canary_check(tmp_path, H.canary_ids())
+    assert r["pass"] and r["agreement"] == 1.0 and r["n_matching"] == 50 and r["identical_text"] == 50
+    _write_canary(tmp_path, "partial")
+    r = H.canary_check(tmp_path, H.canary_ids())
+    assert not r["pass"] and r["n_matching"] == 40 and r["agreement"] == 1.0 and r["why"] == "canary file incomplete"
+    _write_canary(tmp_path, "bad")                                   # every reply an abstention
+    r = H.canary_check(tmp_path, H.canary_ids())
+    w = {x["case_id"]: x for x in S.w_rows()}
+    e14_abst = sum(S.grade(w[c], _E14R80[c]["text"], False, _E14R80[c]["finish_reason"])["cls"] == "abstain"
+                   for c in H.canary_ids())
+    assert r["agreement"] == pytest.approx(e14_abst / 50) and r["agreement"] < 0.90 and not r["pass"]
+    assert len(r["disagree"]) == 50 - e14_abst
+
+
+@pytest.mark.parametrize("mode", ["bad", None, "partial"])
+def test_canary_failure_seals(tmp_path, mode):
+    """Agreement < 0.90, a missing or an incomplete canary file: machinery fails on the canary alone, sealed."""
+    rows = _rows()
+    plan = _plan(rows, {"R80": 0.5, "N400": 0.1, "L400": 0.05}, {a: 1.0 for a in H.ARMS})
+    _write_run(tmp_path, rows, plan, canary=mode)
+    pub = H.readout(tmp_path, rows, _ctx(rows))
+    assert pub["status"] == "machinery failed: not read"
+    assert [k for k, c in pub["machinery"]["checks"].items() if not c["pass"]] == ["drift_canary"]
+    assert _verdict_keys({k: v for k, v in pub.items() if k != "machinery"}) == []
+    sealed = json.loads((tmp_path / H.SEALED).read_text())
+    assert sealed["primary"]["label"] == H.LABEL_PASS
+
+
+def test_canary_excluded_from_judge_and_numbers(tmp_path):
+    """The canary file is never judged and never enters the S67 rows, files, pairs or numbers."""
+    rows = _rows()
+    plan = _plan(rows, {"R80": 0.5, "N400": 0.1, "L400": 0.05}, {a: 1.0 for a in H.ARMS})
+    rd = _write_run(tmp_path, rows, plan)
+    assert (tmp_path / "qwen3b__R80_canary.jsonl").exists()
+    raw = H.raw_files(tmp_path, rd)
+    assert sorted(raw) == sorted(H.ARMS)
+    man = json.loads((tmp_path / FJ.MANIFEST).read_text())
+    assert man["n_items"] == 3 * len(rows) and {a for _, a, _, _ in man["items"]} == set(H.ARMS)
+    ctexts = [json.dumps(json.loads(l)["text"])[1:-1] for l in
+              (tmp_path / "qwen3b__R80_canary.jsonl").read_text().splitlines()]
+    reqs = [json.dumps(r) for r in FJ.load_requests(tmp_path)]
+    assert not any(t in r for t in ctexts for r in reqs)             # no canary reply reaches the judge
+    rep = H.readout(tmp_path, rows, _ctx(rows))
+    assert rep["status"] == "read" and rep["machinery"]["checks"]["drift_canary"]["pass"]
+    assert set(rep["arms"]) == set(H.ARMS) and set(rep["counts"]["files"]) == set(H.ARMS)
+    assert rep["counts"]["n_rows"] == len(rows) and rep["arms"]["R80"]["judge"]["n_rows"] == len(rows)
+    assert rep["paired"]["judge"]["n"] == sum(r["set"] == "ANS" for r in rows)
