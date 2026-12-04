@@ -112,6 +112,8 @@ RULES2 = {
 }
 
 RULINGS2 = {
+    "REV1_TEST_TEARDOWN_STALE": "rev-1 test teardown stale since build67 (dd618f2f); not edited, rev 1 pinned "
+                                "(tests/test_fa_e16_heldout.py is excluded when suite results are reported)",
     "NEW_MODULE_REV1_INTACT": "rev 2 lives in new files (fa_e16_fp32.py, fa_e16_modal_fp32.py, their test and envs); "
                               "rev 1's code, env and committed freeze are not edited, so verify_freezes stays clean",
     "INPUT_IDS_FROM_COMMITTED_PROMPTS": "the job feeds token ids from the committed prompts files (prompts_S67.json; "
