@@ -687,8 +687,10 @@ def readout(outdir) -> dict:
                   "marker >= 0.90) with FA >= 0.10 and CI lower >= 0.05 = produces false abstention; else none (dev)"}
 
     n_arms, n_cov = len(graded), len(jgraded)
-    judge_status = ("judge pending" if n_cov == 0 else "complete" if n_cov == n_arms
-                    else f"partial: {n_cov} of {n_arms} model-arms judged; judge pending on the rest")
+    n_arms = sum(k == QWEN25 for k, _ in graded)      # judge scope: Qwen 2.5 only (Amendment 2, the user's ruling)
+    n_cov = sum(k == QWEN25 for k, _ in jgraded)
+    judge_status = ("judge pending" if n_cov == 0 else "complete (Qwen 2.5 scope)" if n_cov == n_arms
+                    else f"partial: {n_cov} of {n_arms} Qwen 2.5 arms judged; judge pending on the rest")
     rep = {"engine_check": ec,
            "status": ("stub: engine check informational; nothing read" if stub else
                       "read" if ec["pass"] else "not read: engine check failed; numbers held"),

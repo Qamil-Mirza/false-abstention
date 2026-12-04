@@ -313,7 +313,7 @@ def test_readout_on_judge_labels(tmp_path):
     # only R80 judged: L400 and Qwen3 pending; R80 measured on the judge, grade51 beside
     _records(d, {("qwen3b", "R80")})
     rep = S.readout(d)
-    assert rep["judge_status"] == "partial: 1 of 3 model-arms judged; judge pending on the rest"
+    assert rep["judge_status"] == "partial: 1 of 2 Qwen 2.5 arms judged; judge pending on the rest"
     assert rep["reading"]["qwen25"]["label"] == S.JUDGE_PENDING
     # Amendment 2 (the user: "Qwen 2.5 only"): Qwen3 reads from grade51 whatever the judge covers
     assert rep["reading"]["qwen3"]["label"] == "no false abstention with thinking on (dev)"
@@ -332,7 +332,7 @@ def test_readout_on_judge_labels(tmp_path):
     _records(d, {("qwen3b", "R80"), ("qwen3b", "L400"), ("qwen3_17b", "think")}, flip,
              dead_arm=("qwen3b", "L400"), dead_id=dead_id)
     rep = S.readout(d)
-    assert rep["judge_status"] == "complete"
+    assert rep["judge_status"] == "complete (Qwen 2.5 scope)"
     l4 = rep["models"]["qwen3b"]["L400"]
     assert l4["judge"]["FA"]["est"] == pytest.approx((171 + 60) / 450)
     assert l4["grade51"]["FA"]["est"] == pytest.approx(171 / 450)
@@ -357,7 +357,7 @@ def test_readout_stub_with_judge_not_read(tmp_path):
     d = _copy(STUB_L, tmp_path / "STUB_L")
     _records(d, {(k, a) for k in ("qwen3b",) for a in S.Q25_ARMS})
     rep = S.readout(d)
-    assert rep["judge_status"] == "complete"
+    assert rep["judge_status"] == "complete (Qwen 2.5 scope)"
     assert rep["reading"]["qwen25"]["label"] == "stub: not read"
     assert rep["reading"]["qwen25"]["label_if_W"] != S.JUDGE_PENDING
     assert all(m["grader"] == "judge" for m in rep["models"]["qwen3b"].values())
