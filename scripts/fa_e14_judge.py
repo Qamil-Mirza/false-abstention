@@ -51,15 +51,19 @@ E5_MEASURED = "s59_"             # E5's seed-59 batches in the spend file: the m
 
 # ---------------------------------------------------------------------------------------------- requests
 
-def raw_files(d) -> dict:
-    """(model, arm) -> the runner's lines, validated by fa_e14_screen.load_jsonl."""
+def raw_files(d, models=None) -> dict:
+    """(model, arm) -> the runner's lines, validated by fa_e14_screen.load_jsonl; `models` limits the models."""
     d = Path(d)
+    if models is not None and not set(models) <= set(S.ARMS):
+        raise SystemExit(f"unknown models {sorted(set(models) - set(S.ARMS))}")
     known = {r["case_id"] for r in S.w_rows()}
     out = {}
     for p in sorted(d.glob("*__*.jsonl")):
         k, a = p.stem.split("__", 1)
         if k not in S.ARMS or a not in S.ARMS[k]:
             raise ValueError(f"{p.name}: unknown (model, arm)")
+        if models is not None and k not in models:
+            continue
         out[(k, a)] = S.load_jsonl(p, known)
     return out
 
@@ -141,10 +145,12 @@ def sha_file(p: Path) -> str:
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
-def build_requests(d) -> dict:
-    """Write DIR/judge_requests.jsonl and DIR/judge_manifest.json; return the manifest."""
+def build_requests(d, models=None) -> dict:
+    """Write DIR/judge_requests.jsonl and DIR/judge_manifest.json; return the manifest. `models` limits the scope
+    (e.g. Qwen 2.5 only); the manifest records it and check_fresh applies it."""
     d = Path(d)
-    raw = raw_files(d)
+    models = sorted(models) if models else None
+    raw = raw_files(d, models)
     if not raw:
         raise SystemExit(f"{d}: no <model>__<arm>.jsonl files")
     its = items(raw)
@@ -156,7 +162,7 @@ def build_requests(d) -> dict:
         est.setdefault(f"{it['model']}__{it['arm']}", []).append(local_tokens(it["request"]))
     est_by = {k: {"n": len(v), "tokens": round(sum(v)), "mean": round(sum(v) / len(v), 1)} for k, v in est.items()}
     est_tot = sum(local_tokens(r) for r in reqs)
-    man = {"schema": SCHEMA_TAG, "dir": str(d), "judge": J.settings(), "settings_sha256": J.settings_sha(),
+    man = {"schema": SCHEMA_TAG, "dir": str(d), "models_filter": models, "judge": J.settings(), "settings_sha256": J.settings_sha(),
            "files": {f"{k}__{a}": len(v) for (k, a), v in sorted(raw.items())},
            "n_items": len(its), "n_requests": len(reqs), "requests_file": REQUESTS, "requests_sha256": sha_file(rp),
            "custom_ids_sha256": hashlib.sha256("\n".join(r["custom_id"] for r in reqs).encode()).hexdigest(),
@@ -185,7 +191,7 @@ def check_fresh(d) -> list[dict]:
     if sha_file(d / REQUESTS) != man["requests_sha256"]:
         raise SystemExit(f"{REQUESTS} changed since `requests`")
     reqs = load_requests(d)
-    now = unique_requests(items(raw_files(d)))
+    now = unique_requests(items(raw_files(d, man.get("models_filter"))))
     if [r["custom_id"] for r in reqs] != [r["custom_id"] for r in now]:
         raise SystemExit("the generated files changed since `requests` (stale requests); rerun `requests`")
     return reqs
@@ -332,12 +338,14 @@ def main(argv=None) -> int:
     for c in ("requests", "count", "submit"):
         p = sub.add_parser(c)
         p.add_argument("--dir", required=True)
+        if c == "requests":
+            p.add_argument("--models", help="comma-separated model keys (default: every model in DIR)")
         if c == "submit":
             p.add_argument("--cap", type=float, required=True, help="USD: the user's own line")
             p.add_argument("--poll-s", type=int, default=30)
     a = ap.parse_args(argv)
     if a.cmd == "requests":
-        m = build_requests(a.dir)
+        m = build_requests(a.dir, a.models.split(",") if a.models else None)
         print(json.dumps({k: m[k] for k in ("dir", "files", "n_items", "n_requests", "requests_sha256")}
                          | {"split_qwen3": m["split"]["qwen3_total"],
                             "local_tokens": m["local_token_estimate"]["total"],

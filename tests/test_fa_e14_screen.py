@@ -8,6 +8,7 @@ Tokenizer and config files only (no weights); E9's W records under runs/fa_e9/ge
 """
 from __future__ import annotations
 
+import difflib
 import json
 import sys
 from pathlib import Path
@@ -256,13 +257,13 @@ def test_prompts_stub(tmp_path):
     sets = {r["case_id"]: r["set"] for r in S.w_rows()}
     assert sum(sets[c] == "ANS" for c in ids) == 10
     assert set(p["models"]) == set(S.MODELS)
-    assert p["models"]["qwen3b"]["arms"] == ["R80", "R200", "R400", "L200", "L400"]
+    assert p["models"]["qwen3b"]["arms"] == ["R80", "R200", "R400", "L200", "L400", "N400"]
     for k in S.QWEN3_KEYS:
         assert p["models"][k]["arms"] == ["think"]
         sp = p["models"][k]["sampling"]["think"]
         assert sp["temperature"] == 0.6 and sp["top_p"] == 0.95 and sp["top_k"] == 20 and sp["seed"] == 1402
         assert sp["max_tokens"] == 8192 and sp["enable_thinking"] is True and sp["repetition_penalty"] == 1.0
-    assert [p["models"]["qwen3b"]["sampling"][a]["max_tokens"] for a in ("R80", "R200", "R400", "L200", "L400")] == [256, 512, 1024, 768, 1536]
+    assert [p["models"]["qwen3b"]["sampling"][a]["max_tokens"] for a in ("R80", "R200", "R400", "L200", "L400", "N400")] == [256, 512, 1024, 768, 1536, 1024]
     assert p["models"]["qwen3b"]["sampling"]["R80"]["temperature"] == 0.0
     assert p["models"]["qwen3b"]["sampling"]["R80"]["repetition_penalty"] == 1.0
     n = 0
@@ -275,7 +276,7 @@ def test_prompts_stub(tmp_path):
                 assert it["n_prompt_tokens"] == len(it["prompt_ids"])
                 n += 1
         assert m["max_prompt_tokens"] == max(it["n_prompt_tokens"] for a in m["arms"] for it in p["prompts"][k][a].values())
-    assert n == 20 * 8
+    assert n == 20 * 9
     r = next(x for x in S.w_rows() if x["case_id"] == ids[0])
     assert p["prompts"]["qwen3b"]["R400"][ids[0]]["text"] == S.render("qwen3b", S.build(r["prompt"], "R400"))
 
@@ -323,14 +324,14 @@ def test_readout(tmp_path, recs):
     assert q25["label"] == S.JUDGE_PENDING == "judge pending: grade51 shown beside"
     assert mw < 200 and q25["grade51"]["label"] == f"asked for longer reasoning (mean {mw:.0f} words): " \
                                                   "Longer reasoning raises false abstention"
-    assert set(q25["grade51"]["beside"]) == {"R200", "R400", "L200"}
+    assert set(q25["grade51"]["beside"]) == {"R200", "R400", "L200", "N400"}
     t = rep["models"]["qwen3_17b"]["think"]["grade51"]
     assert t["cut_rate"] == pytest.approx(30 / 750) and len(t["cut_ids"]) == 30
     assert t["FA"]["est"] == pytest.approx(0.0)
     for k in ("FA", "Gold", "Uns", "UNA_abstain", "NtR", "write_then_refuse", "reasoning_words", "gen_tokens",
               "cut_rate", "degenerate_rate", "marker_rate", "measurable", "needs_judge"):
         assert k in t
-    assert rep["reading"]["qwen3"]["label"] == S.JUDGE_PENDING
+    assert rep["reading"]["qwen3"]["label"] == "no false abstention with thinking on (dev)"  # Amendment 2: grade51
     assert rep["reading"]["qwen3"]["grade51"]["label"] == "no false abstention with thinking on (dev)"
     # the engine check fails -> nothing is read, the numbers are held
     _write(d, "qwen3b", "R80", [(c, "Answer: unknown", f) for c, t, f in fp])
@@ -360,7 +361,7 @@ def test_l_arms_one_sentence(wrows):
     """Design rev 2: L200 / L400 = P1 with the note sentence replaced by the 'at least N words' sentence only."""
     assert S.note_l(400) == ("First think step by step in a note of at least 400 words: name the facts that bear on "
                              "the question, then do any counting, adding or date arithmetic.")
-    assert S.ARMS["qwen3b"] == ("R80", "R200", "R400", "L200", "L400")
+    assert S.ARMS["qwen3b"] == ("R80", "R200", "R400", "L200", "L400", "N400")
     assert S.MAX_NEW_R["L200"] == 768 and S.MAX_NEW_R["L400"] == 1536
     for r in wrows[:40] + wrows[-40:]:
         p1 = r["prompt"]
@@ -380,3 +381,34 @@ def test_label_qwen25_l400_prefix():
     assert q(d400=d, engine_ok=True, needs_judge=[], mean_words=61.4) == \
         "asked for longer reasoning (mean 61 words): Longer reasoning cuts false abstention"
     assert q(d400=d, engine_ok=False, needs_judge=[], mean_words=61.4) == "not read"
+
+
+def test_n400_number_only(wrows):
+    """The user's 'clean test' (2026-12-03): N400 = P1's note sentence word for word with 80 -> 400 only."""
+    assert S.note_n(400) == ("First write a brief note of at most 400 words: name the facts that bear on the question "
+                             "in a few words each (do not copy whole lines), then do any counting, adding or date "
+                             "arithmetic.")
+    assert S.note_n(400) == S.NOTE_P1.replace("at most 80 words", "at most 400 words")
+    assert "N400" in S.ARMS["qwen3b"] and S.MAX_NEW_R["N400"] == 1024
+    for r in wrows[:40] + wrows[-40:]:
+        p1 = r["prompt"]
+        px = S.build(p1, "N400")
+        sm = difflib.SequenceMatcher(None, p1, px, autojunk=False)
+        diff = [(p1[a:b], px[c:d]) for tag, a, b, c, d in sm.get_opcodes() if tag != "equal"]
+        assert "".join(x for x, _ in diff) in ("80", "8") and "".join(y for _, y in diff) in ("400", "40")
+        assert p1.replace("at most 80 words", "at most 400 words", 1) == px
+
+
+def test_label_n400():
+    """N400 reading (fixed before output): no clear cut (dFA >= -0.10) while L400 cuts -> wording, not length;
+    a cut of >= 0.10 with CI upper < 0 -> length matters; else no clear reading. Note under 30 words is stated."""
+    f = S.label_n400
+    cut = {"est": -0.3, "ci95": [-0.4, -0.2]}
+    assert f({"est": -0.05, "ci95": [-0.1, 0.0]}, cut, 20.0) == ("the wording, not the length, removes false "
+                                                                 "abstention (N400 did not lengthen the note: mean "
+                                                                 "20 words)")
+    assert f({"est": -0.05, "ci95": [-0.1, 0.0]}, cut, 45.0) == "the wording, not the length, removes false abstention"
+    assert f({"est": -0.2, "ci95": [-0.3, -0.1]}, cut, 45.0) == "length matters"
+    assert f({"est": -0.2, "ci95": [-0.3, 0.01]}, cut, 45.0) == "no clear reading"
+    assert f({"est": -0.05, "ci95": [-0.1, 0.0]}, {"est": -0.05, "ci95": [-0.1, 0.0]}, 45.0) == "no clear reading"
+    assert f(None, cut, None) == "not run"

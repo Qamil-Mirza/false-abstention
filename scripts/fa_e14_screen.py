@@ -82,10 +82,11 @@ QWEN3_KEYS = ("qwen3_17b", "qwen3_4b", "qwen3_8b")
 MODELS = (QWEN25,) + QWEN3_KEYS
 R_ARMS = ("R80", "R200", "R400")
 L_ARMS = ("L200", "L400")              # design rev 2 (8a6cfb17): "at least N words"
-Q25_ARMS = R_ARMS + L_ARMS
+N_ARMS = ("N400",)                     # the user's clean test (2026-12-03): P1's sentence, 80 -> 400 only
+Q25_ARMS = R_ARMS + L_ARMS + N_ARMS
 THINK = "think"
 ARMS = {QWEN25: Q25_ARMS, **{k: (THINK,) for k in QWEN3_KEYS}}
-MAX_NEW_R = {"R80": E1.MAXNEW, "R200": 512, "R400": 1024, "L200": 768, "L400": 1536}
+MAX_NEW_R = {"R80": E1.MAXNEW, "R200": 512, "R400": 1024, "L200": 768, "L400": 1536, "N400": 1024}
 MAX_NEW_THINK = 8192
 SEED_SAMPLE = 1402
 
@@ -132,6 +133,11 @@ def note_l(n: int) -> str:
             "do any counting, adding or date arithmetic.")
 
 
+def note_n(n: int) -> str:
+    """P1's note sentence word for word with only the number changed."""
+    return NOTE_P1.replace("at most 80 words", f"at most {n} words")
+
+
 def check(p1: str, px: str, new: str) -> None:
     """The only edit is the note sentence, in place (exp55_prompts.check's pattern)."""
     i = p1.index(NOTE_P1)
@@ -149,7 +155,7 @@ def build(p1_prompt: str, arm: str) -> str:
         raise ValueError(f"the P1 note sentence occurs {p1_prompt.count(NOTE_P1)} times, want 1")
     if arm == "R80":
         return p1_prompt
-    new = (note_l if arm in L_ARMS else note_r)(int(arm[1:]))
+    new = (note_n if arm in N_ARMS else note_l if arm in L_ARMS else note_r)(int(arm[1:]))
     out = p1_prompt.replace(NOTE_P1, new)
     check(p1_prompt, out, new)
     return out
@@ -411,7 +417,7 @@ def fp32_reference(case_ids=None) -> dict:
     return measures(rows)
 
 
-def paired_deltas(graded: dict, ref: str = "R80", others=("R200", "R400", "L200", "L400"), B: int = B_BOOT,
+def paired_deltas(graded: dict, ref: str = "R80", others=("R200", "R400", "L200", "L400", "N400"), B: int = B_BOOT,
                   seed: int = SEED_BOOT) -> dict:
     """FA(arm) - FA(ref) per row on the ANS ids graded in every present arm; one base-clustered draw set shared by
     both deltas."""
@@ -451,6 +457,28 @@ def label_qwen25(d400: dict | None, engine_ok: bool, needs_judge: list, mean_wor
     if lab in ("not read", "needs the judge", "not run") or mean_words is None or mean_words >= 200:
         return lab
     return f"asked for longer reasoning (mean {mean_words:.0f} words): {lab}"
+
+
+def _cuts(d: dict | None) -> bool:
+    return bool(d) and d.get("est") is not None and d["est"] <= -DELTA and (d.get("ci95") or [None, None])[1] is not None \
+        and d["ci95"][1] < 0
+
+
+def label_n400(dn: dict | None, dl400: dict | None, mean_words: float | None) -> str:
+    """Fixed before output (the user's ruling, 2026-12-03): dFA(N400) >= -0.10 while L400 cuts -> 'the wording, not
+    the length, removes false abstention'; N400 cuts by >= 0.10 with CI upper < 0 -> 'length matters'; else 'no clear
+    reading'. A mean N400 note under 30 words is stated."""
+    if not dn or dn.get("est") is None:
+        return "not run"
+    if _cuts(dn):
+        lab = "length matters"
+    elif dn["est"] >= -DELTA and _cuts(dl400):
+        lab = "the wording, not the length, removes false abstention"
+    else:
+        lab = "no clear reading"
+    if mean_words is not None and mean_words < 30:
+        lab += f" (N400 did not lengthen the note: mean {mean_words:.0f} words)"
+    return lab
 
 
 def _label_qwen25(d400: dict | None, engine_ok: bool, needs_judge: list) -> str:
@@ -613,7 +641,9 @@ def readout(outdir) -> dict:
     nj25 = [a for a, m in b51.get(QWEN25, {}).items() if m["needs_judge"]]
     g51_25 = {"label": label_qwen25(paired51.get("L400"), ec["pass"], nj25, mw.get("L400")),
               "dFA_L400": paired51.get("L400"),
-              "beside": {a: {"dFA": paired51.get(a), "mean_note_words": mw.get(a)} for a in ("R200", "R400", "L200")},
+              "beside": {a: {"dFA": paired51.get(a), "mean_note_words": mw.get(a)} for a in ("R200", "R400", "L200", "N400")},
+              "n400": {"label": label_n400(paired51.get("N400"), paired51.get("L400"), mw.get("N400")),
+                       "dFA": paired51.get("N400"), "mean_note_words": mw.get("N400")},
               "needs_judge": nj25,
               "not_measurable_arms": [a for a, m in b51.get(QWEN25, {}).items() if not m["measurable"]]}
     pairedj = paired_deltas({a: jgraded.get((QWEN25, a)) for a in Q25_ARMS})
@@ -629,8 +659,17 @@ def readout(outdir) -> dict:
     q25 = {"label": lab25, "grader": "judge" if j25_ready else "judge pending",
            "primary": "dFA(L400) = FA(L400) - FA(R80) (design rev 2), E5's judge labels (Amendment 1)",
            "dFA_L400": pairedj.get("L400") if j25_ready else None,
-           "beside": {a: {"dFA": pairedj.get(a), "mean_note_words": mw.get(a)} for a in ("R200", "R400", "L200")},
+           "beside": {a: {"dFA": pairedj.get(a), "mean_note_words": mw.get(a)} for a in ("R200", "R400", "L200", "N400")},
            "mean_note_words": mw,
+           "n400": {"label": ("not read" if not ec["pass"] else
+                              JUDGE_PENDING if not (j25_ready and (QWEN25, "N400") in jgraded) else
+                              label_n400(pairedj.get("N400"), pairedj.get("L400"), mw.get("N400"))),
+                    "dFA": pairedj.get("N400") if (QWEN25, "N400") in jgraded else None,
+                    "mean_note_words": mw.get("N400"),
+                    "rule": "the user's clean test (2026-12-03), fixed before output: dFA(N400) >= -0.10 while L400 "
+                            "cuts = the wording, not the length, removes false abstention; N400 cuts by >= 0.10 with CI "
+                            "upper < 0 = length matters; else no clear reading; a mean N400 note under 30 words is "
+                            "stated"},
            "not_measurable_arms": [a for a, m in bj.get(QWEN25, {}).items() if not m["measurable"]],
            "judge_pending_arms": [a for a in ARMS[QWEN25] if (QWEN25, a) in graded and (QWEN25, a) not in jgraded],
            "grade51": g51_25,
@@ -638,18 +677,14 @@ def readout(outdir) -> dict:
                    "lower > 0 = raises; else no clear change. Uns and UNA abstain per arm beside it. Left out "
                    "(judge failed twice) > 2% on R80 or L400 = not measurable."}
 
-    # Qwen3: the judge primary when every present Qwen3 model is covered
+    # Qwen3: grade51 (the user's ruling 2026-12-03: "Qwen 2.5 only" for the judge; Qwen3's marker rate is 1.0)
     q3_51 = {k: b51[k][THINK] for k in QWEN3_KEYS if THINK in b51.get(k, {})}
-    q3_j = {k: bj[k][THINK] for k in QWEN3_KEYS if THINK in bj.get(k, {})}
-    j3_ready = bool(q3_51) and set(q3_j) == set(q3_51)
-    l3 = label_qwen3(q3_j, ec["pass"]) if j3_ready else {
-        "label": "not read" if not ec["pass"] else ("not run" if not q3_51 else JUDGE_PENDING),
-        "passing": [], "needs_judge": [], "measurable": []}
-    q3 = {**l3, "grader": "judge" if j3_ready else "judge pending",
-          "judge_pending_models": sorted(set(q3_51) - set(q3_j)),
-          "grade51": label_qwen3(q3_51, ec["pass"]),
-          "rule": "a measurable model (E5's judge rules: other <= 0.30, discrimination, cut/degenerate <= 0.10, left "
-                  "out <= 2%) with judge FA >= 0.10 and CI lower >= 0.05 = produces false abstention; else none (dev)"}
+    l3 = label_qwen3(q3_51, ec["pass"]) if q3_51 else {
+        "label": "not read" if not ec["pass"] else "not run", "passing": [], "needs_judge": [], "measurable": []}
+    q3 = {**l3, "grader": "grade51 (the user's ruling 2026-12-03: the judge grades Qwen 2.5 only)",
+          "grade51": l3,
+          "rule": "a measurable model (grade51, E5's rules: other <= 0.30, discrimination, cut/degenerate <= 0.10, "
+                  "marker >= 0.90) with FA >= 0.10 and CI lower >= 0.05 = produces false abstention; else none (dev)"}
 
     n_arms, n_cov = len(graded), len(jgraded)
     judge_status = ("judge pending" if n_cov == 0 else "complete" if n_cov == n_arms

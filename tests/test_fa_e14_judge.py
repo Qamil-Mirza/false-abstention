@@ -314,7 +314,10 @@ def test_readout_on_judge_labels(tmp_path):
     _records(d, {("qwen3b", "R80")})
     rep = S.readout(d)
     assert rep["judge_status"] == "partial: 1 of 3 model-arms judged; judge pending on the rest"
-    assert rep["reading"]["qwen25"]["label"] == rep["reading"]["qwen3"]["label"] == S.JUDGE_PENDING
+    assert rep["reading"]["qwen25"]["label"] == S.JUDGE_PENDING
+    # Amendment 2 (the user: "Qwen 2.5 only"): Qwen3 reads from grade51 whatever the judge covers
+    assert rep["reading"]["qwen3"]["label"] == "no false abstention with thinking on (dev)"
+    assert rep["reading"]["qwen3"]["grader"].startswith("grade51")
     r80 = rep["models"]["qwen3b"]["R80"]
     assert r80["grader"] == "judge" and r80["judge"]["FA"]["est"] == pytest.approx(171 / 450)
     assert r80["grade51"]["FA"]["est"] == pytest.approx(171 / 450)
@@ -345,7 +348,7 @@ def test_readout_on_judge_labels(tmp_path):
     assert q25["label"] == f"asked for longer reasoning (mean {mw:.0f} words): Longer reasoning raises false abstention"
     assert q25["grade51"]["label"] == f"asked for longer reasoning (mean {mw:.0f} words): no clear change"
     q3 = rep["reading"]["qwen3"]
-    assert q3["grader"] == "judge" and q3["label"] == "no false abstention with thinking on (dev)"
+    assert q3["grader"].startswith("grade51") and q3["label"] == "no false abstention with thinking on (dev)"
     assert q3["measurable"] == ["qwen3_17b"] and q3["grade51"]["label"] == "no false abstention with thinking on (dev)"
     assert json.loads((d / "report.json").read_text()) == json.loads(json.dumps(rep))
 
@@ -358,3 +361,16 @@ def test_readout_stub_with_judge_not_read(tmp_path):
     assert rep["reading"]["qwen25"]["label"] == "stub: not read"
     assert rep["reading"]["qwen25"]["label_if_W"] != S.JUDGE_PENDING
     assert all(m["grader"] == "judge" for m in rep["models"]["qwen3b"].values())
+
+
+def test_requests_filtered_to_models(tmp_path):
+    """Advisor's scope option: requests can be limited to some models (e.g. Qwen 2.5 only); the freshness check and
+    the manifest use the same filter."""
+    d = _copy(STUB, tmp_path / "STUB")
+    man = FJ.build_requests(d, models=["qwen3b"])
+    assert man["models_filter"] == ["qwen3b"]
+    assert {it[0] for it in man["items"]} == {"qwen3b"} and man["n_requests"] == 60
+    assert len(FJ.check_fresh(d)) == 60
+    assert FJ.main(["requests", "--dir", str(d), "--models", "qwen3b"]) == 0
+    with pytest.raises(SystemExit):
+        FJ.build_requests(d, models=["nope"])

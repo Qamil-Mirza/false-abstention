@@ -101,3 +101,22 @@ NtR); `fp32_reference() -> dict` (E9's W replies re-graded with `grade`); `reado
   submitted; the user's own line; recorded in the anthropic spend file as E5 did.
 - Measured note lengths are reported beside each R arm; the read says "asked for longer reasoning", not "reasoned
   200 / 400 words".
+
+## Amendment 2 (2026-12-03, after the W run; before any judge spend and before any N400 output)
+
+**The user's rulings: "Qwen 2.5 only, and add the clean test".**
+1. **Judge scope:** E5's frozen judge grades the Qwen 2.5 arms only (R80, R200, R400, L200, L400, N400). Qwen3 stays on
+   `grade51`; its label comes from `grade51`, and the report says so (Qwen3's marker rate on W is 1.0, FA ≤ 0.002).
+2. **New arm N400 (the clean test):** P1's note sentence word for word with only "80" changed to "400": "First write a
+   brief note of at most 400 words: name the facts that bear on the question in a few words each (do not copy whole
+   lines), then do any counting, adding or date arithmetic." Greedy, max new 1,024. A diff test asserts the diff is the
+   number alone. Run on W on the user's own line with its own cap; reported beside the other arms with its measured
+   note length.
+3. **Reading for N400 (fixed now, before any output):** paired ΔFA(N400) = FA(N400) − FA(R80), judge labels.
+   - ΔFA(N400) ≥ −0.10 while L400 cuts (≤ −0.10, CI upper < 0) → "the wording, not the length, removes false
+     abstention".
+   - N400 cuts by ≥ 0.10 with CI upper < 0 → "length matters".
+   - Otherwise "no clear reading". A mean N400 note under 30 words is stated ("N400 did not lengthen the note").
+
+**Order:** the N400 W run (no stub; cap ≈ $0.15–0.25), then the judge stub, then the judge W batch, each on the user's
+own line once the Anthropic key works.
