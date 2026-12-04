@@ -8,4 +8,5 @@
 | 2026-12-03 | image builds (CPU) | - | - | ~0.02 | same |
 | 2026-12-03 | re-stub L attempt 1 (stopped at load: 300 s margin > 400 s cap room) | ~135 | 0.000676 | ~0.09 | user "Go E14 re-stub: cap $0.27" |
 | 2026-12-03 | re-stub L attempt 2 | ~135 | 0.000676 | ~0.09 | same |
-| | **Total so far** | | | **~0.61** | |
+| 2026-12-03 | W run (750 rows x 8 model-arms) | ~650 | 0.000676 | ~0.44 | user "Go E14 W: cap $1.69" |
+| | **Total so far (Modal)** | | | **~1.05** | |
