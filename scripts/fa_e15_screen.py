@@ -22,7 +22,8 @@ Files.
 
 Grading. grade51 side = E11's grader (exp51_common.grade with E10's pinned city list, t_cities); the primary grader is
 E5's frozen judge (scripts/fa_e15_judge.py; fa_e5_judge.label / ntr). Note = the reply before its last Answer:
-(fa_e5_judge.split_reply, the judge's REASONING); note_words = its word count.
+(fa_e5_judge.split_reply, the judge's REASONING); note_words = the word count of grade51.note_text (the text before
+the last Answer:, or the whole reply when there is none; the Advisor's change to ruling 3), no-marker share beside.
 
 Read-out (spec "Reading", fixed before output). Engine check first: PN under vLLM vs E11's fp32 W replies re-graded with
 grade(), primary-population FA within 0.10 on the same rows; a miss = "not read". Primary population = DE + TU
@@ -276,7 +277,7 @@ def grade(row: dict, reply: str, finish_reason: str | None = None) -> dict:
     has_gold = bool(ans and row["gold"].lower() in note.lower())
     n2 = bool(ans and FS.ntr_label(note, row["gold"]) == "N2")
     empty = not reply.strip()
-    nw = len(note.split())
+    nw = len(GR.note_text(reply).split())          # the Advisor's ruling: text before the last Answer:, else all
     return {"id": row["case_id"], "base": row["base_key"], "task": row["task"], "set": "ANS" if ans else "UNA",
             "set_full": row["set"], "cls": cls, "fa": fa, "gold": ans and cls == "gold",
             "other": ans and cls not in ("gold", "abstention"), "uns": (not ans) and cls in GR.UNSUPPORTED,
@@ -350,7 +351,7 @@ def measures(rows: list[dict], n_expected: int | None = None, grader: str = "gra
                          "Gold": _mean([r["gold"] for r in ans if r["task"] == t]),
                          "UNA_abstain": _mean([r["una_abstain"] for r in una if r["task"] == t])}
                      for t in sorted({r["task"] for r in rows})},
-         "marker_rate": share("marker"), "cut_rate": share("cut"), "empty_rate": share("empty"),
+         "marker_rate": share("marker"), "no_marker_share": (1 - share("marker")) if rows else None, "cut_rate": share("cut"), "empty_rate": share("empty"),
          "degenerate_rate": share("degenerate"), "bad_rate": bad, "loop_rate_descriptive": share("loop"),
          "note_words": S14._dist([r["note_words"] for r in rows]),
          "note_words_primary_ans": S14._dist([r["note_words"] for r in ans_p]),
@@ -517,6 +518,7 @@ def readout(outdir) -> dict:
                "beside": {"PN-L200": {"dFA": pj.get("PN-L200") if "PN-L200" in jgraded else None,
                                       "mean_note_words": mw.get("PN-L200")}},
                "mean_note_words": mw,
+               "no_marker_share": {a: m.get("no_marker_share") for a, m in m51.items()},
                "not_measurable_arms": sorted(a for a, m in mj.items() if not m["measurable"]),
                "judge_pending_arms": [a for a in ARMS if a in graded and a not in jgraded],
                "grade51": g51,

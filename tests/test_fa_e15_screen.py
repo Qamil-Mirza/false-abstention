@@ -473,3 +473,17 @@ def test_raw_files_refuses_unknown(tmp_path, wrows):
     _write(d, "PN-L300", [_line(wrows[0]["case_id"], "x")])
     with pytest.raises(ValueError):
         FJ.raw_files(d)
+
+
+def test_note_words_counts_note_text_without_marker(wrows):
+    """Advisor's change to ruling 3: a reply with no Answer: line counts its whole text (grade51.note_text), not 0
+    words; the no-marker share is reported beside the mean."""
+    r = next(x for x in wrows if x["set"] == "ANS")
+    no_marker = " ".join(["word"] * 40)
+    g = S.grade(r, no_marker, "stop")
+    assert g["note_words"] == 40 and not g["marker"]
+    g2 = S.grade(r, "Note: a b c.\nAnswer: unknown", "stop")
+    assert g2["note_words"] == 4 and g2["marker"]
+    m = S.measures([g, g2])
+    assert m["no_marker_share"] == pytest.approx(0.5)
+    assert m["note_words"]["mean"] == pytest.approx(22.0)
