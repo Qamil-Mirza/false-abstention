@@ -44,6 +44,24 @@ user 2026-12-03.
 - [ ] Fresh review by the Advisor (pass/fail). On PASS: commit the freeze (`git add -f`), run build67, commit split
   metadata.
 
+## Amendment 1 (2026-12-03, after the sealed vLLM S67 run): fp32 rerun (spec rev 2)
+
+### Task 4: fp32 runner and stub
+- [ ] Add an fp32 path to the S67 job: E9's HF generation function and batching, TF32 off, greedy, E14's max new tokens
+  per arm. Keep fa_e14_modal's image, volume and copy-back pattern; record the torch/transformers pins (E1's engine
+  fingerprint).
+- [ ] Tests:
+  - `test_fp32_path_matches_e9_settings`: dtype, TF32 flags, greedy and batch settings equal E9's.
+  - `test_vllm_s67_excluded`: readout refuses any file from 719942e4/7f43d0fa, and nothing reads `report_sealed.json`.
+  - `test_canary_rev2`: both conditions, the 49/50 texts and the 0.90 classes; each failure seals.
+  - `test_rows67_rebuilt_equal`.
+- [ ] Stub (W, 50 canary rows × 2 jobs, plus a few N400/L400 rows for timing). Quote and cap go to the Advisor
+  first, and the run needs the user's own line. Report identical texts, agreement with E9 fp32, and seconds per reply.
+
+### Task 5: re-freeze, GATE, then Task 3
+- [ ] Re-freeze (rev 2): the stub's canary texts sha and the new constants. Fresh GATE by the Advisor. On PASS, commit,
+  then Task 3 on the fp32 engine.
+
 ### Task 3: run, judge, report — stop point
 - [ ] Generation on Modal (quote, the user's line); judge (counted quote, the user's line); readout →
   `runs/fa_e16/S67/report.json`. Send the Advisor the labels, ΔFA with CIs, the guard and note lengths.

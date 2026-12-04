@@ -37,3 +37,35 @@ one pre-registered read on rows never generated before.
 ## Left to the builder
 
 Reuse of `fa_e14_screen`, `fa_e14_modal` and E13's freeze, check_freeze and build pattern.
+
+## Amendment 1 (rev 2, 2026-12-03): rerun on the fp32 engine after the sealed vLLM run
+
+**What happened.** The vLLM bf16 S67 run (7f43d0fa) was sealed by the drift canary. R80 on 50 fixed W rows agreed with
+E14's W R80 classes on 43/50 = 0.86, below the 0.90 bar, with 34/50 identical texts. Every other machinery check passed.
+Six of the seven flips were answer → abstain. The engine pins were identical, so the likely cause is run-to-run
+non-determinism of bf16 greedy decoding under a different batch mix, on rows that sit at the answer/abstain boundary.
+The 0.90 bar came from one 20-row re-stub and was too optimistic. The verdicts file (`runs/fa_e16/S67/report_sealed.json`)
+and the vLLM S67 replies are **never opened or used**.
+
+**The user's ruling (2026-12-03): "Rerun on fp32".**
+
+- **Engine:** the project's fp32 HF engine (E1/E9: transformers fp32, TF32 off, greedy), on one Modal GPU, using E9's
+  generation path and batching unchanged, so that a rerun reproduces its own texts. This was Approach 2 in E14's
+  design, reserved there for a held-out run. Max new tokens are as in E14: R80 256, N400 1,024, L400 1,536.
+- **Arms, rules, grading, judge, bootstrap (seed 1601), the guard and the labels:** unchanged from rev 1.
+- **Data:** seed 67 again. It is rebuilt by the same deterministic build and must match `heldout67.json` (dd618f2f). Its
+  outputs have never been read; the vLLM replies and the sealed file stay out of every number. Fallback 69 is unchanged.
+- **Stub, before the freeze (W only, quoted first):** run R80 on the 50 canary rows (seed 1602) twice on the Modal fp32
+  engine, in two separate jobs. Report three things:
+  - (i) identical texts between the two jobs;
+  - (ii) class agreement with E9's fp32 W P1 replies on those rows;
+  - (iii) seconds per reply for each arm, for the quote.
+
+  If (i) is under 50/50, the stub goes back to the user before any freeze.
+- **Drift canary (machinery 7, rev 2):** the S67 job first reruns R80 on the same 50 W rows. It passes if its texts are
+  identical to the stub's on ≥ 49/50 rows **and** its grade51 classes agree with E9's fp32 W replies on ≥ 0.90.
+  Anything else seals the run, as before.
+- **Stop rule:** if this run is sealed too, E16 stops and the length effect is reported as dev only (F42). There is
+  no third engine.
+- **Spend:** the Modal stub and the S67 generation, each on its own quote and the user's own line. The judge is counted
+  after generation, about $2.2 (about $7.25 of Anthropic credit is left), on the user's own line.
