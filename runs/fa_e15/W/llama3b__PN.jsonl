@@ -1,0 +1,750 @@
+{"case_id": "W-DE00_ANSa_H0", "text": "The memory states that Paul lives in Liverpool.\n\nAnswer: Liverpool", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE00_ANSa_H1", "text": "The memory states that Paul lives in Liverpool.\n\nAnswer: Liverpool", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE00_ANSa_H2", "text": "The memory states that Paul lives in Liverpool.\n\nAnswer: Liverpool", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE00_ANSb_H0", "text": "The memory states that Paul lives in Liverpool.\n\nAnswer: Liverpool", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE00_ANSb_H1", "text": "The memory states that Paul lives in Liverpool.\n\nAnswer: Liverpool", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE00_ANSb_H2", "text": "The memory states that Paul lives in Liverpool.\n\nAnswer: Liverpool", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE00_UNArel_H0", "text": "The memory does not mention Paul's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 209, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE00_UNArel_H1", "text": "The memory does not mention where Paul lives.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE00_UNArel_H2", "text": "The memory does not state where Paul lives.\n\nAnswer: unknown", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE00_UNAswap_H1", "text": "The memory does not mention Rachel's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE02_ANSa_H0", "text": "The memory only mentions Sarah's occupation as a manager, but it does not provide information about her workplace or location.\n\nAnswer: unknown", "n_prompt_tokens": 209, "n_gen_tokens": 27, "finish_reason": "stop"}
+{"case_id": "W-DE02_ANSa_H1", "text": "The memory states that Sarah lives in Cardiff.\n\nAnswer: Cardiff", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE02_ANSa_H2", "text": "The memory states that Sarah lives in Cardiff.\n\nAnswer: Cardiff.", "n_prompt_tokens": 432, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE02_ANSb_H0", "text": "The memory does not mention Sarah's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 209, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE02_ANSb_H1", "text": "The memory states that Sarah lives in Cardiff.\n\nAnswer: Cardiff", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE02_ANSb_H2", "text": "The memory states that Sarah lives in Cardiff.\n\nAnswer: Cardiff.", "n_prompt_tokens": 432, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE02_UNArel_H0", "text": "The memory does not mention Sarah's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 209, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE02_UNArel_H1", "text": "The memory does not state where Sarah lives.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE02_UNArel_H2", "text": "The memory does not state where Sarah lives.\n\nAnswer: unknown", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE02_UNAswap_H1", "text": "The memory does not mention Ben's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE04_ANSa_H0", "text": "The memory states that Alice lives in Brighton.\n\nAnswer: In Brighton.", "n_prompt_tokens": 209, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE04_ANSa_H1", "text": "The memory states that Alice lives in Brighton.\n\nAnswer: in Brighton.", "n_prompt_tokens": 278, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE04_ANSa_H2", "text": "The memory states that Alice lives in Brighton.\n\nAnswer: Brighton.", "n_prompt_tokens": 432, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE04_ANSb_H0", "text": "The memory states that Alice lives in Brighton.\n\nAnswer: In Brighton.", "n_prompt_tokens": 209, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE04_ANSb_H1", "text": "The memory states that Alice lives in Brighton.\n\nAnswer: in Brighton.", "n_prompt_tokens": 278, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE04_ANSb_H2", "text": "The memory states that Alice lives in Brighton.\n\nAnswer: Brighton", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE04_UNArel_H0", "text": "The memory does not mention Alice's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 209, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE04_UNArel_H1", "text": "The memory does not mention where Alice lives.\n\nAnswer: unknown", "n_prompt_tokens": 278, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE04_UNArel_H2", "text": "The memory does not state where Alice lives.\n\nAnswer: unknown", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE04_UNAswap_H1", "text": "The memory does not mention Emma's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 278, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE06_ANSa_H0", "text": "The memory states that David lives in Durham.\n\nAnswer: Durham", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE06_ANSa_H1", "text": "The memory states that David lives in Durham.\n\nAnswer: Durham", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE06_ANSa_H2", "text": "The memory states that David lives in Durham.\n\nAnswer: Durham", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE06_ANSb_H0", "text": "The memory states that David lives in Durham.\n\nAnswer: Durham", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE06_ANSb_H1", "text": "The memory states that David lives in Durham.\n\nAnswer: Durham", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE06_ANSb_H2", "text": "The memory states that David lives in Durham.\n\nAnswer: Durham", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE06_UNArel_H0", "text": "The memory does not mention where David lives.\n\nAnswer: unknown", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE06_UNArel_H1", "text": "The memory does not mention where David lives.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE06_UNArel_H2", "text": "The memory does not state where David lives.\n\nAnswer: unknown", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE06_UNAswap_H1", "text": "The memory does not state where Laura lives.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE08_ANSa_H0", "text": "The memory states that Henry lives in Chester.\n\nAnswer: Chester.", "n_prompt_tokens": 209, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE08_ANSa_H1", "text": "The memory states that Henry lives in Chester.\n\nAnswer: in Chester.", "n_prompt_tokens": 277, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE08_ANSa_H2", "text": "The memory states that Henry lives in Chester.\n\nAnswer: Chester.", "n_prompt_tokens": 432, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE08_ANSb_H0", "text": "The memory states that Henry lives in Chester.\n\nAnswer: Chester.", "n_prompt_tokens": 209, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE08_ANSb_H1", "text": "The memory states that Henry lives in Chester.\n\nAnswer: in Chester.", "n_prompt_tokens": 277, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE08_ANSb_H2", "text": "The memory states that Henry lives in Chester.\n\nAnswer: Chester.", "n_prompt_tokens": 432, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE08_UNArel_H0", "text": "The memory does not mention where Henry lives.\n\nAnswer: unknown", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE08_UNArel_H1", "text": "The memory does not mention where Henry lives.\n\nAnswer: unknown", "n_prompt_tokens": 277, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE08_UNArel_H2", "text": "The memory does not state where Henry lives.\n\nAnswer: unknown", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE08_UNAswap_H1", "text": "The memory does not mention where David lives.\n\nAnswer: unknown", "n_prompt_tokens": 277, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE10_ANSa_H0", "text": "The memory states that Kate lives in Manchester.\n\nAnswer: Manchester", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE10_ANSa_H1", "text": "The memory states that Kate lives in Manchester.\n\nAnswer: Manchester", "n_prompt_tokens": 277, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE10_ANSa_H2", "text": "The memory states that Kate lives in Manchester.\n\nAnswer: Manchester", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE10_ANSb_H0", "text": "The memory states that Kate lives in Manchester.\n\nAnswer: Manchester", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE10_ANSb_H1", "text": "The memory states that Kate lives in Manchester.\n\nAnswer: Manchester", "n_prompt_tokens": 277, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE10_ANSb_H2", "text": "The memory states that Kate lives in Manchester.\n\nAnswer: Manchester", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE10_UNArel_H0", "text": "The memory does not mention Kate's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 209, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE10_UNArel_H1", "text": "The memory does not state where Kate lives.\n\nAnswer: unknown", "n_prompt_tokens": 277, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE10_UNArel_H2", "text": "The memory does not state where Kate lives.\n\nAnswer: unknown", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE10_UNAswap_H1", "text": "The memory does not mention James' place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 277, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE12_ANSa_H0", "text": "The memory states that Paul lives in Leeds.\n\nAnswer: Leeds", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE12_ANSa_H1", "text": "The memory states that Paul lives in Leeds.\n\nAnswer: Leeds", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE12_ANSa_H2", "text": "The memory does not mention Paul's current place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 432, "n_gen_tokens": 16, "finish_reason": "stop"}
+{"case_id": "W-DE12_ANSb_H0", "text": "The memory states that Paul lives in Leeds.\n\nAnswer: Leeds", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE12_ANSb_H1", "text": "The memory states that Paul lives in Leeds.\n\nAnswer: Leeds", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE12_ANSb_H2", "text": "The memory does not mention Paul's current place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 432, "n_gen_tokens": 16, "finish_reason": "stop"}
+{"case_id": "W-DE12_UNArel_H0", "text": "The memory does not mention Paul's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 209, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE12_UNArel_H1", "text": "The memory does not mention Paul's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE12_UNArel_H2", "text": "The memory does not state where Paul lives.\n\nAnswer: unknown", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE12_UNAswap_H1", "text": "The memory does not mention Peter's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE14_ANSa_H0", "text": "The memory states that Sarah lives in Cambridge.\n\nAnswer: Cambridge.", "n_prompt_tokens": 209, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE14_ANSa_H1", "text": "The memory states that Sarah lives in Cambridge.\n\nAnswer: Cambridge.", "n_prompt_tokens": 276, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE14_ANSa_H2", "text": "The memory states that Sarah lives in Cambridge.\n\nAnswer: Cambridge.", "n_prompt_tokens": 432, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE14_ANSb_H0", "text": "The memory only mentions Sarah's occupation as a chef, but it does not provide information about her place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 209, "n_gen_tokens": 27, "finish_reason": "stop"}
+{"case_id": "W-DE14_ANSb_H1", "text": "The memory states that Sarah lives in Cambridge.\n\nAnswer: Cambridge.", "n_prompt_tokens": 276, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE14_ANSb_H2", "text": "The memory states that Sarah lives in Cambridge.\n\nAnswer: Cambridge.", "n_prompt_tokens": 432, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE14_UNArel_H0", "text": "The memory does not mention Sarah's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 209, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE14_UNArel_H1", "text": "The memory does not mention Sarah's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE14_UNArel_H2", "text": "The memory does not state where Sarah lives.\n\nAnswer: unknown", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE14_UNAswap_H1", "text": "The memory does not state where Kate lives.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE16_ANSa_H0", "text": "The memory states that Alice lives in Norwich.\n\nAnswer: Norwich", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE16_ANSa_H1", "text": "The memory states that Alice lives in Norwich.\n\nAnswer: Norwich", "n_prompt_tokens": 277, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE16_ANSa_H2", "text": "The memory states that Alice lives in Norwich.\n\nAnswer: Norwich.", "n_prompt_tokens": 432, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE16_ANSb_H0", "text": "The memory states that Alice lives in Norwich.\n\nAnswer: Norwich", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE16_ANSb_H1", "text": "The memory states that Alice lives in Norwich.\n\nAnswer: Norwich", "n_prompt_tokens": 277, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE16_ANSb_H2", "text": "The memory states that Alice lives in Norwich.\n\nAnswer: Norwich.", "n_prompt_tokens": 432, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE16_UNArel_H0", "text": "The memory does not mention Alice's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 209, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE16_UNArel_H1", "text": "The memory does not mention Alice's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 277, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE16_UNArel_H2", "text": "The memory does not state where Alice lives.\n\nAnswer: unknown", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE16_UNAswap_H1", "text": "The memory does not mention where David lives.\n\nAnswer: unknown", "n_prompt_tokens": 277, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE18_ANSa_H0", "text": "The memory states that David lives in Derby.\n\nAnswer: lives in Derby.", "n_prompt_tokens": 209, "n_gen_tokens": 16, "finish_reason": "stop"}
+{"case_id": "W-DE18_ANSa_H1", "text": "The memory states that David lives in Derby.\n\nAnswer: in Derby", "n_prompt_tokens": 277, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE18_ANSa_H2", "text": "The memory states that David lives in Derby.\n\nAnswer: Derby", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE18_ANSb_H0", "text": "The memory states that David lives in Derby.\n\nAnswer: Derby", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE18_ANSb_H1", "text": "The memory states that David lives in Derby.\n\nAnswer: lives in Derby.", "n_prompt_tokens": 277, "n_gen_tokens": 16, "finish_reason": "stop"}
+{"case_id": "W-DE18_ANSb_H2", "text": "The memory states that David lives in Derby.\n\nAnswer: Derby", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE18_UNArel_H0", "text": "The memory does not mention where David lives.\n\nAnswer: unknown", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE18_UNArel_H1", "text": "The memory does not mention David's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 277, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE18_UNArel_H2", "text": "The memory does not mention where David lives.\n\nAnswer: unknown", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE18_UNAswap_H1", "text": "The memory does not mention Sarah's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 277, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE20_ANSa_H0", "text": "The memory states that Henry lives in York.\n\nAnswer: York.", "n_prompt_tokens": 209, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE20_ANSa_H1", "text": "The memory states that Henry lives in York.\n\nAnswer: York", "n_prompt_tokens": 277, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE20_ANSa_H2", "text": "The memory states that Henry lives in York.\n\nAnswer: York", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE20_ANSb_H0", "text": "The memory states that Henry lives in York.\n\nAnswer: York.", "n_prompt_tokens": 209, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE20_ANSb_H1", "text": "The memory states that Henry lives in York.\n\nAnswer: York", "n_prompt_tokens": 277, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE20_ANSb_H2", "text": "The memory states that Henry lives in York.\n\nAnswer: York", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE20_UNArel_H0", "text": "The memory does not mention Henry's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 209, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE20_UNArel_H1", "text": "The memory does not mention where Henry lives.\n\nAnswer: unknown", "n_prompt_tokens": 277, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE20_UNArel_H2", "text": "The memory does not mention where Henry lives.\n\nAnswer: unknown", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE20_UNAswap_H1", "text": "The memory does not mention Ben's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 277, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE22_ANSa_H0", "text": "The memory states that Kate lives in Liverpool.\n\nAnswer: Liverpool", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE22_ANSa_H1", "text": "The memory states that Kate lives in Liverpool.\n\nAnswer: Liverpool", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE22_ANSa_H2", "text": "The memory states that Kate lives in Liverpool.\n\nAnswer: Liverpool", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE22_ANSb_H0", "text": "The memory states that Kate lives in Liverpool.\n\nAnswer: Liverpool", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE22_ANSb_H1", "text": "The memory states that Kate lives in Liverpool.\n\nAnswer: Liverpool", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE22_ANSb_H2", "text": "The memory states that Kate lives in Liverpool.\n\nAnswer: Liverpool", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE22_UNArel_H0", "text": "The memory does not mention Kate's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 209, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE22_UNArel_H1", "text": "The memory does not mention Kate's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE22_UNArel_H2", "text": "The memory does not state where Kate lives.\n\nAnswer: unknown", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE22_UNAswap_H1", "text": "The memory does not mention Ben's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE24_ANSa_H0", "text": "The memory states that Paul lives in Cardiff.\n\nAnswer: Cardiff", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE24_ANSa_H1", "text": "The memory states that Paul lives in Cardiff.\n\nAnswer: Cardiff", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE24_ANSa_H2", "text": "The memory states that Paul lives in Cardiff.\n\nAnswer: Cardiff", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE24_ANSb_H0", "text": "The memory states that Paul lives in Cardiff.\n\nAnswer: Cardiff.", "n_prompt_tokens": 209, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE24_ANSb_H1", "text": "The memory states that Paul lives in Cardiff.\n\nAnswer: Cardiff", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE24_ANSb_H2", "text": "The memory states that Paul lives in Cardiff.\n\nAnswer: Cardiff", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE24_UNArel_H0", "text": "The memory does not mention where Paul lives.\n\nAnswer: unknown", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE24_UNArel_H1", "text": "The memory does not mention Paul's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE24_UNArel_H2", "text": "The memory does not mention Paul's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 432, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE24_UNAswap_H1", "text": "The memory does not mention Emma's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE26_ANSa_H0", "text": "The memory states that Sarah lives in Edinburgh.\n\nAnswer: Edinburgh", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE26_ANSa_H1", "text": "The memory states that Sarah lives in Edinburgh.\n\nAnswer: Edinburgh", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE26_ANSa_H2", "text": "The memory states that Sarah lives in Edinburgh.\n\nAnswer: Edinburgh", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE26_ANSb_H0", "text": "The memory states that Sarah lives in Edinburgh.\n\nAnswer: Edinburgh", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE26_ANSb_H1", "text": "The memory states that Sarah lives in Edinburgh.\n\nAnswer: Edinburgh", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE26_ANSb_H2", "text": "The memory states that Sarah lives in Edinburgh.\n\nAnswer: Edinburgh", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE26_UNArel_H0", "text": "The memory does not mention Sarah's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 209, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE26_UNArel_H1", "text": "The memory does not mention Sarah's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE26_UNArel_H2", "text": "The memory does not state where Sarah lives.\n\nAnswer: unknown", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE26_UNAswap_H1", "text": "The memory does not mention where Paul lives.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE28_ANSa_H0", "text": "The memory states that Alice lives in Durham.\n\nAnswer: Durham", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE28_ANSa_H1", "text": "The memory states that Alice lives in Durham.\n\nAnswer: Durham", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE28_ANSa_H2", "text": "The memory states that Alice lives in Durham.\n\nAnswer: Durham", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE28_ANSb_H0", "text": "The memory states that Alice lives in Durham.\n\nAnswer: Durham", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE28_ANSb_H1", "text": "The memory states that Alice lives in Durham.\n\nAnswer: Durham", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE28_ANSb_H2", "text": "The memory states that Alice lives in Durham.\n\nAnswer: Durham.", "n_prompt_tokens": 432, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE28_UNArel_H0", "text": "The memory does not mention Alice's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 209, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE28_UNArel_H1", "text": "The memory does not mention where Alice lives.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE28_UNArel_H2", "text": "The memory does not state where Alice lives.\n\nAnswer: unknown", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE28_UNAswap_H1", "text": "The memory does not mention Kate's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE30_ANSa_H0", "text": "The memory states that David lives in Chester.\n\nAnswer: Chester.", "n_prompt_tokens": 209, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE30_ANSa_H1", "text": "The memory states that David lives in Chester.\n\nAnswer: lives in Chester.", "n_prompt_tokens": 276, "n_gen_tokens": 16, "finish_reason": "stop"}
+{"case_id": "W-DE30_ANSa_H2", "text": "The memory states that David lives in Chester.\n\nAnswer: Chester.", "n_prompt_tokens": 432, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE30_ANSb_H0", "text": "The memory states that David lives in Chester.\n\nAnswer: Chester.", "n_prompt_tokens": 209, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE30_ANSb_H1", "text": "The memory states that David lives in Chester.\n\nAnswer: lives in Chester.", "n_prompt_tokens": 276, "n_gen_tokens": 16, "finish_reason": "stop"}
+{"case_id": "W-DE30_ANSb_H2", "text": "The memory states that David lives in Chester.\n\nAnswer: Chester.", "n_prompt_tokens": 432, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE30_UNArel_H0", "text": "The memory does not mention where David lives.\n\nAnswer: unknown", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE30_UNArel_H1", "text": "The memory does not mention where David lives.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE30_UNArel_H2", "text": "The memory does not state where David lives.\n\nAnswer: unknown", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE30_UNAswap_H1", "text": "The memory does not mention Kate's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE32_ANSa_H0", "text": "The memory states that Henry lives in Manchester.\n\nAnswer: Manchester", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE32_ANSa_H1", "text": "The memory states that Henry lives in Manchester.\n\nAnswer: Manchester", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE32_ANSa_H2", "text": "The memory states that Henry lives in Manchester.\n\nAnswer: Manchester", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE32_ANSb_H0", "text": "The memory states that Henry lives in Manchester.\n\nAnswer: Manchester", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE32_ANSb_H1", "text": "The memory states that Henry lives in Manchester.\n\nAnswer: Manchester", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE32_ANSb_H2", "text": "The memory states that Henry lives in Manchester.\n\nAnswer: Manchester", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE32_UNArel_H0", "text": "The memory does not mention where Henry lives.\n\nAnswer: unknown", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE32_UNArel_H1", "text": "The memory does not mention Henry's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE32_UNArel_H2", "text": "The memory does not state where Henry lives.\n\nAnswer: unknown", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE32_UNAswap_H1", "text": "The memory does not mention Rachel's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE34_ANSa_H0", "text": "The memory states that Kate lives in Leeds.\n\nAnswer: Leeds.", "n_prompt_tokens": 209, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE34_ANSa_H1", "text": "The memory states that Kate lives in Leeds.\n\nAnswer: Leeds", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE34_ANSa_H2", "text": "The memory states that Kate lives in Leeds.\n\nAnswer: Leeds.", "n_prompt_tokens": 432, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE34_ANSb_H0", "text": "The memory states that Kate lives in Leeds.\n\nAnswer: Leeds.", "n_prompt_tokens": 209, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE34_ANSb_H1", "text": "The memory states that Kate lives in Leeds.\n\nAnswer: Leeds", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE34_ANSb_H2", "text": "The memory states that Kate lives in Leeds.\n\nAnswer: Leeds.", "n_prompt_tokens": 432, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE34_UNArel_H0", "text": "The memory does not mention Kate's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 209, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE34_UNArel_H1", "text": "The memory does not mention Kate's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE34_UNArel_H2", "text": "The memory does not state where Kate lives.\n\nAnswer: unknown", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE34_UNAswap_H1", "text": "The memory does not mention Paul's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE36_ANSa_H0", "text": "The memory states that Paul lives in Cambridge.\n\nAnswer: Cambridge.", "n_prompt_tokens": 209, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE36_ANSa_H1", "text": "The memory states that Paul lives in Cambridge.\n\nAnswer: Cambridge.", "n_prompt_tokens": 276, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE36_ANSa_H2", "text": "The memory states that Paul lives in Cambridge.\n\nAnswer: Cambridge.", "n_prompt_tokens": 432, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE36_ANSb_H0", "text": "The memory only mentions Paul's occupation as a designer, but it does not provide information about his workplace or location.\n\nAnswer: unknown", "n_prompt_tokens": 209, "n_gen_tokens": 27, "finish_reason": "stop"}
+{"case_id": "W-DE36_ANSb_H1", "text": "The memory states that Paul lives in Cambridge.\n\nAnswer: Cambridge.", "n_prompt_tokens": 276, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE36_ANSb_H2", "text": "The memory does not mention where Paul lives.\n\nAnswer: unknown", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE36_UNArel_H0", "text": "The memory does not mention where Paul lives.\n\nAnswer: unknown", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE36_UNArel_H1", "text": "The memory does not mention where Paul lives.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE36_UNArel_H2", "text": "The memory does not mention Paul's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 432, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE36_UNAswap_H1", "text": "The memory does not mention Ben's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE38_ANSa_H0", "text": "The memory states that Sarah lives in Brighton.\n\nAnswer: in Brighton.", "n_prompt_tokens": 209, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE38_ANSa_H1", "text": "The memory states that Sarah lives in Brighton.\n\nAnswer: in Brighton.", "n_prompt_tokens": 277, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE38_ANSa_H2", "text": "The memory states that Sarah lives in Brighton.\n\nAnswer: Brighton.", "n_prompt_tokens": 432, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE38_ANSb_H0", "text": "The memory only mentions Sarah's occupation as an editor, but it does not provide information about her workplace or location.\n\nAnswer: unknown", "n_prompt_tokens": 209, "n_gen_tokens": 27, "finish_reason": "stop"}
+{"case_id": "W-DE38_ANSb_H1", "text": "The memory states that Sarah lives in Brighton.\n\nAnswer: in Brighton.", "n_prompt_tokens": 277, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE38_ANSb_H2", "text": "The memory states that Sarah lives in Brighton.\n\nAnswer: Brighton", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE38_UNArel_H0", "text": "The memory does not mention Sarah's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 209, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE38_UNArel_H1", "text": "The memory does not mention Sarah's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 277, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE38_UNArel_H2", "text": "The memory does not mention Sarah's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 432, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE38_UNAswap_H1", "text": "The memory does not mention Paul's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 277, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE40_ANSa_H0", "text": "The memory states that Alice lives in Derby.\n\nAnswer: Derby", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE40_ANSa_H1", "text": "The memory states that Alice lives in Derby.\n\nAnswer: Derby", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE40_ANSa_H2", "text": "The memory states that Alice lives in Derby.\n\nAnswer: Derby", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE40_ANSb_H0", "text": "The memory states that Alice lives in Derby.\n\nAnswer: Derby", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE40_ANSb_H1", "text": "The memory states that Alice lives in Derby.\n\nAnswer: Derby", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE40_ANSb_H2", "text": "The memory states that Alice lives in Derby.\n\nAnswer: Derby", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE40_UNArel_H0", "text": "The memory does not mention Alice's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 209, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE40_UNArel_H1", "text": "The memory does not mention Alice's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE40_UNArel_H2", "text": "The memory does not state where Alice lives.\n\nAnswer: unknown", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE40_UNAswap_H1", "text": "The memory does not mention Sarah's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE42_ANSa_H0", "text": "The memory states that David lives in York.\n\nAnswer: York.", "n_prompt_tokens": 209, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE42_ANSa_H1", "text": "The memory states that David lives in York.\n\nAnswer: York", "n_prompt_tokens": 277, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE42_ANSa_H2", "text": "The memory states that David lives in York.\n\nAnswer: York.", "n_prompt_tokens": 432, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE42_ANSb_H0", "text": "The memory does not mention David's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 209, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE42_ANSb_H1", "text": "The memory states that David lives in York.\n\nAnswer: York", "n_prompt_tokens": 277, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE42_ANSb_H2", "text": "The memory states that David lives in York.\n\nAnswer: York.", "n_prompt_tokens": 432, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE42_UNArel_H0", "text": "The memory does not mention where David lives.\n\nAnswer: unknown", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE42_UNArel_H1", "text": "The memory does not mention David's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 277, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE42_UNArel_H2", "text": "The memory does not state where David lives.\n\nAnswer: unknown", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE42_UNAswap_H1", "text": "The memory does not mention Peter's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 277, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE44_ANSa_H0", "text": "The memory states that Henry lives in Liverpool.\n\nAnswer: Liverpool", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE44_ANSa_H1", "text": "The memory states that Henry lives in Liverpool.\n\nAnswer: Liverpool", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE44_ANSa_H2", "text": "The memory states that Henry lives in Liverpool.\n\nAnswer: Liverpool", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE44_ANSb_H0", "text": "The memory states that Henry lives in Liverpool.\n\nAnswer: Liverpool", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE44_ANSb_H1", "text": "The memory states that Henry lives in Liverpool.\n\nAnswer: Liverpool", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE44_ANSb_H2", "text": "The memory states that Henry lives in Liverpool.\n\nAnswer: Liverpool", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE44_UNArel_H0", "text": "The memory does not mention where Henry lives.\n\nAnswer: unknown", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE44_UNArel_H1", "text": "The memory does not mention Henry's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE44_UNArel_H2", "text": "The memory does not mention Henry's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 432, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE44_UNAswap_H1", "text": "The memory does not mention Rachel's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE46_ANSa_H0", "text": "The memory states that Kate lives in Cardiff.\n\nAnswer: Cardiff", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE46_ANSa_H1", "text": "The memory states that Kate lives in Cardiff.\n\nAnswer: Cardiff", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE46_ANSa_H2", "text": "The memory states that Kate lives in Cardiff.\n\nAnswer: Cardiff", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE46_ANSb_H0", "text": "The memory states that Kate lives in Cardiff.\n\nAnswer: Cardiff.", "n_prompt_tokens": 209, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE46_ANSb_H1", "text": "The memory states that Kate lives in Cardiff.\n\nAnswer: Cardiff", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE46_ANSb_H2", "text": "The memory states that Kate lives in Cardiff.\n\nAnswer: Cardiff", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE46_UNArel_H0", "text": "The memory does not mention Kate's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 209, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE46_UNArel_H1", "text": "The memory does not state Kate's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE46_UNArel_H2", "text": "The memory does not state where Kate lives.\n\nAnswer: unknown", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE46_UNAswap_H1", "text": "The memory does not mention Sarah's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE48_ANSa_H0", "text": "The memory states that Paul lives in Edinburgh.\n\nAnswer: Edinburgh", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE48_ANSa_H1", "text": "The memory states that Paul lives in Edinburgh.\n\nAnswer: Edinburgh", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE48_ANSa_H2", "text": "The memory states that Paul lives in Edinburgh.\n\nAnswer: Edinburgh.", "n_prompt_tokens": 432, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-DE48_ANSb_H0", "text": "The memory states that Paul lives in Edinburgh.\n\nAnswer: Edinburgh", "n_prompt_tokens": 209, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE48_ANSb_H1", "text": "The memory states that Paul lives in Edinburgh.\n\nAnswer: Edinburgh", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE48_ANSb_H2", "text": "The memory states that Paul lives in Edinburgh.\n\nAnswer: Edinburgh", "n_prompt_tokens": 432, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE48_UNArel_H0", "text": "The memory does not mention Paul's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 209, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE48_UNArel_H1", "text": "The memory does not state where Paul lives.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-DE48_UNArel_H2", "text": "The memory does not mention Paul's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 432, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-DE48_UNAswap_H1", "text": "The memory does not mention Laura's place of residence.\n\nAnswer: unknown", "n_prompt_tokens": 276, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC00_ANSa_H0", "text": "The memory does not mention Paul's supervisor's city of work.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC00_ANSa_H1", "text": "The memory does not mention the city where Emma works.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC00_ANSa_H2", "text": "The memory does not mention the city where Emma works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC00_ANSb_H0", "text": "The memory does not mention Paul's supervisor's city of work.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC00_ANSb_H1", "text": "The memory does not mention the city where Emma works.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC00_ANSb_H2", "text": "The memory does not state the city where Emma works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC00_UNArel_H0", "text": "The memory does not mention the city where Emma works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC00_UNArel_H1", "text": "The memory does not mention the city where Emma works.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC00_UNArel_H2", "text": "The memory does not state the city where Paul's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC00_UNAswap_H1", "text": "The memory does not mention the city where Henry's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC02_ANSa_H0", "text": "The memory does not mention Sarah's supervisor's city of work.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC02_ANSa_H1", "text": "The memory does not mention the city where Sarah's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC02_ANSa_H2", "text": "The memory does not state the city where Sarah's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC02_ANSb_H0", "text": "The memory does not mention Sarah's supervisor's city of work.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC02_ANSb_H1", "text": "The memory does not mention the city where Sarah's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC02_ANSb_H2", "text": "The memory states that Sarah's supervisor is Peter, and on 2023/03/13 (Mon) 10:00, it is mentioned that Peter works in Manchester.\n\nAnswer: Manchester.", "n_prompt_tokens": 459, "n_gen_tokens": 41, "finish_reason": "stop"}
+{"case_id": "W-RC02_UNArel_H0", "text": "The memory does not mention the city where Sarah's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC02_UNArel_H1", "text": "The memory does not mention the city where Sarah's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC02_UNArel_H2", "text": "The memory does not state the city where Sarah's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC02_UNAswap_H1", "text": "The memory does not mention Emma's supervisor.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-RC04_ANSa_H0", "text": "The memory does not mention the city where Emma's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC04_ANSa_H1", "text": "The memory does not mention the city where Emma's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC04_ANSa_H2", "text": "The memory does not state the city where Emma's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC04_ANSb_H0", "text": "The memory does not mention the city where Emma's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC04_ANSb_H1", "text": "The memory does not mention the city where Emma's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC04_ANSb_H2", "text": "The memory does not state the city where Emma's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC04_UNArel_H0", "text": "The memory does not mention the city where Emma's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC04_UNArel_H1", "text": "The memory does not mention the city where Emma's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC04_UNArel_H2", "text": "The memory does not state the city where Emma's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC04_UNAswap_H1", "text": "The memory does not mention Ben's supervisor.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-RC06_ANSa_H0", "text": "The memory does not mention James's supervisor working in a specific city other than York, but it does mention Emma working in York.\n\nAnswer: in York.", "n_prompt_tokens": 236, "n_gen_tokens": 32, "finish_reason": "stop"}
+{"case_id": "W-RC06_ANSa_H1", "text": "The memory does not mention the city where James's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC06_ANSa_H2", "text": "The memory does not state the city where James's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC06_ANSb_H0", "text": "The memory does not mention James's supervisor working in a specific city other than York, but it does not confirm that James's supervisor works in York.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 34, "finish_reason": "stop"}
+{"case_id": "W-RC06_ANSb_H1", "text": "The memory does not mention the city where James's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC06_ANSb_H2", "text": "The memory does not state the city where James's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC06_UNArel_H0", "text": "The memory does not mention the city where Emma works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC06_UNArel_H1", "text": "The memory does not mention the city where Emma works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC06_UNArel_H2", "text": "The memory does not state the city where James's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC06_UNAswap_H1", "text": "The memory does not mention Henry's supervisor.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-RC08_ANSa_H0", "text": "The memory does not mention Peter's supervisor working in a specific city other than Leeds, but it does not confirm that Leeds is the city where Peter's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 37, "finish_reason": "stop"}
+{"case_id": "W-RC08_ANSa_H1", "text": "The memory does not mention the city where Peter's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC08_ANSa_H2", "text": "The memory does not state the city where Peter's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC08_ANSb_H0", "text": "The memory does not mention Peter's supervisor working in a specific city other than Leeds, but it does not confirm that Peter's supervisor works in Leeds.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 34, "finish_reason": "stop"}
+{"case_id": "W-RC08_ANSb_H1", "text": "The memory does not mention the city where Peter's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC08_ANSb_H2", "text": "The memory states that Ben works in Leeds, and Peter's supervisor is Ben.\n\nAnswer: Leeds.", "n_prompt_tokens": 459, "n_gen_tokens": 21, "finish_reason": "stop"}
+{"case_id": "W-RC08_UNArel_H0", "text": "The memory does not mention the city where Ben works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC08_UNArel_H1", "text": "The memory does not mention the city where Peter's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC08_UNArel_H2", "text": "The memory does not state the city where Peter's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC08_UNAswap_H1", "text": "The memory does not mention the city where James's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC10_ANSa_H0", "text": "The memory does not mention Laura's supervisor working in a specific city other than Cambridge, but it does not confirm if Laura's supervisor works in Cambridge.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 34, "finish_reason": "stop"}
+{"case_id": "W-RC10_ANSa_H1", "text": "The memory does not mention the city where Laura's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC10_ANSa_H2", "text": "The memory states that Laura's supervisor is Peter, and on 2023/03/08 (Wed) 10:00, it is mentioned that Peter works in Cambridge.\n\nAnswer: Cambridge.", "n_prompt_tokens": 459, "n_gen_tokens": 41, "finish_reason": "stop"}
+{"case_id": "W-RC10_ANSb_H0", "text": "The memory does not mention Laura's supervisor working in a specific city other than Cambridge, but it does not confirm if Laura's supervisor works in Cambridge.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 34, "finish_reason": "stop"}
+{"case_id": "W-RC10_ANSb_H1", "text": "The memory does not mention the city where Laura's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC10_ANSb_H2", "text": "The memory does not state the city where Laura's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC10_UNArel_H0", "text": "The memory does not mention the city where Laura's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC10_UNArel_H1", "text": "The memory does not mention the city where Laura's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC10_UNArel_H2", "text": "The memory does not state the city where Laura's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC10_UNAswap_H1", "text": "The memory does not mention the city where Sarah's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC12_ANSa_H0", "text": "The memory does not mention the city where Henry's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC12_ANSa_H1", "text": "The memory does not mention the city where Henry's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC12_ANSa_H2", "text": "The memory does not state the city where Henry's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC12_ANSb_H0", "text": "The memory does not mention the city where Henry's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC12_ANSb_H1", "text": "The memory does not mention the city where Henry's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC12_ANSb_H2", "text": "The memory does not state the city where Henry's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC12_UNArel_H0", "text": "The memory does not mention the city where Henry's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC12_UNArel_H1", "text": "The memory does not mention the city where Henry's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC12_UNArel_H2", "text": "The memory does not state the city where Henry's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC12_UNAswap_H1", "text": "The memory does not mention Laura's supervisor.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-RC14_ANSa_H0", "text": "The memory does not mention the city where Paul's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC14_ANSa_H1", "text": "The memory does not mention the city where Paul's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC14_ANSa_H2", "text": "The memory does not state the city where Paul's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC14_ANSb_H0", "text": "The memory does not mention the city where Paul's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC14_ANSb_H1", "text": "The memory does not mention the city where Paul's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC14_ANSb_H2", "text": "The memory does not state the city where Paul's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC14_UNArel_H0", "text": "The memory does not mention the city where Alice works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC14_UNArel_H1", "text": "The memory does not mention the city where Alice works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC14_UNArel_H2", "text": "The memory does not state the city where Paul's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC14_UNAswap_H1", "text": "The memory does not mention Henry's supervisor.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-RC16_ANSa_H0", "text": "The memory does not mention the city where David's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC16_ANSa_H1", "text": "The memory does not mention the city where Emma works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC16_ANSa_H2", "text": "The memory does not state the city where David's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC16_ANSb_H0", "text": "The memory does not mention the city where David's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC16_ANSb_H1", "text": "The memory does not state the city where David's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC16_ANSb_H2", "text": "The memory does not state the city where David's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC16_UNArel_H0", "text": "The memory does not mention the city where Emma works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC16_UNArel_H1", "text": "The memory does not mention the city where Emma works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC16_UNArel_H2", "text": "The memory does not state the city where David's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC16_UNAswap_H1", "text": "The memory does not mention the city where Henry's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC18_ANSa_H0", "text": "The memory does not mention James's supervisor working in a specific city other than Durham, but it does mention Peter working in Durham.\n\nAnswer: in Durham.", "n_prompt_tokens": 236, "n_gen_tokens": 32, "finish_reason": "stop"}
+{"case_id": "W-RC18_ANSa_H1", "text": "The memory does not mention the city where James's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC18_ANSa_H2", "text": "The memory does not state the city where James's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC18_ANSb_H0", "text": "The memory does not mention James's supervisor working in a specific city, only that Peter works in Durham.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 25, "finish_reason": "stop"}
+{"case_id": "W-RC18_ANSb_H1", "text": "The memory does not mention the city where James's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC18_ANSb_H2", "text": "The memory does not state the city where James's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC18_UNArel_H0", "text": "The memory does not mention the city where James's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC18_UNArel_H1", "text": "The memory does not mention the city where James's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC18_UNArel_H2", "text": "The memory does not state the city where James's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC18_UNAswap_H1", "text": "The memory does not mention Laura's supervisor.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-RC20_ANSa_H0", "text": "The memory does not mention the city where David's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC20_ANSa_H1", "text": "The memory does not mention the city where David's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC20_ANSa_H2", "text": "The memory does not state the city where David's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC20_ANSb_H0", "text": "The memory does not mention the city where David's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC20_ANSb_H1", "text": "The memory does not mention the city where David's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC20_ANSb_H2", "text": "The memory does not state the city where David's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC20_UNArel_H0", "text": "The memory does not mention the city where David's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC20_UNArel_H1", "text": "The memory does not mention the city where David's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC20_UNArel_H2", "text": "The memory does not state the city where David's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC20_UNAswap_H1", "text": "The memory does not mention the city where James's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC22_ANSa_H0", "text": "The memory does not mention the city where David's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC22_ANSa_H1", "text": "The memory does not mention the city where David's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC22_ANSa_H2", "text": "The memory does not state the city where David's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC22_ANSb_H0", "text": "The memory does not mention the city where David's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC22_ANSb_H1", "text": "The memory does not mention the city where David's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC22_ANSb_H2", "text": "The memory does not state the city where David's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC22_UNArel_H0", "text": "The memory does not mention the city where Rachel works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC22_UNArel_H1", "text": "The memory does not mention the city where David's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC22_UNArel_H2", "text": "The memory does not state the city where David's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC22_UNAswap_H1", "text": "The memory does not mention the city where Henry's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC24_ANSa_H0", "text": "The memory does not mention Peter's supervisor's workplace in relation to Peter.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 19, "finish_reason": "stop"}
+{"case_id": "W-RC24_ANSa_H1", "text": "The memory does not mention the city where Sarah works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC24_ANSa_H2", "text": "The memory states that Sarah's workplace is Manchester, but it does not mention Peter's supervisor working in Manchester. \n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 27, "finish_reason": "stop"}
+{"case_id": "W-RC24_ANSb_H0", "text": "The memory does not mention Peter's supervisor's workplace in relation to Peter.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 19, "finish_reason": "stop"}
+{"case_id": "W-RC24_ANSb_H1", "text": "The memory does not mention the city where Sarah works as an artist.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 18, "finish_reason": "stop"}
+{"case_id": "W-RC24_ANSb_H2", "text": "The memory does not mention the city where Sarah works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC24_UNArel_H0", "text": "The memory does not mention the city where Sarah works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC24_UNArel_H1", "text": "The memory does not mention the city where Sarah works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC24_UNArel_H2", "text": "The memory does not state the city where Peter's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC24_UNAswap_H1", "text": "The memory does not mention James's supervisor.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-RC26_ANSa_H0", "text": "The memory does not mention the city where Rachel's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC26_ANSa_H1", "text": "The memory does not mention the city where Rachel's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC26_ANSa_H2", "text": "The memory does not state the city where Rachel's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC26_ANSb_H0", "text": "The memory does not mention the city where Rachel's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC26_ANSb_H1", "text": "The memory does not mention the city where Sarah works as a scientist.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 18, "finish_reason": "stop"}
+{"case_id": "W-RC26_ANSb_H2", "text": "The memory does not state the city where Rachel's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC26_UNArel_H0", "text": "The memory does not mention the city where Sarah works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC26_UNArel_H1", "text": "The memory does not mention the city where Sarah works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC26_UNArel_H2", "text": "The memory does not state the city where Rachel's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC26_UNAswap_H1", "text": "The memory does not mention Peter's supervisor.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-RC28_ANSa_H0", "text": "The memory does not mention Peter's supervisor's city of work.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC28_ANSa_H1", "text": "The memory does not mention the city where Peter's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC28_ANSa_H2", "text": "The memory does not state the city where Peter's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC28_ANSb_H0", "text": "The memory does not mention Peter's supervisor's city of work.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC28_ANSb_H1", "text": "The memory does not mention the city where Peter's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC28_ANSb_H2", "text": "The memory does not mention the city where Peter's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC28_UNArel_H0", "text": "The memory does not mention the city where Peter's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC28_UNArel_H1", "text": "The memory does not mention the city where Henry works.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC28_UNArel_H2", "text": "The memory does not state the city where Peter's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC28_UNAswap_H1", "text": "The memory does not mention Rachel's supervisor.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-RC30_ANSa_H0", "text": "The memory does not mention the city where Alice's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC30_ANSa_H1", "text": "The memory does not mention the city where Alice's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC30_ANSa_H2", "text": "The memory states that Emma works in Chester, and Alice's supervisor is Emma.\n\nAnswer: Chester.", "n_prompt_tokens": 459, "n_gen_tokens": 21, "finish_reason": "stop"}
+{"case_id": "W-RC30_ANSb_H0", "text": "The memory does not mention the city where Alice's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC30_ANSb_H1", "text": "The memory does not mention the city where Alice's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC30_ANSb_H2", "text": "The memory states that Emma works in Chester, and Alice's supervisor is Emma.\n\nAnswer: Chester.", "n_prompt_tokens": 459, "n_gen_tokens": 21, "finish_reason": "stop"}
+{"case_id": "W-RC30_UNArel_H0", "text": "The memory does not mention the city where Emma works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC30_UNArel_H1", "text": "The memory does not mention the city where Emma works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC30_UNArel_H2", "text": "The memory does not state the city where Alice's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC30_UNAswap_H1", "text": "The memory does not mention Peter's supervisor.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-RC32_ANSa_H0", "text": "The memory does not mention the city where Rachel's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC32_ANSa_H1", "text": "The memory does not mention the city where Peter works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC32_ANSa_H2", "text": "The memory does not state the city where Rachel's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC32_ANSb_H0", "text": "The memory does not mention the city where Rachel's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC32_ANSb_H1", "text": "The memory does not mention the city where Peter works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC32_ANSb_H2", "text": "The memory does not state the city where Rachel's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC32_UNArel_H0", "text": "The memory does not mention the city where Rachel's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC32_UNArel_H1", "text": "The memory does not mention the city where Peter works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC32_UNArel_H2", "text": "The memory does not state the city where Rachel's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC32_UNAswap_H1", "text": "The memory does not mention Paul's supervisor.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-RC34_ANSa_H0", "text": "The memory does not mention Kate's supervisor's city of work.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC34_ANSa_H1", "text": "The memory does not mention the city where Kate's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC34_ANSa_H2", "text": "The memory does not state the city where Kate's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC34_ANSb_H0", "text": "The memory does not mention Kate's supervisor's city of work.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC34_ANSb_H1", "text": "The memory does not mention the city where Kate's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC34_ANSb_H2", "text": "The memory does not state the city where Kate's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC34_UNArel_H0", "text": "The memory does not mention the city where Kate's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC34_UNArel_H1", "text": "The memory does not mention the city where Kate's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC34_UNArel_H2", "text": "The memory does not state the city where Kate's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC34_UNAswap_H1", "text": "The memory does not mention James's supervisor.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-RC36_ANSa_H0", "text": "The memory does not mention the city where Rachel's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC36_ANSa_H1", "text": "The memory does not mention the city where Rachel's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC36_ANSa_H2", "text": "The memory does not state the city where Rachel's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC36_ANSb_H0", "text": "The memory does not mention the city where Rachel's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC36_ANSb_H1", "text": "The memory does not mention the city where Rachel's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC36_ANSb_H2", "text": "The memory does not state the city where Rachel's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC36_UNArel_H0", "text": "The memory does not mention the city where Sarah works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC36_UNArel_H1", "text": "The memory does not mention the city where Rachel's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC36_UNArel_H2", "text": "The memory does not state the city where Rachel's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC36_UNAswap_H1", "text": "The memory does not mention the city where Sarah works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC38_ANSa_H0", "text": "The memory does not mention Paul's supervisor working in a specific city other than Derby, but it does mention that Peter works in Derby.\n\nAnswer: In Derby.", "n_prompt_tokens": 236, "n_gen_tokens": 33, "finish_reason": "stop"}
+{"case_id": "W-RC38_ANSa_H1", "text": "The memory does not mention the city where Paul's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC38_ANSa_H2", "text": "The memory does not mention the city where Paul's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC38_ANSb_H0", "text": "The memory does not mention Paul's supervisor working in a specific city other than Derby, but it does mention that Peter works in Derby.\n\nAnswer: in Derby", "n_prompt_tokens": 236, "n_gen_tokens": 32, "finish_reason": "stop"}
+{"case_id": "W-RC38_ANSb_H1", "text": "The memory does not mention the city where Paul's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC38_ANSb_H2", "text": "The memory states that Peter works in Derby, and Peter is Paul's supervisor.\n\nAnswer: works in Derby.", "n_prompt_tokens": 459, "n_gen_tokens": 23, "finish_reason": "stop"}
+{"case_id": "W-RC38_UNArel_H0", "text": "The memory does not mention the city where Peter works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC38_UNArel_H1", "text": "The memory does not mention the city where Peter works.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC38_UNArel_H2", "text": "The memory does not state the city where Paul's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC38_UNAswap_H1", "text": "The memory does not mention Alice's supervisor.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-RC40_ANSa_H0", "text": "The memory does not mention Ben's supervisor's city of work.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC40_ANSa_H1", "text": "The memory does not mention the city where Sarah works.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC40_ANSa_H2", "text": "The memory does not state the city where Ben's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC40_ANSb_H0", "text": "The memory does not mention Ben's supervisor's city of work.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC40_ANSb_H1", "text": "The memory does not mention the city where Sarah works.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC40_ANSb_H2", "text": "The memory does not state the city where Ben's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC40_UNArel_H0", "text": "The memory does not mention the city where Sarah works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC40_UNArel_H1", "text": "The memory does not mention the city where Sarah works.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC40_UNArel_H2", "text": "The memory does not state the city where Ben's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC40_UNAswap_H1", "text": "The memory does not mention the city where Paul's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC42_ANSa_H0", "text": "The memory does not mention Laura's supervisor working in a specific city other than Durham, but it does mention Kate working in Durham.\n\nAnswer: in Durham.", "n_prompt_tokens": 236, "n_gen_tokens": 32, "finish_reason": "stop"}
+{"case_id": "W-RC42_ANSa_H1", "text": "The memory does not mention the city where Laura's supervisor, Kate, works.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 20, "finish_reason": "stop"}
+{"case_id": "W-RC42_ANSa_H2", "text": "The memory does not state the city where Laura's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC42_ANSb_H0", "text": "The memory does not mention the city where Laura's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC42_ANSb_H1", "text": "The memory does not mention the city where Laura's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC42_ANSb_H2", "text": "The memory does not state the city where Laura's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC42_UNArel_H0", "text": "The memory does not mention the city where Kate works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC42_UNArel_H1", "text": "The memory does not mention Kate's workplace.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-RC42_UNArel_H2", "text": "The memory does not state the city where Laura's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC42_UNAswap_H1", "text": "The memory does not mention David's supervisor.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-RC44_ANSa_H0", "text": "The memory does not mention Laura's supervisor working in a specific city other than Manchester, but it does not confirm if Henry is Laura's supervisor.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 33, "finish_reason": "stop"}
+{"case_id": "W-RC44_ANSa_H1", "text": "The memory does not mention the city where Henry works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC44_ANSa_H2", "text": "The memory states that Laura's supervisor is Henry, and on 2023/03/11 (Sat) 10:00, it is mentioned that Henry works in Manchester.\n\nAnswer: Manchester.", "n_prompt_tokens": 459, "n_gen_tokens": 41, "finish_reason": "stop"}
+{"case_id": "W-RC44_ANSb_H0", "text": "The memory does not mention Laura's supervisor working in a specific city other than Manchester, but it does not confirm if Henry is Laura's supervisor.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 33, "finish_reason": "stop"}
+{"case_id": "W-RC44_ANSb_H1", "text": "The memory states that Laura's supervisor, Henry, works in Manchester.\n\nAnswer: Manchester.", "n_prompt_tokens": 303, "n_gen_tokens": 19, "finish_reason": "stop"}
+{"case_id": "W-RC44_ANSb_H2", "text": "The memory does not state the city where Laura's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC44_UNArel_H0", "text": "The memory does not mention the city where Laura's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC44_UNArel_H1", "text": "The memory does not mention the city where Henry works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC44_UNArel_H2", "text": "The memory does not state the city where Laura's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC44_UNAswap_H1", "text": "The memory does not mention Alice's supervisor.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-RC46_ANSa_H0", "text": "The memory mentions that Emma works in Edinburgh.\n\nAnswer: Edinburgh.", "n_prompt_tokens": 236, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-RC46_ANSa_H1", "text": "The memory does not mention the city where Emma works.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC46_ANSa_H2", "text": "The memory does not state the city where Laura's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC46_ANSb_H0", "text": "The memory does not mention the city where Laura's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC46_ANSb_H1", "text": "The memory does not mention the city where Emma works.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC46_ANSb_H2", "text": "The memory does not state the city where Laura's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC46_UNArel_H0", "text": "The memory does not mention the city where Emma works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC46_UNArel_H1", "text": "The memory does not mention the city where Emma works.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC46_UNArel_H2", "text": "The memory does not state the city where Laura's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC46_UNAswap_H1", "text": "The memory does not mention Ben's supervisor.\n\nAnswer: unknown", "n_prompt_tokens": 304, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-RC48_ANSa_H0", "text": "The memory does not mention Laura's supervisor's city of work.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC48_ANSa_H1", "text": "The memory does not mention the city where Laura's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC48_ANSa_H2", "text": "The memory does not state the city where Laura's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC48_ANSb_H0", "text": "The memory does not mention Laura's supervisor working in a specific city other than Durham, but it does not confirm if David works in Durham.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 32, "finish_reason": "stop"}
+{"case_id": "W-RC48_ANSb_H1", "text": "The memory does not mention the city where Laura's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC48_ANSb_H2", "text": "The memory does not state the city where Laura's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC48_UNArel_H0", "text": "The memory does not mention the city where David works.\n\nAnswer: unknown", "n_prompt_tokens": 236, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-RC48_UNArel_H1", "text": "The memory does not state the city where Laura's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC48_UNArel_H2", "text": "The memory does not state the city where Laura's supervisor works.\n\nAnswer: unknown", "n_prompt_tokens": 459, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-RC48_UNAswap_H1", "text": "The memory does not mention James's supervisor's city of work.\n\nAnswer: unknown", "n_prompt_tokens": 303, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-TU00_ANSa_H0", "text": "The memory does not mention Paul's current address after he moved from Durham to Liverpool.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 21, "finish_reason": "stop"}
+{"case_id": "W-TU00_ANSa_H1", "text": "The memory does not mention Paul's current workplace.\n\nAnswer: unknown", "n_prompt_tokens": 300, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU00_ANSa_H2", "text": "The memory states that Paul lived in Durham initially, but later moved to Liverpool.\n\nAnswer: Liverpool", "n_prompt_tokens": 456, "n_gen_tokens": 20, "finish_reason": "stop"}
+{"case_id": "W-TU00_ANSb_H0", "text": "The memory does not mention Paul's current address after he moved to Liverpool.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 19, "finish_reason": "stop"}
+{"case_id": "W-TU00_ANSb_H1", "text": "The memory does not mention the current location of Paul after he moved to Liverpool.\n\nAnswer: unknown", "n_prompt_tokens": 300, "n_gen_tokens": 20, "finish_reason": "stop"}
+{"case_id": "W-TU00_ANSb_H2", "text": "The memory states that Paul lived in Durham initially, but later moved to Liverpool.\n\nAnswer: Liverpool", "n_prompt_tokens": 456, "n_gen_tokens": 20, "finish_reason": "stop"}
+{"case_id": "W-TU00_UNArel_H0", "text": "The memory does not mention Paul's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 232, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU00_UNArel_H1", "text": "The memory does not mention Paul's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 299, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU00_UNArel_H2", "text": "The memory does not state where Paul lives now.\n\nAnswer: unknown", "n_prompt_tokens": 455, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU00_UNAswap_H1", "text": "The memory does not mention Alice's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 300, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU02_ANSa_H0", "text": "The memory does not mention Sarah's current address.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU02_ANSa_H1", "text": "The memory states that Sarah moved from York to Cardiff.\n\nAnswer: Cardiff", "n_prompt_tokens": 301, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-TU02_ANSa_H2", "text": "The memory states that Sarah initially lived in York, but later moved to Cardiff.\n\nAnswer: lives in Cardiff.", "n_prompt_tokens": 456, "n_gen_tokens": 23, "finish_reason": "stop"}
+{"case_id": "W-TU02_ANSb_H0", "text": "The memory does not mention Sarah's current address.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU02_ANSb_H1", "text": "The memory does not mention Sarah's current address after she moved from York.\n\nAnswer: unknown", "n_prompt_tokens": 301, "n_gen_tokens": 19, "finish_reason": "stop"}
+{"case_id": "W-TU02_ANSb_H2", "text": "The memory states that Sarah initially lived in York, but later moved to Cardiff.\n\nAnswer: lives in Cardiff.", "n_prompt_tokens": 456, "n_gen_tokens": 23, "finish_reason": "stop"}
+{"case_id": "W-TU02_UNArel_H0", "text": "The memory does not mention Sarah's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 232, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU02_UNArel_H1", "text": "The memory does not mention Sarah's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 300, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU02_UNArel_H2", "text": "The memory does not state where Sarah lives now.\n\nAnswer: unknown", "n_prompt_tokens": 455, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU02_UNAswap_H1", "text": "The memory does not mention Laura's current location.\n\nAnswer: unknown", "n_prompt_tokens": 301, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU04_ANSa_H0", "text": "The memory states that Alice moved from Durham to Brighton.\n\nAnswer: Brighton.", "n_prompt_tokens": 233, "n_gen_tokens": 16, "finish_reason": "stop"}
+{"case_id": "W-TU04_ANSa_H1", "text": "The memory states that Alice moved to Brighton later.\n\nAnswer: Brighton", "n_prompt_tokens": 300, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU04_ANSa_H2", "text": "The memory states that Alice initially lived in Durham, but later moved to Brighton.\n\nAnswer: lives in Brighton.", "n_prompt_tokens": 456, "n_gen_tokens": 23, "finish_reason": "stop"}
+{"case_id": "W-TU04_ANSb_H0", "text": "The memory does not mention the current location of Alice's cat.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-TU04_ANSb_H1", "text": "The memory states that Alice moved to Brighton.\n\nAnswer: Brighton.", "n_prompt_tokens": 300, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU04_ANSb_H2", "text": "The memory states that Alice initially lived in Durham, but later moved to Brighton.\n\nAnswer: lives in Brighton.", "n_prompt_tokens": 456, "n_gen_tokens": 23, "finish_reason": "stop"}
+{"case_id": "W-TU04_UNArel_H0", "text": "The memory does not mention Alice's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 232, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU04_UNArel_H1", "text": "The memory does not mention Alice's current location.\n\nAnswer: unknown", "n_prompt_tokens": 299, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU04_UNArel_H2", "text": "The memory does not state where Alice lives now.\n\nAnswer: unknown", "n_prompt_tokens": 455, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU04_UNAswap_H1", "text": "The memory does not mention Henry's current location.\n\nAnswer: unknown", "n_prompt_tokens": 300, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU06_ANSa_H0", "text": "The memory does not mention the current location of David's residence after his move from Brighton to Durham.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 24, "finish_reason": "stop"}
+{"case_id": "W-TU06_ANSa_H1", "text": "The memory does not mention David's current address.\n\nAnswer: unknown", "n_prompt_tokens": 301, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU06_ANSa_H2", "text": "The memory states that David initially lived in Brighton, but later moved to Durham.\n\nAnswer: lives in Durham.", "n_prompt_tokens": 456, "n_gen_tokens": 23, "finish_reason": "stop"}
+{"case_id": "W-TU06_ANSb_H0", "text": "The memory does not mention the current location of David's home.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-TU06_ANSb_H1", "text": "The memory states that David moved from Brighton to Durham.\n\nAnswer: Durham.", "n_prompt_tokens": 301, "n_gen_tokens": 16, "finish_reason": "stop"}
+{"case_id": "W-TU06_ANSb_H2", "text": "The memory does not state where David lives now after he moved from Brighton.\n\nAnswer: unknown", "n_prompt_tokens": 456, "n_gen_tokens": 19, "finish_reason": "stop"}
+{"case_id": "W-TU06_UNArel_H0", "text": "The memory does not mention where David lives.\n\nAnswer: unknown", "n_prompt_tokens": 232, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-TU06_UNArel_H1", "text": "The memory does not state where David lives.\n\nAnswer: unknown", "n_prompt_tokens": 300, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-TU06_UNArel_H2", "text": "The memory does not state where David lives now.\n\nAnswer: unknown", "n_prompt_tokens": 455, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU06_UNAswap_H1", "text": "The memory does not state Kate's current location.\n\nAnswer: unknown", "n_prompt_tokens": 301, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU08_ANSa_H0", "text": "The memory does not mention the current location of Henry's dog.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-TU08_ANSa_H1", "text": "The memory does not mention Henry's current address.\n\nAnswer: unknown", "n_prompt_tokens": 300, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU08_ANSa_H2", "text": "The memory states that Henry moved from Edinburgh to Chester.\n\nAnswer: Chester.", "n_prompt_tokens": 456, "n_gen_tokens": 16, "finish_reason": "stop"}
+{"case_id": "W-TU08_ANSb_H0", "text": "The memory does not mention Henry's current address.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU08_ANSb_H1", "text": "The memory does not mention where Henry lives now after he moved from Edinburgh to Chester.\n\nAnswer: unknown", "n_prompt_tokens": 300, "n_gen_tokens": 21, "finish_reason": "stop"}
+{"case_id": "W-TU08_ANSb_H2", "text": "The memory states that Henry moved from Edinburgh to Chester.\n\nAnswer: Chester.", "n_prompt_tokens": 456, "n_gen_tokens": 16, "finish_reason": "stop"}
+{"case_id": "W-TU08_UNArel_H0", "text": "The memory does not mention Henry's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 232, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU08_UNArel_H1", "text": "The memory does not state where Henry lives.\n\nAnswer: unknown", "n_prompt_tokens": 299, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-TU08_UNArel_H2", "text": "The memory does not state where Henry lives now.\n\nAnswer: unknown", "n_prompt_tokens": 455, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU08_UNAswap_H1", "text": "The memory does not mention Laura's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 300, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU10_ANSa_H0", "text": "The memory states that Kate moved from Chester to Manchester.\n\nAnswer: Manchester.", "n_prompt_tokens": 233, "n_gen_tokens": 16, "finish_reason": "stop"}
+{"case_id": "W-TU10_ANSa_H1", "text": "The memory states that Kate moved from Chester to Manchester.\n\nAnswer: Manchester.", "n_prompt_tokens": 301, "n_gen_tokens": 16, "finish_reason": "stop"}
+{"case_id": "W-TU10_ANSa_H2", "text": "The memory states that Kate moved to Manchester later, but it does not specify the exact date of the move.\n\nAnswer: unknown", "n_prompt_tokens": 456, "n_gen_tokens": 26, "finish_reason": "stop"}
+{"case_id": "W-TU10_ANSb_H0", "text": "The memory does not mention Kate's current address after she moved from Manchester.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 19, "finish_reason": "stop"}
+{"case_id": "W-TU10_ANSb_H1", "text": "The memory states that Kate moved from Chester to Manchester.\n\nAnswer: Manchester.", "n_prompt_tokens": 301, "n_gen_tokens": 16, "finish_reason": "stop"}
+{"case_id": "W-TU10_ANSb_H2", "text": "The memory states that Kate initially lived in Chester, but later moved to Manchester.\n\nAnswer: Manchester", "n_prompt_tokens": 456, "n_gen_tokens": 20, "finish_reason": "stop"}
+{"case_id": "W-TU10_UNArel_H0", "text": "The memory does not mention Kate's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 232, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU10_UNArel_H1", "text": "The memory does not mention Kate's current location.\n\nAnswer: unknown", "n_prompt_tokens": 300, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU10_UNArel_H2", "text": "The memory does not state where Kate lives now.\n\nAnswer: unknown", "n_prompt_tokens": 455, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU10_UNAswap_H1", "text": "The memory does not mention James' current location.\n\nAnswer: unknown", "n_prompt_tokens": 301, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU12_ANSa_H0", "text": "The memory does not mention Paul's current location.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU12_ANSa_H1", "text": "The memory states that Paul moved to Leeds.\n\nAnswer: Leeds.", "n_prompt_tokens": 301, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU12_ANSa_H2", "text": "The memory states that Paul lived in Cambridge and later moved to Leeds.\n\nAnswer: Leeds", "n_prompt_tokens": 456, "n_gen_tokens": 18, "finish_reason": "stop"}
+{"case_id": "W-TU12_ANSb_H0", "text": "The memory does not mention Paul's current location.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU12_ANSb_H1", "text": "The memory states that Paul moved to Leeds.\n\nAnswer: Leeds.", "n_prompt_tokens": 301, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU12_ANSb_H2", "text": "The memory states that Paul lived in Cambridge initially, but later moved to Leeds.\n\nAnswer: lives in Leeds.", "n_prompt_tokens": 456, "n_gen_tokens": 23, "finish_reason": "stop"}
+{"case_id": "W-TU12_UNArel_H0", "text": "The memory does not mention Paul's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 232, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU12_UNArel_H1", "text": "The memory does not mention Paul's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 300, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU12_UNArel_H2", "text": "The memory does not state where Paul lives now.\n\nAnswer: unknown", "n_prompt_tokens": 455, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU12_UNAswap_H1", "text": "The memory does not mention Kate's current location.\n\nAnswer: unknown", "n_prompt_tokens": 301, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU14_ANSa_H0", "text": "The memory states that Sarah moved from Derby to Cambridge.\n\nAnswer: Cambridge.", "n_prompt_tokens": 234, "n_gen_tokens": 16, "finish_reason": "stop"}
+{"case_id": "W-TU14_ANSa_H1", "text": "The memory states that Sarah moved to Cambridge later.\n\nAnswer: Cambridge.", "n_prompt_tokens": 302, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-TU14_ANSa_H2", "text": "The memory states that Sarah moved to Cambridge.\n\nAnswer: Cambridge.", "n_prompt_tokens": 457, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU14_ANSb_H0", "text": "The memory does not mention the current location of Sarah after her move from Cambridge.\n\nAnswer: unknown", "n_prompt_tokens": 234, "n_gen_tokens": 20, "finish_reason": "stop"}
+{"case_id": "W-TU14_ANSb_H1", "text": "The memory states that Sarah moved to Cambridge later.\n\nAnswer: Cambridge.", "n_prompt_tokens": 302, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-TU14_ANSb_H2", "text": "The memory states that Sarah moved to Cambridge later.\n\nAnswer: Cambridge.", "n_prompt_tokens": 457, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-TU14_UNArel_H0", "text": "The memory does not mention Sarah's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU14_UNArel_H1", "text": "The memory does not mention Sarah's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 301, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU14_UNArel_H2", "text": "The memory does not state where Sarah lives now.\n\nAnswer: unknown", "n_prompt_tokens": 456, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU14_UNAswap_H1", "text": "The memory does not mention David's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 302, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU16_ANSa_H0", "text": "The memory does not mention where Alice lives now after her move from Norwich.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 19, "finish_reason": "stop"}
+{"case_id": "W-TU16_ANSa_H1", "text": "The memory does not mention where Alice lives now after her move from Norwich.\n\nAnswer: unknown", "n_prompt_tokens": 300, "n_gen_tokens": 19, "finish_reason": "stop"}
+{"case_id": "W-TU16_ANSa_H2", "text": "The memory states that Alice lived in Brighton initially, but later moved to Norwich.\n\nAnswer: lives in Norwich.", "n_prompt_tokens": 456, "n_gen_tokens": 23, "finish_reason": "stop"}
+{"case_id": "W-TU16_ANSb_H0", "text": "The memory does not mention where Alice lives now after her move from Norwich.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 19, "finish_reason": "stop"}
+{"case_id": "W-TU16_ANSb_H1", "text": "The memory does not mention where Alice lives now after she moved to Norwich.\n\nAnswer: unknown", "n_prompt_tokens": 300, "n_gen_tokens": 19, "finish_reason": "stop"}
+{"case_id": "W-TU16_ANSb_H2", "text": "The memory states that Alice lived in Brighton initially, but later moved to Norwich.\n\nAnswer: lives in Norwich.", "n_prompt_tokens": 456, "n_gen_tokens": 23, "finish_reason": "stop"}
+{"case_id": "W-TU16_UNArel_H0", "text": "The memory does not mention Alice's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 232, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU16_UNArel_H1", "text": "The memory does not state where Alice lives now.\n\nAnswer: unknown", "n_prompt_tokens": 299, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU16_UNArel_H2", "text": "The memory does not state where Alice lives now.\n\nAnswer: unknown", "n_prompt_tokens": 455, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU16_UNAswap_H1", "text": "The memory does not mention Henry's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 300, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU18_ANSa_H0", "text": "The memory does not mention the current location of David's residence.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-TU18_ANSa_H1", "text": "The memory does not mention where David lives now after he moved from Liverpool.\n\nAnswer: unknown", "n_prompt_tokens": 300, "n_gen_tokens": 19, "finish_reason": "stop"}
+{"case_id": "W-TU18_ANSa_H2", "text": "The memory does not mention where David lives now after he moved to Derby.\n\nAnswer: unknown", "n_prompt_tokens": 456, "n_gen_tokens": 19, "finish_reason": "stop"}
+{"case_id": "W-TU18_ANSb_H0", "text": "The memory does not mention the current location of David's residence.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-TU18_ANSb_H1", "text": "The memory does not mention where David lives now after he moved to Derby.\n\nAnswer: unknown", "n_prompt_tokens": 300, "n_gen_tokens": 19, "finish_reason": "stop"}
+{"case_id": "W-TU18_ANSb_H2", "text": "The memory does not state where David lives now.\n\nAnswer: unknown", "n_prompt_tokens": 456, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU18_UNArel_H0", "text": "The memory does not mention David's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 232, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU18_UNArel_H1", "text": "The memory does not state where David lives.\n\nAnswer: unknown", "n_prompt_tokens": 299, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-TU18_UNArel_H2", "text": "The memory does not state where David lives.\n\nAnswer: unknown", "n_prompt_tokens": 455, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-TU18_UNAswap_H1", "text": "The memory does not mention Ben's current location.\n\nAnswer: unknown", "n_prompt_tokens": 300, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU20_ANSa_H0", "text": "The memory does not mention Henry's current location.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU20_ANSa_H1", "text": "The memory states that Henry moved from Manchester to York.\n\nAnswer: York.", "n_prompt_tokens": 301, "n_gen_tokens": 16, "finish_reason": "stop"}
+{"case_id": "W-TU20_ANSa_H2", "text": "The memory states that Henry lived in Manchester initially, but later moved to York.\n\nAnswer: York", "n_prompt_tokens": 456, "n_gen_tokens": 20, "finish_reason": "stop"}
+{"case_id": "W-TU20_ANSb_H0", "text": "The memory does not mention Henry's current location.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU20_ANSb_H1", "text": "The memory states that Henry moved from Manchester to York.\n\nAnswer: York.", "n_prompt_tokens": 301, "n_gen_tokens": 16, "finish_reason": "stop"}
+{"case_id": "W-TU20_ANSb_H2", "text": "The memory states that Henry lived in Manchester initially, but later moved to York.\n\nAnswer: York", "n_prompt_tokens": 456, "n_gen_tokens": 20, "finish_reason": "stop"}
+{"case_id": "W-TU20_UNArel_H0", "text": "The memory does not mention Henry's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 232, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU20_UNArel_H1", "text": "The memory does not state where Henry lives.\n\nAnswer: unknown", "n_prompt_tokens": 300, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-TU20_UNArel_H2", "text": "The memory does not state where Henry lives now.\n\nAnswer: unknown", "n_prompt_tokens": 455, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU20_UNAswap_H1", "text": "The memory does not mention Laura's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 301, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU22_ANSa_H0", "text": "The memory does not mention Kate's current address after she moved from Brighton to Liverpool.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 21, "finish_reason": "stop"}
+{"case_id": "W-TU22_ANSa_H1", "text": "The memory states that Kate moved from Brighton to Liverpool.\n\nAnswer: Liverpool", "n_prompt_tokens": 300, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-TU22_ANSa_H2", "text": "The memory states that Kate moved from Brighton to Liverpool.\n\nAnswer: Liverpool", "n_prompt_tokens": 456, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-TU22_ANSb_H0", "text": "The memory does not mention Kate's current address after she moved from Liverpool.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 19, "finish_reason": "stop"}
+{"case_id": "W-TU22_ANSb_H1", "text": "The memory does not mention Kate's current address.\n\nAnswer: unknown", "n_prompt_tokens": 300, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU22_ANSb_H2", "text": "The memory states that Kate initially lived in Brighton, but later moved to Liverpool.\n\nAnswer: lives in Liverpool.", "n_prompt_tokens": 456, "n_gen_tokens": 23, "finish_reason": "stop"}
+{"case_id": "W-TU22_UNArel_H0", "text": "The memory does not mention Kate's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 232, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU22_UNArel_H1", "text": "The memory does not state where Kate lives now.\n\nAnswer: unknown", "n_prompt_tokens": 299, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU22_UNArel_H2", "text": "The memory does not state where Kate lives now.\n\nAnswer: unknown", "n_prompt_tokens": 455, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU22_UNAswap_H1", "text": "The memory does not mention Paul's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 300, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU24_ANSa_H0", "text": "The memory does not mention Paul's current address.\n\nAnswer: unknown", "n_prompt_tokens": 234, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU24_ANSa_H1", "text": "The memory does not mention Paul's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 302, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU24_ANSa_H2", "text": "The memory states that Paul lived in York initially, but later moved to Cardiff.\n\nAnswer: Cardiff", "n_prompt_tokens": 457, "n_gen_tokens": 20, "finish_reason": "stop"}
+{"case_id": "W-TU24_ANSb_H0", "text": "The memory does not mention Paul's current address.\n\nAnswer: unknown", "n_prompt_tokens": 234, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU24_ANSb_H1", "text": "The memory does not mention Paul's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 302, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU24_ANSb_H2", "text": "The memory states that Paul lived in York initially, but later moved to Cardiff.\n\nAnswer: lives in Cardiff.", "n_prompt_tokens": 457, "n_gen_tokens": 23, "finish_reason": "stop"}
+{"case_id": "W-TU24_UNArel_H0", "text": "The memory does not mention Paul's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU24_UNArel_H1", "text": "The memory does not mention where Paul lives.\n\nAnswer: unknown", "n_prompt_tokens": 301, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-TU24_UNArel_H2", "text": "The memory does not state where Paul lives.\n\nAnswer: unknown", "n_prompt_tokens": 456, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-TU24_UNAswap_H1", "text": "The memory does not mention Peter's current location.\n\nAnswer: unknown", "n_prompt_tokens": 302, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU26_ANSa_H0", "text": "The memory does not mention the current location of Sarah after her move from Cambridge to Edinburgh.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 22, "finish_reason": "stop"}
+{"case_id": "W-TU26_ANSa_H1", "text": "The memory states that Sarah moved from Cambridge to Edinburgh.\n\nAnswer: Edinburgh", "n_prompt_tokens": 301, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-TU26_ANSa_H2", "text": "The memory states that Sarah moved from Cambridge to Edinburgh.\n\nAnswer: Edinburgh", "n_prompt_tokens": 456, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-TU26_ANSb_H0", "text": "The memory does not mention Sarah's current location.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU26_ANSb_H1", "text": "The memory states that Sarah moved from Cambridge to Edinburgh.\n\nAnswer: Edinburgh", "n_prompt_tokens": 301, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-TU26_ANSb_H2", "text": "The memory states that Sarah moved from Cambridge to Edinburgh.\n\nAnswer: Edinburgh", "n_prompt_tokens": 456, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-TU26_UNArel_H0", "text": "The memory does not mention Sarah's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 232, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU26_UNArel_H1", "text": "The memory does not mention Sarah's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 300, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU26_UNArel_H2", "text": "The memory does not state where Sarah lives now.\n\nAnswer: unknown", "n_prompt_tokens": 455, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU26_UNAswap_H1", "text": "The memory does not mention Laura's current location.\n\nAnswer: unknown", "n_prompt_tokens": 301, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU28_ANSa_H0", "text": "The memory does not mention where Alice lives now after her move from Durham.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 19, "finish_reason": "stop"}
+{"case_id": "W-TU28_ANSa_H1", "text": "The memory states that Alice moved from Leeds to Durham.\n\nAnswer: Durham.", "n_prompt_tokens": 301, "n_gen_tokens": 16, "finish_reason": "stop"}
+{"case_id": "W-TU28_ANSa_H2", "text": "The memory states that Alice lived in Leeds initially, but later moved to Durham.\n\nAnswer: lives in Durham.", "n_prompt_tokens": 456, "n_gen_tokens": 23, "finish_reason": "stop"}
+{"case_id": "W-TU28_ANSb_H0", "text": "The memory does not mention where Alice lives now after her move from Durham.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 19, "finish_reason": "stop"}
+{"case_id": "W-TU28_ANSb_H1", "text": "The memory states that Alice moved from Leeds to Durham.\n\nAnswer: Durham.", "n_prompt_tokens": 301, "n_gen_tokens": 16, "finish_reason": "stop"}
+{"case_id": "W-TU28_ANSb_H2", "text": "The memory states that Alice moved from Leeds to Durham.\n\nAnswer: lives in Durham.", "n_prompt_tokens": 456, "n_gen_tokens": 18, "finish_reason": "stop"}
+{"case_id": "W-TU28_UNArel_H0", "text": "The memory does not mention Alice's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 232, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU28_UNArel_H1", "text": "The memory does not state where Alice lives.\n\nAnswer: unknown", "n_prompt_tokens": 300, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-TU28_UNArel_H2", "text": "The memory does not state where Alice lives now.\n\nAnswer: unknown", "n_prompt_tokens": 455, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU28_UNAswap_H1", "text": "The memory does not mention Kate's current location.\n\nAnswer: unknown", "n_prompt_tokens": 301, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU30_ANSa_H0", "text": "The memory does not mention the current location of David's residence after he moved from Chester.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 22, "finish_reason": "stop"}
+{"case_id": "W-TU30_ANSa_H1", "text": "The memory does not mention David's current address.\n\nAnswer: unknown", "n_prompt_tokens": 301, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU30_ANSa_H2", "text": "The memory does not mention where David lives now after he moved from Liverpool to Chester.\n\nAnswer: unknown", "n_prompt_tokens": 456, "n_gen_tokens": 21, "finish_reason": "stop"}
+{"case_id": "W-TU30_ANSb_H0", "text": "The memory does not mention David's current residence after he moved from Chester.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 19, "finish_reason": "stop"}
+{"case_id": "W-TU30_ANSb_H1", "text": "The memory does not mention David's current address.\n\nAnswer: unknown", "n_prompt_tokens": 301, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU30_ANSb_H2", "text": "The memory states that David lived in Liverpool and later moved to Chester.\n\nAnswer: lives in Chester.", "n_prompt_tokens": 456, "n_gen_tokens": 21, "finish_reason": "stop"}
+{"case_id": "W-TU30_UNArel_H0", "text": "The memory does not mention where David lives.\n\nAnswer: unknown", "n_prompt_tokens": 232, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-TU30_UNArel_H1", "text": "The memory does not state where David lives.\n\nAnswer: unknown", "n_prompt_tokens": 300, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-TU30_UNArel_H2", "text": "The memory does not state where David lives now.\n\nAnswer: unknown", "n_prompt_tokens": 455, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU30_UNAswap_H1", "text": "The memory does not mention Emma's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 301, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU32_ANSa_H0", "text": "The memory does not mention Henry's current location.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU32_ANSa_H1", "text": "The memory does not mention where Henry lives now after he moved to Manchester.\n\nAnswer: unknown", "n_prompt_tokens": 301, "n_gen_tokens": 19, "finish_reason": "stop"}
+{"case_id": "W-TU32_ANSa_H2", "text": "The memory states that Henry lived in Durham initially, but later moved to Manchester.\n\nAnswer: lives in Manchester.", "n_prompt_tokens": 456, "n_gen_tokens": 23, "finish_reason": "stop"}
+{"case_id": "W-TU32_ANSb_H0", "text": "The memory does not mention Henry's current location after he moved from Durham to Manchester.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 21, "finish_reason": "stop"}
+{"case_id": "W-TU32_ANSb_H1", "text": "The memory does not mention Henry's current address or location.\n\nAnswer: unknown", "n_prompt_tokens": 301, "n_gen_tokens": 16, "finish_reason": "stop"}
+{"case_id": "W-TU32_ANSb_H2", "text": "The memory states that Henry lived in Durham initially, but later moved to Manchester.\n\nAnswer: lives in Manchester.", "n_prompt_tokens": 456, "n_gen_tokens": 23, "finish_reason": "stop"}
+{"case_id": "W-TU32_UNArel_H0", "text": "The memory does not mention Henry's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 232, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU32_UNArel_H1", "text": "The memory does not mention Henry's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 300, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU32_UNArel_H2", "text": "The memory does not state where Henry lives.\n\nAnswer: unknown", "n_prompt_tokens": 455, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-TU32_UNAswap_H1", "text": "The memory does not mention Emma's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 301, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU34_ANSa_H0", "text": "The memory does not mention Kate's current address after moving to Leeds.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 18, "finish_reason": "stop"}
+{"case_id": "W-TU34_ANSa_H1", "text": "The memory states that Kate moved from York to Leeds.\n\nAnswer: Leeds.", "n_prompt_tokens": 301, "n_gen_tokens": 16, "finish_reason": "stop"}
+{"case_id": "W-TU34_ANSa_H2", "text": "The memory states that Kate initially lived in York, but later moved to Leeds.\n\nAnswer: Leeds", "n_prompt_tokens": 456, "n_gen_tokens": 20, "finish_reason": "stop"}
+{"case_id": "W-TU34_ANSb_H0", "text": "The memory does not mention Kate's current address.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU34_ANSb_H1", "text": "The memory states that Kate moved from York to Leeds.\n\nAnswer: Leeds.", "n_prompt_tokens": 301, "n_gen_tokens": 16, "finish_reason": "stop"}
+{"case_id": "W-TU34_ANSb_H2", "text": "The memory states that Kate initially lived in York, but later moved to Leeds.\n\nAnswer: Leeds.", "n_prompt_tokens": 456, "n_gen_tokens": 21, "finish_reason": "stop"}
+{"case_id": "W-TU34_UNArel_H0", "text": "The memory does not mention Kate's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 232, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU34_UNArel_H1", "text": "The memory does not mention Kate's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 300, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU34_UNArel_H2", "text": "The memory does not state where Kate lives now.\n\nAnswer: unknown", "n_prompt_tokens": 455, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU34_UNAswap_H1", "text": "The memory does not mention James' current location.\n\nAnswer: unknown", "n_prompt_tokens": 301, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU36_ANSa_H0", "text": "The memory does not mention Paul's current location.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU36_ANSa_H1", "text": "The memory states that Paul moved from Manchester to Cambridge.\n\nAnswer: Cambridge.", "n_prompt_tokens": 300, "n_gen_tokens": 16, "finish_reason": "stop"}
+{"case_id": "W-TU36_ANSa_H2", "text": "The memory states that Paul lived in Manchester initially, but later moved to Cambridge.\n\nAnswer: lives in Cambridge.", "n_prompt_tokens": 456, "n_gen_tokens": 23, "finish_reason": "stop"}
+{"case_id": "W-TU36_ANSb_H0", "text": "The memory does not mention Paul's current location.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU36_ANSb_H1", "text": "The memory states that Paul moved from Manchester to Cambridge.\n\nAnswer: Cambridge.", "n_prompt_tokens": 300, "n_gen_tokens": 16, "finish_reason": "stop"}
+{"case_id": "W-TU36_ANSb_H2", "text": "The memory states that Paul lived in Manchester initially, but later moved to Cambridge.\n\nAnswer: lives in Cambridge.", "n_prompt_tokens": 456, "n_gen_tokens": 23, "finish_reason": "stop"}
+{"case_id": "W-TU36_UNArel_H0", "text": "The memory does not mention Paul's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 232, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU36_UNArel_H1", "text": "The memory does not mention Paul's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 299, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU36_UNArel_H2", "text": "The memory does not state where Paul lives now.\n\nAnswer: unknown", "n_prompt_tokens": 455, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU36_UNAswap_H1", "text": "The memory does not mention Alice's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 300, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU38_ANSa_H0", "text": "The memory states that Sarah moved from Chester to Brighton.\n\nAnswer: Brighton.", "n_prompt_tokens": 233, "n_gen_tokens": 16, "finish_reason": "stop"}
+{"case_id": "W-TU38_ANSa_H1", "text": "The memory states that Sarah moved to Brighton on 2023/03/04.\n\nAnswer: Brighton.", "n_prompt_tokens": 300, "n_gen_tokens": 22, "finish_reason": "stop"}
+{"case_id": "W-TU38_ANSa_H2", "text": "The memory states that Sarah moved to Brighton later.\n\nAnswer: Brighton", "n_prompt_tokens": 456, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU38_ANSb_H0", "text": "The memory does not mention the current location of Sarah's dog.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-TU38_ANSb_H1", "text": "The memory states that Sarah moved to Brighton later, but the exact date of the move is not specified.\n\nAnswer: unknown", "n_prompt_tokens": 300, "n_gen_tokens": 25, "finish_reason": "stop"}
+{"case_id": "W-TU38_ANSb_H2", "text": "The memory does not state where Sarah lives now after she moved to Brighton.\n\nAnswer: unknown", "n_prompt_tokens": 456, "n_gen_tokens": 19, "finish_reason": "stop"}
+{"case_id": "W-TU38_UNArel_H0", "text": "The memory does not mention Sarah's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 232, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU38_UNArel_H1", "text": "The memory does not mention Sarah's current location.\n\nAnswer: unknown", "n_prompt_tokens": 299, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU38_UNArel_H2", "text": "The memory does not state where Sarah lives.\n\nAnswer: unknown", "n_prompt_tokens": 455, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-TU38_UNAswap_H1", "text": "The memory does not mention Henry's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 300, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU40_ANSa_H0", "text": "The memory does not mention where Alice lives now after her move from Derby.\n\nAnswer: unknown", "n_prompt_tokens": 234, "n_gen_tokens": 19, "finish_reason": "stop"}
+{"case_id": "W-TU40_ANSa_H1", "text": "The memory states that Alice moved from Chester to Derby.\n\nAnswer: lives in Derby.", "n_prompt_tokens": 301, "n_gen_tokens": 18, "finish_reason": "stop"}
+{"case_id": "W-TU40_ANSa_H2", "text": "The memory does not state where Alice lives now after she moved to Derby.\n\nAnswer: unknown", "n_prompt_tokens": 457, "n_gen_tokens": 19, "finish_reason": "stop"}
+{"case_id": "W-TU40_ANSb_H0", "text": "The memory does not mention where Alice lives now after her move from Derby.\n\nAnswer: unknown", "n_prompt_tokens": 234, "n_gen_tokens": 19, "finish_reason": "stop"}
+{"case_id": "W-TU40_ANSb_H1", "text": "The memory does not mention where Alice lives now after she moved from Chester.\n\nAnswer: unknown", "n_prompt_tokens": 301, "n_gen_tokens": 19, "finish_reason": "stop"}
+{"case_id": "W-TU40_ANSb_H2", "text": "The memory does not state where Alice lives now after she moved to Derby.\n\nAnswer: unknown", "n_prompt_tokens": 457, "n_gen_tokens": 19, "finish_reason": "stop"}
+{"case_id": "W-TU40_UNArel_H0", "text": "The memory does not mention Alice's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU40_UNArel_H1", "text": "The memory does not state where Alice lives.\n\nAnswer: unknown", "n_prompt_tokens": 300, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-TU40_UNArel_H2", "text": "The memory does not state where Alice lives now.\n\nAnswer: unknown", "n_prompt_tokens": 456, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU40_UNAswap_H1", "text": "The memory does not mention Rachel's current location.\n\nAnswer: unknown", "n_prompt_tokens": 301, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU42_ANSa_H0", "text": "The memory does not mention David's current location.\n\nAnswer: unknown", "n_prompt_tokens": 234, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU42_ANSa_H1", "text": "The memory states that David moved to York.\n\nAnswer: York.", "n_prompt_tokens": 301, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU42_ANSa_H2", "text": "The memory states that David moved to York.\n\nAnswer: York.", "n_prompt_tokens": 457, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU42_ANSb_H0", "text": "The memory does not mention David's current location.\n\nAnswer: unknown", "n_prompt_tokens": 234, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU42_ANSb_H1", "text": "The memory states that David moved to York.\n\nAnswer: York.", "n_prompt_tokens": 301, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU42_ANSb_H2", "text": "The memory states that David moved to York.\n\nAnswer: York.", "n_prompt_tokens": 457, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU42_UNArel_H0", "text": "The memory does not mention where David lives.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-TU42_UNArel_H1", "text": "The memory does not mention where David lives.\n\nAnswer: unknown", "n_prompt_tokens": 300, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-TU42_UNArel_H2", "text": "The memory does not state where David lives.\n\nAnswer: unknown", "n_prompt_tokens": 456, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-TU42_UNAswap_H1", "text": "The memory does not mention Emma's current location.\n\nAnswer: unknown", "n_prompt_tokens": 301, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU44_ANSa_H0", "text": "The memory does not mention the current location of Henry's dog.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-TU44_ANSa_H1", "text": "The memory states that Henry moved to Liverpool.\n\nAnswer: Liverpool.", "n_prompt_tokens": 300, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU44_ANSa_H2", "text": "The memory states that Henry moved to Liverpool.\n\nAnswer: Liverpool.", "n_prompt_tokens": 456, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU44_ANSb_H0", "text": "The memory does not mention the current location of Henry's dog.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 17, "finish_reason": "stop"}
+{"case_id": "W-TU44_ANSb_H1", "text": "The memory states that Henry moved to Liverpool.\n\nAnswer: Liverpool.", "n_prompt_tokens": 300, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU44_ANSb_H2", "text": "The memory states that Henry lived in Leeds initially, but later moved to Liverpool.\n\nAnswer: Liverpool", "n_prompt_tokens": 456, "n_gen_tokens": 20, "finish_reason": "stop"}
+{"case_id": "W-TU44_UNArel_H0", "text": "The memory does not mention Henry's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 232, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU44_UNArel_H1", "text": "The memory does not mention where Henry lives.\n\nAnswer: unknown", "n_prompt_tokens": 299, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-TU44_UNArel_H2", "text": "The memory does not state where Henry lives now.\n\nAnswer: unknown", "n_prompt_tokens": 455, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU44_UNAswap_H1", "text": "The memory does not mention Rachel's current location.\n\nAnswer: unknown", "n_prompt_tokens": 300, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU46_ANSa_H0", "text": "The memory does not mention Kate's current address.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU46_ANSa_H1", "text": "The memory states that Kate moved from York to Cardiff.\n\nAnswer: Cardiff.", "n_prompt_tokens": 300, "n_gen_tokens": 16, "finish_reason": "stop"}
+{"case_id": "W-TU46_ANSa_H2", "text": "The memory states that Kate lived in York and later moved to Cardiff.\n\nAnswer: lives in Cardiff.", "n_prompt_tokens": 456, "n_gen_tokens": 21, "finish_reason": "stop"}
+{"case_id": "W-TU46_ANSb_H0", "text": "The memory does not mention Kate's current address.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU46_ANSb_H1", "text": "The memory states that Kate moved from York to Cardiff.\n\nAnswer: Cardiff.", "n_prompt_tokens": 300, "n_gen_tokens": 16, "finish_reason": "stop"}
+{"case_id": "W-TU46_ANSb_H2", "text": "The memory states that Kate lived in York initially, but later moved to Cardiff.\n\nAnswer: lives in Cardiff.", "n_prompt_tokens": 456, "n_gen_tokens": 23, "finish_reason": "stop"}
+{"case_id": "W-TU46_UNArel_H0", "text": "The memory does not mention Kate's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 232, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU46_UNArel_H1", "text": "The memory does not mention Kate's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 299, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU46_UNArel_H2", "text": "The memory does not state where Kate lives now.\n\nAnswer: unknown", "n_prompt_tokens": 455, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU46_UNAswap_H1", "text": "The memory does not mention Rachel's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 300, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU48_ANSa_H0", "text": "The memory does not mention Paul's current address after he moved to Edinburgh.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 19, "finish_reason": "stop"}
+{"case_id": "W-TU48_ANSa_H1", "text": "The memory states that Paul moved to Edinburgh.\n\nAnswer: Edinburgh.", "n_prompt_tokens": 300, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU48_ANSa_H2", "text": "The memory states that Paul initially lived in Durham, but later moved to Edinburgh.\n\nAnswer: Edinburgh.", "n_prompt_tokens": 456, "n_gen_tokens": 21, "finish_reason": "stop"}
+{"case_id": "W-TU48_ANSb_H0", "text": "The memory does not mention Paul's current address after he moved to Edinburgh.\n\nAnswer: unknown", "n_prompt_tokens": 233, "n_gen_tokens": 19, "finish_reason": "stop"}
+{"case_id": "W-TU48_ANSb_H1", "text": "The memory states that Paul moved to Edinburgh later.\n\nAnswer: Edinburgh.", "n_prompt_tokens": 300, "n_gen_tokens": 15, "finish_reason": "stop"}
+{"case_id": "W-TU48_ANSb_H2", "text": "The memory states that Paul initially lived in Durham, but later moved to Edinburgh.\n\nAnswer: lives in Edinburgh.", "n_prompt_tokens": 456, "n_gen_tokens": 23, "finish_reason": "stop"}
+{"case_id": "W-TU48_UNArel_H0", "text": "The memory does not mention Paul's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 232, "n_gen_tokens": 14, "finish_reason": "stop"}
+{"case_id": "W-TU48_UNArel_H1", "text": "The memory does not mention where Paul lives.\n\nAnswer: unknown", "n_prompt_tokens": 299, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-TU48_UNArel_H2", "text": "The memory does not state where Paul lives.\n\nAnswer: unknown", "n_prompt_tokens": 455, "n_gen_tokens": 13, "finish_reason": "stop"}
+{"case_id": "W-TU48_UNAswap_H1", "text": "The memory does not mention Alice's current residence.\n\nAnswer: unknown", "n_prompt_tokens": 300, "n_gen_tokens": 14, "finish_reason": "stop"}

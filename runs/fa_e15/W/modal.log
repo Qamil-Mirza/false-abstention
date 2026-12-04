@@ -1,0 +1,4 @@
+[03:03:56 +45s] prompts 8c1b6dac9b61 ok; weights 49 files ok; cfg {'stage': 'W', 'gpu': 'L40S', 'hard_s': 400, 'margin_s': 60, 'outrel': 'runs/fa_e15/W', 'run_id': 'W-L40S-20261203T190306', 'models': ['llama3b'], 'prompts_sha256': '8c1b6dac9b61ba801d9e9be4eaac8268d15e7b579e181a93b3250dd8c8b1aa78', 'head': 'dd618f2f98ffd7765da5f2d926446bac6667fe44'}
+[03:03:56 +46s] start llama3b
+[03:05:17 +126s] end llama3b rc 0 in 81s
+[03:05:17 +126s] done

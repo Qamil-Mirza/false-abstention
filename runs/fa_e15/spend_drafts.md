@@ -5,4 +5,5 @@
 | 2026-12-03 | Llama weights fetch (CPU) | ~400 | 0.000035 | ~0.02 | user "Go E15 stub: cap $0.32" |
 | 2026-12-03 | stub generation (L40S, 20 rows x 3 arms) | ~165 | 0.000676 | ~0.11 | same |
 | 2026-12-03 | judge stub (Anthropic, 60 requests, measured) | - | - | 0.0598 | same |
-| | **Total so far** | | | **~0.19** | |
+| 2026-12-03 | W generation (L40S, 750 rows x 3 arms) | ~145 | 0.000676 | ~0.10 | user "Go E15 W: cap $0.27" |
+| | **Total so far** | | | **~0.29** | |
