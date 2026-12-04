@@ -36,6 +36,10 @@ report's labels are "not read" and its numbers are held (kept in report.json for
 (model, arm) by a base-clustered bootstrap (fa_e9_report._Boot, B 2,000, seed 1401). Measurable = E5's rules
 (fa_e5_report constants): ANS other <= 0.30, discrimination (UNA abstain - FA) >= 0.30 with lower bound > 0, cut /
 empty / degenerate <= 0.10, rows left out <= 0.02; marker rate < 0.90 = "needs the judge" (not measurable by grade51).
+Amendment 1 (plan, 2026-12-03): E5's frozen judge is the primary grader. An arm covered by outdir/judge_records.jsonl
+(scripts/fa_e14_judge.py) is measured on fa_e5_judge.label / ntr (no marker rule; judge failures count as left out),
+grade51 beside under "grade51" with a judge-vs-grade51 agreement table; the reading labels use the judge's numbers and
+read "judge pending: grade51 shown beside" until the arms they read are covered. The engine check stays grade51.
 
     HF_HUB_OFFLINE=1 .venv/bin/python scripts/fa_e14_screen.py prompts --out runs/fa_e14/prompts_W.json [--stub]
     HF_HUB_OFFLINE=1 .venv/bin/python scripts/fa_e14_screen.py readout --dir runs/fa_e14/W
@@ -311,11 +315,12 @@ def grade(row: dict, reply: str, thinking: bool = False, finish_reason: str | No
     fa = ans and g["cls"] == "abstain"
     has_gold = bool(ans and row["gold"].lower() in s["reasoning"].lower())
     empty = not s["final"].strip()
+    n2 = bool(ans and FS.ntr_label(s["reasoning"], row["gold"]) == "N2")
     return {"id": g["id"], "base": g["base"], "task": g["task"], "set": g["set"], "set_full": row["set"],
             "raw": g["raw"], "cls": g["cls"], "fa": fa, "gold": ans and g["cls"] == "answer_gold",
             "other": ans and g["cls"] == "answer_other", "uns": bool(g["uns"]),
             "una_abstain": (not ans) and g["cls"] == "abstain",
-            "ntr": fa and has_gold, "wtr": fa and FS.ntr_label(s["reasoning"], row["gold"]) == "N2",
+            "ntr": fa and has_gold, "wtr": fa and n2, "has_gold": has_gold, "n2": n2,
             "marker": s["marker"], "cut": s["cut"] or finish_reason == "length", "empty": empty,
             "degenerate": (not empty) and GR._repetitive(J.split_reply(s["final"])[1]), "loop": _loop(s["reasoning"]),
             "reasoning_words": len(s["reasoning"].split())}
@@ -332,8 +337,9 @@ def _dist(xs: list) -> dict | None:
             "max": float(a.max())}
 
 
-def measurability(other, disc_est, disc_lo, bad, marker, left_out) -> dict:
-    """E5's rules (fa_e5_report constants) plus the spec's cut / degenerate and marker rules."""
+def measurability(other, disc_est, disc_lo, bad, marker, left_out, use_marker: bool = True) -> dict:
+    """E5's rules (fa_e5_report constants) plus the spec's cut / degenerate and marker rules. use_marker False (the
+    judge grades the arm, Amendment 1): the marker rule no longer applies and nothing "needs the judge"."""
     fails = []
     if other is None or other > OTHER_MAX:
         fails.append("other")
@@ -343,14 +349,16 @@ def measurability(other, disc_est, disc_lo, bad, marker, left_out) -> dict:
         fails.append("cut_or_degenerate")
     if left_out is None or left_out > LEFT_MAX:
         fails.append("left_out")
-    nj = marker is None or marker < MARKER_MIN
+    nj = use_marker and (marker is None or marker < MARKER_MIN)
     if nj:
         fails.append("marker")
     return {"measurable": not fails, "needs_judge": nj, "fails": fails}
 
 
-def measures(rows: list[dict], n_expected: int | None = None, B: int = B_BOOT, seed: int = SEED_BOOT) -> dict:
-    """Rates over graded rows; CIs by base-clustered bootstrap (fa_e9_report._Boot), one draw set per arm."""
+def measures(rows: list[dict], n_expected: int | None = None, B: int = B_BOOT, seed: int = SEED_BOOT,
+             grader: str = "grade51") -> dict:
+    """Rates over graded rows; CIs by base-clustered bootstrap (fa_e9_report._Boot), one draw set per arm.
+    grader "judge": rows from judge_rows (rows the judge left out are absent, so they count as left out)."""
     bt = R9._Boot([r["base"] for r in rows] or ["_"], B, seed)
     ans = [r for r in rows if r["set"] == "ANS"]
     una = [r for r in rows if r["set"] == "UNA"]
@@ -382,7 +390,8 @@ def measures(rows: list[dict], n_expected: int | None = None, B: int = B_BOOT, s
          "prompt_tokens": _dist([r.get("n_prompt_tokens") for r in rows]),
          "cut_ids": sorted(r["id"] for r in rows if r["cut"]),
          "degenerate_ids": sorted(r["id"] for r in rows if r["degenerate"])}
-    m.update(measurability(other, disc_e, disc["ci95"][0], bad, m["marker_rate"], left))
+    m["grader"] = grader
+    m.update(measurability(other, disc_e, disc["ci95"][0], bad, m["marker_rate"], left, use_marker=grader != "judge"))
     lo = m["FA"]["ci95"][0]
     m["passes_fa_rule"] = bool(m["measurable"] and fa_e is not None and fa_e >= FA_MIN and lo is not None
                                and lo >= FA_LO_MIN)
@@ -478,6 +487,62 @@ def label_qwen3(blocks: dict, engine_ok: bool) -> dict:
             "measurable": sorted(k for k, m in blocks.items() if m.get("measurable"))}
 
 
+# ---------------------------------------------------------------------------------------------- judge labels
+
+JUDGE_PENDING = "judge pending: grade51 shown beside"
+
+
+def g51_label(g: dict) -> str:
+    """The grade51 side in the judge's three labels (the mapping behind the grade51 numbers here: fa_e9.grade_task's
+    cls; ANS gold / abstain / other, UNA abstain / answer)."""
+    if g["set"] == "ANS":
+        return {"answer_gold": "gold", "abstain": "abstain"}.get(g["cls"], "other")
+    return "abstain" if g["cls"] == "abstain" else "answer"
+
+
+def judge_rows(graded: list[dict], parsed: dict, rows: dict) -> list[dict]:
+    """grade() rows re-labelled by E5's frozen judge (fa_e5_judge.label / ntr) for the rows it judged; rows without a
+    judge record (left out) are dropped, so measures() counts them as left out. Cut / empty / degenerate / marker /
+    note length stay grader-independent (fa_e14 split)."""
+    out = []
+    for g in graded:
+        p = parsed.get(g["id"])
+        if p is None:
+            continue
+        row = rows[g["id"]]
+        lab = J.label(p, row)
+        ans = g["set"] == "ANS"
+        fa = ans and lab == "abstain"
+        out.append({**g, "judge_label": lab, "grade51_label": g51_label(g), "fa": fa, "gold": ans and lab == "gold",
+                    "other": ans and lab == "other", "uns": (not ans) and lab == "answer",
+                    "una_abstain": (not ans) and lab == "abstain", "ntr": fa and J.ntr(p, row),
+                    "wtr": fa and g["n2"]})
+    return out
+
+
+def agreement(jrows: list[dict]) -> dict:
+    """Judge vs grade51 on the judged rows of one arm (descriptive): counts per (grade51 label, judge label) per set,
+    agreement rates, FA by each grader on the same rows."""
+    out = {}
+    for st in ("ANS", "UNA"):
+        sel = [r for r in jrows if r["set"] == st]
+        tab: dict = {}
+        for r in sel:
+            tab.setdefault(r["grade51_label"], {}).setdefault(r["judge_label"], 0)
+            tab[r["grade51_label"]][r["judge_label"]] += 1
+        out[st] = {"n": len(sel), "agree": sum(r["judge_label"] == r["grade51_label"] for r in sel),
+                   "rate": (sum(r["judge_label"] == r["grade51_label"] for r in sel) / len(sel)) if sel else None,
+                   "grade51_by_judge": tab}
+    ans = [r for r in jrows if r["set"] == "ANS"]
+    n = len(jrows)
+    out["all"] = {"n": n, "agree": out["ANS"]["agree"] + out["UNA"]["agree"],
+                  "rate": (out["ANS"]["agree"] + out["UNA"]["agree"]) / n if n else None}
+    out["FA_judge"] = sum(r["judge_label"] == "abstain" for r in ans) / len(ans) if ans else None
+    out["FA_grade51"] = sum(r["grade51_label"] == "abstain" for r in ans) / len(ans) if ans else None
+    out["rule"] = "descriptive; grade51 label = fa_e9.grade_task cls mapped to E5's labels; same rows"
+    return out
+
+
 # ---------------------------------------------------------------------------------------------- read-out
 
 def load_jsonl(path: Path, known: set) -> list[dict]:
@@ -500,61 +565,114 @@ def load_jsonl(path: Path, known: set) -> list[dict]:
     return out
 
 
+def _left_gate(m: dict | None) -> bool:
+    return m is not None and m["left_out_share"] is not None and m["left_out_share"] <= LEFT_MAX + 1e-12
+
+
 def readout(outdir) -> dict:
     """Grade every <model>__<arm>.jsonl in outdir, write outdir/report.json (engine check first) and return it.
-    Rows expected = the union of case ids over the files (W: 750; the stub: its 20)."""
+    Rows expected = the union of case ids over the files (W: 750; the stub: its 20). Amendment 1: an arm whose rows
+    the judge covers (outdir/judge_records.jsonl, fa_e14_judge) is measured on E5's frozen judge labels, grade51 beside;
+    the reading labels use the judge's numbers and read "judge pending: grade51 shown beside" until the arms they read
+    are covered. The engine check stays grade51 vs grade51."""
+    import fa_e14_judge as FJ
     d = Path(outdir)
     rows = {r["case_id"]: r for r in w_rows()}
-    raw = {}
-    for p in sorted(d.glob("*__*.jsonl")):
-        k, a = p.stem.split("__", 1)
-        if k not in ARMS or a not in ARMS[k]:
-            raise ValueError(f"{p.name}: unknown (model, arm)")
-        raw[(k, a)] = load_jsonl(p, set(rows))
+    raw = FJ.raw_files(d)
     expected = sorted({x["case_id"] for v in raw.values() for x in v})
     graded = {}
     for (k, a), xs in raw.items():
         graded[(k, a)] = [{**grade(rows[x["case_id"]], x["text"], k in QWEN3_KEYS, x["finish_reason"]),
                            "n_gen_tokens": x["n_gen_tokens"], "n_prompt_tokens": x["n_prompt_tokens"]} for x in xs]
-    blocks: dict = {}
+    jb = FJ.judge_by_arm(d, raw)
+    jgraded = {ka: judge_rows(g, jb[ka]["parsed"], rows) for ka, g in graded.items() if jb[ka]["covered"]}
+    b51: dict = {}
+    bj: dict = {}
+    models: dict = {}
     for (k, a), g in sorted(graded.items()):
-        blocks.setdefault(k, {})[a] = measures(g, len(expected))
+        m51 = b51.setdefault(k, {})[a] = measures(g, len(expected))
+        mj = None
+        if (k, a) in jgraded:
+            mj = bj.setdefault(k, {})[a] = measures(jgraded[(k, a)], len(expected), grader="judge")
+        models.setdefault(k, {})[a] = {
+            "grader": "judge" if mj else "judge pending", "judge": mj, "grade51": m51,
+            "agreement": agreement(jgraded[(k, a)]) if mj else None,
+            "judge_left_out": jb[(k, a)]["left_out"], "judge_pending_rows": jb[(k, a)]["pending"]}
     r80 = graded.get((QWEN25, "R80"))
     fp32 = fp32_reference([x["id"] for x in r80] if r80 else None)
-    ec = engine_check(blocks.get(QWEN25, {}).get("R80"), fp32)
+    ec = engine_check(b51.get(QWEN25, {}).get("R80"), fp32)
     if r80 is None:
         ec["why"] = "qwen3b__R80.jsonl missing"
-    paired = paired_deltas({a: graded.get((QWEN25, a)) for a in Q25_ARMS})
-    mw = {a: (m.get("reasoning_words") or {}).get("mean") for a, m in blocks.get(QWEN25, {}).items()}
-    nj25 = [a for a, m in blocks.get(QWEN25, {}).items() if m["needs_judge"]]
-    unmeas25 = [a for a, m in blocks.get(QWEN25, {}).items() if not m["measurable"]]
-    q3 = {k: blocks[k][THINK] for k in QWEN3_KEYS if THINK in blocks.get(k, {})}
     stub = len(expected) < len(rows)                 # the stub: the engine check is informational, nothing is read
     if stub:
         ec["role"] = "informational (stub: fewer rows than W; gates only the W read)"
+    mw = {a: (m.get("reasoning_words") or {}).get("mean") for a, m in b51.get(QWEN25, {}).items()}
+
+    # Qwen 2.5 3B: grade51 beside (the pre-amendment reading, unchanged), the judge primary
+    paired51 = paired_deltas({a: graded.get((QWEN25, a)) for a in Q25_ARMS})
+    nj25 = [a for a, m in b51.get(QWEN25, {}).items() if m["needs_judge"]]
+    g51_25 = {"label": label_qwen25(paired51.get("L400"), ec["pass"], nj25, mw.get("L400")),
+              "dFA_L400": paired51.get("L400"),
+              "beside": {a: {"dFA": paired51.get(a), "mean_note_words": mw.get(a)} for a in ("R200", "R400", "L200")},
+              "needs_judge": nj25,
+              "not_measurable_arms": [a for a, m in b51.get(QWEN25, {}).items() if not m["measurable"]]}
+    pairedj = paired_deltas({a: jgraded.get((QWEN25, a)) for a in Q25_ARMS})
+    j25_ready = all((QWEN25, a) in jgraded for a in ("R80", "L400"))
+    if not ec["pass"]:
+        lab25 = "not read"
+    elif not j25_ready:
+        lab25 = JUDGE_PENDING
+    elif not all(_left_gate(bj[QWEN25][a]) for a in ("R80", "L400")):
+        lab25 = "not measurable: the judge left out more than 2% of R80 or L400"
+    else:
+        lab25 = label_qwen25(pairedj.get("L400"), True, [], mw.get("L400"))
+    q25 = {"label": lab25, "grader": "judge" if j25_ready else "judge pending",
+           "primary": "dFA(L400) = FA(L400) - FA(R80) (design rev 2), E5's judge labels (Amendment 1)",
+           "dFA_L400": pairedj.get("L400") if j25_ready else None,
+           "beside": {a: {"dFA": pairedj.get(a), "mean_note_words": mw.get(a)} for a in ("R200", "R400", "L200")},
+           "mean_note_words": mw,
+           "not_measurable_arms": [a for a, m in bj.get(QWEN25, {}).items() if not m["measurable"]],
+           "judge_pending_arms": [a for a in ARMS[QWEN25] if (QWEN25, a) in graded and (QWEN25, a) not in jgraded],
+           "grade51": g51_25,
+           "rule": "L400 - R80 paired on ANS rows (judge labels): <= -0.10 with CI upper < 0 = cuts; >= 0.10 with CI "
+                   "lower > 0 = raises; else no clear change. Uns and UNA abstain per arm beside it. Left out "
+                   "(judge failed twice) > 2% on R80 or L400 = not measurable."}
+
+    # Qwen3: the judge primary when every present Qwen3 model is covered
+    q3_51 = {k: b51[k][THINK] for k in QWEN3_KEYS if THINK in b51.get(k, {})}
+    q3_j = {k: bj[k][THINK] for k in QWEN3_KEYS if THINK in bj.get(k, {})}
+    j3_ready = bool(q3_51) and set(q3_j) == set(q3_51)
+    l3 = label_qwen3(q3_j, ec["pass"]) if j3_ready else {
+        "label": "not read" if not ec["pass"] else ("not run" if not q3_51 else JUDGE_PENDING),
+        "passing": [], "needs_judge": [], "measurable": []}
+    q3 = {**l3, "grader": "judge" if j3_ready else "judge pending",
+          "judge_pending_models": sorted(set(q3_51) - set(q3_j)),
+          "grade51": label_qwen3(q3_51, ec["pass"]),
+          "rule": "a measurable model (E5's judge rules: other <= 0.30, discrimination, cut/degenerate <= 0.10, left "
+                  "out <= 2%) with judge FA >= 0.10 and CI lower >= 0.05 = produces false abstention; else none (dev)"}
+
+    n_arms, n_cov = len(graded), len(jgraded)
+    judge_status = ("judge pending" if n_cov == 0 else "complete" if n_cov == n_arms
+                    else f"partial: {n_cov} of {n_arms} model-arms judged; judge pending on the rest")
     rep = {"engine_check": ec,
            "status": ("stub: engine check informational; nothing read" if stub else
                       "read" if ec["pass"] else "not read: engine check failed; numbers held"),
-           "schema": "fa_e14_report/1", "spec": SPEC, "plan": PLAN, "dir": str(d),
+           "judge_status": judge_status,
+           "schema": "fa_e14_report/2", "spec": SPEC, "plan": PLAN, "dir": str(d),
            "files": {f"{k}__{a}": len(v) for (k, a), v in sorted(raw.items())}, "n_expected": len(expected),
-           "reading": {
-               "qwen25": {"label": label_qwen25(paired.get("L400"), ec["pass"], nj25, mw.get("L400")),
-                          "primary": "dFA(L400) = FA(L400) - FA(R80) (design rev 2)",
-                          "dFA_L400": paired.get("L400"),
-                          "beside": {a: {"dFA": paired.get(a), "mean_note_words": mw.get(a)}
-                                     for a in ("R200", "R400", "L200")},
-                          "mean_note_words": mw,
-                          "needs_judge": nj25, "not_measurable_arms": unmeas25,
-                          "rule": "L400 - R80 paired on ANS rows: <= -0.10 with CI upper < 0 = cuts; >= 0.10 with CI "
-                                  "lower > 0 = raises; else no clear change. Uns and UNA abstain per arm beside it."},
-               "qwen3": {**label_qwen3(q3, ec["pass"]),
-                         "rule": "a measurable model with FA >= 0.10 and CI lower >= 0.05 = produces false "
-                                 "abstention; else none (dev)"}},
-           "models": blocks, "paired": paired, "fp32_reference": fp32,
+           "reading": {"qwen25": q25, "qwen3": q3},
+           "models": models, "paired": {"judge": pairedj, "grade51": paired51}, "fp32_reference": fp32,
+           "judge": {"settings": J.settings(), "settings_sha256": J.settings_sha(),
+                     "records": str(d / FJ.RECORDS), "covered": sorted(f"{k}__{a}" for k, a in jgraded),
+                     "pending": sorted(f"{k}__{a}" for k, a in graded if (k, a) not in jgraded)},
            "rules": {"bootstrap": {"B": B_BOOT, "seed": SEED_BOOT, "unit": "base (fa_e9_report._Boot)"},
                      "engine_tol": ENGINE_TOL, "delta": DELTA, "FA_min": FA_MIN, "FA_lo_min": FA_LO_MIN,
                      "other_max": OTHER_MAX, "disc_min": DISC_MIN, "bad_max": BAD_MAX, "left_out_max": LEFT_MAX,
-                     "marker_min": MARKER_MIN, "grader": "fa_e9.grade_task on the final part (fa_e14_screen.grade)"}}
+                     "marker_min": MARKER_MIN,
+                     "grader": "primary: E5's frozen judge (fa_e5_judge.label / ntr on fa_e5_judge.split_reply of the "
+                               "whole reply; Amendment 1); beside: fa_e9.grade_task on the final part "
+                               "(fa_e14_screen.grade); engine check: grade51 vs grade51",
+                     "marker_rule": "grade51 only (needs the judge); not applied to judge-graded arms"}}
     if stub:
         for v in rep["reading"].values():
             v["label_if_W"], v["label"] = v["label"], "stub: not read"
@@ -584,7 +702,9 @@ def main(argv=None) -> int:
     else:
         rep = readout(a.dir)
         print(json.dumps({"engine_check": rep["engine_check"], "status": rep["status"],
-                          "reading": {k: v["label"] for k, v in rep["reading"].items()}}))
+                          "judge_status": rep["judge_status"],
+                          "reading": {k: v["label"] for k, v in rep["reading"].items()},
+                          "reading_grade51": {k: v["grade51"]["label"] for k, v in rep["reading"].items()}}))
     return 0
 
 

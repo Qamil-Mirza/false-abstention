@@ -310,22 +310,28 @@ def test_readout(tmp_path, recs):
     ec = rep["engine_check"]
     assert ec["pass"] and ec["vllm_FA"] == pytest.approx(ec["fp32_FA"]) == pytest.approx(171 / 450)
     q = rep["models"]["qwen3b"]
-    assert q["R80"]["FA"]["est"] == pytest.approx(171 / 450)
-    assert rep["paired"]["R200"]["est"] == pytest.approx(0.0)
-    assert rep["paired"]["R400"]["est"] > 0.10
+    assert q["R80"]["grade51"]["FA"]["est"] == pytest.approx(171 / 450)
+    assert q["R80"]["grader"] == "judge pending" and q["R80"]["judge"] is None
+    p51 = rep["paired"]["grade51"]
+    assert p51["R200"]["est"] == pytest.approx(0.0)
+    assert p51["R400"]["est"] > 0.10
     q25 = rep["reading"]["qwen25"]
-    assert rep["paired"]["L400"]["est"] > 0.10 and rep["paired"]["L200"]["est"] == pytest.approx(0.0)
+    assert p51["L400"]["est"] > 0.10 and p51["L200"]["est"] == pytest.approx(0.0)
     mw = q25["mean_note_words"]["L400"]
-    assert mw < 200 and q25["label"] == f"asked for longer reasoning (mean {mw:.0f} words): " \
-                                       "Longer reasoning raises false abstention"
-    assert set(q25["beside"]) == {"R200", "R400", "L200"}
-    t = rep["models"]["qwen3_17b"]["think"]
+    # no judge records: the judge is pending; grade51's reading sits beside
+    assert rep["judge_status"] == "judge pending"
+    assert q25["label"] == S.JUDGE_PENDING == "judge pending: grade51 shown beside"
+    assert mw < 200 and q25["grade51"]["label"] == f"asked for longer reasoning (mean {mw:.0f} words): " \
+                                                  "Longer reasoning raises false abstention"
+    assert set(q25["grade51"]["beside"]) == {"R200", "R400", "L200"}
+    t = rep["models"]["qwen3_17b"]["think"]["grade51"]
     assert t["cut_rate"] == pytest.approx(30 / 750) and len(t["cut_ids"]) == 30
     assert t["FA"]["est"] == pytest.approx(0.0)
     for k in ("FA", "Gold", "Uns", "UNA_abstain", "NtR", "write_then_refuse", "reasoning_words", "gen_tokens",
               "cut_rate", "degenerate_rate", "marker_rate", "measurable", "needs_judge"):
         assert k in t
-    assert rep["reading"]["qwen3"]["label"] == "no false abstention with thinking on (dev)"
+    assert rep["reading"]["qwen3"]["label"] == S.JUDGE_PENDING
+    assert rep["reading"]["qwen3"]["grade51"]["label"] == "no false abstention with thinking on (dev)"
     # the engine check fails -> nothing is read, the numbers are held
     _write(d, "qwen3b", "R80", [(c, "Answer: unknown", f) for c, t, f in fp])
     rep = S.readout(d)
