@@ -166,8 +166,11 @@ def vllm_blobs() -> dict:
     """git blob id -> path of every runs/fa_e16/S67 file in the vLLM commits (git ls-tree; no content is read)."""
     out = {}
     for c in VLLM_COMMITS:
-        r = subprocess.run(["git", "ls-tree", "-r", c, "--", "runs/fa_e16/S67"], cwd=ROOT, capture_output=True,
-                           text=True)
+        try:                                           # inside the Modal bundle there is no git (and no S67 dir)
+            r = subprocess.run(["git", "ls-tree", "-r", c, "--", "runs/fa_e16/S67"], cwd=ROOT, capture_output=True,
+                               text=True)
+        except FileNotFoundError:
+            return {}
         for line in r.stdout.splitlines():
             meta, path = line.split("\t", 1)
             out[meta.split()[2]] = path
