@@ -888,3 +888,22 @@ the user has made the decision.
 - **Sources.** The user, Advisor pane, 2026-12-03 (quotes above; "Go on the records, then design both"); Executor pane:
   "Go E14 stub", "Go E14 re-stub", "Go E14 W", "Go E14 N400", the judge stub and judge W lines. Design 8a6cfb17, results
   63a22e81.
+
+## D-106 (2026-12-04) — E15 and E16 are recorded; experiments are frozen
+
+- **Recorded.** F43 (Llama, W dev): asking for a longer note raises Llama's false abstention under P1-NOTE (0.27 → 0.89).
+  F44 (Qwen 2.5 3B, held-out seed 67, pre-registered): a longer note cuts false abstention (0.37 → 0.16 with only the
+  number changed; 0.06 with "at least 400 words"), with a small cost on unanswerable rows; replicates F42.
+- **Reading.** The note step before the answer is where both models decide to abstain, but the direction of a longer note
+  depends on the model: it gives Qwen room to commit to the gold it already wrote, and gives Llama room to argue the gold
+  is not current. "A longer note fixes false abstention" is a Qwen 2.5 3B result, not a general fix.
+- **E16 engine lesson.** vLLM bf16 greedy decoding is not reproducible across batch mixes (7/50 R80 classes flipped, pins
+  identical); the drift canary sealed that run, and the user ruled "Rerun on fp32". Held-out runs use the fp32 HF engine.
+- **Decision (the user, 2026-12-04).** "Go. Now let's freeze. The experiments here, and start writing a thesis PROPOSAL."
+  No new experiments. Next: the thesis proposal (the user writes it), with next semester's question "why does Qwen 2.5
+  3B falsely abstain" (FA-Q1, FA-Q2, FA-Q8).
+- **Spend.** E15: Modal about $0.23, Anthropic $2.32 (stub $0.06, W $2.26). E16: Modal about $1.02 (vLLM run $0.12, fp32
+  stub $0.12, fp32 S67 $0.78), Anthropic $4.38 (sealed vLLM batch $2.19, fp32 batch $2.19). Anthropic total about $45.0
+  of the $50 cap (runs/fa_e5/anthropic_spend.json; runs/fa_e15/spend_drafts.md, runs/fa_e16/spend_drafts.md).
+- **Sources.** The user, Advisor pane: "approved, go on both"; "Rerun on fp32 (Recommended)"; "When this is done, we'll
+  freeze work real quick"; "Go. Now let's freeze…". Executor pane: the user's lines for each Modal run and judge batch.

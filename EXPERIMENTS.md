@@ -687,3 +687,59 @@ vLLM bf16 on Modal L40S; W 17e5b9f7, N400 7a61b555; E5's frozen judge on the Qwe
 - Significance table changed? Yes, the trigger line: a brief note is a large part of the trigger; FA-Q6 is answered for scope.
 - Decision: continue briefly (D-105): a Llama check and a fresh-seed confirmation, then writing.
 - Actual cost: Modal about $1.15; Anthropic judge $4.97.
+
+## §68. E15: does a longer note cut Llama's false abstention? (W dev; closed)
+
+Status: **closed 2026-12-04 (STATE F43, D-106).** Design `docs/superpowers/specs/2026-12-03-fa-e15-llama-note-length-design.md`
+(78dade5a), plan `research/plans/2026-12-03-fa-e15-llama-note-length.md` (69fe0cca). vLLM bf16 on Modal L40S; W 474fa524;
+E5's frozen judge 58729c90. Report `runs/fa_e15/W/report.json`.
+
+**Before**
+- **Contract line:** the trigger line across families (F38, F42); does Qwen's length effect hold in a second family?
+- **Result that would change the plan:** ΔFA(PN-L400) ≤ −0.10 with CI upper < 0 → the length effect is general; otherwise
+  it is Qwen-specific.
+- **Alternative it rules out:** that a longer note protects against false abstention in any model.
+
+**Result (judge, W, DE + TU answerable n 300)**
+
+| Arm | Mean note words | FA | ΔFA vs PN |
+|---|---|---|---|
+| PN | 10.0<!-- src: runs/fa_e15/W/report.json#/mean_note_words/PN --> | 0.273<!-- src: runs/fa_e15/W/report.json#/arms/PN/judge/primary/FA/est --> | — |
+| PN-L200 | 28.3<!-- src: runs/fa_e15/W/report.json#/mean_note_words/PN-L200 --> | 0.770<!-- src: runs/fa_e15/W/report.json#/arms/PN-L200/judge/primary/FA/est --> | 0.497<!-- src: runs/fa_e15/W/report.json#/paired/judge/PN-L200/est --> [0.420<!-- src: runs/fa_e15/W/report.json#/paired/judge/PN-L200/ci95/0 -->, 0.570<!-- src: runs/fa_e15/W/report.json#/paired/judge/PN-L200/ci95/1 -->] |
+| PN-L400 (primary) | 27.2<!-- src: runs/fa_e15/W/report.json#/mean_note_words/PN-L400 --> | 0.893<!-- src: runs/fa_e15/W/report.json#/arms/PN-L400/judge/primary/FA/est --> | 0.620<!-- src: runs/fa_e15/W/report.json#/paired/judge/PN-L400/est --> [0.553<!-- src: runs/fa_e15/W/report.json#/paired/judge/PN-L400/ci95/0 -->, 0.683<!-- src: runs/fa_e15/W/report.json#/paired/judge/PN-L400/ci95/1 -->] |
+
+- Label: "asked for a longer note (mean 27 words): A longer note raises it". Engine check PN vLLM 0.273<!-- src: runs/fa_e15/W/report.json#/engine_check/vllm_FA --> vs fp32 0.207<!-- src: runs/fa_e15/W/report.json#/engine_check/fp32_FA -->, PASS.
+- What it shows: Llama turns the extra words into reasons the fact is not current, the opposite of Qwen.
+
+**After**
+- Significance table changed? Narrowed: the length effect is a Qwen result.
+- Decision: freeze (D-106). Actual cost: Modal about $0.23; Anthropic $2.32.
+
+## §69. E16: the note-length effect in Qwen 2.5 3B on fresh seed 67 (held-out; closed)
+
+Status: **closed 2026-12-04 (STATE F44, D-106).** Design `docs/superpowers/specs/2026-12-03-fa-e16-qwen-note-length-heldout-design.md`
+(rev 2, 7b3fec0e), plan `research/plans/2026-12-03-fa-e16-qwen-note-length-heldout.md` (amendment 1). Rev 1 (vLLM bf16) was
+sealed by its drift canary (7f43d0fa; never read). Rev 2 on the fp32 HF engine: freeze b274e306, generation c3884484, read
+d308209c. Report `runs/fa_e16/S67_fp32/report.json`.
+
+**Before**
+- **Contract line:** the trigger line (F42) as a held-out claim.
+- **Result that would change the plan:** primary passes → the paper states the length effect as held-out; fails → dev only.
+- **Alternative it rules out:** that E14's effect is an artefact of the W rows.
+- **Fixed before output:** arms R80 / N400 / L400 (E14's texts); primary ΔFA(N400) ≤ −0.10 with CI upper < 0; L400 secondary;
+  unanswerable guard 0.10; base-clustered bootstrap B 2,000, seed 1601; drift canary (rev 2: texts ≥ 49/50 vs the stub,
+  classes ≥ 0.90 vs E9 fp32); stop rule.
+
+**Result (judge, seed 67, 393 answerable / 298 unanswerable)**
+
+| Arm | Mean note words | FA [CI] | UNA abstain | ΔFA vs R80 |
+|---|---|---|---|---|
+| R80 (= P1) | 15.8<!-- src: runs/fa_e16/S67_fp32/report.json#/mean_note_words/R80 --> | 0.369<!-- src: runs/fa_e16/S67_fp32/report.json#/arms/R80/judge/FA/est --> [0.296<!-- src: runs/fa_e16/S67_fp32/report.json#/arms/R80/judge/FA/ci95/0 -->, 0.446<!-- src: runs/fa_e16/S67_fp32/report.json#/arms/R80/judge/FA/ci95/1 -->] | 0.966<!-- src: runs/fa_e16/S67_fp32/report.json#/arms/R80/judge/UNA_abstain/est --> | — |
+| N400 (primary) | 29.4<!-- src: runs/fa_e16/S67_fp32/report.json#/mean_note_words/N400 --> | 0.160<!-- src: runs/fa_e16/S67_fp32/report.json#/arms/N400/judge/FA/est --> [0.106<!-- src: runs/fa_e16/S67_fp32/report.json#/arms/N400/judge/FA/ci95/0 -->, 0.217<!-- src: runs/fa_e16/S67_fp32/report.json#/arms/N400/judge/FA/ci95/1 -->] | 0.930<!-- src: runs/fa_e16/S67_fp32/report.json#/arms/N400/judge/UNA_abstain/est --> | -0.209<!-- src: runs/fa_e16/S67_fp32/report.json#/paired/judge/N400/est --> [-0.273<!-- src: runs/fa_e16/S67_fp32/report.json#/paired/judge/N400/ci95/0 -->, -0.150<!-- src: runs/fa_e16/S67_fp32/report.json#/paired/judge/N400/ci95/1 -->] |
+| L400 | 61.5<!-- src: runs/fa_e16/S67_fp32/report.json#/mean_note_words/L400 --> | 0.056<!-- src: runs/fa_e16/S67_fp32/report.json#/arms/L400/judge/FA/est --> [0.027<!-- src: runs/fa_e16/S67_fp32/report.json#/arms/L400/judge/FA/ci95/0 -->, 0.092<!-- src: runs/fa_e16/S67_fp32/report.json#/arms/L400/judge/FA/ci95/1 -->] | 0.923<!-- src: runs/fa_e16/S67_fp32/report.json#/arms/L400/judge/UNA_abstain/est --> | -0.313<!-- src: runs/fa_e16/S67_fp32/report.json#/paired/judge/L400/est --> [-0.384<!-- src: runs/fa_e16/S67_fp32/report.json#/paired/judge/L400/ci95/0 -->, -0.244<!-- src: runs/fa_e16/S67_fp32/report.json#/paired/judge/L400/ci95/1 -->] |
+
+- Labels: primary and secondary "a longer note cuts false abstention (held-out)"; no guard flag. Machinery 1–7 PASS.
+
+**After**
+- Significance table changed? Yes: the trigger line now has a held-out result for Qwen 2.5 3B.
+- Decision: freeze experiments; write (D-106). Actual cost: Modal about $1.02; Anthropic $4.38 (incl. the sealed batch).
