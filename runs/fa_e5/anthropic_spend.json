@@ -306,7 +306,16 @@
    "usd": 0.5343,
    "input_tokens": 447309,
    "output_tokens": 17405
+  },
+  {
+   "name": "e15_STUB_00",
+   "batch_id": "msgbatch_01Wk3B77AohfYwKCqR1H2yZT",
+   "n": 60,
+   "bound_usd": 0.0885,
+   "usd": 0.0598,
+   "input_tokens": 50149,
+   "output_tokens": 1927
   }
  ],
- "total_usd": 38.2381
+ "total_usd": 38.2979
 }

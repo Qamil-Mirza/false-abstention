@@ -1,0 +1,8 @@
+# E15 spend drafts (Modal: estimates from published per-second rates; Anthropic: measured usage)
+
+| Date (PT) | Run | Billed s (approx.) | Rate $/s | Est. $ | Approval |
+|---|---|---|---|---|---|
+| 2026-12-03 | Llama weights fetch (CPU) | ~400 | 0.000035 | ~0.02 | user "Go E15 stub: cap $0.32" |
+| 2026-12-03 | stub generation (L40S, 20 rows x 3 arms) | ~165 | 0.000676 | ~0.11 | same |
+| 2026-12-03 | judge stub (Anthropic, 60 requests, measured) | - | - | 0.0598 | same |
+| | **Total so far** | | | **~0.19** | |

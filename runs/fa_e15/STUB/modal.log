@@ -1,0 +1,4 @@
+[02:42:09 +44s] prompts 508e732d2470 ok; weights 49 files ok; cfg {'stage': 'STUB', 'gpu': 'L40S', 'hard_s': 300, 'margin_s': 60, 'outrel': 'runs/fa_e15/STUB', 'run_id': 'STUB-L40S-20261203T184113', 'models': ['llama3b'], 'prompts_sha256': '508e732d2470b8eb071d081e42351ce304837b71f8401239852edc6a454f482e', 'head': '59e81db37bb4e48bea916b2eebc602364b9f3b2f'}
+[02:42:10 +45s] start llama3b
+[02:43:52 +147s] end llama3b rc 0 in 102s
+[02:43:52 +147s] done

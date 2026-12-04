@@ -1,0 +1,26 @@
+{
+ "load_s": 81.3,
+ "arms": {
+  "PN": {
+   "n": 20,
+   "wall_s": 0.4,
+   "gen_tokens": 319,
+   "cut": 0,
+   "tok_per_s": 740.6
+  },
+  "PN-L200": {
+   "n": 20,
+   "wall_s": 0.8,
+   "gen_tokens": 639,
+   "cut": 0,
+   "tok_per_s": 761.9
+  },
+  "PN-L400": {
+   "n": 20,
+   "wall_s": 0.8,
+   "gen_tokens": 583,
+   "cut": 0,
+   "tok_per_s": 740.1
+  }
+ }
+}
