@@ -16,7 +16,7 @@ a pointer to the EXPERIMENTS.md section, instead of deleting it.
 | FA-Q3 | **Answered (F38, D-101).** Does Llama 3.2 3B falsely abstain on our task, and does "the fact may not be current" count as the target behaviour? Yes under P1 + 30 dated filler lines, held out on seed 64; the user ruled it counts | — | spent (E10) |
 | FA-Q4 | **Answered (D-104).** Was P1 selected on Qwen? Its parent P0 was written for Qwen 2.5 7B (note line added to reduce "unknown", bb2af43); P1 was fixed before any output; never tuned on Qwen 3B's abstentions. The comparison uses a Qwen-lineage prompt on which false abstention was first found: claim "Qwen 3B under its native prompt" | — | free |
 | FA-Q5 | Do the other families lack the mechanism or need a larger push? The 2c scale test is unvalidated (positive control failed, F36) | A positive control on P1 rows, then the scale test again | small pod |
-| FA-Q6 | Reasoning on (advisors, issue #49): Qwen 2.5 3B has no thinking mode | Decide which thinking model stands in (e.g. Qwen 3), then rerun the screen | needs a design |
+| FA-Q6 | **Answered for scope (F42, D-105, dev).** Reasoning on: Qwen3 1.7B/4B/8B with thinking on barely falsely abstain; in Qwen 2.5 3B a longer note before the answer cuts false abstention (0.40 → 0.04–0.17). A fresh-seed confirmation is planned if the length effect becomes a claim | — | spent (E14) |
 | FA-Q7 | **Answered (F40, D-103).** Do a few heads in Llama 3.2 3B carry its false abstention? Partly: two mid-depth heads carry a localised part of the push but release few false abstentions and push on unanswerable rows too; not Qwen's override | — | spent (E12) |
 
 ## Self-doubt (thesis, from 2026-11-11)

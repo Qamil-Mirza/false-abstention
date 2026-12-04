@@ -648,3 +648,42 @@ Report `runs/fa_e13/S63/report.json` (d3d9d96c).
 - Decision: narrow (D-104). An independent review agreed (narrow; no further weight or layer sweeps). Next: FA-Q6, a
   quick dev screen of Qwen3 with thinking on; then writing.
 - Actual cost: about $4.14 on Modal (stubs $0.39, W $2.92, seed 63 $0.83).
+
+## §67. E14: reasoning and false abstention, dev screen (W; closed)
+
+Status: **closed 2026-12-03 (STATE F42, D-105).** Design `docs/superpowers/specs/2026-12-03-fa-e14-qwen3-thinking-screen-design.md`
+(rev 2, 8a6cfb17) and plan `research/plans/2026-12-03-fa-e14-reasoning-screen.md` (with amendments 1–2: judge grading, N400).
+vLLM bf16 on Modal L40S; W 17e5b9f7, N400 7a61b555; E5's frozen judge on the Qwen 2.5 arms (63a22e81). Report
+`runs/fa_e14/W/report.json`.
+
+**Before**
+- **Contract line:** scope (§3; FA-Q6, the advisors' "rerun with reasoning on"), and the trigger question (F35).
+- **Result that would change the plan:** longer reasoning cuts Qwen 2.5 3B's false abstention by ≥ 0.10 → report a cheap fix
+  beside the mechanism; Qwen3 passing E5's rule with thinking on → reasoning creates false abstention, widen the paper.
+- **Alternatives it rules out:** "false abstention is a shortage of reasoning"; "it is limited to models that answer without
+  extended reasoning".
+- **Fixed before output:** arms R80 (= P1), R200/R400 ("up to"), L200/L400 ("at least", rev 2), N400 (P1 with only the number
+  changed, amendment 2), Qwen3 thinking on; paired ΔFA vs R80 by base, B 2,000, seed 1401; engine check R80 vs fp32 within 0.10.
+
+**Result (judge, W, 450 answerable / 300 unanswerable)**
+
+| Arm | Mean note words | FA | UNA abstain | ΔFA vs R80 |
+|---|---|---|---|---|
+| R80 (= P1) | 15.6<!-- src: runs/fa_e14/W/report.json#/reading/qwen25/mean_note_words/R80 --> | 0.398<!-- src: runs/fa_e14/W/report.json#/models/qwen3b/R80/judge/FA/est --> | 0.97<!-- src: runs/fa_e14/W/report.json#/models/qwen3b/R80/judge/UNA_abstain/est --> | — |
+| N400 | 32.3<!-- src: runs/fa_e14/W/report.json#/reading/qwen25/mean_note_words/N400 --> | 0.173<!-- src: runs/fa_e14/W/report.json#/models/qwen3b/N400/judge/FA/est --> | 0.93<!-- src: runs/fa_e14/W/report.json#/models/qwen3b/N400/judge/UNA_abstain/est --> | -0.224<!-- src: runs/fa_e14/W/report.json#/reading/qwen25/beside/N400/dFA/est --> [-0.287<!-- src: runs/fa_e14/W/report.json#/reading/qwen25/beside/N400/dFA/ci95/0 -->, -0.160<!-- src: runs/fa_e14/W/report.json#/reading/qwen25/beside/N400/dFA/ci95/1 -->] |
+| R200 | 40.7<!-- src: runs/fa_e14/W/report.json#/reading/qwen25/mean_note_words/R200 --> | 0.071<!-- src: runs/fa_e14/W/report.json#/models/qwen3b/R200/judge/FA/est --> | 0.94<!-- src: runs/fa_e14/W/report.json#/models/qwen3b/R200/judge/UNA_abstain/est --> | -0.327<!-- src: runs/fa_e14/W/report.json#/reading/qwen25/beside/R200/dFA/est --> [-0.384<!-- src: runs/fa_e14/W/report.json#/reading/qwen25/beside/R200/dFA/ci95/0 -->, -0.271<!-- src: runs/fa_e14/W/report.json#/reading/qwen25/beside/R200/dFA/ci95/1 -->] |
+| R400 | 47.5<!-- src: runs/fa_e14/W/report.json#/reading/qwen25/mean_note_words/R400 --> | 0.040<!-- src: runs/fa_e14/W/report.json#/models/qwen3b/R400/judge/FA/est --> | 0.93<!-- src: runs/fa_e14/W/report.json#/models/qwen3b/R400/judge/UNA_abstain/est --> | -0.358<!-- src: runs/fa_e14/W/report.json#/reading/qwen25/beside/R400/dFA/est --> [-0.416<!-- src: runs/fa_e14/W/report.json#/reading/qwen25/beside/R400/dFA/ci95/0 -->, -0.296<!-- src: runs/fa_e14/W/report.json#/reading/qwen25/beside/R400/dFA/ci95/1 -->] |
+| L200 | 55.2<!-- src: runs/fa_e14/W/report.json#/reading/qwen25/mean_note_words/L200 --> | 0.093<!-- src: runs/fa_e14/W/report.json#/models/qwen3b/L200/judge/FA/est --> | 0.93<!-- src: runs/fa_e14/W/report.json#/models/qwen3b/L200/judge/UNA_abstain/est --> | -0.304<!-- src: runs/fa_e14/W/report.json#/reading/qwen25/beside/L200/dFA/est --> [-0.360<!-- src: runs/fa_e14/W/report.json#/reading/qwen25/beside/L200/dFA/ci95/0 -->, -0.247<!-- src: runs/fa_e14/W/report.json#/reading/qwen25/beside/L200/dFA/ci95/1 -->] |
+| L400 (primary) | 62.6<!-- src: runs/fa_e14/W/report.json#/reading/qwen25/mean_note_words/L400 --> | 0.062<!-- src: runs/fa_e14/W/report.json#/models/qwen3b/L400/judge/FA/est --> | 0.92<!-- src: runs/fa_e14/W/report.json#/models/qwen3b/L400/judge/UNA_abstain/est --> | -0.336<!-- src: runs/fa_e14/W/report.json#/reading/qwen25/dFA_L400/est --> [-0.393<!-- src: runs/fa_e14/W/report.json#/reading/qwen25/dFA_L400/ci95/0 -->, -0.276<!-- src: runs/fa_e14/W/report.json#/reading/qwen25/dFA_L400/ci95/1 -->] |
+
+- Labels: Qwen 2.5 "asked for longer reasoning (mean 63 words): Longer reasoning cuts false abstention"; N400 "length matters"; Qwen3 (grade51) FA
+  0.000<!-- src: runs/fa_e14/W/report.json#/models/qwen3_17b/think/grade51/FA/est --> / 0.000<!-- src: runs/fa_e14/W/report.json#/models/qwen3_4b/think/grade51/FA/est --> / 0.002<!-- src: runs/fa_e14/W/report.json#/models/qwen3_8b/think/grade51/FA/est -->,
+  "no false abstention with thinking on (dev)".
+- Engine check: R80 vLLM 0.398<!-- src: runs/fa_e14/W/report.json#/engine_check/vllm_FA --> vs fp32 0.380<!-- src: runs/fa_e14/W/report.json#/engine_check/fp32_FA -->, PASS.
+- What it shows: note length is a large lever on Qwen 3B's false abstention, saturating by about 40 words; reasoning models
+  don't show it. What it does not show: long reasoning (notes stayed ≤ 63 words), wording beyond length, held-out status.
+
+**After**
+- Significance table changed? Yes, the trigger line: a brief note is a large part of the trigger; FA-Q6 is answered for scope.
+- Decision: continue briefly (D-105): a Llama check and a fresh-seed confirmation, then writing.
+- Actual cost: Modal about $1.15; Anthropic judge $4.97.

@@ -867,3 +867,24 @@ the user has made the decision.
 - **Sources.** The user, Advisor pane, 2026-12-01 to 12-03: "design approved, budget is $20"; rulings DE primary and
   ±1 logit; "yes check the P1 history"; "Go on the records, then quick dev screen". Executor pane: "Go E13 stub: cap
   $1.77", "Go E13 W: cap $3.63", "Go E13 S63: cap $1.28". E13 design 6102968, freeze a269e67b, results d3d9d96c.
+
+## D-105 (2026-12-03) — E14 is recorded: a longer note cuts Qwen 2.5 3B's false abstention; Qwen3 with thinking on doesn't falsely abstain (dev)
+
+- **Recorded.** F42 (W dev, descriptive): Qwen 2.5 3B's false abstention falls from about 0.40 with P1's 16-word note to
+  0.17 when only the word limit changes (32 words, "length matters") and to 0.04–0.09 with 41–63-word notes. The cost on
+  unanswerable rows is small. Qwen3 1.7B/4B/8B with thinking on stay at about 0.
+- **Reading.** A brief note before the answer is a large part of what triggers false abstention in Qwen 3B (FA-Q6 and the
+  trigger question; cf. F35). The remaining false abstentions still write the gold in the note, consistent with the late
+  push (F27) being weakened, not removed. The advisors' reasoning request is answered for the paper's scope.
+- **Decision (the user's Go).** Continue with two small steps before writing: (1) a Llama check (does a longer note cut
+  Llama's false abstention under its own trigger?), (2) a pre-registered fresh-seed confirmation of the length effect in
+  Qwen 2.5 3B. Then stop experiments and write. The planned phrase dissection is dropped (the frozen N400 reading was
+  "length matters").
+- **Rulings it rests on (the user, 2026-12-03).** "a quick dev screen"; "add the 400-word version with the 200 middle";
+  "do the experiment with reasoning on"; "Use claude api as a judge"; "add the at least N words version"; "Qwen 2.5 only,
+  and add the clean test".
+- **Spend.** Modal about $1.15 (stubs $0.43 + $0.18, W $0.44, N400 $0.10); Anthropic judge $4.97 (stub $0.17, W $4.81),
+  logged in runs/fa_e5/anthropic_spend.json (total $38.24 of the $50 cap) and runs/fa_e14/spend_drafts.md.
+- **Sources.** The user, Advisor pane, 2026-12-03 (quotes above; "Go on the records, then design both"); Executor pane:
+  "Go E14 stub", "Go E14 re-stub", "Go E14 W", "Go E14 N400", the judge stub and judge W lines. Design 8a6cfb17, results
+  63a22e81.
