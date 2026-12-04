@@ -11,3 +11,11 @@
 | 2026-12-03 | W run (750 rows x 8 model-arms) | ~650 | 0.000676 | ~0.44 | user "Go E14 W: cap $1.69" |
 | 2026-12-03 | W N400 (750 rows, Qwen 2.5 only) | ~150 | 0.000676 | ~0.10 | user "Go E14 N400: cap $0.20" |
 | | **Total so far (Modal)** | | | **~1.15** | |
+
+## Anthropic (E5's frozen judge; measured usage, logged in runs/fa_e5/anthropic_spend.json)
+
+| Date (PT) | Batch | Requests | $ | Approval |
+|---|---|---|---|---|
+| 2026-12-03 | judge stub STUB (Qwen 2.5) | 60 | 0.0623 | user "Go E14 judge stub: cap $0.30" |
+| 2026-12-03 | judge stub STUB_L (Qwen 2.5) | 100 | 0.1051 | same |
+| | **Total so far (Anthropic)** | | **0.1674** | |
