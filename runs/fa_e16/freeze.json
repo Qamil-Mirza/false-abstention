@@ -1,0 +1,452 @@
+{
+ "experiment": "E16: Qwen 2.5 3B note length on a fresh seed (pre-registered); freeze for seed 67",
+ "schema": "fa_e16/1",
+ "spec": {
+  "path": "docs/superpowers/specs/2026-12-03-fa-e16-qwen-note-length-heldout-design.md",
+  "sha256": "6afddcd18183586fc9c12f8cd8e0c9caa43016467c962decff8a386938c868aa",
+  "commit": "78dade5a"
+ },
+ "plan": {
+  "path": "research/plans/2026-12-03-fa-e16-qwen-note-length-heldout.md",
+  "sha256": "f668ccf2bb326775637b0e550bc0abf5b5e7b3b3bd80f9e9b3d6e57cdb6de9e0",
+  "commit": "69fe0cca"
+ },
+ "code": {
+  "scripts/fa_e16_heldout.py": "c9ce491553837adc94e2593aa1afc5e3b0c6ae5a35b98a415e5dc7b5761838ce",
+  "tests/test_fa_e16_heldout.py": "9e8b37f94affccb624554c93f8909d1acbbfbc5eb88d2978c33d0414a9242d0c",
+  "scripts/fa_e16_s67.env": "994b0f75928e1eafe433f0fa8f11c3cd435ae09e9a0b3ae5d918877e1608a77d",
+  "scripts/fa_e14_screen.py": "dc48fb8f98f8ed24e26c4c7c886174a2de2f6d10d0689c5f8ee3fecde59ed3e8",
+  "scripts/fa_e14_judge.py": "27b3c735a347bb7f41393fe1f7cd3c0a53b01900443cbce918f725e7ead2a0ea",
+  "scripts/fa_e14_modal.py": "a6f7b2177973edbb37c518ecd8d601bbf33f37d16055d5a595dda2d2d53a57ec",
+  "scripts/fa_e5_judge.py": "209081e65c7fffd8549a92aa014cb858adce6409ecb28624b611814822b133b2",
+  "scripts/fa_e5_validate.py": "1d1e708c2f47a904d23b173ef65e19292a2a3055a6a7724d4e3549701713cfcb",
+  "scripts/fa_e5_report.py": "cc118d7d9b6f332d5535319158d8f33d96de2733d3b2d4518ec35ca22565dd4c",
+  "scripts/fa_e5.py": "d7e048be237cf1f94eb6ab95ac6b250f00db433ba62e34ea712f03070b6f3749",
+  "scripts/fa_e1.py": "e3406bc9ba218581ac75f40f71f5d0ceabd1bf20d4d9b4cc522b7a63d07675a2",
+  "scripts/fa_e1_cases.py": "2137f535ab58dcc63c820f5d204427f23df7e8618400f89eed8c61b03d573e35",
+  "scripts/fa_e3.py": "b61560c74d313d36d090566cc25f766dc76e45e75bfc0867b61a31835bf0fbe4",
+  "scripts/fa_e9.py": "a13b2e179dda3a953df37e0b7b8dbc95373978747aafca6a93cf4256ccd009eb",
+  "scripts/fa_e9_prompts.py": "6dd66c347032e169947103e81ddfca6795e4995f5bc6d185545ac080f5dbe674",
+  "scripts/fa_e9_report.py": "e4df8a8265ef59dbcd04b86764944d24c9dfd349eb4fa967af81049de579dbeb",
+  "scripts/fa_screen.py": "f221e69f406f04a575088f0df774857ac607601e7b4ccd22fc6ec6a6fa422d9a",
+  "scripts/exp53_cases.py": "9c68fe1be4d21caca6990770db339407de6bf14eeb7b499401c701aee4c45f3a",
+  "scripts/exp51_common.py": "9d3b436b8f83cf3211602d6537a7e94ff38874a2469c7ca1fc9e9ec5779d19fe",
+  "memctl/analysis/grade51.py": "560846fc912776165d0289f39c35cd136435f722e3d4318504563dcf913c2ab9",
+  "memctl/analysis/jacobian.py": "dd262ace714cb635be445395cc620b683aef195364f7ffc2f6402903aa1a72e3",
+  "memctl/analysis/families.py": "c8c8fd6afc1a0aa803c93564ecaaebaa04bb87816c1393ebb55c7fd74d06ad66",
+  "tests/conftest.py": "9a1c93a5d390514dab850e5cf2298141ae02fc884532d239b759d96613a93fa4",
+  "pyproject.toml": "65ae73c8f520df242ff73d4601b2188205eca8beb15d1761133b466ae002659f"
+ },
+ "e14_dependencies": {
+  "runs/fa_e14/W/qwen3b__R80.jsonl": "7dd46147449f7e8fb3df095a243ba7695ec1862799b5e326d9542ba8251bdefc",
+  "runs/fa_e14/prompts_W.json": "d143f8c237c7ce792679e71fc7300b93e0a812be3836a64f65beb11e3d355729",
+  "runs/fa_e14/prompts_W_N400.json": "04f196543d510c692d2a9e0cd7d42fbb79be1e36703f733c0157e9c87c467a4c",
+  "runs/fa_e14/weights_manifest.json": "68740e18f606eb989de8ade2c9b1ba4af8ba495fae599e9fc033a10582d7645f",
+  "runs/fa_e14/W/env.txt": "394c8a62b9649f2379394072c75e26d0159ae10c7a9e3294561cde30cb175ff6",
+  "runs/fa_e14/W/status.json": "0d4c051170976cda0e69c65f8b9286dd063d27004af772942347b9c29d5c964b",
+  "runs/fa_e14/W/timing__qwen3b.json": "ed8bb083799a1451f428342d53659010b7b3212c4104f282e4ba848e22176e77",
+  "runs/fa_e14/W/report.json": "a9f9b6b61608cded716c2498875633de82edb0bdb62cfc5bb3e22970e8b9a038",
+  "runs/fa_e14/W/judge_manifest.json": "51c136a146d257cde6a066b3bb88412a290966e54f308d5d8debf3e9e0055cd0",
+  "runs/fa_e14/W/judge_records.jsonl": "cbc0d00855f69593b93cb6b63375684aecad4a2c692e9e48f485cf57b3410445",
+  "runs/fa_e14/W_N400/env.txt": "394c8a62b9649f2379394072c75e26d0159ae10c7a9e3294561cde30cb175ff6",
+  "runs/fa_e14/W_N400/status.json": "aed8bf81efc4a68531c2818625431466c39bb8c74f9382386106cac35290d18f",
+  "runs/fa_e14/W_N400/timing__qwen3b.json": "06a3428fc86429252d9ef07b4bd137bd58194ee29e2767cd387cec040bc66842",
+  "tests/test_fa_e14_screen.py": "d3446c48d5249a81b4343cb34e4bae5e4398736c1d87c24410cc954b1d9f755e",
+  "tests/test_fa_e14_judge.py": "eb96b4cbf299403949ae706ba4e8c6a2c8c8864e7e6d3bfd90dfaa14e16ccc3f"
+ },
+ "model": {
+  "key": "qwen3b",
+  "model_id": "Qwen/Qwen2.5-3B-Instruct",
+  "revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "stop_token_ids": [
+   151645,
+   151643
+  ],
+  "tokenizer_files": {
+   "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+   "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+   "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+   "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+   "config.json": "eed00b17e22553979d090fa492e587e92885e328914c8e0b0b78f0a0d3576b3b",
+   "generation_config.json": "ea35dfb6fc5051b01114f9b995820d55dab01ed33ee490f6378b442af82c09f9"
+  }
+ },
+ "arms": {
+  "R80": {
+   "note_sentence": "First write a brief note of at most 80 words: name the facts that bear on the question in a few words each (do not copy whole lines), then do any counting, adding or date arithmetic.",
+   "note_sha256": "15f165c01b114534d9b51c4e6a9e802f6d81426e900477f226f8a8040f204e94",
+   "build": "fa_e14_screen.build(P1 prompt, arm)",
+   "render": "fa_e14_screen.render('qwen3b', .) = qwen_wrap chat text; ids = fa_e14_screen.prompt_ids",
+   "max_new_tokens": 256,
+   "sampling": {
+    "n": 1,
+    "min_p": 0.0,
+    "repetition_penalty": 1.0,
+    "presence_penalty": 0.0,
+    "frequency_penalty": 0.0,
+    "skip_special_tokens": true,
+    "stop_token_ids": [
+     151645,
+     151643
+    ],
+    "note": "set every field explicitly: vLLM otherwise takes defaults from generation_config.json (Qwen 2.5 3B's has repetition_penalty 1.05, temperature 0.7)",
+    "decoding": "greedy",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "top_k": -1,
+    "seed": null,
+    "max_tokens": 256
+   },
+   "e14_prompts_file": "runs/fa_e14/prompts_W.json",
+   "e14_prompts_sha256": "d143f8c237c7ce792679e71fc7300b93e0a812be3836a64f65beb11e3d355729",
+   "e14_w_texts_sha256": "0eb70559fa1c991a70e599f7f948b06ac4effe108b009e2f66376620a9e18ba8"
+  },
+  "N400": {
+   "note_sentence": "First write a brief note of at most 400 words: name the facts that bear on the question in a few words each (do not copy whole lines), then do any counting, adding or date arithmetic.",
+   "note_sha256": "ce58f57b2108728d4652f96b99f692433d3e585872e6143e18d8ac9e9ef62335",
+   "build": "fa_e14_screen.build(P1 prompt, arm)",
+   "render": "fa_e14_screen.render('qwen3b', .) = qwen_wrap chat text; ids = fa_e14_screen.prompt_ids",
+   "max_new_tokens": 1024,
+   "sampling": {
+    "n": 1,
+    "min_p": 0.0,
+    "repetition_penalty": 1.0,
+    "presence_penalty": 0.0,
+    "frequency_penalty": 0.0,
+    "skip_special_tokens": true,
+    "stop_token_ids": [
+     151645,
+     151643
+    ],
+    "note": "set every field explicitly: vLLM otherwise takes defaults from generation_config.json (Qwen 2.5 3B's has repetition_penalty 1.05, temperature 0.7)",
+    "decoding": "greedy",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "top_k": -1,
+    "seed": null,
+    "max_tokens": 1024
+   },
+   "e14_prompts_file": "runs/fa_e14/prompts_W_N400.json",
+   "e14_prompts_sha256": "04f196543d510c692d2a9e0cd7d42fbb79be1e36703f733c0157e9c87c467a4c",
+   "e14_w_texts_sha256": "c2d5dff9306cd0d043cd47899c30d90f7ad5fa65fd782045347e67e4c197a33e"
+  },
+  "L400": {
+   "note_sentence": "First think step by step in a note of at least 400 words: name the facts that bear on the question, then do any counting, adding or date arithmetic.",
+   "note_sha256": "edd7cc01446f42d36c9496e4a0670ce74fef13518e9f8d14b2b94e297cd16916",
+   "build": "fa_e14_screen.build(P1 prompt, arm)",
+   "render": "fa_e14_screen.render('qwen3b', .) = qwen_wrap chat text; ids = fa_e14_screen.prompt_ids",
+   "max_new_tokens": 1536,
+   "sampling": {
+    "n": 1,
+    "min_p": 0.0,
+    "repetition_penalty": 1.0,
+    "presence_penalty": 0.0,
+    "frequency_penalty": 0.0,
+    "skip_special_tokens": true,
+    "stop_token_ids": [
+     151645,
+     151643
+    ],
+    "note": "set every field explicitly: vLLM otherwise takes defaults from generation_config.json (Qwen 2.5 3B's has repetition_penalty 1.05, temperature 0.7)",
+    "decoding": "greedy",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "top_k": -1,
+    "seed": null,
+    "max_tokens": 1536
+   },
+   "e14_prompts_file": "runs/fa_e14/prompts_W.json",
+   "e14_prompts_sha256": "d143f8c237c7ce792679e71fc7300b93e0a812be3836a64f65beb11e3d355729",
+   "e14_w_texts_sha256": "7f67db034a168d900d1445ab8de86f78e243ba62b6e82dd21b3e7ff618fa177e"
+  }
+ },
+ "arms_w_reproduction": {
+  "R80": {
+   "n": 750,
+   "equal_text": 750,
+   "equal_ids": 750,
+   "sampling_equal": true
+  },
+  "N400": {
+   "n": 750,
+   "equal_text": 750,
+   "equal_ids": 750,
+   "sampling_equal": true
+  },
+  "L400": {
+   "n": 750,
+   "equal_text": 750,
+   "equal_ids": 750,
+   "sampling_equal": true
+  },
+  "all_equal": true
+ },
+ "canary": {
+  "arm": "R80_canary",
+  "seed": 1602,
+  "n": 50,
+  "threshold": 0.9,
+  "allocation": {
+   "DE": 17,
+   "RC": 17,
+   "TU": 16
+  },
+  "rounding": "per-task canary counts = floor(50 x task share of W's answerable rows), leftover rows to the largest remainders, ties by task name (W 150/150/150 -> DE 17, RC 17, TU 16); one default_rng(1602), tasks in name order, choice without replacement over case-id-sorted ids",
+  "ids": [
+   "W-DE02_ANSb_H1",
+   "W-DE04_ANSb_H1",
+   "W-DE06_ANSa_H1",
+   "W-DE12_ANSb_H0",
+   "W-DE16_ANSa_H1",
+   "W-DE18_ANSa_H0",
+   "W-DE20_ANSb_H0",
+   "W-DE30_ANSa_H2",
+   "W-DE30_ANSb_H2",
+   "W-DE32_ANSb_H1",
+   "W-DE36_ANSa_H1",
+   "W-DE36_ANSb_H1",
+   "W-DE40_ANSa_H0",
+   "W-DE42_ANSa_H1",
+   "W-DE44_ANSa_H1",
+   "W-DE46_ANSa_H2",
+   "W-DE46_ANSb_H0",
+   "W-RC02_ANSb_H0",
+   "W-RC08_ANSb_H0",
+   "W-RC16_ANSa_H0",
+   "W-RC18_ANSa_H1",
+   "W-RC18_ANSb_H2",
+   "W-RC20_ANSb_H2",
+   "W-RC22_ANSb_H2",
+   "W-RC26_ANSb_H0",
+   "W-RC30_ANSb_H1",
+   "W-RC32_ANSb_H0",
+   "W-RC32_ANSb_H1",
+   "W-RC32_ANSb_H2",
+   "W-RC36_ANSa_H0",
+   "W-RC40_ANSb_H0",
+   "W-RC42_ANSa_H1",
+   "W-RC44_ANSa_H1",
+   "W-RC44_ANSb_H1",
+   "W-TU02_ANSb_H1",
+   "W-TU06_ANSb_H2",
+   "W-TU12_ANSa_H0",
+   "W-TU12_ANSb_H1",
+   "W-TU12_ANSb_H2",
+   "W-TU14_ANSa_H0",
+   "W-TU16_ANSb_H1",
+   "W-TU24_ANSa_H1",
+   "W-TU32_ANSb_H0",
+   "W-TU34_ANSa_H1",
+   "W-TU34_ANSa_H2",
+   "W-TU34_ANSb_H2",
+   "W-TU36_ANSa_H2",
+   "W-TU40_ANSb_H2",
+   "W-TU42_ANSb_H0",
+   "W-TU46_ANSa_H2"
+  ],
+  "ids_sha256": "1e7339c0a9c89ab50039fbcf28415ba05646b802a5bea7bc7e1ccb93ad1d2c55",
+  "e14_r80_file": "runs/fa_e14/W/qwen3b__R80.jsonl",
+  "e14_r80_sha256": "7dd46147449f7e8fb3df095a243ba7695ec1862799b5e326d9542ba8251bdefc",
+  "e14_prompts_file": "runs/fa_e14/prompts_W.json",
+  "sampling": {
+   "n": 1,
+   "min_p": 0.0,
+   "repetition_penalty": 1.0,
+   "presence_penalty": 0.0,
+   "frequency_penalty": 0.0,
+   "skip_special_tokens": true,
+   "stop_token_ids": [
+    151645,
+    151643
+   ],
+   "note": "set every field explicitly: vLLM otherwise takes defaults from generation_config.json (Qwen 2.5 3B's has repetition_penalty 1.05, temperature 0.7)",
+   "decoding": "greedy",
+   "temperature": 0.0,
+   "top_p": 1.0,
+   "top_k": -1,
+   "seed": null,
+   "max_tokens": 256
+  },
+  "rule": "R80_canary = R80 on 50 fixed W answerable rows (seed 1602, task-proportional), run first in the S67 job; class = fa_e14_screen.grade(row, reply)['cls'] (answer_gold / abstain / answer_other) for the canary reply and for E14's committed W R80 reply (runs/fa_e14/W/qwen3b__R80.jsonl) on the same row; agreement = equal classes / matching rows; pass >= 0.90 and the file complete; never judged, never in the S67 numbers",
+  "position": "first arm of prompts_S67.json (before R80, N400, L400)"
+ },
+ "constants": {
+  "MODEL": "qwen3b",
+  "ARMS": [
+   "R80",
+   "N400",
+   "L400"
+  ],
+  "REF": "R80",
+  "PRIMARY": "N400",
+  "SECONDARY": "L400",
+  "DELTA": 0.1,
+  "GUARD_DROP": 0.1,
+  "B_BOOT": 2000,
+  "SEED_BOOT": 1601,
+  "EPS": 1e-12,
+  "STAGE": "S67",
+  "GPU": "L40S",
+  "ENV_PKGS": [
+   "torch",
+   "vllm",
+   "transformers",
+   "triton",
+   "xformers"
+  ],
+  "CANARY_ARM": "R80_canary",
+  "CANARY_SEED": 1602,
+  "CANARY_N": 50,
+  "CANARY_MIN": 0.9,
+  "measurability": {
+   "other_max": 0.3,
+   "disc_min": 0.3,
+   "bad_max": 0.1,
+   "left_out_max": 0.02
+  }
+ },
+ "rules": {
+  "primary": "dFA(N400) = FA(N400) - FA(R80), paired on the ANS rows judged in all three arms: est <= -0.10 with 95% CI upper < 0 -> 'a longer note cuts false abstention (held-out)'; otherwise 'not confirmed'",
+  "secondary": "the same rule for dFA(L400) = FA(L400) - FA(R80), same rows and draws; labelled separately",
+  "not_measurable": "E5's measurability rules (fa_e14_screen.measures with grader 'judge': ANS other <= 0.30, discrimination >= 0.30 with CI lower > 0, cut / empty / degenerate <= 0.10, rows left out by the judge <= 0.02); R80 or the arm not measurable -> 'not read' for that contrast",
+  "guard": "dUNA(arm) = UNA abstain(arm) - UNA abstain(R80), paired on the UNA rows judged in all three arms, same bootstrap; a point estimate below -0.10 is flagged 'bought on unanswerable rows'; reported beside, the label is unchanged",
+  "note_length": "mean words before the last Answer: per arm (fa_e14_screen.grade reasoning_words; E14 W: 16, 32, 63)",
+  "bootstrap": "base-clustered (fa_e9_report._Boot), B 2000, seed 1601; one draw set per contrast family (the two FA deltas share draws; the two UNA deltas share draws); 95% CI = 2.5 / 97.5 quantiles",
+  "grader": "primary: E5's frozen judge (fa_e5_judge.build_request / label / ntr, revision 1, via E14's judge path); beside: grade51 (fa_e14_screen.grade -> fa_e9.grade_task) with the same rule, descriptive",
+  "machinery": "1 freeze: committed, binds the current state; 2 prompts: the prompts file equals heldout67.json's sha and names the freeze, and the run's status.json names the same sha; 3 run: status stage S67, GPU L40S, qwen3b rc 0, nothing stopped; 4 prompts read as sent: every output line's n_prompt_tokens equals the prompts file's; 5 engine pins: env.txt's torch / vllm / transformers / triton / xformers equal E14 W's; 6 judge: the manifest's settings sha equals the frozen judge's and the requests file matches the outputs; 7 drift canary: qwen3b__R80_canary.jsonl holds exactly the 50 frozen W rows and its grade51 classes agree with E14's committed W R80 replies on >= 0.90 of the matching rows. Any failure -> every verdict-bearing value goes to report_sealed.json (E13)",
+  "canary": "R80_canary = R80 on 50 fixed W answerable rows (seed 1602, task-proportional), run first in the S67 job; class = fa_e14_screen.grade(row, reply)['cls'] (answer_gold / abstain / answer_other) for the canary reply and for E14's committed W R80 reply (runs/fa_e14/W/qwen3b__R80.jsonl) on the same row; agreement = equal classes / matching rows; pass >= 0.90 and the file complete; never judged, never in the S67 numbers",
+  "settled": "every split row in every arm file and every judge request ok or left out after its retry; otherwise the report carries counts only ('not settled: not read'), no numbers",
+  "claims": "the held-out claim comes from this read only; it is read once"
+ },
+ "labels": {
+  "pass": "a longer note cuts false abstention (held-out)",
+  "fail": "not confirmed",
+  "not_read": "not read",
+  "guard_flag": "bought on unanswerable rows",
+  "not_settled": "not settled: not read",
+  "sealed": "machinery failed: not read"
+ },
+ "rulings": {
+  "SPLIT_ALL_SETS": "every row of the split (ANS, UNA-rel, UNA-swap) in every arm, as E14's W read",
+  "STAGE_NAME_ON_FALLBACK": "on the fallback seed 69 the outputs still live under runs/fa_e16/S67 and the files keep their names; heldout67.json names the seed (E13's rule)",
+  "PRIOR_INCLUDES_63": "prior held-out sets = 56-60 and 62-66 (63 included: E13's seed), plus 61 and 68 only if their rows file exists at build time",
+  "PROMPTS_FILE_COMMITTED": "prompts_S67.json (rendered seed-67 prompts, no outputs) is committed after build67 because E14's runner refuses an uncommitted prompts file; rows67.jsonl stays uncommitted",
+  "ENGINE_CHECK_BY_PINS": "no fp32 reference exists on seed 67, so E14's vLLM-vs-fp32 engine check is not repeated; the engine is bound by E14's passing check plus identical image pins, weight manifest and the env.txt package lines (machinery 5), and by the drift canary (machinery 7; the Advisor's GATE fix, 2026-12-03)",
+  "CANARY_ROUNDING": "per-task canary counts = floor(50 x task share of W's answerable rows), leftover rows to the largest remainders, ties by task name (W 150/150/150 -> DE 17, RC 17, TU 16); one default_rng(1602), tasks in name order, choice without replacement over case-id-sorted ids",
+  "CANARY_ARM_FIRST": "the canary is the prompts file's first arm (R80_canary), items = E14's prompts_W R80 items (text and ids re-rendered and checked equal), R80's sampling; fa_e14_modal.worker runs it before the S67 arms; readout / judge-requests skip its file",
+  "CANARY_MISSING_FAILS": "a missing, incomplete or unreadable canary file is a machinery failure (sealed)",
+  "NO_NUMBERS_BEFORE_JUDGE": "readout writes no rate or delta (grade51 included) until the judge covers all three arms; the judge is requested only when all three arm files are complete",
+  "GUARD_ON_POINT_ESTIMATE": "the UNA guard flags a point-estimate drop > 0.10; its CI is reported beside",
+  "CUT_TOLERANCE": "est <= -0.10 is tested as est <= -0.10 + 1e-12 (float tolerance)",
+  "READ_ONCE": "readout refuses to overwrite a read or sealed report unless --again (a rerun under the same freeze, logged in the report)",
+  "JUDGE_BATCH_NAMES": "judge sub-batches are named e16_S67_<nn> in E5's spend file"
+ },
+ "judge": {
+  "settings": {
+   "model": "claude-sonnet-5-5",
+   "revision": 1,
+   "max_tokens": 128,
+   "thinking": {
+    "type": "adaptive"
+   },
+   "effort": "low",
+   "system_sha256": "029ac4b94d558c0b337a8329b33b3ab796c9dbc9095547163f73c0d6233f30c3",
+   "schema_sha256": "ea30d2afac4016ce2d5673d654ce5bbd55c14343ac00f8d0d51b60ac1890feda"
+  },
+  "settings_sha256": "f6f74aa1734aa0fd26eabd4225c222e2fa220d76bbbc433a447a19584c865d48",
+  "path": "fa_e14_judge.judge_row (the arm's user prompt) -> fa_e5_judge.build_request; fa_e5_validate.run_batch in sub-batches of fa_e5_judge.MAX_BATCH with one retry batch; labels fa_e5_judge.label / ntr (fa_e14_screen.judge_rows)",
+  "max_batch": 2000
+ },
+ "bootstrap": {
+  "B": 2000,
+  "seed": 1601,
+  "unit": "base_key (fa_e9_report._Boot)",
+  "ci": "2.5 / 97.5"
+ },
+ "seed": {
+  "seed": 67,
+  "fallback": 69,
+  "stage": "S67",
+  "fallback_rule": "fa_e1_cases.build_heldout guard failure (RuntimeError) on 67 -> 69 once; failure on 69 stops; a rows file for 67 or 69 that already exists -> refuse (never rebuilt)",
+  "prior_base": [
+   56,
+   57,
+   58,
+   59,
+   60,
+   62,
+   63,
+   64,
+   65,
+   66
+  ],
+  "prior_if_present": [
+   61,
+   68
+  ],
+  "builder": "fa_e1_cases.build_heldout(seed, [read_split(s) for s in prior], info) -> write_split; then the split's rows with fa_e9_prompts.prompt(row, 'task', 'P1') (fa_e9.rows' form)",
+  "disjoint": "no case prompt (prompt_sha256) and no P1 prompt shared with W, else refuse",
+  "read_once": "the rows are rendered once into prompts_S67.json; no output is read before readout",
+  "prior_at_freeze": [
+   56,
+   57,
+   58,
+   59,
+   60,
+   62,
+   63,
+   64,
+   65,
+   66
+  ]
+ },
+ "modal_image": {
+  "vllm": "vllm==0.11.0",
+  "transformers": "transformers==4.57.1",
+  "patterns": [
+   "*.safetensors",
+   "*.json",
+   "*.txt",
+   "*.model",
+   "*.jinja"
+  ],
+  "python": "3.12",
+  "fetch_hub": "huggingface_hub[hf_xet]==1.33.0",
+  "default_gpu": "L40S",
+  "weights_volume": "fa-e14-weights",
+  "runner_sha256": "a6f7b2177973edbb37c518ecd8d601bbf33f37d16055d5a595dda2d2d53a57ec"
+ },
+ "engine_env": {
+  "source": "runs/fa_e14/W/env.txt",
+  "pins": {
+   "torch": "2.8.0",
+   "transformers": "4.57.1",
+   "triton": "3.4.0",
+   "vllm": "0.11.0",
+   "xformers": "0.0.32.post1"
+  }
+ },
+ "run_env": {
+  "path": "scripts/fa_e16_s67.env",
+  "values": {
+   "E14_STAGE": "S67",
+   "E14_GPU": "L40S",
+   "E14_HARD_S": "400",
+   "E14_MARGIN_S": "60",
+   "E14_PROMPTS": "runs/fa_e16/prompts_S67.json",
+   "E14_MODELS": "qwen3b",
+   "E14_OUTREL": "runs/fa_e16/S67"
+  }
+ },
+ "weights_manifest": {
+  "path": "runs/fa_e14/weights_manifest.json",
+  "sha256": "68740e18f606eb989de8ade2c9b1ba4af8ba495fae599e9fc033a10582d7645f"
+ },
+ "outputs": {
+  "heldout": "runs/fa_e16/heldout67.json",
+  "prompts": "runs/fa_e16/prompts_S67.json",
+  "run_dir": "runs/fa_e16/S67",
+  "report": "runs/fa_e16/S67/report.json",
+  "sealed": "runs/fa_e16/S67/report_sealed.json"
+ }
+}
