@@ -9,4 +9,5 @@
 | 2026-12-03 | re-stub L attempt 1 (stopped at load: 300 s margin > 400 s cap room) | ~135 | 0.000676 | ~0.09 | user "Go E14 re-stub: cap $0.27" |
 | 2026-12-03 | re-stub L attempt 2 | ~135 | 0.000676 | ~0.09 | same |
 | 2026-12-03 | W run (750 rows x 8 model-arms) | ~650 | 0.000676 | ~0.44 | user "Go E14 W: cap $1.69" |
-| | **Total so far (Modal)** | | | **~1.05** | |
+| 2026-12-03 | W N400 (750 rows, Qwen 2.5 only) | ~150 | 0.000676 | ~0.10 | user "Go E14 N400: cap $0.20" |
+| | **Total so far (Modal)** | | | **~1.15** | |
