@@ -1,0 +1,129 @@
+{
+ "seed": 67,
+ "split": "S67",
+ "stage": "S67",
+ "rows_file": "runs/fa_e1/rows67.jsonl",
+ "rows_sha256": "1b9bf562b8e76e1f45860a01e09c4bf0d640c06518f7661a46fa723e3f3f535b",
+ "freeze_sha256": "2e91209b7e20958a5366dae80abe2971fd3993b9167f3407375c89964e8ccc0c",
+ "n": 691,
+ "n_answerable": 393,
+ "n_bases": 75,
+ "counts_by_set": {
+  "ANS": 393,
+  "UNA-rel": 223,
+  "UNA-swap": 75
+ },
+ "counts_task_set": {
+  "DE|ANS": 111,
+  "DE|UNA-rel": 73,
+  "DE|UNA-swap": 25,
+  "RC|ANS": 150,
+  "RC|UNA-rel": 75,
+  "RC|UNA-swap": 25,
+  "TU|ANS": 132,
+  "TU|UNA-rel": 75,
+  "TU|UNA-swap": 25
+ },
+ "prior_seeds": [
+  56,
+  57,
+  58,
+  59,
+  60,
+  62,
+  63,
+  64,
+  65,
+  66
+ ],
+ "fallback_note": null,
+ "disjoint": {
+  "shared_W_cases": 0,
+  "shared_W_P1_prompts": 0
+ },
+ "prompts_file": "runs/fa_e16/prompts_S67.json",
+ "prompts_sha256": "15911bfeb6ce42666037ff7f58c7aeaedb1e17acb13b949ed9148e1543cb6001",
+ "prompt_rows_sha256": "dd065c380ae9fa6f9e2b0aae89205e8ffa4e33d8742847af6fb5030190446d1c",
+ "max_prompt_tokens": 621,
+ "quote": {
+  "n_rows": 691,
+  "n_replies": 2073,
+  "modal": {
+   "startup_s": 40.0,
+   "job_overhead_s": 38.1,
+   "worker_overhead_s": 14.0,
+   "load_s": 66.65,
+   "generation_s": 44.0,
+   "canary_generation_s": 10.0,
+   "total_s": 202.7,
+   "rate_usd_s": 0.000676,
+   "expected_usd": 0.137,
+   "hard_s": 400.0,
+   "cap_usd": 0.27
+  },
+  "judge": {
+   "n_requests_max": 2073,
+   "expected_usd": 2.194,
+   "input_tokens_est": 1834089,
+   "bound_usd_est": 3.161,
+   "per_arm_usd_per_record": {
+    "L400": 0.001105,
+    "N400": 0.001053,
+    "R80": 0.001017
+   },
+   "note": "count with `judge-count` (free) before the user's line; that counted quote replaces this estimate"
+  },
+  "measured": {
+   "generation": {
+    "R80": {
+     "n": 750,
+     "wall_s": 8.7,
+     "s_per_row": 0.0116,
+     "gen_tokens_per_row": 31.808
+    },
+    "L400": {
+     "n": 750,
+     "wall_s": 15.1,
+     "s_per_row": 0.020133333333333333,
+     "gen_tokens_per_row": 95.97066666666667
+    },
+    "N400": {
+     "n": 750,
+     "wall_s": 13.1,
+     "s_per_row": 0.017466666666666665,
+     "gen_tokens_per_row": 58.95066666666666
+    }
+   },
+   "load_s": 66.65,
+   "job_overhead_s": 38.1,
+   "worker_overhead_s": 14.0,
+   "judge": {
+    "L400": {
+     "n": 750,
+     "input_per_record": 931.7346666666666,
+     "output_per_record": 34.73866666666667,
+     "usd_per_record": 0.001105428
+    },
+    "N400": {
+     "n": 750,
+     "input_per_record": 878.356,
+     "output_per_record": 34.94533333333333,
+     "usd_per_record": 0.0010530826666666666
+    },
+    "R80": {
+     "n": 750,
+     "input_per_record": 844.1626666666667,
+     "output_per_record": 34.596,
+     "usd_per_record": 0.0010171426666666667
+    }
+   },
+   "sources": [
+    "runs/fa_e14/W/timing__qwen3b.json",
+    "runs/fa_e14/W_N400/timing__qwen3b.json",
+    "runs/fa_e14/W_N400/status.json",
+    "runs/fa_e14/W/judge_manifest.json",
+    "runs/fa_e14/W/judge_records.jsonl"
+   ]
+  }
+ }
+}
