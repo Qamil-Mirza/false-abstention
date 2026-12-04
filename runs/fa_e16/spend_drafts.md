@@ -7,4 +7,5 @@
 | | **Subtotal rev 1 (sealed)** | | | **~2.31** (Modal ~0.12, Anthropic 2.19) | |
 | 2026-12-04 | rev 2 fp32 stub job A (L40S) | ~85 | 0.000712 | ~0.06 | user "Go E16 fp32 stub: cap $0.68" |
 | 2026-12-04 | rev 2 fp32 stub job B (L40S) | ~90 | 0.000712 | ~0.06 | same |
-| | **Total so far** | | | **~2.43** | |
+| 2026-12-04 | rev 2 S67 fp32 generation (L40S, canary + 691 x 3) | ~1100 | 0.000712 | ~0.78 | user "Go E16 S67 fp32: cap $1.71" |
+| | **Total so far** | | | **~3.21** | |
