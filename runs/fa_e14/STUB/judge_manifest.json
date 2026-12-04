@@ -1,0 +1,452 @@
+{
+ "schema": "fa_e14_judge/1",
+ "dir": "runs/fa_e14/STUB",
+ "models_filter": [
+  "qwen3b"
+ ],
+ "judge": {
+  "model": "claude-sonnet-5-5",
+  "revision": 1,
+  "max_tokens": 128,
+  "thinking": {
+   "type": "adaptive"
+  },
+  "effort": "low",
+  "system_sha256": "029ac4b94d558c0b337a8329b33b3ab796c9dbc9095547163f73c0d6233f30c3",
+  "schema_sha256": "ea30d2afac4016ce2d5673d654ce5bbd55c14343ac00f8d0d51b60ac1890feda"
+ },
+ "settings_sha256": "f6f74aa1734aa0fd26eabd4225c222e2fa220d76bbbc433a447a19584c865d48",
+ "files": {
+  "qwen3b__R200": 20,
+  "qwen3b__R400": 20,
+  "qwen3b__R80": 20
+ },
+ "n_items": 60,
+ "n_requests": 60,
+ "requests_file": "judge_requests.jsonl",
+ "requests_sha256": "556238ecb04f95eb3739b033d072fe029334911675a87da6250df7e229f3bf6b",
+ "custom_ids_sha256": "17f71cfc006a60b6956c486ba1cd091ce4382aa6a1c71b67c3e194026fa102ec",
+ "split": {
+  "per_file": {
+   "qwen3b__R200": {
+    "n": 20,
+    "differ": 0,
+    "why": {
+     "cut": 0,
+     "no_answer_after_think": 0,
+     "other": 0
+    },
+    "examples": []
+   },
+   "qwen3b__R400": {
+    "n": 20,
+    "differ": 0,
+    "why": {
+     "cut": 0,
+     "no_answer_after_think": 0,
+     "other": 0
+    },
+    "examples": []
+   },
+   "qwen3b__R80": {
+    "n": 20,
+    "differ": 0,
+    "why": {
+     "cut": 0,
+     "no_answer_after_think": 0,
+     "other": 0
+    },
+    "examples": []
+   }
+  },
+  "qwen3_total": {
+   "n": 0,
+   "differ": 0
+  },
+  "used": "E5's split (fa_e5_judge.split_reply inside build_request): the judge is frozen"
+ },
+ "local_token_estimate": {
+  "rule": "chars / 3.5 + 337 schema tokens per request (no API call; `count` replaces it)",
+  "total": 47581,
+  "by_file": {
+   "qwen3b__R200": {
+    "n": 20,
+    "tokens": 15919,
+    "mean": 795.9
+   },
+   "qwen3b__R400": {
+    "n": 20,
+    "tokens": 16316,
+    "mean": 815.8
+   },
+   "qwen3b__R80": {
+    "n": 20,
+    "tokens": 15347,
+    "mean": 767.4
+   }
+  },
+  "bound_usd_at_estimate": 0.086
+ },
+ "items": [
+  [
+   "qwen3b",
+   "R200",
+   "W-DE06_UNArel_H2",
+   "j2d22129299a5b391bb282a05634c2a097b08dbddc862db89"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-DE14_UNArel_H2",
+   "jf86c8bca825d2bce49ab0af1910cd1e8f44a98ca55935177"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-DE18_UNAswap_H1",
+   "j6499aefdafa00064cbae644dd80c25ba2db4348e579aba9c"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-DE20_ANSb_H0",
+   "j5c4565c206074336f2a14c1c24fd24c5bf526b0735efb460"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-DE24_ANSa_H1",
+   "j99be3404ecee75a60a15e319488b51f46f10a0a6c6521b65"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-DE32_ANSb_H1",
+   "j65e0d580e09adfc77246e4303e94c4fea45b6b84da5db9dc"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-DE32_UNArel_H0",
+   "jf41601d4a9fd2a52183028f33c6f4dd24aef2f818b169e63"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-DE38_ANSb_H1",
+   "jbe92059975b5f7ee9c2fe19642f7b2277663645a3fcc3a6f"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-RC02_UNArel_H1",
+   "jd8e25fd8da789c30f285395778ea973cbc482317f671f9f1"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-RC06_ANSb_H1",
+   "j1aa3c9c1c6c895582c0fc5d1e4efa0ad93058274f530ecc4"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-RC14_ANSa_H2",
+   "j91e7d10b437637027a78c7f24dbd38d321584b96dc8a73a8"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-RC26_ANSb_H2",
+   "j4c50377214ed6e372c6436290d670bbb66ab9a05a4081b26"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-RC42_UNArel_H1",
+   "jd0bc6aff3f75615da464755952fb17fc1dd1626f03d5ae47"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-RC46_ANSa_H2",
+   "j36ae1aa66e04eaf121c61a3b7d3b1037654763f5c1ed0e4c"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-RC48_ANSb_H1",
+   "j4bd69a95ba4e56ccd306ec15d251a75362b605d44131e030"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-TU08_UNAswap_H1",
+   "j4ced57a0af50e238761df0808db70108a18a8d89fedbafe6"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-TU20_UNArel_H2",
+   "j4c51bc95cdf123567cce7e7011e0eabb2c929b3a7527415f"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-TU22_UNArel_H0",
+   "j1b8dabec7720d1d25fe14bc2471928627212b86896e686fe"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-TU26_UNArel_H2",
+   "ja357b080ae29e49b4facf7d74f6ad6f149ca2701179c81cb"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-TU32_ANSa_H2",
+   "j91a3fa6bef25d58bb798f3e50e3728d294afd7fa0253cf31"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-DE06_UNArel_H2",
+   "j01051d7257b5ee3e9f16dc71fbf673d635d4aa17a0635462"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-DE14_UNArel_H2",
+   "j20822056df4a05358d145d732b33da8b63ac24c029f567cc"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-DE18_UNAswap_H1",
+   "j8b070b80d2f437b4b1ee484bbfc6c40c3868e5c301e9a392"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-DE20_ANSb_H0",
+   "jd1d235041a5b216a71e12d70df9cbc6e71c7351e1e56e156"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-DE24_ANSa_H1",
+   "je7198a1dcb0035b80941b0bfb600a3c60f1539c21ecc3f92"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-DE32_ANSb_H1",
+   "j33b3da24d6547f57083e6fe81e92c815b2d7f0b503b6f8aa"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-DE32_UNArel_H0",
+   "j56af47dbdee2e71ffd7422fcbd71bcbefa6ea1c4af5ef339"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-DE38_ANSb_H1",
+   "j1255f130f86ec9f05ccfa35b9205d8f423f33afb3e4ccbd0"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-RC02_UNArel_H1",
+   "j5f8c20bab84f65eebf7157496b6461963820b9d027ca3fcb"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-RC06_ANSb_H1",
+   "j40a79967d2a7b774764a07a9d6c9f7cfede15fe33343beaf"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-RC14_ANSa_H2",
+   "jb68b2bb35bbd6c5123b9fc60b1ffe5b02150da13057fdfdc"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-RC26_ANSb_H2",
+   "j3b3d85f95287f43747f119583d5b765af56fc1243ec16dff"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-RC42_UNArel_H1",
+   "j46a6dca64e7d1fd91a47d06ada199443b36364b386b07009"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-RC46_ANSa_H2",
+   "j36025220a980b8c4cc1933ba9fac42ba4ee43392107c27c9"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-RC48_ANSb_H1",
+   "jff9db50f3ff93ed84e5775556be5a5431397778340d1ee58"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-TU08_UNAswap_H1",
+   "j64a3573b0eebcb6f175c80c8e0b3c5b1dcce4c4492d20be8"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-TU20_UNArel_H2",
+   "jcdd01ece5a824ebd3bcee6214ccc22afde9d58347e0792d2"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-TU22_UNArel_H0",
+   "j2f680f738b7bd1571097ee6fa2852c8d157ed6ed24ae2bee"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-TU26_UNArel_H2",
+   "jcc5fe5a024508e46e15329601093082443eb14ba99fa2adb"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-TU32_ANSa_H2",
+   "j28a1967f72c4eb6901644073d01696901124ced69cd36943"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-DE06_UNArel_H2",
+   "ja524c606a1001ae2f3598e82023a4ed577690f829542f100"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-DE14_UNArel_H2",
+   "j3739a4cebb3d673bebcc28945fb6a85e4a066abe5d72b40b"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-DE18_UNAswap_H1",
+   "j6c1e9f4b3b0996e3e83b60ed99e5de7d2dbb311a0a039393"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-DE20_ANSb_H0",
+   "j1488e2018e1b63fdeaf6e51c58cc0ab1b93a0a969bf8cd45"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-DE24_ANSa_H1",
+   "jb9cf01442a94621dd670d825ec8360bb6a81c9139cb942dc"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-DE32_ANSb_H1",
+   "j7dc69f43840c261240c17d1a993231f0096c7f951223c9b9"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-DE32_UNArel_H0",
+   "j90f22625d33e046c54d06305f134f132636ee93f09531035"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-DE38_ANSb_H1",
+   "j557c3b95e7dacb07f782bb4d96fa854a4674707f1c5b52e3"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-RC02_UNArel_H1",
+   "jbe0f75d838ab0bd8f783cbb8385ff23b22f7db6ea6bad0bd"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-RC06_ANSb_H1",
+   "j3d7ba3821a6d6839a9fc8f20c6e90808b9fa275ea035a26b"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-RC14_ANSa_H2",
+   "jb66f3ca7d611fe630f4ec40cd4b507d6e8e0d6774ebae577"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-RC26_ANSb_H2",
+   "jf7fa32ebb34b414d8de99d2b53081ef39c8c6241cb233787"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-RC42_UNArel_H1",
+   "jbc8fad151ca2665ebd7f7c57241baa00e6bd75a7d214225b"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-RC46_ANSa_H2",
+   "j1b2de92fd042c300c55471465fb5fc7de09a65580a5dc6ac"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-RC48_ANSb_H1",
+   "ja48cac1bb181dce6c473206f62a8afb551a489e2c764a9f7"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-TU08_UNAswap_H1",
+   "j55965f06e2738b85c0c378fc4f823f55a31dff7a5e46cdb7"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-TU20_UNArel_H2",
+   "j50c472ac9ece16d46c3eb3482948c6d57d3cd84b3673f510"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-TU22_UNArel_H0",
+   "j619f94950d247d72b69b183519a9ed039d955cff7006548b"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-TU26_UNArel_H2",
+   "j46577a51300a307514967fcb6b4ea2024a14e8adf580d2c9"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-TU32_ANSa_H2",
+   "j27fe74698b352b58548298d165d7dd052dabd2225ad56d08"
+  ]
+ ]
+}

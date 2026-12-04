@@ -1,0 +1,36 @@
+{
+ "schema": "fa_e14_judge/1",
+ "dir": "runs/fa_e14/STUB",
+ "n_requests": 60,
+ "input_tokens": 52201,
+ "mean_input_tokens": 870.0,
+ "bound_usd": 0.0906,
+ "bound_with_one_full_retry_usd": 0.1812,
+ "expected_usd": 0.0625,
+ "expected_rule": "counted input x $1/M + E5's measured seed-59 output tokens per record x n x $5/M",
+ "e5_measured": {
+  "n": 14330,
+  "batches": 8,
+  "output_tokens_per_record": 34.257222609909284,
+  "input_tokens_per_record": 842.727076064201,
+  "usd_per_record": 0.0010140125610607117,
+  "source": "/home/qamil-mirza/Code/llm-memctl/.worktrees/fa-e9/runs/fa_e5/anthropic_spend.json"
+ },
+ "expected_usd_at_e5_usd_per_record": 0.0608,
+ "bound_rule": "fa_e5_judge.bound_usd: counted input x $1/M + max_tokens (128) x n x $5/M; every sub-batch is re-bounded against the cap left before submission",
+ "anthropic_cap_usd": 50.0,
+ "anthropic_spent_usd": 33.2637,
+ "anthropic_cap_left_usd": 16.7363,
+ "requests_sha256": "556238ecb04f95eb3739b033d072fe029334911675a87da6250df7e229f3bf6b",
+ "judge": {
+  "model": "claude-sonnet-5-5",
+  "revision": 1,
+  "max_tokens": 128,
+  "thinking": {
+   "type": "adaptive"
+  },
+  "effort": "low",
+  "system_sha256": "029ac4b94d558c0b337a8329b33b3ab796c9dbc9095547163f73c0d6233f30c3",
+  "schema_sha256": "ea30d2afac4016ce2d5673d654ce5bbd55c14343ac00f8d0d51b60ac1890feda"
+ }
+}
