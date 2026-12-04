@@ -6,4 +6,5 @@
 | 2026-12-03 | stub generation (L40S, 20 rows x 3 arms) | ~165 | 0.000676 | ~0.11 | same |
 | 2026-12-03 | judge stub (Anthropic, 60 requests, measured) | - | - | 0.0598 | same |
 | 2026-12-03 | W generation (L40S, 750 rows x 3 arms) | ~145 | 0.000676 | ~0.10 | user "Go E15 W: cap $0.27" |
-| | **Total so far** | | | **~0.29** | |
+| 2026-12-03 | judge W (Anthropic, 2250 requests, measured) | - | - | 2.2625 | user "Go E15 judge W: cap $3.40" |
+| | **Total** | | | **~2.55** (Modal ~0.23, Anthropic 2.32) | |
