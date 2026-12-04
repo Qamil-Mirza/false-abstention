@@ -4,4 +4,7 @@
 |---|---|---|---|---|---|
 | 2026-12-03 | S67 generation (L40S, canary 50 + 691 rows x 3 arms) | ~175 | 0.000676 | ~0.12 | user "Go E16 S67: cap $0.27" |
 | 2026-12-03 | judge S67 (Anthropic, 2073 requests, measured) | - | - | 2.1895 | user "Go E16 judge: cap $3.20" |
-| | **Total** | | | **~2.31** (Modal ~0.12, Anthropic 2.19) | |
+| | **Subtotal rev 1 (sealed)** | | | **~2.31** (Modal ~0.12, Anthropic 2.19) | |
+| 2026-12-04 | rev 2 fp32 stub job A (L40S) | ~85 | 0.000712 | ~0.06 | user "Go E16 fp32 stub: cap $0.68" |
+| 2026-12-04 | rev 2 fp32 stub job B (L40S) | ~90 | 0.000712 | ~0.06 | same |
+| | **Total so far** | | | **~2.43** | |

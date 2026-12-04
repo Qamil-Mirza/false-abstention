@@ -1,0 +1,50 @@
+{
+ "load_s": 3.0,
+ "arms": {
+  "R80_canary": {
+   "n": 50,
+   "wall_s": 11.57,
+   "gen_tokens": 1431,
+   "steps": 60,
+   "cut": 0,
+   "chunks": [
+    {
+     "n": 50,
+     "s": 11.57,
+     "steps": 60,
+     "layout": 64
+    }
+   ]
+  },
+  "N400": {
+   "n": 9,
+   "wall_s": 5.68,
+   "gen_tokens": 523,
+   "steps": 105,
+   "cut": 0,
+   "chunks": [
+    {
+     "n": 9,
+     "s": 5.68,
+     "steps": 105,
+     "layout": 64
+    }
+   ]
+  },
+  "L400": {
+   "n": 9,
+   "wall_s": 7.79,
+   "gen_tokens": 1002,
+   "steps": 156,
+   "cut": 0,
+   "chunks": [
+    {
+     "n": 9,
+     "s": 7.79,
+     "steps": 156,
+     "layout": 64
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "head": "90a6634b17e51fd2f44ffe1ef8d66f7f175305df",
+ "stage": "STUB",
+ "gpu": "L40S",
+ "run_id": "STUB-L40S-20261204T091316",
+ "prompts_sha256": null,
+ "freeze_rev2_sha256": null,
+ "steps": [
+  {
+   "name": "gen",
+   "rc": 0,
+   "s": 32.5
+  }
+ ],
+ "total_s": 41.9
+}

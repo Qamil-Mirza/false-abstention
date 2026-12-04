@@ -1,0 +1,4 @@
+[17:13:34 +9s] bundle head 90a6634b17e51fd2f44ffe1ef8d66f7f175305df data 0 files ok; instruct weights 9 files ok; cfg {'stage': 'STUB', 'gpu': 'L40S', 'outrel': 'runs/fa_e16/stub_fp32_a', 'hard_s': 480, 'run_id': 'STUB-L40S-20261204T091316'}
+[17:13:35 +9s] start gen: scripts/fa_e16_fp32.py gen --stage STUB --out /work/runs/fa_e16/stub_fp32_a --device cuda --deadline-s 230
+[17:14:07 +42s] end gen rc 0 in 32s
+[17:14:07 +42s] done
