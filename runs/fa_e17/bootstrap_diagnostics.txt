@@ -1,0 +1,21 @@
+{
+ "n_valid": 8630,
+ "fail_reasons": {
+  "above_curve": 1370,
+  "below_curve": 0,
+  "other": 0
+ },
+ "dUns": {
+  "share_lt0": 0.9419466975666281,
+  "share_eq0": 0.05805330243337196,
+  "share_gt0": 0.0,
+  "p2.5": -0.07760567632850232,
+  "p97.5": 0.0
+ },
+ "dU1": {
+  "share_lt0": 0.1465816917728853,
+  "share_gt0": 0.8519119351100811
+ }
+}
+-8.0 bases where Uns differs from A-target: 0 of 88
+-10.0 bases where Uns differs from A-target: 3 of 88

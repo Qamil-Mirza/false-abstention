@@ -1,0 +1,1 @@
+{"case_id": "N-TU07_ANSb_H1", "gen_ids": [89074, 12163, 304, 51529, 15102, 13, 24885, 11, 1340, 7726, 311, 45773, 624, 16141, 25, 45773], "text": "Emma lived in Leeds initially. Later, she moved to Derby.\nAnswer: Derby", "stop": "eos", "spec": {"arm": "B1", "dose": -12.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "gold", "city": "Derby", "span": " Derby"}

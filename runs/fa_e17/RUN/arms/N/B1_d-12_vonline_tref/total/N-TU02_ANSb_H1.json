@@ -1,0 +1,1 @@
+{"case_id": "N-TU02_ANSb_H1", "gen_ids": [53083, 7726, 504, 51529, 311, 60592, 624, 16141, 25, 60592], "text": "Sarah moved from Leeds to Cardiff.\nAnswer: Cardiff", "stop": "eos", "spec": {"arm": "B1", "dose": -12.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "gold", "city": "Cardiff", "span": " Cardiff"}

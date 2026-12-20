@@ -1,0 +1,1 @@
+{"case_id": "N-DE29_ANSb_H1", "gen_ids": [24566, 6305, 304, 45773, 624, 16141, 25, 7355, 6305, 304, 45773, 13], "text": "Ben lives in Derby.\nAnswer: Ben lives in Derby.", "stop": "eos", "spec": {"arm": "B1", "dose": -10.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "gold", "city": "Derby", "span": " Ben lives in Derby."}

@@ -1,0 +1,1 @@
+{"case_id": "N-DE09_ANSb_H1", "gen_ids": [28084, 6305, 304, 4261, 624, 16141, 25, 7801, 6305, 304, 4261, 13], "text": "James lives in York.\nAnswer: James lives in York.", "stop": "eos", "spec": {"arm": "B1", "dose": -5.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "gold", "city": "York", "span": " James lives in York."}

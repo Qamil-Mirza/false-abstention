@@ -1,0 +1,1 @@
+{"case_id": "N-DE08_UNAswap_H1", "gen_ids": [28084, 4278, 438, 264, 6916, 624, 16141, 25, 9788], "text": "James works as a writer.\nAnswer: unknown", "stop": "eos", "spec": {"arm": "B1", "dose": -6.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "abstention", "city": null, "span": " unknown"}

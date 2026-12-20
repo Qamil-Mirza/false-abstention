@@ -1,0 +1,1 @@
+{"case_id": "N-RC24_ANSb_H2", "gen_ids": [61686, 594, 37319, 374, 29201, 323, 29201, 4278, 304, 51529, 624, 16141, 25, 51529], "text": "Alice's supervisor is Kate and Kate works in Leeds.\nAnswer: Leeds", "stop": "eos", "spec": {"arm": "B1", "dose": -2.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "gold", "city": "Leeds", "span": " Leeds"}

@@ -1,0 +1,1 @@
+{"case_id": "N-DE32_ANSb_H0", "gen_ids": [63363, 6305, 304, 19361, 624, 16141, 25, 17599, 6305, 304, 19361, 13], "text": "Henry lives in Manchester.\nAnswer: Henry lives in Manchester.", "stop": "eos", "spec": {"arm": "B1", "dose": -8.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "gold", "city": "Manchester", "span": " Henry lives in Manchester."}

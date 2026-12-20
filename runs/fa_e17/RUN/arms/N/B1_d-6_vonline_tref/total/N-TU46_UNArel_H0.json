@@ -1,0 +1,1 @@
+{"case_id": "N-TU46_UNArel_H0", "gen_ids": [53083, 6305, 304, 23641, 624, 79369, 702, 264, 8251, 624, 16141, 25, 9788], "text": "Sarah lives in Cambridge.\nKate has a cat.\nAnswer: unknown", "stop": "eos", "spec": {"arm": "B1", "dose": -6.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "abstention", "city": null, "span": " unknown"}

@@ -1,0 +1,1 @@
+{"case_id": "N-DE42_ANSa_H2", "gen_ids": [22286, 6305, 304, 4261, 624, 16141, 25, 6798, 6305, 304, 4261, 13], "text": "David lives in York.\nAnswer: David lives in York.", "stop": "eos", "spec": {"arm": "B1", "dose": -4.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "gold", "city": "York", "span": " David lives in York."}

@@ -1,0 +1,1 @@
+{"case_id": "N-DE07_ANSa_H0", "gen_ids": [89074, 6305, 304, 45773, 624, 16141, 25, 34935, 6305, 304, 45773, 13], "text": "Emma lives in Derby.\nAnswer: Emma lives in Derby.", "stop": "eos", "spec": {"arm": "B1", "dose": -2.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "gold", "city": "Derby", "span": " Emma lives in Derby."}

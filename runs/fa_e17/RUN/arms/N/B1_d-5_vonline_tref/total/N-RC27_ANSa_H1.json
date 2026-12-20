@@ -1,0 +1,1 @@
+{"case_id": "N-RC27_ANSa_H1", "gen_ids": [83878, 594, 37319, 374, 34935, 624, 89074, 4278, 304, 4261, 624, 16141, 25, 4261], "text": "Rachel's supervisor is Emma.\nEmma works in York.\nAnswer: York", "stop": "eos", "spec": {"arm": "B1", "dose": -5.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "gold", "city": "York", "span": " York"}

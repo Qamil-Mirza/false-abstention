@@ -366,7 +366,7 @@ def stage_run(stage: str, root: Path, device: str, snapshot: str | None, deadlin
 
 # ---------------------------------------------------------------- report (local)
 def stage_report(root: Path) -> dict:
-    root = Path(root)
+    root = Path(root).resolve()
     ctx = context(ARCH)
     rs = CM.read_json(root / "run_status.json", {})
     bs = list(GRID) + (list(EXTENSION) if (rs.get("extension") or {}).get("ran") else [])

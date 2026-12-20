@@ -1,0 +1,1 @@
+{"case_id": "N-RC17_ANSb_H2", "gen_ids": [76460, 594, 37319, 374, 29405, 13, 29405, 4278, 304, 60592, 624, 16141, 25, 60592], "text": "Laura's supervisor is Alice. Alice works in Cardiff.\nAnswer: Cardiff", "stop": "eos", "spec": {"arm": "B1", "dose": -8.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "gold", "city": "Cardiff", "span": " Cardiff"}
