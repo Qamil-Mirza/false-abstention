@@ -743,3 +743,67 @@ d308209c. Report `runs/fa_e16/S67_fp32/report.json`.
 **After**
 - Significance table changed? Yes: the trigger line now has a held-out result for Qwen 2.5 3B.
 - Decision: freeze experiments; write (D-106). Actual cost: Modal about $1.02; Anthropic $4.38 (incl. the sealed batch).
+
+## §70. E17: logit-bias curve against the two-head ablation on split N (post hoc, descriptive; closed)
+
+Status: **closed 2026-12-20 (STATE F45).** Plan `research/plans/2026-12-20-fa-e17-bias-sweep-N.md` (5c480ae3; Lab
+protocol posted). Build 881b8589, 205c94e4, 359df7cf; stub 65522fb5; run and report 8925021d (2026-12-20 10:24 PT).
+Scripts: `scripts/fa_e17_bias_sweep.py` (driver, curve, bootstrap, verdict), `scripts/fa_e17_modal.py` (Modal job),
+`scripts/fa_e17_diag.py` (bootstrap diagnostics). Report `runs/fa_e17/report.json`, `runs/fa_e17/curve.png`,
+`runs/fa_e17/bootstrap_diagnostics.txt`; Lab report e98cf053.
+
+**Before**
+- **Contract line:** none in the explanation contract (line 14 puts logit-bias comparisons in the fixes paper); the
+  second carry-forward bar of D-86, a logit bias at matched effect.
+- **Result that would change the plan:** the pair on or below the bias curve → the thesis presents L32h2 + L33h10 as an
+  explanation only; above it → a selective-fix claim is open for the fixes paper.
+- **Alternative it rules out:** that the heads' release is a uniform push against "unknown" that a flat bias
+  reproduces.
+- **Data status:** split N (seed 54) was read in §53 (including b = −8). Post hoc and descriptive; grid, extension
+  rule, metrics and verdict rule fixed before any new N output.
+- **Fixed before output:** B1 at b = 0, −1, −2, −3, −4, −5, −6, −8, −10, −12 (add −16, −20 only if no point reaches
+  Rel ≥ 0.751); A-target rerun (edit c64ea090781450cf, dose 1.0); §53's rows (n = 450 per arm), `exp53_run.py`
+  unchanged; curve piecewise linear in Rel; ΔUns and ΔU1 at the rerun A-target's Rel*; 10,000 paired base-key
+  bootstraps (stratified by task, seed 5102) re-interpolated per draw; better = ΔUns interval wholly < 0, worse =
+  wholly > 0, else on the curve (ΔU1 the same words, better = > 0). No TOST, no single-point test.
+
+**Result (Modal L40S, fp32 HF engine, every arm 450/450 rows)**
+
+| Arm | Rel | Uns | U1 | Acc |
+|---|---|---|---|---|
+| b = 0 | 0.000<!-- src: runs/fa_e17/report.json#/arms/B1+0/Rel --> | 0.031<!-- src: runs/fa_e17/report.json#/arms/B1+0/Uns --> | 0.262<!-- src: runs/fa_e17/report.json#/arms/B1+0/U1 --> | 0.762<!-- src: runs/fa_e17/report.json#/arms/B1+0/Acc --> |
+| b = −1 | 0.234<!-- src: runs/fa_e17/report.json#/arms/B1-1/Rel --> | 0.043<!-- src: runs/fa_e17/report.json#/arms/B1-1/Uns --> | 0.310<!-- src: runs/fa_e17/report.json#/arms/B1-1/U1 --> | 0.810<!-- src: runs/fa_e17/report.json#/arms/B1-1/Acc --> |
+| b = −2 | 0.405<!-- src: runs/fa_e17/report.json#/arms/B1-2/Rel --> | 0.043<!-- src: runs/fa_e17/report.json#/arms/B1-2/Uns --> | 0.354<!-- src: runs/fa_e17/report.json#/arms/B1-2/U1 --> | 0.854<!-- src: runs/fa_e17/report.json#/arms/B1-2/Acc --> |
+| b = −3 | 0.529<!-- src: runs/fa_e17/report.json#/arms/B1-3/Rel --> | 0.054<!-- src: runs/fa_e17/report.json#/arms/B1-3/Uns --> | 0.378<!-- src: runs/fa_e17/report.json#/arms/B1-3/U1 --> | 0.878<!-- src: runs/fa_e17/report.json#/arms/B1-3/Acc --> |
+| b = −4 | 0.591<!-- src: runs/fa_e17/report.json#/arms/B1-4/Rel --> | 0.058<!-- src: runs/fa_e17/report.json#/arms/B1-4/Uns --> | 0.394<!-- src: runs/fa_e17/report.json#/arms/B1-4/U1 --> | 0.894<!-- src: runs/fa_e17/report.json#/arms/B1-4/Acc --> |
+| b = −5 | 0.614<!-- src: runs/fa_e17/report.json#/arms/B1-5/Rel --> | 0.063<!-- src: runs/fa_e17/report.json#/arms/B1-5/Uns --> | 0.397<!-- src: runs/fa_e17/report.json#/arms/B1-5/U1 --> | 0.897<!-- src: runs/fa_e17/report.json#/arms/B1-5/Acc --> |
+| b = −6 | 0.652<!-- src: runs/fa_e17/report.json#/arms/B1-6/Rel --> | 0.075<!-- src: runs/fa_e17/report.json#/arms/B1-6/Uns --> | 0.395<!-- src: runs/fa_e17/report.json#/arms/B1-6/U1 --> | 0.895<!-- src: runs/fa_e17/report.json#/arms/B1-6/Acc --> |
+| b = −8 | 0.698<!-- src: runs/fa_e17/report.json#/arms/B1-8/Rel --> | 0.075<!-- src: runs/fa_e17/report.json#/arms/B1-8/Uns --> | 0.406<!-- src: runs/fa_e17/report.json#/arms/B1-8/U1 --> | 0.906<!-- src: runs/fa_e17/report.json#/arms/B1-8/Acc --> |
+| b = −10 | 0.765<!-- src: runs/fa_e17/report.json#/arms/B1-10/Rel --> | 0.098<!-- src: runs/fa_e17/report.json#/arms/B1-10/Uns --> | 0.409<!-- src: runs/fa_e17/report.json#/arms/B1-10/U1 --> | 0.909<!-- src: runs/fa_e17/report.json#/arms/B1-10/Acc --> |
+| b = −12 | 0.793<!-- src: runs/fa_e17/report.json#/arms/B1-12/Rel --> | 0.153<!-- src: runs/fa_e17/report.json#/arms/B1-12/Uns --> | 0.386<!-- src: runs/fa_e17/report.json#/arms/B1-12/U1 --> | 0.886<!-- src: runs/fa_e17/report.json#/arms/B1-12/Acc --> |
+| A-target (L32h2 + L33h10 zeroed) | 0.751<!-- src: runs/fa_e17/report.json#/arms/A-target/Rel --> | 0.075<!-- src: runs/fa_e17/report.json#/arms/A-target/Uns --> | 0.414<!-- src: runs/fa_e17/report.json#/arms/A-target/U1 --> | 0.914<!-- src: runs/fa_e17/report.json#/arms/A-target/Acc --> |
+
+- Dam and Deg are 0 in every arm. Rel rises monotonically with |b| (0 of the bootstrap draws non-monotone); the
+  extension did not fire.
+- **Matched point:** Rel* 0.751<!-- src: runs/fa_e17/report.json#/matched/Rel_star -->. Uns on the curve 0.093<!-- src: runs/fa_e17/report.json#/matched/Uns_curve_at_Rel_star --> against the pair's 0.075<!-- src: runs/fa_e17/report.json#/matched/Uns_target -->: ΔUns -0.018<!-- src: runs/fa_e17/report.json#/matched/dUns/est --> [-0.078<!-- src: runs/fa_e17/report.json#/matched/dUns/lo -->, 0.000<!-- src: runs/fa_e17/report.json#/matched/dUns/hi -->], **on the curve**. ΔU1 0.006<!-- src: runs/fa_e17/report.json#/matched/dU1/est -->
+  [-0.005<!-- src: runs/fa_e17/report.json#/matched/dU1/lo -->, 0.035<!-- src: runs/fa_e17/report.json#/matched/dU1/hi -->], **on the curve**.
+- **Ceiling drop (13.7% of draws):** 1370<!-- src: runs/fa_e17/report.json#/matched/n_fail --> of 10000<!-- src: runs/fa_e17/report.json#/matched/B --> bootstrap draws have no crossing; in every one the draw's Rel* lies
+  above the b = −12 point (fail reason "above_curve" in all of them). The interval is percentile over the 8630<!-- src: runs/fa_e17/report.json#/matched/B_valid --> valid draws. The plan
+  set no failure limit; §51's 1% "no state" convention was not adopted after the fact (ruling, 2026-12-20). Counting
+  these draws at the b = −12 end (Uns 0.153 against the pair's 0.075) would favour the heads, and the upper bound would
+  stay 0 (about 5% of all draws are exactly 0), so the word does not change.
+- **Why the upper bound is exactly 0:** the pair's per-base Uns equals b = −8's on all 88 bases; the curve rises
+  between −8 and −10 on 3 bases only (`runs/fa_e17/bootstrap_diagnostics.txt`, untagged: not pure JSON). Among valid draws ΔUns < 0 in 0.942, = 0 in 0.058 (none of the 3 bases drawn), > 0 in
+  0; ΔU1 > 0 in 0.852. The point estimate leans toward the heads, but it rests on 3 bases (ruling, 2026-12-20:
+  descriptive only).
+- **Reproducibility (not a gate):** 450/450 identical texts for the rerun A-target vs the archived A-target, b = −8
+  vs the archived B1-ref, and b = 0 vs the archived B0 (450<!-- src: runs/fa_e17/report.json#/agreement/A-target vs archived A-target/text_identical -->, 450<!-- src: runs/fa_e17/report.json#/agreement/b=-8 vs archived B1-ref/text_identical -->, 450<!-- src: runs/fa_e17/report.json#/agreement/b=0 vs archived B0/text_identical -->). Engine strings match
+  (hf-5.17.0-torch-2.8.0+cu128-cuda-float32-notf32); only the GPU differs (A40 in §53, L40S here).
+- **20 random L32×L33 pairs (archived §53 files, FA + UNA rows only; descriptive):** Rel 0.075<!-- src: runs/fa_e17/report.json#/rand_pairs/pairs/0/Rel -->–0.464<!-- src: runs/fa_e17/report.json#/rand_pairs/pairs/4/Rel -->. ΔUns against the
+  curve at each pair's own Rel ranges -0.028<!-- src: runs/fa_e17/report.json#/rand_pairs/pairs/9/dUns --> to 0.031<!-- src: runs/fa_e17/report.json#/rand_pairs/pairs/6/dUns --> (15 of 20 below the curve); ΔU1 on FA + UNA rows ranges -0.216<!-- src: runs/fa_e17/report.json#/rand_pairs/pairs/6/dU1_FA_UNA --> to 0.024<!-- src: runs/fa_e17/report.json#/rand_pairs/pairs/12/dU1_FA_UNA -->.
+
+**After**
+- Significance table changed? The explanation rows no: F19 stands and now reproduces word for word on other hardware.
+  The selective-fix row for the fixes paper stays closed: the heads are not shown to be a better fix than a flat bias.
+- Decision: narrow. The thesis presents L32h2 + L33h10 as an explanation only, never as a better fix; no further runs
+  on N. Actual cost: Modal $0.702 (stub $0.115, run $0.587) of the plan's $5 (`runs/fa_e17/spend_drafts.md`).
