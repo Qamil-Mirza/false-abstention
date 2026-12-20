@@ -907,3 +907,35 @@ the user has made the decision.
   of the $50 cap (runs/fa_e5/anthropic_spend.json; runs/fa_e15/spend_drafts.md, runs/fa_e16/spend_drafts.md).
 - **Sources.** The user, Advisor pane: "approved, go on both"; "Rerun on fp32 (Recommended)"; "When this is done, we'll
   freeze work real quick"; "Go. Now let's freeze…". Executor pane: the user's lines for each Modal run and judge batch.
+
+## D-107 (2026-12-20) — Experiments reopen for E18: a model-neutral cross-family validation of false abstention
+
+- **What.** D-106 froze experiments. This reopens them for one experiment, E18
+  (docs/superpowers/specs/2026-12-20-fa-e18-neutral-battery-design.md). The only goal is to test whether
+  gold-in-view false abstention replicates outside Qwen 2.5 3B under prompts not tuned on any family.
+- **Models.** Qwen 2.5 3B (reference), Llama 3.2 3B, Gemma 3 4B and Phi-4-mini, all instruct, on the fp32 HF engine.
+- **Data.** Controlled split on seed 70, never generated before, with answerable and unanswerable rows.
+- **Pre-registered battery.** N1 retrieval QA, N2 reading comprehension, N3 assistant with notes, N4 balanced
+  stakes. Texts are as in the design file, frozen by sha before any model runs on them. Each has "unknown", a brief
+  explanation and a final "Answer:" line. It shares with P1 only the word "unknown" and an "Answer:" line, which grading needs (F35 counts both among the trigger pieces; disclosed).
+- **Bias sweep.** On the "unknown" token set at the answer step, b in {-8, -4, -2, -1, 0, +1, +2, +4, +8}.
+- **Logged per model x prompt.**
+  - FA on answerable rows.
+  - Uns on unanswerable rows.
+  - Gold-in-note on refused answerable rows.
+  - The bias trade-off curve.
+- **Pass/fail (the user's definition).** A prompt is Qwen-positive if Qwen's FA >= 0.10 and gold-in-note >= 0.70 at
+  b = 0. REPLICATES if, on any Qwen-positive prompt, another family also has FA >= 0.10 and gold-in-note >= 0.70.
+  DOES NOT REPLICATE if at least one prompt is Qwen-positive and no other family meets the bar on any of them.
+  NOT SETTLED if no prompt is Qwen-positive.
+- **Guards** (adopted with the user's Go, 2026-12-20):
+  - G1: abstention on unanswerable rows exceeds FA by >= 0.20.
+  - G2: at least 20 FA rows.
+  - A format gate: Answer-marker rate >= 0.75, otherwise "not measurable".
+- **Spend.** Modal. The quote comes from a stub, and the cap is set by the user after the quote. The Executor
+  launches only on the user's own line.
+- **Records.** EXPERIMENTS §71 and STATE F46 on the user's Go after the results review.
+- **Sources.** The user, Advisor pane, 2026-12-20: "reopen experiments under a new decision number. The goal is
+  purely to validate whether gold-in-view false abstention replicates outside Qwen on a model-neutral prompt battery
+  … include [Qwen 2.5 3B]. Define 'replicates' as …"
+  The user's Go on this entry, Advisor pane, 2026-12-20: "Go".
