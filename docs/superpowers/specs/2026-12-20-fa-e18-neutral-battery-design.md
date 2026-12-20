@@ -99,6 +99,9 @@ Give a short justification, then a final line "Answer: <answer>".
   to the model's "unknown" token set (E1's `unknown_set`, built from the tokenizer alone).
   - b ∈ {−8, −4, −2, −1, 0, +1, +2, +4, +8}, the same grid for every model × prompt.
   - Negative b pushes away from "unknown" and positive b pushes toward it.
+- **Answer line (amendment A1, D-107, 2026-12-20):** the last line that starts, after optional whitespace and
+  markdown (`**`, `__`, `#`), with "Answer" or "Final Answer" (case-insensitive), then optional markdown and ":".
+  grade51 grades the span after it, unedited. run_step's prefix is the model's own text up to the end of that marker.
 - **Format gate:** a model × prompt cell with an `Answer:` marker rate below 0.75 is "not measurable".
   - It counts for neither side of the verdict.
   - Prompts are never edited after the freeze.

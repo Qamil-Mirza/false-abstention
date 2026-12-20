@@ -939,3 +939,19 @@ the user has made the decision.
   purely to validate whether gold-in-view false abstention replicates outside Qwen on a model-neutral prompt battery
   … include [Qwen 2.5 3B]. Define 'replicates' as …"
   The user's Go on this entry, Advisor pane, 2026-12-20: "Go".
+
+### D-107 amendment A1 (2026-12-20) — E18 answer-line rule, before the freeze
+
+- **Why.** The stub (128486df) found that grade51's marker `\nAnswer:` missed 47/128 of Qwen's N1 texts on W. A
+  format-only read of those texts (no grades, gold or FA) found that all 47 end with "Final Answer:" at the start of a
+  line. Llama, Gemma and Phi had 128/128. As specified, Qwen's cells would fail the 0.75 format gate for a format
+  reason. The marker counts came from the stub's step records on W (dev data, not held out). Disclosed.
+- **Rule.** The answer line is the last line that starts (after optional whitespace and markdown `**`, `__` or `#`)
+  with "Answer", optionally preceded by "Final ", case-insensitive, followed by optional markdown and ":". It applies
+  identically to every model and prompt. A mid-line "answer:" never counts.
+- **Unchanged.** grade51 is not edited: the span after the located marker is what it grades. The prompts are not
+  edited. The 0.75 format gate stays, using this rule. run_step's answer prefix is the model's own text up to the end
+  of the located marker, so it is not rewritten.
+- **Basis.** Format only, from W. Chosen to be slightly broader than the one form seen, since N2–N4 formats are
+  unseen and nothing changes after the freeze.
+- **Sources.** The user's Go on this amendment, Advisor pane, 2026-12-20: "Go amendment".
