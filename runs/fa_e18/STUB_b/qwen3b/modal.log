@@ -1,0 +1,6 @@
+[22:27:05 +13s] bundle head be998da4fa3f90ab32aeaedf41f83f671fda93ab data 1 ok; qwen3b weights 9 files ok at /v13/instruct; cfg {'stage': 'STUB', 'gpu': 'L40S', 'outrel': 'runs/fa_e18/STUB_a', 'hard_s': 480, 'run_name': 'STUB_a', 'stop_after_s': 45, 'model': 'qwen3b'}
+[22:27:06 +13s] start: scripts/fa_e18_battery.py run --stage STUB --model qwen3b --root /work/runs/fa_e18/STUB_a --device cuda --weights /v13/instruct --deadline-s 316 --stop-after-s 45
+[22:28:33 +101s] end rc 9 in 87s
+[22:29:42 +34s] bundle head be998da4fa3f90ab32aeaedf41f83f671fda93ab data 1 ok; qwen3b weights 9 files ok at /v13/instruct; cfg {'stage': 'STUB', 'gpu': 'L40S', 'outrel': 'runs/fa_e18/STUB_b', 'hard_s': 480, 'run_name': 'STUB_b', 'resume_from': 'STUB_a', 'model': 'qwen3b'}
+[22:29:42 +35s] start: scripts/fa_e18_battery.py run --stage STUB --model qwen3b --root /work/runs/fa_e18/STUB_b --device cuda --weights /v13/instruct --deadline-s 295
+[22:30:10 +62s] end rc 0 in 27s
