@@ -1,0 +1,15 @@
+{
+ "head": "359df7cfd1f6f894c917fda75fe92c064879e7fd",
+ "cfg": {
+  "stage": "STUB",
+  "gpu": "L40S",
+  "outrel": "runs/fa_e17/STUB_b",
+  "hard_s": 480,
+  "resume_from": "runs/fa_e17/STUB_a",
+  "run_id": "STUB-L40S-20261220T095915"
+ },
+ "rc": 0,
+ "run_s": 54.7,
+ "pre_s": 9.3,
+ "total_s": 64.0
+}

@@ -1,0 +1,1 @@
+{"case_id": "N-DE33_ANSa_H0", "gen_ids": [28084, 6305, 304, 24688, 624, 16141, 25, 7801, 6305, 304, 24688, 13], "text": "James lives in Liverpool.\nAnswer: James lives in Liverpool.", "stop": "eos", "spec": {"arm": "EDIT", "edit_id": "c64ea090781450cf", "dose": 1.0, "tag": "A-target"}, "estimand": "total", "cls": "gold", "city": "Liverpool", "span": " James lives in Liverpool."}
