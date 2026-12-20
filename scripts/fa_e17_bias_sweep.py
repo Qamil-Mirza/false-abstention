@@ -404,6 +404,13 @@ def stage_report(root: Path) -> dict:
                         "b=0 vs archived B0": agreement(graded[0.0], arch["B1+0"])}
     res["agreement_note"] = ("below 0.95 for: " + ", ".join(k for k, v in res["agreement"].items() if v["below_0.95"])
                              if any(v["below_0.95"] for v in res["agreement"].values()) else "all >= 0.95")
+    arch_engine = next(iter(ctx["b0"].values()))["engine"]["engine"]
+    rerun_engine = (rs.get("engine") or {}).get("engine")
+    res["agreement_setup"] = {
+        "archived": {"engine": arch_engine, "gpu": "A40 (§53 pod)"},
+        "rerun": {"engine": rerun_engine, "gpu": (rs.get("memory") or {}).get("gpu_name")},
+        "note": ("the archive and the reruns differ in hardware (A40 vs the rerun GPU); engine strings "
+                 + ("match (same dtype and settings)" if arch_engine == rerun_engine else "differ: see above"))}
     # A-rand pairs (archived A40 files, FA + UNA rows only): descriptive
     fu_rows = ctx["rows_of"](["FA", "UNA"])
     fu_ids = {r["case_id"] for r in fu_rows}

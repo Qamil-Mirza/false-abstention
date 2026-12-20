@@ -217,4 +217,13 @@ def test_report_end_to_end_on_archived_files(tmp_path):
     for v in r["agreement"].values():
         assert v["n"] == 450 and v["cls_agree"] == 450
     assert len(r["rand_pairs"]["pairs"]) == 20
+    assert "differ in hardware" in r["agreement_setup"]["note"]
     assert (tmp_path / "report.json").exists() and (tmp_path / "curve.png").exists()
+
+
+@needs_arch
+def test_archived_engine_is_fp32():
+    """§53's archived B0 records carry the fp32 HF engine string (the reruns use the same engine on the L40S)."""
+    ctx = D.context(D.ARCH)
+    engines = {r["engine"]["engine"] for r in ctx["b0"].values()}
+    assert engines == {"hf-5.17.0-torch-2.8.0+cu128-cuda-float32-notf32"}
