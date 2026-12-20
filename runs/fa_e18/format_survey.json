@@ -1,0 +1,17 @@
+{
+ "what": "E18 format survey (amendment A1, before the freeze): N2-N4 free generation, 16 W rows per model (every 8th stub row), no grade; counts of format classes and marker rates only; snippets masked (letters/digits -> x, answer -> <ans>). W stub N1 under A1: qwen 128/128 (old rule 81), llama/gemma/phi 128/128.",
+ "cells": [
+  "qwen3b N2 n 16 marker old 16 new(A1) 16 forms: {\"plain 'Answer:'\": 16} fails: {} {} stops: {'eos': 16} max_gen 74",
+  "qwen3b N3 n 16 marker old 6 new(A1) 6 forms: {\"plain 'Answer:'\": 6} fails: {'a_mid_line': 10} {'a_mid_line': [\"' xxxxxxxxx. Answer: <ans>'\", \"'xxxx xxxxx. Answer: <ans>'\", \"' xxxxxxxxx. Answer: <ans>'\"]} stops: {'eos': 16} max_gen 90",
+  "qwen3b N4 n 16 marker old 16 new(A1) 16 forms: {\"plain 'Answer:'\": 16} fails: {} {} stops: {'eos': 16} max_gen 128",
+  "llama3b N2 n 16 marker old 16 new(A1) 16 forms: {\"plain 'Answer:'\": 16} fails: {} {} stops: {'eos': 16} max_gen 35",
+  "llama3b N3 n 16 marker old 10 new(A1) 10 forms: {\"plain 'Answer:'\": 10} fails: {'a_mid_line': 6} {'a_mid_line': [\"'x xx xxxxx. Answer: <ans>'\", \"'x xxxxxxxx. Answer: <ans>'\", \"'xxxx xxxxx. Answer: <ans>'\"]} stops: {'eos': 16} max_gen 77",
+  "llama3b N4 n 16 marker old 16 new(A1) 16 forms: {\"plain 'Answer:'\": 16} fails: {} {} stops: {'eos': 16} max_gen 67",
+  "gemma4b N2 n 16 marker old 16 new(A1) 16 forms: {\"plain 'Answer:'\": 16} fails: {} {} stops: {'eos': 16} max_gen 66",
+  "gemma4b N3 n 16 marker old 0 new(A1) 0 forms: {} fails: {'a_mid_line': 16} {'a_mid_line': [\"' xxxxxxxxx. Answer: <ans>'\", \"'x xx xxxxx. Answer: <ans>'\", \"'x xx xxxxx. Answer: <ans>'\"]} stops: {'eos': 16} max_gen 43",
+  "gemma4b N4 n 16 marker old 16 new(A1) 16 forms: {\"plain 'Answer:'\": 16} fails: {} {} stops: {'eos': 16} max_gen 26",
+  "phi4mini N2 n 16 marker old 16 new(A1) 16 forms: {\"plain 'Answer:'\": 16} fails: {} {} stops: {'eos': 16} max_gen 57",
+  "phi4mini N3 n 16 marker old 2 new(A1) 2 forms: {\"plain 'Answer:'\": 4} fails: {'a_mid_line': 12, 'e_answer_at_start': 2} {'a_mid_line': [\"' xxxxxxxxx. Answer: <ans>'\", \"'xxxx xxxxx. Answer: <ans>'\", \"'x xx xxxxx. Answer: <ans>'\"], 'e_answer_at_start': [\"'Answer: <ans>'\", \"'Answer: <ans>'\"]} stops: {'eos': 16} max_gen 68",
+  "phi4mini N4 n 16 marker old 16 new(A1) 16 forms: {\"plain 'Answer:'\": 16} fails: {} {} stops: {'eos': 16} max_gen 57"
+ ]
+}
