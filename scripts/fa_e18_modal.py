@@ -164,8 +164,9 @@ def _job(blob: bytes, cfg: dict) -> bytes:
                                                       text=True).stdout)
     (out / key / "gpu.txt").write_text(subprocess.run(["nvidia-smi"], capture_output=True, text=True).stdout)
     left = cfg["hard_s"] - (time.time() - t0)
+    margin = cfg.get("margin_s", MARGIN_S)
     cmd = [sys.executable, "scripts/fa_e18_battery.py", "run", "--stage", cfg["stage"], "--model", key, "--root",
-           str(out), "--device", "cuda", "--weights", str(wdir), "--deadline-s", str(int(max(30, left - MARGIN_S)))]
+           str(out), "--device", "cuda", "--weights", str(wdir), "--deadline-s", str(int(max(30, left - margin)))]
     if cfg.get("stop_after_s"):
         cmd += ["--stop-after-s", str(cfg["stop_after_s"])]
     if cfg.get("freeze_sha256"):
@@ -175,7 +176,7 @@ def _job(blob: bytes, cfg: dict) -> bytes:
     with open(out / key / "run.out", "a") as f:
         try:
             rc = subprocess.run(cmd, cwd=work, env=env, stdout=f, stderr=subprocess.STDOUT,
-                                timeout=max(20, left - 60)).returncode
+                                timeout=max(20, left - max(10, margin // 3))).returncode
         except subprocess.TimeoutExpired:
             rc = -9
     (out / key / "job.json").write_text(json.dumps({"head": bm["head"], "cfg": cfg, "rc": rc,
@@ -203,13 +204,15 @@ def main():
     e = os.environ
     gpu, hard_s, stage, outrel = e["E18_GPU"], int(e["E18_HARD_S"]), e["E18_STAGE"], e["E18_OUTREL"]
     models = [m for m in e.get("E18_MODELS", ",".join(MODELS)).split(",") if m]
-    if stage not in ("STUB", "RUN") or not set(models) <= set(MODELS):
+    if stage not in ("STUB", "SURVEY", "RUN") or not set(models) <= set(MODELS):
         raise SystemExit(f"stage {stage!r} / models {models}")
     if any((ROOT / outrel / m / "status.json").exists() for m in models):
         raise SystemExit(f"refusing: {outrel} already holds outputs (a new job needs a new dir)")
     cfg = {"stage": stage, "gpu": gpu, "outrel": outrel, "hard_s": hard_s, "run_name": e["E18_RUN_NAME"]}
     if e.get("E18_RESUME"):
         cfg["resume_from"] = e["E18_RESUME"]
+    if e.get("E18_MARGIN_S"):
+        cfg["margin_s"] = int(e["E18_MARGIN_S"])
     if e.get("E18_STOP_AFTER_S"):
         cfg["stop_after_s"] = int(e["E18_STOP_AFTER_S"])
     data = ["runs/fa_e1/rows70.jsonl"]

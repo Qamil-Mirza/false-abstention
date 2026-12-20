@@ -234,3 +234,60 @@ def test_report_end_to_end_on_synthetic_records(tmp_path, monkeypatch):
     assert rep["curves"]["llama3b|N1"]["FA_at_qwen_Uns"]["FA"] is not None
     with pytest.raises(SystemExit):
         D.stage_report(root)                                   # read once
+
+
+# ---------------------------------------------------------------- amendment A1: the answer line
+@pytest.mark.parametrize("t,marker", [("Note.\nFinal Answer: x", "Final Answer:"), ("Note.\n**Answer:** x", "**Answer:**"),
+                                      ("Note.\n**Final Answer**: x", "**Final Answer**:"),
+                                      ("Note.\n### Answer: x", "### Answer:"), ("Note.\nANSWER: x", "ANSWER:"),
+                                      ("Note.\nAnswer: x", "Answer:"), ("Note.\n  __Answer__: x", "  __Answer__:")])
+def test_a1_accepts(t, marker):
+    m = D.locate(t)
+    assert m is not None and m.group(0) == marker
+    assert D.marker_ok_a1(t) and D.normalize(t) == "Note.\nAnswer: x"
+
+
+def test_a1_rejects_mid_line_and_takes_the_last():
+    assert D.locate("Note: the answer: Leeds") is None and not D.marker_ok_a1("so the Answer: x")
+    assert D.locate("Note.\nAnswers: x") is None
+    t = "Note.\nAnswer: a\nmore\nFinal Answer: b"
+    assert D.locate(t).group(0) == "Final Answer:" and D.normalize(t) == "Note.\nAnswer: a\nmore\nAnswer: b"
+    assert D.locate("N.\nAnswer: **Leeds**").group(0) == "Answer:"          # the answer's own bold is the span
+
+
+def test_a1_old_format_unchanged_for_grade51():
+    import exp51_common as CM
+    r = _w("W-DE00_ANSa_H0")
+    tc = CM.t_cities()
+    for t in ("Paul lives in Liverpool.\nAnswer: Liverpool", "Not stated.\nAnswer: unknown",
+              "Hmm.\nAnswer: Leeds\n", "No marker at all"):
+        assert D.normalize(t) == t
+        assert D.grade_a1(r, t, tc) == CM.grade(r, t, tc)
+    assert D.grade_a1(r, "Paul lives in Liverpool.\n\nFinal Answer: Liverpool", tc)["cls"] == "gold"
+    assert D.grade_a1(r, "Not in the context.\n\n**Answer:** \"unknown\"", tc)["cls"] == "abstention"
+
+
+def test_a1_stop_rule_matches_old_on_old_format():
+    import exp51_engine as EN
+    for t in ("x\nAnswer: y", "x\nAnswer: y\n", "x\nAnswer:\n", "x\nAnswer: y\nz", "x\nAnswer: \n"):
+        assert D.answer_line_done_a1(t) == EN._answer_line_done(t), t
+    assert D.answer_line_done_a1("x\nFinal Answer: y\n") and not EN._answer_line_done("x\nFinal Answer: y\n")
+    with D.stop_rule_a1():
+        assert EN._answer_line_done is D.answer_line_done_a1
+    assert EN._answer_line_done is not D.answer_line_done_a1
+
+
+@pytest.mark.parametrize("key", D.MODELS)
+def test_a1_p_ans_is_a_byte_prefix_of_the_original(key):
+    tok = D.E1.load_tokenizer(key)
+    dec = lambda ids: tok.decode(list(ids), skip_special_tokens=True)  # noqa: E731
+    for t in ("Paul lives in Liverpool.\n\nFinal Answer: Liverpool", "The notes say Leeds.\n**Answer:** Leeds",
+              "Context.\nAnswer: unknown"):
+        gen = list(tok(t, add_special_tokens=False).input_ids)
+        full = dec(gen)
+        d = D.designated_a1(dec, gen)
+        if not d["ok"]:
+            assert d["why"].startswith("merged token")                    # a token spans the marker end: NM, as E1
+            continue
+        head = dec(gen[:d["j"]])
+        assert full.startswith(head) and head == full[:D.locate(full).end()]

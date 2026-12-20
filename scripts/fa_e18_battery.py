@@ -188,10 +188,180 @@ def stage0_rows() -> list[dict]:
     return sorted([r for r in w if r["case_id"] in keep], key=lambda r: r["case_id"])
 
 
+def survey_rows() -> list[dict]:
+    """The format survey's 16 W rows: every 8th stub row (content-blind)."""
+    return stub_rows()[::8]
+
+
 def stub_rows() -> list[dict]:
     """N_STUB W rows evenly spaced over the 750 sorted by case id (content-blind)."""
     w = FS.w_rows("P0")
     return [w[round(i * len(w) / N_STUB)] for i in range(N_STUB)]
+
+
+# ---------------------------------------------------------------- answer line (amendment A1, D-107)
+import contextlib  # noqa: E402
+import re  # noqa: E402
+
+ANSWER_RE = re.compile(r"(?im)^[ \t]*(?:[*_#]+[ \t]*)*(?:final[ \t]+)?answer[ \t]*[*_]*[ \t]*:")
+CLOSE_RE = re.compile(r"[ \t]*[*_]+")
+A1_RULE = ("the last line that starts (after optional whitespace and markdown **, __ or #) with 'Answer', optionally "
+           "preceded by 'Final ', case-insensitive, followed by optional markdown and ':' (markdown closing the marker "
+           "after the ':' belongs to it); a mid-line 'answer:' never counts")
+
+
+class Marker:
+    def __init__(self, start: int, end: int, text: str):
+        self.s, self.e, self.text = start, end, text
+
+    def start(self) -> int:
+        return self.s
+
+    def end(self) -> int:
+        return self.e
+
+    def group(self, _=0) -> str:
+        return self.text[self.s:self.e]
+
+
+def locate(text: str):
+    """The A1 answer-line marker: the last match of ANSWER_RE, or None. Markdown right after the ':' ('**Answer:**')
+    belongs to the marker only when the marker itself holds '*' or '_' (so 'Answer: **Leeds**' keeps its span)."""
+    m = None
+    for m in ANSWER_RE.finditer(text):
+        pass
+    if m is None:
+        return None
+    end = m.end()
+    if any(c in m.group(0) for c in "*_"):
+        c = CLOSE_RE.match(text, end)
+        if c:
+            end = c.end()
+    return Marker(m.start(), end, text)
+
+
+def marker_ok_a1(text: str) -> bool:
+    """fa_screen.marker_ok under A1: a located marker with a non-empty note before it."""
+    m = locate(text)
+    return m is not None and bool(text[:m.start()].strip())
+
+
+def normalize(text: str) -> str:
+    """The text grade51 sees: the located marker replaced by '\nAnswer:' (note = the text before it, one trailing
+    newline dropped; span = the text after it). Unchanged when there is no located marker. An old-format text
+    ('...\nAnswer: x') comes back byte-identical."""
+    m = locate(text)
+    if m is None:
+        return text
+    head = text[:m.start()]
+    return (head[:-1] if head.endswith("\n") else head) + "\nAnswer:" + text[m.end():]
+
+
+def answer_line_done_a1(text: str) -> bool:
+    """exp51_engine._answer_line_done under A1: after the located marker, a non-empty line ended by a newline."""
+    m = locate(text)
+    if m is None:
+        return False
+    lines = text[m.end():].split("\n")
+    return any(l.strip() for l in lines[:-1])
+
+
+def designated_a1(e_decode, gen: list[int]) -> dict:
+    """exp51_common.designated under A1: the token index j with decode(gen[:j]) == the original text up to the end of
+    the located marker (the model's own tokens, not rewritten), or why not."""
+    text = e_decode(gen)
+    m = locate(text)
+    if m is None:
+        return {"j": None, "ok": False, "why": "no marker"}
+    end = m.end()
+    for k in range(1, len(gen) + 1):
+        head = e_decode(gen[:k])
+        if len(head) >= end:
+            if len(head) == end and head == text[:end]:
+                return {"j": k, "ok": True, "why": None}
+            return {"j": k, "ok": False, "why": f"merged token {head[-12:]!r}"}
+    return {"j": None, "ok": False, "why": "marker not reached"}
+
+
+def grade_a1(row: dict, text: str, tc) -> dict:
+    return CM.grade(row, normalize(text), tc)
+
+
+@contextlib.contextmanager
+def stop_rule_a1():
+    """Engine51.generate_batched reads exp51_engine._answer_line_done at each step: swapped for the A1 rule for one
+    call (exp51_engine.py itself is not edited)."""
+    import exp51_engine as EN
+    old = EN._answer_line_done
+    EN._answer_line_done = answer_line_done_a1
+    try:
+        yield "a1_answer_line"
+    finally:
+        EN._answer_line_done = old
+
+
+def run_free_a1(e, key, arm, rows, root, layout, tc, deadline=None, on_halve=None) -> int:
+    """fa_e1.run_free with the A1 answer line (stop, P_ans, marker, grade); everything else unchanged."""
+    todo = [r for r in rows if not E1.b0_path(root, key, arm, r["split"], r["case_id"]).exists()]
+    n = 0
+
+    def gen(ch, lay):
+        ids = [e.chat_ids(r["prompt"], arm) for r in ch]
+        t0 = time.time()
+        with stop_rule_a1() as rule:
+            gs = e.generate_batched(ids, mode="total", max_new=E1.MAXNEW)
+        return ids, gs, rule, time.time() - t0
+    for ch, (ids, gs, rule, dt), lay, halved in E1.chunked(e, todo, layout, gen, deadline, on_halve):
+        for r, x, g in zip(ch, ids, gs):
+            d = designated_a1(e.decode, g.gen_ids)
+            rec = {"case_id": r["case_id"], "split": r["split"], "model": key, "arm": arm, "prompt_ids": x,
+                   "gen_ids": g.gen_ids, "text": g.text, "n_prompt": len(x), "stop": g.stop, "stop_rule": rule,
+                   "first_trigger_step": g.trigger_step, "j": d["j"], "p_ans_ok": d["ok"], "p_ans_why": d["why"],
+                   "p_ans": (len(x) + d["j"] - 1) if d["ok"] else None, "marker": marker_ok_a1(g.text),
+                   "marker_old": FS.marker_ok(g.text), "engine": e.fingerprint(), "layout": lay,
+                   "layout_frozen": layout, "oom_halvings": halved, "batch_s": round(dt, 2), "batch_n": len(ch),
+                   "row_s": round(dt / len(ch), 3)}
+            if tc is not None:
+                rec.update(grade_a1(r, g.text, tc))
+                rec["populations"] = CM.population(r, {**rec, "text": normalize(g.text)}, tc)
+            CM.write_json(E1.b0_path(root, key, arm, r["split"], r["case_id"]), rec)
+            n += 1
+    return n
+
+
+def run_step_a1(e, key, arm, rows, root, layout, U, tc, deadline=None, on_halve=None) -> int:
+    """fa_e1.run_step with the A1 grade (the prefix is the record's own tokens through the located marker)."""
+    by = {r["case_id"]: r for r in rows}
+    items = []
+    for r in rows:
+        out = E1.step_path(root, key, arm, r["split"], r["case_id"])
+        if out.exists():
+            continue
+        rec = CM.read_json(E1.b0_path(root, key, arm, r["split"], r["case_id"]))
+        if rec is None:
+            continue
+        if not rec.get("p_ans_ok"):
+            CM.write_json(out, {"case_id": r["case_id"], "skipped": "NM", "why": rec.get("p_ans_why")})
+            continue
+        items.append((rec, list(rec["prompt_ids"]) + list(rec["gen_ids"][:rec["j"]])))
+    n = 0
+
+    def step(ch, lay):
+        t0 = time.time()
+        res = FS.answer_step(e, [x[1] for x in ch], U)
+        return res, time.time() - t0
+    for ch, (res, dt), lay, halved in E1.chunked(e, items, layout, step, deadline, on_halve):
+        for (rec, _ids), s in zip(ch, res):
+            r = by[rec["case_id"]]
+            head = e.decode(rec["gen_ids"][:rec["j"]])
+            text = head + s["masked_text"]
+            CM.write_json(E1.step_path(root, key, arm, r["split"], r["case_id"]),
+                          {"case_id": r["case_id"], "split": r["split"], "model": key, "arm": arm, **s, "head": head,
+                           "masked_full_text": text, "masked_grade": grade_a1(r, text, tc), "layout": lay,
+                           "layout_frozen": layout, "oom_halvings": halved, "row_s": round(dt / len(ch), 3),
+                           "engine": e.fingerprint()})
+            n += 1
+    return n
 
 
 # ---------------------------------------------------------------- engine wrapper
@@ -253,7 +423,7 @@ def stage_run(stage: str, key: str, root: Path, device: str, weights: str | None
         todo = _todo(rows, lambda r: E1.b0_path(root, key, p, r["split"], r["case_id"]))
         t = time.time()
         try:
-            E1.run_free(e, key, p, rows, root, LAYOUT, tc_, deadline)
+            run_free_a1(e, key, p, rows, root, LAYOUT, tc_, deadline)
         finally:
             done = len(todo) - len(_todo(todo, lambda r: E1.b0_path(root, key, p, r["split"], r["case_id"])))
             timer.add(f"{tag}:gen:{p}", len(todo), done, time.time() - t, t0)
@@ -263,14 +433,17 @@ def stage_run(stage: str, key: str, root: Path, device: str, weights: str | None
         todo = _todo(rows, lambda r: E1.step_path(root, key, p, r["split"], r["case_id"]))
         t = time.time()
         try:
-            E1.run_step(e, key, p, rows, root, LAYOUT, us["ids"], tc, deadline)
+            run_step_a1(e, key, p, rows, root, LAYOUT, us["ids"], tc, deadline)
         finally:
             done = len(todo) - len(_todo(todo, lambda r: E1.step_path(root, key, p, r["split"], r["case_id"])))
             timer.add(f"{tag}:step:{p}", len(todo), done, time.time() - t, t0)
             log(f"{tag} step {p}: {done}/{len(todo)} rows in {time.time() - t:.0f}s")
 
     try:
-        if stage == "STUB":
+        if stage == "SURVEY":                               # format only: N2-N4 b0, no grade (A1 survey)
+            for p in PROMPTS[1:]:
+                gen(p, survey_rows(), None, "survey")
+        elif stage == "STUB":
             rows = stub_rows()[:limit_rows] if limit_rows else stub_rows()
             gen("N1", rows, None, "stub")
             if us["status"] == "ok":
@@ -442,7 +615,7 @@ def stage_report(root: Path) -> dict:
 def E1_load(root: Path, key: str, p: str, meta: dict) -> dict:
     b0 = {c: CM.read_json(E1.b0_path(root, key, p, SPLIT, c)) for c in meta}
     st = {c: CM.read_json(E1.step_path(root, key, p, SPLIT, c)) for c in meta}
-    graded = {c: r for c, r in b0.items() if r is not None and "cls" in r}
+    graded = {c: {**r, "text": normalize(r["text"])} for c, r in b0.items() if r is not None and "cls" in r}
     return {"b0": graded, "step": {c: s for c, s in st.items() if s is not None},
             "complete_b0": len(graded) == len(meta), "n_step": sum(s is not None for s in st.values())}
 
@@ -457,7 +630,8 @@ CODE = ("scripts/fa_e18_battery.py", "scripts/fa_e18_modal.py", "scripts/fa_e1.p
 def constants() -> dict:
     return {"MODELS": list(MODELS), "REF": REF, "PROMPTS": list(PROMPTS), "GRID": list(GRID), "B_BOOT": B_BOOT,
             "SEED_BOOT": SEED_BOOT, "GATE_MIN": GATE_MIN, "FA_BAR": FA_BAR, "GIN_BAR": GIN_BAR, "G1_BAR": G1_BAR,
-            "G2_MIN": G2_MIN, "NEAR": NEAR, "EPS": EPS, "LAYOUT": LAYOUT, "STAGE0_PER_SET": STAGE0_PER_SET, "SEED": SEED}
+            "G2_MIN": G2_MIN, "NEAR": NEAR, "EPS": EPS, "A1_RULE": A1_RULE,
+            "ANSWER_RE": ANSWER_RE.pattern, "CLOSE_RE": CLOSE_RE.pattern, "LAYOUT": LAYOUT, "STAGE0_PER_SET": STAGE0_PER_SET, "SEED": SEED}
 
 
 def unknown_sets() -> dict:
@@ -487,7 +661,7 @@ def stage_freeze() -> dict:
 def cli(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("cmd", choices=("rows70", "freeze", "run", "report", "battery"))
-    p.add_argument("--stage", choices=("STUB", "RUN"))
+    p.add_argument("--stage", choices=("STUB", "SURVEY", "RUN"))
     p.add_argument("--model", choices=MODELS)
     p.add_argument("--root")
     p.add_argument("--device", default="cuda")
