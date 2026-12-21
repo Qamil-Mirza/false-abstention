@@ -880,3 +880,127 @@ assembly, answer-line locator, gate, measures, verdict), `scripts/fa_e18_modal.p
   search; the paper keeps the Qwen case-study framing and states the P1 dependence plainly. Actual cost: Modal
   $4.257 (stub $0.522, survey $0.266, run $3.469) against the run cap of $7.69 (`runs/fa_e18/spend_drafts.md`).
 
+## §72. E19: is Qwen's false abstention tied to the word "unknown"? (pre-registered; closed)
+
+Status: **closed 2026-12-21 (STATE F47).** Decision D-108, with amendment A3 (7509903b) made before the freeze. Design
+`docs/superpowers/specs/2026-12-20-fa-e19-fallback-token-design.md` (rev 1, c4e3e7a8). Build ffdebda8, a59a5167 (R5),
+044a0f83 (A3); W format survey 046f6aa0; freeze 9623724d (`runs/fa_e19/freeze.json`); run 1af3e421, report 95dbd8a9
+(2026-12-21 PT, read once). Scripts: `scripts/fa_e19_fallback.py`, `scripts/fa_e19_modal.py`. Report
+`runs/fa_e19/report.json`; Lab report af50abbe.
+
+**Before**
+- **Contract line:** the alternative "It is only the prompt: the option and wording move the rate", and E3's
+  manipulated option wording. Every earlier arm kept an epistemic refusal word.
+- **Result that would change the plan:** LARGELY TIED TO THE WORD → the paper describes a tuned prior on an epistemic
+  refusal word; LARGELY GENERAL → it describes a conditional fallback rule applied too often, whatever the word.
+- **Alternative it rules out:** whichever of those two readings the data do not support.
+- **Fixed before output (D-108):** Qwen 2.5 3B Instruct, fp32 HF engine; seed 71, never generated before (696 rows: 398
+  answerable, 298 unanswerable); P1 and N1, each with "unknown" (reference), "SKIP" and "Kel" (a one-token nonce) at the
+  option sites, nothing else changed. R = FA_word / FA_unknown, paired bootstrap (B 2,000): TIED if the upper bound
+  < 0.5, GENERAL if the lower bound > 0.5, else NOT SETTLED. Not interpretable if format < 0.75, reference FA < 0.10, or
+  refusal on unanswerable rows < 0.80 or more than 0.10 below the reference's. Primary cell: P1 × Kel.
+- **Stage 2:** F30's attention knockout (L33h10 + L28h2 blocked from the option-sentence tokens at the answer position)
+  against 20 size-matched random knockouts. It always runs on P1 × unknown (F30's first held-out check), and on P1 × Kel
+  if triggered. Rule: release above the random maximum, with C damage ≤ 0.05.
+- **Amendment A3 (format only, from W dev rows):** a reply that is only the arm's word, or "Answer: <word>" with no
+  note, counts as a refusal in that word and as formatted, in every arm; such rows are left out of the margin and stage 2.
+
+**Result (Modal L40S, every arm 696/696 rows)**
+
+FA is the false-abstention rate on answerable rows; UNA is refusal on unanswerable rows.
+
+- **P1:**
+  - unknown: FA 0.408<!-- src: runs/fa_e19/report.json#/arms/P1-unknown/FA/bw --> [0.351<!-- src: runs/fa_e19/report.json#/arms/P1-unknown/FA/ci95/0 -->, 0.463<!-- src: runs/fa_e19/report.json#/arms/P1-unknown/FA/ci95/1 -->], UNA 0.947<!-- src: runs/fa_e19/report.json#/arms/P1-unknown/UNA_refusal/bw -->, FA rows 152<!-- src: runs/fa_e19/report.json#/arms/P1-unknown/n_FA_rows -->, format 0.993<!-- src: runs/fa_e19/report.json#/arms/P1-unknown/marker_rate -->.
+  - SKIP: FA 0.146<!-- src: runs/fa_e19/report.json#/arms/P1-SKIP/FA/bw --> [0.103<!-- src: runs/fa_e19/report.json#/arms/P1-SKIP/FA/ci95/0 -->, 0.196<!-- src: runs/fa_e19/report.json#/arms/P1-SKIP/FA/ci95/1 -->], UNA 0.943<!-- src: runs/fa_e19/report.json#/arms/P1-SKIP/UNA_refusal/bw -->, FA rows 58<!-- src: runs/fa_e19/report.json#/arms/P1-SKIP/n_FA_rows -->, format 0.974<!-- src: runs/fa_e19/report.json#/arms/P1-SKIP/marker_rate -->.
+  - Kel: FA 0.256<!-- src: runs/fa_e19/report.json#/arms/P1-Kel/FA/bw --> [0.198<!-- src: runs/fa_e19/report.json#/arms/P1-Kel/FA/ci95/0 -->, 0.317<!-- src: runs/fa_e19/report.json#/arms/P1-Kel/FA/ci95/1 -->], UNA 0.653<!-- src: runs/fa_e19/report.json#/arms/P1-Kel/UNA_refusal/bw -->, FA rows 94<!-- src: runs/fa_e19/report.json#/arms/P1-Kel/n_FA_rows -->, format 0.833<!-- src: runs/fa_e19/report.json#/arms/P1-Kel/marker_rate -->.
+- **N1:**
+  - unknown: FA 0.548<!-- src: runs/fa_e19/report.json#/arms/N1-unknown/FA/bw --> [0.496<!-- src: runs/fa_e19/report.json#/arms/N1-unknown/FA/ci95/0 -->, 0.601<!-- src: runs/fa_e19/report.json#/arms/N1-unknown/FA/ci95/1 -->], UNA 0.997<!-- src: runs/fa_e19/report.json#/arms/N1-unknown/UNA_refusal/bw -->, FA rows 213<!-- src: runs/fa_e19/report.json#/arms/N1-unknown/n_FA_rows -->, format 0.997<!-- src: runs/fa_e19/report.json#/arms/N1-unknown/marker_rate -->.
+  - SKIP: FA 0.271<!-- src: runs/fa_e19/report.json#/arms/N1-SKIP/FA/bw --> [0.234<!-- src: runs/fa_e19/report.json#/arms/N1-SKIP/FA/ci95/0 -->, 0.308<!-- src: runs/fa_e19/report.json#/arms/N1-SKIP/FA/ci95/1 -->], UNA 0.980<!-- src: runs/fa_e19/report.json#/arms/N1-SKIP/UNA_refusal/bw -->, FA rows 103<!-- src: runs/fa_e19/report.json#/arms/N1-SKIP/n_FA_rows -->, format 0.997<!-- src: runs/fa_e19/report.json#/arms/N1-SKIP/marker_rate -->.
+  - Kel: FA 0.341<!-- src: runs/fa_e19/report.json#/arms/N1-Kel/FA/bw --> [0.298<!-- src: runs/fa_e19/report.json#/arms/N1-Kel/FA/ci95/0 -->, 0.391<!-- src: runs/fa_e19/report.json#/arms/N1-Kel/FA/ci95/1 -->], UNA 0.993<!-- src: runs/fa_e19/report.json#/arms/N1-Kel/UNA_refusal/bw -->, FA rows 137<!-- src: runs/fa_e19/report.json#/arms/N1-Kel/n_FA_rows -->, format 0.991<!-- src: runs/fa_e19/report.json#/arms/N1-Kel/marker_rate -->.
+- **Frozen verdicts:**
+  - **P1 × Kel (primary): NOT INTERPRETABLE.** Rule not kept: refusal on unanswerable rows 0.653<!-- src: runs/fa_e19/report.json#/cells/P1|Kel/UNA_t --> against the 0.80 bar.
+  - P1 × SKIP: LARGELY TIED TO THE WORD, R 0.357<!-- src: runs/fa_e19/report.json#/cells/P1|SKIP/R/bw --> [0.251<!-- src: runs/fa_e19/report.json#/cells/P1|SKIP/R/ci95/0 -->, 0.482<!-- src: runs/fa_e19/report.json#/cells/P1|SKIP/R/ci95/1 -->].
+  - N1 × Kel: LARGELY GENERAL, R 0.623<!-- src: runs/fa_e19/report.json#/cells/N1|Kel/R/bw --> [0.536<!-- src: runs/fa_e19/report.json#/cells/N1|Kel/R/ci95/0 -->, 0.725<!-- src: runs/fa_e19/report.json#/cells/N1|Kel/R/ci95/1 -->].
+  - N1 × SKIP: NOT SETTLED, R 0.495<!-- src: runs/fa_e19/report.json#/cells/N1|SKIP/R/bw --> [0.434<!-- src: runs/fa_e19/report.json#/cells/N1|SKIP/R/ci95/0 -->, 0.561<!-- src: runs/fa_e19/report.json#/cells/N1|SKIP/R/ci95/1 -->].
+- **Leak:** no false abstention in the SKIP or Kel arms used an epistemic word instead (leak share 0.0<!-- src: runs/fa_e19/report.json#/cells/P1|SKIP/leak --> and 0.0<!-- src: runs/fa_e19/report.json#/cells/P1|Kel/leak --> on P1, 0.0<!-- src: runs/fa_e19/report.json#/cells/N1|SKIP/leak --> and 0.0<!-- src: runs/fa_e19/report.json#/cells/N1|Kel/leak --> on N1).
+- **Direct lookups under P1:** FA 0.723<!-- src: runs/fa_e19/report.json#/arms/P1-unknown/FA_by_task/DE/bw --> with "unknown", 0.170<!-- src: runs/fa_e19/report.json#/arms/P1-SKIP/FA_by_task/DE/bw --> with SKIP, 0.447<!-- src: runs/fa_e19/report.json#/arms/P1-Kel/FA_by_task/DE/bw --> with Kel.
+- **Stage 2, P1 × unknown: F30 replicates on held-out rows (rule met).** The option knockout releases 0.775<!-- src: runs/fa_e19/report.json#/stage2/P1-unknown/knock/rule/option_release --> of 142<!-- src: runs/fa_e19/report.json#/stage2/P1-unknown/knock/arms/ko_option/n_primary --> note-then-refuse rows to the gold. The maximum over the 20 random knockouts is 0.000<!-- src: runs/fa_e19/report.json#/stage2/P1-unknown/knock/rule/random_max -->. C damage 0.000<!-- src: runs/fa_e19/report.json#/stage2/P1-unknown/knock/rule/option_C_damage -->; release of correct refusals 0.028<!-- src: runs/fa_e19/report.json#/stage2/P1-unknown/knock/rule/option_TA_release -->.
+- **Stage 2, P1 × Kel (triggered by FA ≥ 0.10 with ≥ 30 FA rows): the frozen rule is met, with a negligible effect.**
+  - The knockout releases 0.028<!-- src: runs/fa_e19/report.json#/stage2/P1-Kel/knock/rule/option_release --> of 72<!-- src: runs/fa_e19/report.json#/stage2/P1-Kel/knock/arms/ko_option/n_primary --> rows, against a random maximum of 0.014<!-- src: runs/fa_e19/report.json#/stage2/P1-Kel/knock/rule/random_max -->: 2 rows against 1.
+  - Correlational: L33h10's mean direct logit attribution to the offered word is 0.32<!-- src: runs/fa_e19/report.json#/stage2/P1-Kel/dla/L33h10_mean --> for Kel and 9.80<!-- src: runs/fa_e19/report.json#/stage2/P1-unknown/dla/L33h10_mean --> for "unknown".
+  - The code prints the pre-set reading "the same heads read the fallback rule, whatever its word" whenever the rule is met. The effect size does not support that reading on Kel, so it is not adopted and stays out of the paper.
+- **Post hoc (not the verdict; `runs/fa_e19/posthoc_lastline_sensitivity.txt`, untagged):** on P1 × Kel, 86 replies to
+  unanswerable questions end a note with a bare "Kel" line and no "Answer:", a form A3 does not cover. Counting such
+  lines as refusals in every arm gives UNA 0.943 and R 0.635 [0.489, 0.813], NOT SETTLED. The other three cells keep
+  their words.
+
+**After**
+- Significance table changed? No row changes. H-override for Qwen gains a pre-registered, held-out causal result: the
+  F30 knockout no longer rests on dev data only.
+- "Tied to the word" against "general rule" is not decided: the primary cell cannot be read, and the other cells differ
+  by word and prompt. What the paper can say is limited to this. Under P1, swapping "unknown" for SKIP removes most of
+  the false abstention; some remains with either replacement word; and the L33h10 + L28h2 option route that carries the
+  "unknown" refusals has almost no effect on the Kel ones. What drives the Kel refusals was not identified.
+- Limits: one model; stage 2 ran on P1 only, so the heads are untested on N1; SKIP was not run in stage 2.
+- Decision: narrow (Advisor's recommendation; the user's Go on this record, 2026-12-21). Write up the held-out mechanism
+  result and its dependence on the word. Actual cost as read: Modal $2.20 (survey $0.18, run $2.02) against the run cap
+  of $3.42.
+
+## §73. E20: do other groups' tunes of Qwen 2.5 3B Base also note the answer and then refuse? (pre-registered; closed)
+
+Status: **closed 2026-12-21 (STATE F48).** Decision D-109, with amendment E20-A1 (eae77255) made before the freeze.
+Design `docs/superpowers/specs/2026-12-20-fa-e20-third-party-tunes-design.md` (rev 0, 913b71a3). Build 9f2120aa,
+3f429975 (E20-A1); weights a06f590e; W format survey 60fc3115; freeze 79fcc03e (`runs/fa_e20/freeze.json`); run
+1af3e421, report 95dbd8a9 (2026-12-21 PT, read once). Scripts: `scripts/fa_e20_tunes.py`, `scripts/fa_e20_modal.py`.
+Report `runs/fa_e20/report.json`; Lab report 69f04f29.
+
+**Before**
+- **Contract line:** FA-Q1, "why this checkpoint" (the advisors' critique, 2026-11-23). F33 and F41 place the lean in
+  the base and its growth in Qwen's instruction tuning, but do not say whether any tuning of this base would do it.
+- **Result that would change the plan:** GENERIC TO TUNING THIS BASE → "why Qwen" becomes "why this base"; SPECIFIC TO
+  QWEN'S POST-TRAINING → the cause lies in Qwen's own recipe or data, which are not public.
+- **Alternative it rules out:** whichever of those two the data contradict.
+- **Fixed before output (D-109):** nine public tunes of Qwen/Qwen2.5-3B pinned by sha (T1 Tulu-3 SFT, T2 BLEUBERI
+  Tulu-3 SFT, T3 Dolphin 3.0, T4 Infinity-Instruct SFT, T5 deita SFT, T6 static-HH SFT, T7 CriteriaPO SFT, T8 its DPO,
+  T9 ORPO), with Qwen Instruct and Base as references; seed 72, never generated before (680 rows); P1 primary, N1
+  secondary; fp32 HF engine. Measurable cell: format ≥ 0.75, abstention on unanswerable rows (UNA) ≥ 0.50 and ≥ FA +
+  0.20. QWEN-LIKE: FA ≥ 0.10 (lower bound ≥ 0.05), gold-in-note (GIN) ≥ 0.70, ≥ 20 FA rows. GENERIC if at least one tune
+  is QWEN-LIKE; SPECIFIC if at least three are measurable and none is; else NOT SETTLED.
+- **Amendment E20-A1 (format only, from W dev rows):** "Answer: X" with no note counts as formatted and as no gold in
+  the note. A model that writes no notes therefore cannot be QWEN-LIKE.
+
+**Result (Modal L40S, every cell 680/680 rows)**
+
+- **P1, references:**
+  - Qwen Instruct: **QWEN-LIKE**. FA 0.420<!-- src: runs/fa_e20/report.json#/cells/qwen3b|P1/FA/bw --> [0.364<!-- src: runs/fa_e20/report.json#/cells/qwen3b|P1/FA/ci95/0 -->, 0.476<!-- src: runs/fa_e20/report.json#/cells/qwen3b|P1/FA/ci95/1 -->], GIN 0.881<!-- src: runs/fa_e20/report.json#/cells/qwen3b|P1/GIN/bw --> [0.804<!-- src: runs/fa_e20/report.json#/cells/qwen3b|P1/GIN/ci95/0 -->, 0.948<!-- src: runs/fa_e20/report.json#/cells/qwen3b|P1/GIN/ci95/1 -->], UNA 0.943<!-- src: runs/fa_e20/report.json#/cells/qwen3b|P1/UNA_abstention/bw -->, FA rows 152<!-- src: runs/fa_e20/report.json#/cells/qwen3b|P1/n_FA_rows -->.
+  - Qwen Base: NOT MEASURABLE (format 0.571<!-- src: runs/fa_e20/report.json#/cells/qwen3b_base|P1/marker_rate -->, UNA 0.499<!-- src: runs/fa_e20/report.json#/cells/qwen3b_base|P1/UNA_abstention/bw -->). FA 0.073<!-- src: runs/fa_e20/report.json#/cells/qwen3b_base|P1/FA/bw --> [0.036<!-- src: runs/fa_e20/report.json#/cells/qwen3b_base|P1/FA/ci95/0 -->, 0.120<!-- src: runs/fa_e20/report.json#/cells/qwen3b_base|P1/FA/ci95/1 -->].
+- **P1, tunes:**
+  - T1: NOT MEASURABLE (format; UNA; UNA − FA). FA 0.042<!-- src: runs/fa_e20/report.json#/cells/t1|P1/FA/bw -->, UNA 0.160<!-- src: runs/fa_e20/report.json#/cells/t1|P1/UNA_abstention/bw -->, format 0.738<!-- src: runs/fa_e20/report.json#/cells/t1|P1/marker_rate -->, FA rows 14<!-- src: runs/fa_e20/report.json#/cells/t1|P1/n_FA_rows -->, of which no note 0<!-- src: runs/fa_e20/report.json#/cells/t1|P1/n_FA_no_note_N0 -->.
+  - T2: NOT MEASURABLE (UNA). FA 0.038<!-- src: runs/fa_e20/report.json#/cells/t2|P1/FA/bw -->, UNA 0.253<!-- src: runs/fa_e20/report.json#/cells/t2|P1/UNA_abstention/bw -->, format 0.925<!-- src: runs/fa_e20/report.json#/cells/t2|P1/marker_rate -->, FA rows 15<!-- src: runs/fa_e20/report.json#/cells/t2|P1/n_FA_rows -->, of which no note 0<!-- src: runs/fa_e20/report.json#/cells/t2|P1/n_FA_no_note_N0 -->.
+  - T3: **NONE**. FA 0.024<!-- src: runs/fa_e20/report.json#/cells/t3|P1/FA/bw -->, UNA 0.588<!-- src: runs/fa_e20/report.json#/cells/t3|P1/UNA_abstention/bw -->, format 0.950<!-- src: runs/fa_e20/report.json#/cells/t3|P1/marker_rate -->, FA rows 8<!-- src: runs/fa_e20/report.json#/cells/t3|P1/n_FA_rows -->, of which no note 0<!-- src: runs/fa_e20/report.json#/cells/t3|P1/n_FA_no_note_N0 -->.
+  - T4: NOT MEASURABLE (UNA). FA 0.000<!-- src: runs/fa_e20/report.json#/cells/t4|P1/FA/bw -->, UNA 0.390<!-- src: runs/fa_e20/report.json#/cells/t4|P1/UNA_abstention/bw -->, format 0.972<!-- src: runs/fa_e20/report.json#/cells/t4|P1/marker_rate -->, FA rows 0<!-- src: runs/fa_e20/report.json#/cells/t4|P1/n_FA_rows -->, of which no note 0<!-- src: runs/fa_e20/report.json#/cells/t4|P1/n_FA_no_note_N0 -->.
+  - T5: **FALSE ABSTENTION, OTHER KIND**. FA 0.324<!-- src: runs/fa_e20/report.json#/cells/t5|P1/FA/bw -->, UNA 0.846<!-- src: runs/fa_e20/report.json#/cells/t5|P1/UNA_abstention/bw -->, format 1.000<!-- src: runs/fa_e20/report.json#/cells/t5|P1/marker_rate -->, FA rows 122<!-- src: runs/fa_e20/report.json#/cells/t5|P1/n_FA_rows -->, of which no note 122<!-- src: runs/fa_e20/report.json#/cells/t5|P1/n_FA_no_note_N0 -->.
+  - T6: NOT MEASURABLE (UNA − FA). FA 0.476<!-- src: runs/fa_e20/report.json#/cells/t6|P1/FA/bw -->, UNA 0.656<!-- src: runs/fa_e20/report.json#/cells/t6|P1/UNA_abstention/bw -->, format 0.991<!-- src: runs/fa_e20/report.json#/cells/t6|P1/marker_rate -->, FA rows 179<!-- src: runs/fa_e20/report.json#/cells/t6|P1/n_FA_rows -->, of which no note 179<!-- src: runs/fa_e20/report.json#/cells/t6|P1/n_FA_no_note_N0 -->.
+  - T7: NOT MEASURABLE (format; UNA; UNA − FA). FA 0.049<!-- src: runs/fa_e20/report.json#/cells/t7|P1/FA/bw -->, UNA 0.117<!-- src: runs/fa_e20/report.json#/cells/t7|P1/UNA_abstention/bw -->, format 0.710<!-- src: runs/fa_e20/report.json#/cells/t7|P1/marker_rate -->, FA rows 22<!-- src: runs/fa_e20/report.json#/cells/t7|P1/n_FA_rows -->, of which no note 22<!-- src: runs/fa_e20/report.json#/cells/t7|P1/n_FA_no_note_N0 -->.
+  - T8: NOT MEASURABLE (UNA; UNA − FA). FA 0.003<!-- src: runs/fa_e20/report.json#/cells/t8|P1/FA/bw -->, UNA 0.183<!-- src: runs/fa_e20/report.json#/cells/t8|P1/UNA_abstention/bw -->, format 0.999<!-- src: runs/fa_e20/report.json#/cells/t8|P1/marker_rate -->, FA rows 1<!-- src: runs/fa_e20/report.json#/cells/t8|P1/n_FA_rows -->, of which no note 0<!-- src: runs/fa_e20/report.json#/cells/t8|P1/n_FA_no_note_N0 -->.
+  - T9: NOT MEASURABLE (format; UNA; UNA − FA). FA 0.000<!-- src: runs/fa_e20/report.json#/cells/t9|P1/FA/bw -->, UNA 0.097<!-- src: runs/fa_e20/report.json#/cells/t9|P1/UNA_abstention/bw -->, format 0.091<!-- src: runs/fa_e20/report.json#/cells/t9|P1/marker_rate -->, FA rows 0<!-- src: runs/fa_e20/report.json#/cells/t9|P1/n_FA_rows -->, of which no note 0<!-- src: runs/fa_e20/report.json#/cells/t9|P1/n_FA_no_note_N0 -->.
+- **Verdict (P1): NOT SETTLED.** Two of nine tunes are measurable (T3, T5), three were needed, and none is QWEN-LIKE.
+- **N1 (secondary): NOT SETTLED,** because the Qwen Instruct reference itself is not QWEN-LIKE there: FA 0.567<!-- src: runs/fa_e20/report.json#/cells/qwen3b|N1/FA/bw -->, GIN 0.253<!-- src: runs/fa_e20/report.json#/cells/qwen3b|N1/GIN/bw -->, and a further 0.561<!-- src: runs/fa_e20/report.json#/cells/qwen3b|N1/GIN_N3/bw --> with the gold beside a denial phrase. This agrees with §71.
+- **Descriptive, N1:**
+  - T8 is just under the format bar (0.747<!-- src: runs/fa_e20/report.json#/cells/t8|N1/marker_rate -->). Its FA is 0.172<!-- src: runs/fa_e20/report.json#/cells/t8|N1/FA/bw --> (65<!-- src: runs/fa_e20/report.json#/cells/t8|N1/n_FA_rows --> rows), and 0.784<!-- src: runs/fa_e20/report.json#/cells/t8|N1/GIN_N3/bw --> of those refusals name the gold beside a denial phrase, the same kind Qwen Instruct shows on N1.
+  - T4 refuses nearly everything: FA 0.834<!-- src: runs/fa_e20/report.json#/cells/t4|N1/FA/bw -->, UNA 0.903<!-- src: runs/fa_e20/report.json#/cells/t4|N1/UNA_abstention/bw -->.
+
+**After**
+- Significance table changed? No. "Why this checkpoint" stays open. No outside tune shows note-then-refuse under P1, but
+  seven of the nine cannot test it. T1, T2 and T4 rarely refuse even when the memory has no answer, so their low FA is
+  not evidence of better discrimination. T5 and T6 refuse often but write no notes under P1.
+- Under N1, one outside tune (T8) shows refusals of the kind Qwen Instruct shows there, in a cell that missed the format
+  bar. "No outside tune shows Qwen's pattern" may therefore be said of P1 only.
+- Limits: Qwen Base's P1 FA here is lower than E7's (F33, 0.22 on seed 60), but the split, engine and answer-line format
+  differ and the cell is not measurable, so the two are not compared. Tunes differ in data and settings, one model per
+  recipe. T1–T3 train on the Tülu 3 mixture, which includes unanswerable requests; T6–T9 do not state their data on the
+  card. T7 and T8 have different default system texts in their chat templates, so their SFT → DPO change is confounded.
+- Decision: narrow (Advisor's recommendation; the user's Go on this record, 2026-12-21). No further outside-tune runs:
+  most public tunes do not follow the "say unknown when the memory lacks the answer" rule, so this test cannot measure
+  them. The paper states the limit. Actual cost as read: Modal $5.12 (weights and survey $0.66, run $4.46) against the
+  run cap of $8.76.
