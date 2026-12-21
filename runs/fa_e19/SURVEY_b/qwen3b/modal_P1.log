@@ -1,0 +1,6 @@
+[06:34:27 +18s] bundle head a59a5167ffa884204a9036b0f1100ccc33908ca3 data 1 ok; weights 9 files ok at /v13/instruct; cfg {'stage': 'SURVEY', 'gpu': 'L40S', 'outrel': 'runs/fa_e19/SURVEY_a', 'hard_s': 120, 'run_name': 'SURVEY_a', 'margin_s': 25, 'stop_after_s': 30, 'group': 'P1'}
+[06:34:27 +19s] start: scripts/fa_e19_fallback.py run --stage SURVEY --group P1 --root /work/runs/fa_e19/SURVEY_a --device cuda --weights /v13/instruct --deadline-s 76 --stop-after-s 30
+[06:35:12 +64s] end rc 9 in 45s
+[06:37:28 +29s] bundle head a59a5167ffa884204a9036b0f1100ccc33908ca3 data 1 ok; weights 9 files ok at /v13/instruct; cfg {'stage': 'SURVEY', 'gpu': 'L40S', 'outrel': 'runs/fa_e19/SURVEY_b', 'hard_s': 200, 'run_name': 'SURVEY_b', 'resume_from': 'SURVEY_a', 'margin_s': 25, 'group': 'P1'}
+[06:37:28 +30s] start: scripts/fa_e19_fallback.py run --stage SURVEY --group P1 --root /work/runs/fa_e19/SURVEY_b --device cuda --weights /v13/instruct --deadline-s 144
+[06:37:53 +55s] end rc 0 in 25s

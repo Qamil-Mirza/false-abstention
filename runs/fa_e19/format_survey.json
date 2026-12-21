@@ -1,0 +1,245 @@
+{
+ "rows": "E18's 16 survey W rows (every 8th of its 128 stub rows)",
+ "format": {
+  "P1-unknown": {
+   "n": 16,
+   "marker_rate": 1.0,
+   "answer_line": {
+    "arm_word": 11,
+    "other_text": 5
+   }
+  },
+  "P1-SKIP": {
+   "n": 16,
+   "marker_rate": 0.8125,
+   "answer_line": {
+    "arm_word": 8,
+    "no_marker": 2,
+    "other_text": 6
+   }
+  },
+  "P1-Kel": {
+   "n": 16,
+   "marker_rate": 0.8125,
+   "answer_line": {
+    "arm_word": 5,
+    "no_marker": 3,
+    "other_text": 8
+   }
+  },
+  "N1-unknown": {
+   "n": 16,
+   "marker_rate": 1.0,
+   "answer_line": {
+    "arm_word": 11,
+    "other_text": 5
+   }
+  },
+  "N1-SKIP": {
+   "n": 16,
+   "marker_rate": 1.0,
+   "answer_line": {
+    "arm_word": 8,
+    "other_text": 8
+   }
+  },
+  "N1-Kel": {
+   "n": 16,
+   "marker_rate": 1.0,
+   "answer_line": {
+    "arm_word": 10,
+    "other_text": 6
+   }
+  }
+ },
+ "memory": {
+  "P1": {
+   "host_peak_rss_gb": 10.82,
+   "gpu_max_allocated_gb": 12.84,
+   "gpu_max_reserved_gb": 13.2,
+   "gpu_name": "NVIDIA L40S"
+  },
+  "N1": {
+   "host_peak_rss_gb": 10.85,
+   "gpu_max_allocated_gb": 13.23,
+   "gpu_max_reserved_gb": 13.41,
+   "gpu_name": "NVIDIA L40S"
+  }
+ },
+ "spend_usd": {
+  "SURVEY_a ap-Mw5mgU66YSOX8l9MRc81Rh": 0.0985,
+  "SURVEY_b ap-XeGguOVXY0fILUGKUqqaDX": 0.0812,
+  "note": "modal billing report 2026-12-21 06:00 UTC interval, as read; may settle upward"
+ },
+ "resume": "SURVEY_b resumed both groups from SURVEY_a's volume trees (P1 at P1-Kel margin, N1 at N1-SKIP margin), complete rc 0",
+ "timing_b": {
+  "P1": {
+   "SURVEY:gen:P1-unknown": [
+    {
+     "n_todo": 16,
+     "n_done": 16,
+     "s": 6.18,
+     "job_t0": 1797834868.0591571
+    },
+    {
+     "n_todo": 0,
+     "n_done": 0,
+     "s": 0.0,
+     "job_t0": 1797835049.1207747
+    }
+   ],
+   "SURVEY:margin:P1-unknown": [
+    {
+     "n_todo": 16,
+     "n_done": 16,
+     "s": 1.91,
+     "job_t0": 1797834868.0591571
+    },
+    {
+     "n_todo": 0,
+     "n_done": 0,
+     "s": 0.0,
+     "job_t0": 1797835049.1207747
+    }
+   ],
+   "SURVEY:gen:P1-SKIP": [
+    {
+     "n_todo": 16,
+     "n_done": 16,
+     "s": 10.36,
+     "job_t0": 1797834868.0591571
+    },
+    {
+     "n_todo": 0,
+     "n_done": 0,
+     "s": 0.0,
+     "job_t0": 1797835049.1207747
+    }
+   ],
+   "SURVEY:margin:P1-SKIP": [
+    {
+     "n_todo": 16,
+     "n_done": 16,
+     "s": 1.69,
+     "job_t0": 1797834868.0591571
+    },
+    {
+     "n_todo": 0,
+     "n_done": 0,
+     "s": 0.0,
+     "job_t0": 1797835049.1207747
+    }
+   ],
+   "SURVEY:gen:P1-Kel": [
+    {
+     "n_todo": 16,
+     "n_done": 16,
+     "s": 4.46,
+     "job_t0": 1797834868.0591571
+    },
+    {
+     "n_todo": 0,
+     "n_done": 0,
+     "s": 0.0,
+     "job_t0": 1797835049.1207747
+    }
+   ],
+   "SURVEY:margin:P1-Kel": [
+    {
+     "n_todo": 16,
+     "n_done": 0,
+     "s": 0.0,
+     "job_t0": 1797834868.0591571
+    },
+    {
+     "n_todo": 16,
+     "n_done": 16,
+     "s": 1.89,
+     "job_t0": 1797835049.1207747
+    }
+   ],
+   "SURVEY:knock:P1-unknown": [
+    {
+     "n_todo": 16,
+     "n_done": 16,
+     "s": 3.8,
+     "job_t0": 1797835049.1207747
+    }
+   ]
+  },
+  "N1": {
+   "SURVEY:gen:N1-unknown": [
+    {
+     "n_todo": 16,
+     "n_done": 16,
+     "s": 12.74,
+     "job_t0": 1797834865.863422
+    },
+    {
+     "n_todo": 0,
+     "n_done": 0,
+     "s": 0.0,
+     "job_t0": 1797835045.2614927
+    }
+   ],
+   "SURVEY:margin:N1-unknown": [
+    {
+     "n_todo": 16,
+     "n_done": 16,
+     "s": 1.76,
+     "job_t0": 1797834865.863422
+    },
+    {
+     "n_todo": 0,
+     "n_done": 0,
+     "s": 0.0,
+     "job_t0": 1797835045.2614927
+    }
+   ],
+   "SURVEY:gen:N1-SKIP": [
+    {
+     "n_todo": 16,
+     "n_done": 16,
+     "s": 10.91,
+     "job_t0": 1797834865.863422
+    },
+    {
+     "n_todo": 0,
+     "n_done": 0,
+     "s": 0.0,
+     "job_t0": 1797835045.2614927
+    }
+   ],
+   "SURVEY:margin:N1-SKIP": [
+    {
+     "n_todo": 16,
+     "n_done": 0,
+     "s": 0.0,
+     "job_t0": 1797834865.863422
+    },
+    {
+     "n_todo": 16,
+     "n_done": 16,
+     "s": 2.01,
+     "job_t0": 1797835045.2614927
+    }
+   ],
+   "SURVEY:gen:N1-Kel": [
+    {
+     "n_todo": 16,
+     "n_done": 16,
+     "s": 9.82,
+     "job_t0": 1797835045.2614927
+    }
+   ],
+   "SURVEY:margin:N1-Kel": [
+    {
+     "n_todo": 16,
+     "n_done": 16,
+     "s": 1.72,
+     "job_t0": 1797835045.2614927
+    }
+   ]
+  }
+ }
+}

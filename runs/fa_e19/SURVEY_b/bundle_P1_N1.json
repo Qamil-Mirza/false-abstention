@@ -1,0 +1,17 @@
+{
+ "head": "a59a5167ffa884204a9036b0f1100ccc33908ca3",
+ "n_data": 1,
+ "bytes": 40355261,
+ "sha256": "d9d1e1571c9ebd19b9b29b056c9a0248d17fcc0a271cb7c9192c8bda1ff2cccb",
+ "stage": "SURVEY",
+ "gpu": "L40S",
+ "outrel": "runs/fa_e19/SURVEY_b",
+ "hard_s": 200,
+ "run_name": "SURVEY_b",
+ "resume_from": "SURVEY_a",
+ "margin_s": 25,
+ "groups": [
+  "P1",
+  "N1"
+ ]
+}
