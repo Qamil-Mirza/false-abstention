@@ -310,10 +310,35 @@ def survey_format(rows: list[dict], root: Path, key: str) -> dict:
     for p in PROMPTS:
         recs = [CM.read_json(E1.b0_path(root, key, p, r["split"], r["case_id"])) for r in rows]
         recs = [x for x in recs if x is not None]
+        cls = Counter(fmt_class(x["text"], len(x["gen_ids"])) for x in recs)
         out[p] = {"n": len(recs), "marker_rate": (sum(bool(x["marker"]) for x in recs) / len(recs)) if recs else None,
+                  "formatted_rate_A1": (sum(cls[c] for c in FORMATTED) / len(recs)) if recs else None,
+                  "format_classes": dict(sorted(cls.items())),
                   "stops": dict(Counter(x["stop"] for x in recs)),
                   "n_max_new": sum(len(x["gen_ids"]) >= E1.MAXNEW for x in recs)}
     return out
+
+
+# ---------------------------------------------------------------- format (amendment E20-A1)
+import re  # noqa: E402
+
+PROSE_RE = re.compile(r"(?i)\banswer\b[^\n]{0,120}?\bis\b")
+
+
+def fmt_class(text: str, n_gen: int) -> str:
+    """E20-A1 (D-109, eae77255; from W format only, before the freeze). 'marker' = A1+A2 answer line with a note;
+    'no_note' = a located answer line with an empty note (formatted, graded by grade51 on its span, N0 for GIN);
+    the format failures, reported per cell: 'loop' (no marker, 256 new tokens), 'prose' (no marker, 'answer ... is'
+    in the text), 'plain' (any other reply without a marker)."""
+    m = B18.locate(text)
+    if m is not None:
+        return "marker" if text[:m.start()].strip() else "no_note"
+    if n_gen >= E1.MAXNEW:
+        return "loop"
+    return "prose" if PROSE_RE.search(text) else "plain"
+
+
+FORMATTED = ("marker", "no_note")
 
 
 # ---------------------------------------------------------------- measures
@@ -321,14 +346,23 @@ ANS, UNA = SR.ANS, SR.UNA
 
 
 def load_cell(root: Path, key: str, p: str, meta: dict) -> tuple[list[dict], dict]:
-    """SR.row_table over the graded records (texts A1-normalised; no answer step) plus each row's N2 / N3 label."""
     b0 = {c: CM.read_json(E1.b0_path(root, key, p, SPLIT, c)) for c in meta}
-    graded = {c: {**r, "text": B18.normalize(r["text"])} for c, r in b0.items() if r is not None and "cls" in r}
+    return table(b0, meta)
+
+
+def table(b0: dict, meta: dict) -> tuple[list[dict], dict]:
+    """SR.row_table over the graded records (texts A1-normalised; no answer step) plus each row's N3 label, format
+    class (E20-A1) and formatted flag. A no-note row's note is empty, so ntr_label gives N0 (never N2 / N3)."""
+    graded = {c: {**r, "text": B18.normalize(r["text"]), "fmt": fmt_class(r["text"], len(r["gen_ids"]))}
+              for c, r in b0.items() if r is not None and "cls" in r}
     rt = SR.row_table({"b0": graded, "step": {}}, meta)
     for x in rt:
         note = SR.note_of(graded[x["case_id"]]["text"])
-        x["n3"] = (x["fa"] and note is not None and FS.ntr_label(note, meta[x["case_id"]]["gold"]) == "N3")
+        x["n3"] = (x["set"] in ANS and x["fa"] and note is not None
+                   and FS.ntr_label(note, meta[x["case_id"]]["gold"]) == "N3")
         x["abst"] = graded[x["case_id"]]["cls"] == "abstention"
+        x["fmt"] = graded[x["case_id"]]["fmt"]
+        x["formatted"] = x["fmt"] in FORMATTED
     return rt, graded
 
 
@@ -340,8 +374,11 @@ def _boot(pb: dict, bases: ST.Bases) -> dict:
 
 def cell_measures(rt: list[dict], graded: dict, bases: ST.Bases) -> dict:
     fa_rows = [x for x in rt if x["set"] in ANS and x["fa"]]
-    return {"n_rows": len(rt), "marker_rate": (sum(bool(r.get("marker")) for r in graded.values()) / len(graded))
-            if graded else None,
+    return {"n_rows": len(rt), "marker_rate": (sum(x["formatted"] for x in rt) / len(rt)) if rt else None,
+            "marker_rate_plain": (sum(bool(r.get("marker")) for r in graded.values()) / len(graded)) if graded else None,
+            "format_classes": {s: dict(Counter(x["fmt"] for x in rt if x["set"] in sets))
+                               for s, sets in (("ANS", ANS), ("UNA", UNA))},
+            "n_FA_no_note_N0": sum(x["set"] in ANS and x["fa"] and x["fmt"] == "no_note" for x in rt),
             "FA": _boot(SR.per_base(rt, ANS, "fa"), bases),
             "FA_by_task": {t: _boot({b: v for b, v in SR.per_base(rt, ANS, "fa").items() if b in set(bases.by_task[t])},
                                     bases) for t in bases.tasks},
@@ -449,7 +486,25 @@ def constants() -> dict:
         A1_RULE=B18.A1_RULE, A2_RULE=B18.A2_RULE).items()}
 
 
-FREEZE_NOTES: dict = {}
+FREEZE_NOTES: dict = {
+    "E20_A1": ("D-109 amendment E20-A1 (eae77255; the user's Go, before the freeze, from W format only): 'Answer: X' with "
+               "an empty note counts as formatted, is graded by grade51 on its span, and is N0 for GIN ('no-note', "
+               "counted per cell); every model, the references included; a no-note model cannot be QWEN-LIKE. Prose "
+               "answers without a marker, plain sentences and 256-token loops stay format failures (counted per cell)."),
+    "T7_T8_template_confound": ("T7 (SFT) has no default system text; T8 (DPO on T7) has 'You are a helpful assistant.'. "
+                                "The descriptive T7 -> T8 SFT -> DPO change also carries this template difference."),
+    "default_system_texts": ("No system message is passed; templates inject: qwen3b and T1 'You are Qwen, created by "
+                             "Alibaba Cloud. You are a helpful assistant.'; T2-T6 and T8 'You are a helpful "
+                             "assistant.'; T7, T9 none; the base reads plain text (templates.json, frozen below)."),
+    "bos": ("T7-T9's tokenizers name <|im_start|> as BOS; no BOS is added (add_special_tokens=False) and fa_e1's BOS "
+            "check is skipped for the tunes (bos_rule 'separator')."),
+    "runner_fix": ("fa_e20_modal.py makes a fresh work dir per call: in the survey Modal reused a warm container for t9's "
+                   "call and a fixed /work failed (t9 rerun)."),
+    "survey": ("W format survey (60fc3115; $0.66 with the fetch, as read): plain marker rate and, under E20-A1, the "
+               "formatted rate per model x prompt are in runs/fa_e20/format_survey.json (format_A1)."),
+    "seed72": ("Seed 72 follows E1's build_heldout rule (as E18 / E19): 70 rows whose prompt equals an earlier one "
+               "dropped, 680 kept, guard passed."),
+}
 
 
 def stage_freeze() -> dict:

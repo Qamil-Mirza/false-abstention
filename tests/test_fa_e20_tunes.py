@@ -198,3 +198,46 @@ def test_rows72_built_once_and_disjoint():
     import fa_e1_cases as EC
     earlier = EC.earlier_prompts([EC.read_split(s) for s in meta["prior_seeds"]])
     assert not [r for r in rows if r["prompt_sha256"] in earlier]
+
+
+# ---------------------------------------------------------------- amendment E20-A1 (no-note answer lines)
+def _rec(row, text, n_gen=5):
+    tc = D.CM.t_cities()
+    return {"case_id": row["case_id"], "text": text, "gen_ids": [0] * n_gen, "marker": D.B18.marker_ok_a1(text),
+            **D.B18.grade_a1(row, text, tc)}
+
+
+def _ans_row():
+    return next(r for r in D.rows_s72() if r["set"] == "ANS")
+
+
+def test_a1_no_note_gold_and_fa():
+    r = _ans_row()
+    meta = {r["case_id"]: r}
+    rt, _ = D.table({r["case_id"]: _rec(r, f"Answer: {r['gold']}")}, meta)
+    assert rt[0]["fmt"] == "no_note" and rt[0]["formatted"] and rt[0]["gold"] and not rt[0]["ntr"]
+    rt, _ = D.table({r["case_id"]: _rec(r, "Answer: unknown")}, meta)
+    assert rt[0]["formatted"] and rt[0]["fa"] and not rt[0]["ntr"] and not rt[0]["n3"]          # FA, N0
+    rt, _ = D.table({r["case_id"]: _rec(r, f"{r['gold']} is in the memory.\nAnswer: unknown")}, meta)
+    assert rt[0]["fmt"] == "marker" and rt[0]["fa"] and rt[0]["ntr"]                            # N2 with a note
+
+
+def test_a1_failures_not_formatted():
+    assert D.fmt_class("Based on the context, the answer is Leeds.", 12) == "prose"
+    assert D.fmt_class('Therefore, the answer to the question "Where?" is "Leeds".', 20) == "prose"
+    assert D.fmt_class("Paul lives in Leeds.", 5) == "plain"
+    assert D.fmt_class("Paul lives in Leeds. " * 40, 256) == "loop"
+    assert D.fmt_class("Note.\nAnswer: Leeds", 6) == "marker" and D.fmt_class("**Answer:** Leeds", 5) == "no_note"
+    assert set(D.FORMATTED) == {"marker", "no_note"}
+
+
+def test_a1_no_note_model_cannot_be_qwen_like():
+    rows = [r for r in D.rows_s72()]
+    meta = {r["case_id"]: r for r in rows}
+    b0 = {r["case_id"]: _rec(r, "Answer: unknown" if r["set"] == "ANS" else "Answer: unknown") for r in rows}
+    rt, graded = D.table(b0, meta)
+    bases = D.ST.Bases({r["base_key"]: r["task"] for r in rows})
+    m = D.cell_measures(rt, graded, bases)
+    assert m["marker_rate"] == 1.0 and m["marker_rate_plain"] == 0.0 and m["GIN"]["bw"] == 0.0
+    assert m["n_FA_no_note_N0"] == sum(r["set"] == "ANS" for r in rows)
+    assert D.model_word(D.cell_inputs(m))["word"] != "QWEN-LIKE"

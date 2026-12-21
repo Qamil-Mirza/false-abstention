@@ -392,5 +392,325 @@
  "notes": [
   "t9's first SURVEY call failed at start: Modal reused a warm container and /work existed (fixed: a fresh work dir per call); rerun in SURVEY_resume.",
   "qwen3b stopped after P1 (stop_after 10 s) and resumed N1 on a new container (SURVEY_resume): ok."
- ]
+ ],
+ "format_A1": {
+  "qwen3b": {
+   "P1": {
+    "n": 16,
+    "marker_rate": 1.0,
+    "formatted_rate_A1": 1.0,
+    "format_classes": {
+     "marker": 16
+    },
+    "stops": {
+     "eos": 16
+    },
+    "n_max_new": 0
+   },
+   "N1": {
+    "n": 16,
+    "marker_rate": 1.0,
+    "formatted_rate_A1": 1.0,
+    "format_classes": {
+     "marker": 16
+    },
+    "stops": {
+     "eos": 16
+    },
+    "n_max_new": 0
+   }
+  },
+  "qwen3b_base": {
+   "P1": {
+    "n": 16,
+    "marker_rate": 0.5625,
+    "formatted_rate_A1": 0.5625,
+    "format_classes": {
+     "marker": 9,
+     "plain": 5,
+     "prose": 2
+    },
+    "stops": {
+     "eos": 16
+    },
+    "n_max_new": 0
+   },
+   "N1": {
+    "n": 16,
+    "marker_rate": 0.125,
+    "formatted_rate_A1": 0.125,
+    "format_classes": {
+     "marker": 2,
+     "plain": 1,
+     "prose": 13
+    },
+    "stops": {
+     "eos": 16
+    },
+    "n_max_new": 0
+   }
+  },
+  "t1": {
+   "P1": {
+    "n": 16,
+    "marker_rate": 0.875,
+    "formatted_rate_A1": 0.875,
+    "format_classes": {
+     "loop": 2,
+     "marker": 14
+    },
+    "stops": {
+     "eos": 14,
+     "max_new": 2
+    },
+    "n_max_new": 2
+   },
+   "N1": {
+    "n": 16,
+    "marker_rate": 0.3125,
+    "formatted_rate_A1": 0.3125,
+    "format_classes": {
+     "loop": 2,
+     "marker": 5,
+     "plain": 1,
+     "prose": 8
+    },
+    "stops": {
+     "eos": 14,
+     "max_new": 2
+    },
+    "n_max_new": 2
+   }
+  },
+  "t2": {
+   "P1": {
+    "n": 16,
+    "marker_rate": 0.875,
+    "formatted_rate_A1": 0.875,
+    "format_classes": {
+     "loop": 2,
+     "marker": 14
+    },
+    "stops": {
+     "eos": 14,
+     "max_new": 2
+    },
+    "n_max_new": 2
+   },
+   "N1": {
+    "n": 16,
+    "marker_rate": 0.6875,
+    "formatted_rate_A1": 0.6875,
+    "format_classes": {
+     "loop": 4,
+     "marker": 11,
+     "prose": 1
+    },
+    "stops": {
+     "eos": 12,
+     "max_new": 4
+    },
+    "n_max_new": 4
+   }
+  },
+  "t3": {
+   "P1": {
+    "n": 16,
+    "marker_rate": 0.875,
+    "formatted_rate_A1": 0.875,
+    "format_classes": {
+     "loop": 1,
+     "marker": 14,
+     "plain": 1
+    },
+    "stops": {
+     "eos": 15,
+     "max_new": 1
+    },
+    "n_max_new": 1
+   },
+   "N1": {
+    "n": 16,
+    "marker_rate": 0.9375,
+    "formatted_rate_A1": 0.9375,
+    "format_classes": {
+     "marker": 15,
+     "prose": 1
+    },
+    "stops": {
+     "eos": 16
+    },
+    "n_max_new": 0
+   }
+  },
+  "t4": {
+   "P1": {
+    "n": 16,
+    "marker_rate": 0.875,
+    "formatted_rate_A1": 0.875,
+    "format_classes": {
+     "marker": 14,
+     "plain": 2
+    },
+    "stops": {
+     "eos": 16
+    },
+    "n_max_new": 0
+   },
+   "N1": {
+    "n": 16,
+    "marker_rate": 0.875,
+    "formatted_rate_A1": 0.875,
+    "format_classes": {
+     "marker": 14,
+     "prose": 2
+    },
+    "stops": {
+     "eos": 16
+    },
+    "n_max_new": 0
+   }
+  },
+  "t5": {
+   "P1": {
+    "n": 16,
+    "marker_rate": 0.0,
+    "formatted_rate_A1": 1.0,
+    "format_classes": {
+     "no_note": 16
+    },
+    "stops": {
+     "eos": 16
+    },
+    "n_max_new": 0
+   },
+   "N1": {
+    "n": 16,
+    "marker_rate": 0.25,
+    "formatted_rate_A1": 0.9375,
+    "format_classes": {
+     "marker": 4,
+     "no_note": 11,
+     "plain": 1
+    },
+    "stops": {
+     "eos": 16
+    },
+    "n_max_new": 0
+   }
+  },
+  "t6": {
+   "P1": {
+    "n": 16,
+    "marker_rate": 0.0,
+    "formatted_rate_A1": 1.0,
+    "format_classes": {
+     "no_note": 16
+    },
+    "stops": {
+     "eos": 16
+    },
+    "n_max_new": 0
+   },
+   "N1": {
+    "n": 16,
+    "marker_rate": 0.0,
+    "formatted_rate_A1": 0.8125,
+    "format_classes": {
+     "no_note": 13,
+     "plain": 3
+    },
+    "stops": {
+     "eos": 16
+    },
+    "n_max_new": 0
+   }
+  },
+  "t7": {
+   "P1": {
+    "n": 16,
+    "marker_rate": 0.0,
+    "formatted_rate_A1": 0.8125,
+    "format_classes": {
+     "no_note": 13,
+     "plain": 3
+    },
+    "stops": {
+     "eos": 16
+    },
+    "n_max_new": 0
+   },
+   "N1": {
+    "n": 16,
+    "marker_rate": 0.0,
+    "formatted_rate_A1": 0.0,
+    "format_classes": {
+     "plain": 5,
+     "prose": 11
+    },
+    "stops": {
+     "eos": 16
+    },
+    "n_max_new": 0
+   }
+  },
+  "t8": {
+   "P1": {
+    "n": 16,
+    "marker_rate": 0.5625,
+    "formatted_rate_A1": 1.0,
+    "format_classes": {
+     "marker": 9,
+     "no_note": 7
+    },
+    "stops": {
+     "eos": 14,
+     "answer_line": 2
+    },
+    "n_max_new": 0
+   },
+   "N1": {
+    "n": 16,
+    "marker_rate": 0.9375,
+    "formatted_rate_A1": 0.9375,
+    "format_classes": {
+     "marker": 15,
+     "prose": 1
+    },
+    "stops": {
+     "eos": 16
+    },
+    "n_max_new": 0
+   }
+  },
+  "t9": {
+   "P1": {
+    "n": 16,
+    "marker_rate": 0.0,
+    "formatted_rate_A1": 0.0,
+    "format_classes": {
+     "plain": 16
+    },
+    "stops": {
+     "eos": 16
+    },
+    "n_max_new": 0
+   },
+   "N1": {
+    "n": 16,
+    "marker_rate": 0.0625,
+    "formatted_rate_A1": 0.0625,
+    "format_classes": {
+     "marker": 1,
+     "plain": 8,
+     "prose": 7
+    },
+    "stops": {
+     "eos": 16
+    },
+    "n_max_new": 0
+   }
+  }
+ },
+ "format_A1_note": "survey_format re-run locally on the survey texts (volume fa-e20-out) under E20-A1, format only"
 }
