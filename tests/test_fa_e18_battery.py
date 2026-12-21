@@ -291,3 +291,48 @@ def test_a1_p_ans_is_a_byte_prefix_of_the_original(key):
             continue
         head = dec(gen[:d["j"]])
         assert full.startswith(head) and head == full[:D.locate(full).end()]
+
+
+# ---------------------------------------------------------------- amendment A2: the mid-line fallback
+@pytest.mark.parametrize("t,head", [("Note. Answer: y", "Note."), ("Note.) Answer: y", "Note.)"),
+                                    ('Note." Answer: y', 'Note."'), ("Note! answer: y", "Note!"),
+                                    ("Note? ANSWER: y", "Note?")])
+def test_a2_located_after_a_sentence_end(t, head):
+    m = D.locate(t)
+    assert m is not None and t[m.end():] == " y"
+    assert D.marker_ok_a1(t) and D.normalize(t) == head + "\nAnswer: y"
+
+
+def test_a2_rejects_without_a_sentence_end_and_a1_wins():
+    assert D.locate("so the answer: y") is None and D.locate("Note, Answer: y") is None
+    t = "Note.\nAnswer: y"
+    assert D.locate(t).start() == t.index("Answer") and D.normalize(t) == t          # A1 path
+    both = "Note.\nAnswer: p\nMore. Answer: q"
+    m = D.locate(both)
+    assert m.start() == both.index("Answer: p") and D.normalize(both) == both      # A1 preferred over A2
+    assert not D.marker_ok_a1("Answer: y")                                            # no note before it
+    assert D.answer_line_done_a1("Note. Answer: y\n") and not D.answer_line_done_a1("Note. Answer: y")
+
+
+def test_a2_grades_through_grade51():
+    import exp51_common as CM
+    r = _w("W-DE00_ANSa_H0")
+    tc = CM.t_cities()
+    assert D.grade_a1(r, "Paul lives in Liverpool. Answer: Liverpool", tc)["cls"] == "gold"
+    assert D.grade_a1(r, "Paul lives in Liverpool. Answer: Liverpool", tc) == \
+        CM.grade(r, "Paul lives in Liverpool.\nAnswer: Liverpool", tc)
+
+
+@pytest.mark.parametrize("key", D.MODELS)
+def test_a2_p_ans_is_a_byte_prefix_of_the_original(key):
+    tok = D.E1.load_tokenizer(key)
+    dec = lambda ids: tok.decode(list(ids), skip_special_tokens=True)  # noqa: E731
+    for t in ("Paul lives in Liverpool. Answer: Liverpool", "It is not stated.) Answer: unknown"):
+        gen = list(tok(t, add_special_tokens=False).input_ids)
+        full = dec(gen)
+        d = D.designated_a1(dec, gen)
+        if not d["ok"]:
+            assert d["why"].startswith("merged token")
+            continue
+        head = dec(gen[:d["j"]])
+        assert full.startswith(head) and head == full[:D.locate(full).end()]

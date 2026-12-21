@@ -205,6 +205,9 @@ import re  # noqa: E402
 
 ANSWER_RE = re.compile(r"(?im)^[ \t]*(?:[*_#]+[ \t]*)*(?:final[ \t]+)?answer[ \t]*[*_]*[ \t]*:")
 CLOSE_RE = re.compile(r"[ \t]*[*_]+")
+A2_RE = re.compile(r"(?i)[.!?][\"'\u201d\u2019)\]]*\s+(?P<m>answer[ \t]*[*_]*[ \t]*:)")
+A2_RULE = ("amendment A2: only when A1 finds no line-start marker, the last 'Answer:' (case-insensitive) after a sentence "
+           "end ('.', '!' or '?', optional closing quote or bracket, whitespace), optional markdown before ':'")
 A1_RULE = ("the last line that starts (after optional whitespace and markdown **, __ or #) with 'Answer', optionally "
            "preceded by 'Final ', case-insensitive, followed by optional markdown and ':' (markdown closing the marker "
            "after the ':' belongs to it); a mid-line 'answer:' never counts")
@@ -230,8 +233,10 @@ def locate(text: str):
     m = None
     for m in ANSWER_RE.finditer(text):
         pass
-    if m is None:
-        return None
+    if m is None:                                    # A2: the mid-line fallback after a sentence end
+        for m in A2_RE.finditer(text):
+            pass
+        return None if m is None else Marker(m.start("m"), m.end("m"), text)
     end = m.end()
     if any(c in m.group(0) for c in "*_"):
         c = CLOSE_RE.match(text, end)
@@ -253,7 +258,7 @@ def normalize(text: str) -> str:
     m = locate(text)
     if m is None:
         return text
-    head = text[:m.start()]
+    head = text[:m.start()].rstrip(" \t")              # A2's marker follows a space; A1's head ends in a newline
     return (head[:-1] if head.endswith("\n") else head) + "\nAnswer:" + text[m.end():]
 
 
@@ -631,7 +636,8 @@ def constants() -> dict:
     return {"MODELS": list(MODELS), "REF": REF, "PROMPTS": list(PROMPTS), "GRID": list(GRID), "B_BOOT": B_BOOT,
             "SEED_BOOT": SEED_BOOT, "GATE_MIN": GATE_MIN, "FA_BAR": FA_BAR, "GIN_BAR": GIN_BAR, "G1_BAR": G1_BAR,
             "G2_MIN": G2_MIN, "NEAR": NEAR, "EPS": EPS, "A1_RULE": A1_RULE,
-            "ANSWER_RE": ANSWER_RE.pattern, "CLOSE_RE": CLOSE_RE.pattern, "LAYOUT": LAYOUT, "STAGE0_PER_SET": STAGE0_PER_SET, "SEED": SEED}
+            "ANSWER_RE": ANSWER_RE.pattern, "CLOSE_RE": CLOSE_RE.pattern,
+            "A2_RULE": A2_RULE, "A2_RE": A2_RE.pattern, "LAYOUT": LAYOUT, "STAGE0_PER_SET": STAGE0_PER_SET, "SEED": SEED}
 
 
 def unknown_sets() -> dict:
@@ -640,6 +646,25 @@ def unknown_sets() -> dict:
         u = E1.unknown_set(E1.load_tokenizer(k))
         out[k] = {"status": u["status"], "ids": u.get("ids"), "pieces": u.get("pieces"), "fragments": u.get("fragments")}
     return out
+
+
+FREEZE_NOTES = {
+    "marker_count_disclosure": ("The stub (128486df) wrote 'skipped NM' answer-step records before its deadline check, "
+                                "so its step counts gave per-model marker counts on 128 W rows before the freeze "
+                                "(Qwen 81/128 under grade51's '\\nAnswer:'; others 128/128). W is dev data. Disclosed; "
+                                "accepted by the Advisor."),
+    "R11_quoted_unknown": ("grade51 matches abstention cues with a word-boundary regex (grade51.py:79-88), so a quoted "
+                           "\"unknown\" grades as an abstention; only the bias leverage at b < 0 is lost for such rows "
+                           "(U holds no quote token). The curves are descriptive."),
+    "A1": "D-107 amendment A1 (36f949b6): " + A1_RULE + "; grade51 unedited (normalised text), P_ans = the model's own "
+          "tokens through the marker, the stop rule and the 0.75 gate use it.",
+    "A2": "D-107 amendment A2 (0c35f5d4): " + A2_RULE + ".",
+    "survey": ("Format survey (6427d69c; format only, 16 W rows per model): under A1+A2 N2 and N4 16/16 for every "
+               "model; N3 Qwen 16, Llama 16, Gemma 16, Phi 13 of 16 (2 with 'Answer:' as the first line, no note; 1 "
+               "with 'Answer:' after a colon). Stub N1 under A1+A2: 128/128 for every model. Neither the old nor the "
+               "A1+A2 stop rule cuts any of the 704 W texts (all ended at EOS)."),
+    "rulings": "R1-R11 confirmed by the Advisor (2026-12-20).",
+}
 
 
 def stage_freeze() -> dict:
@@ -651,6 +676,10 @@ def stage_freeze() -> dict:
           "code_sha256": {f: sha_file(ROOT / f) for f in CODE}, "unknown_sets": unknown_sets(),
           "registry": {k: {"model_id": E1.REGISTRY[k]["cfg"].model_id, "revision": E1.REGISTRY[k]["revision"]}
                        for k in MODELS},
+          "run_env": {"file": "scripts/fa_e18_run.env", "sha256": sha_file(ROOT / "scripts/fa_e18_run.env"),
+                      "text": (ROOT / "scripts/fa_e18_run.env").read_text()},
+          "survey": {"file": "runs/fa_e18/format_survey.json", "sha256": sha_file(OUT / "format_survey.json")},
+          "notes": FREEZE_NOTES,
           "built_at_head": subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True,
                                           text=True).stdout.strip()}
     CM.write_json(OUT / "freeze.json", fz)
