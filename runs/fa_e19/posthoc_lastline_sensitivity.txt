@@ -1,0 +1,5 @@
+last-line-word refusals added (ANS / UNA): {'P1-unknown': {'ANS': 0, 'UNA': 1}, 'P1-SKIP': {'ANS': 0, 'UNA': 2}, 'P1-Kel': {'ANS': 1, 'UNA': 86}, 'N1-unknown': {'ANS': 0, 'UNA': 0}, 'N1-SKIP': {'ANS': 0, 'UNA': 0}, 'N1-Kel': {'ANS': 0, 'UNA': 0}}
+P1|Kel: FA_t 0.259 R 0.635 [0.489, 0.813] UNA_t 0.943 fmt 0.958 -> NOT SETTLED
+P1|SKIP: FA_t 0.146 R 0.357 [0.251, 0.482] UNA_t 0.95 fmt 0.977 -> LARGELY TIED TO THE WORD
+N1|Kel: FA_t 0.341 R 0.623 [0.536, 0.725] UNA_t 0.993 fmt 0.991 -> LARGELY GENERAL
+N1|SKIP: FA_t 0.271 R 0.495 [0.434, 0.561] UNA_t 0.98 fmt 0.997 -> NOT SETTLED
