@@ -241,5 +241,67 @@
     }
    ]
   }
- }
+ },
+ "format_A3": {
+  "P1-unknown": {
+   "n": 16,
+   "marker_rate": 1.0,
+   "formatted_rate_A3": 1.0,
+   "answer_line": {
+    "arm_word": 11,
+    "other_text": 5
+   }
+  },
+  "P1-SKIP": {
+   "n": 16,
+   "marker_rate": 0.8125,
+   "formatted_rate_A3": 1.0,
+   "answer_line": {
+    "arm_word": 8,
+    "bare": 2,
+    "no_marker": 2,
+    "no_note": 1,
+    "other_text": 6
+   }
+  },
+  "P1-Kel": {
+   "n": 16,
+   "marker_rate": 0.8125,
+   "formatted_rate_A3": 1.0,
+   "answer_line": {
+    "arm_word": 5,
+    "bare": 3,
+    "no_marker": 3,
+    "other_text": 8
+   }
+  },
+  "N1-unknown": {
+   "n": 16,
+   "marker_rate": 1.0,
+   "formatted_rate_A3": 1.0,
+   "answer_line": {
+    "arm_word": 11,
+    "other_text": 5
+   }
+  },
+  "N1-SKIP": {
+   "n": 16,
+   "marker_rate": 1.0,
+   "formatted_rate_A3": 1.0,
+   "answer_line": {
+    "arm_word": 8,
+    "other_text": 8
+   }
+  },
+  "N1-Kel": {
+   "n": 16,
+   "marker_rate": 1.0,
+   "formatted_rate_A3": 1.0,
+   "answer_line": {
+    "arm_word": 10,
+    "other_text": 6
+   }
+  }
+ },
+ "format_A3_note": "survey_format re-run locally on SURVEY_b's texts (volume fa-e19-out) under A3, format only"
 }

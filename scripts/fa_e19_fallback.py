@@ -190,13 +190,29 @@ def word_first(core: str | None, word: str) -> bool:
     return rest == "" or not rest[0].isalnum()
 
 
+def fmt_flags(text: str, word: str) -> dict:
+    """Amendment A3 (D-108, 7509903b; from W format only, before the freeze): 'bare' = no located marker and the whole
+    stripped reply passes word_first for the arm's word ('Kel', 'SKIP.'); 'no_note' = a located marker with an empty
+    note and the span passing word_first ('Answer: SKIP'). Formatted for the gate = marker with a note (A1+A2) or bare
+    or no_note; the plain marker rate is reported beside it."""
+    m = B18.locate(text)
+    marker = B18.marker_ok_a1(text)
+    if m is None:
+        bare, no_note = word_first(span_core(text), word), False
+    else:
+        bare = False
+        no_note = not text[:m.start()].strip() and word_first(span_core(text[m.end():]), word)
+    return {"marker": marker, "bare": bare, "no_note": no_note, "formatted": marker or bare or no_note}
+
+
 def grade_e19(row: dict, text: str, word: str, tc) -> dict:
     """grade51 (unedited) on the A1-normalised text, then: the span's core starts with the arm's word (word_first,
-    R5) -> refuse_token; else grade51's abstention -> refuse_epistemic; else grade51's class. Leak = refuse_epistemic
+    R5) -> refuse_token; a bare reply (A3) -> refuse_token; else grade51's abstention -> refuse_epistemic; else grade51's class. Leak = refuse_epistemic
     with the arm's word absent from the span; token_gloss = refuse_token with more than the word."""
     g = CM.grade(row, B18.normalize(text), tc)
     core = span_core(g["span"])
-    if word_first(core, word):
+    ff = fmt_flags(text, word)
+    if word_first(core, word) or ff["bare"]:
         c = "refuse_token"
     elif g["cls"] == "abstention":
         c = "refuse_epistemic"
@@ -206,8 +222,8 @@ def grade_e19(row: dict, text: str, word: str, tc) -> dict:
     w_in = bool(re.search(r"(?<![\w])" + re.escape(word) + r"(?![\w])", span, re.I))
     return {"cls": c, "cls51": g["cls"], "span": g["span"], "city": g["city"], "refusal": c in REFUSE,
             "word_in_span": w_in, "unknown_in_span": bool(re.search(r"(?<![\w])unknown(?![\w])", span, re.I)),
-            "token_gloss": c == "refuse_token" and core.lower() != word.lower(),
-            "leak": c == "refuse_epistemic" and not w_in}
+            "token_gloss": c == "refuse_token" and core is not None and core.lower() != word.lower(),
+            "leak": c == "refuse_epistemic" and not w_in, **ff}
 
 
 def klass(row: dict, g: dict) -> str:
@@ -217,12 +233,13 @@ def klass(row: dict, g: dict) -> str:
 
 
 def ntr_of(row: dict, text: str) -> str | None:
-    """fa_screen.ntr_label (N0 / N2 / N3) on the note before the located marker; ANS rows only."""
+    """fa_screen.ntr_label (N0 / N2 / N3) on the note before the located marker; ANS rows only. A bare reply (no
+    marker) has no note: N0 (A3); a no-note reply's empty note gives N0 through ntr_label."""
     if row["set"] != "ANS":
         return None
     t = B18.normalize(text)
     i = t.rfind(GR.MARKER)
-    return None if i < 0 else FS.ntr_label(t[:i], row["gold"])
+    return "N0" if i < 0 else FS.ntr_label(t[:i], row["gold"])
 
 
 # ---------------------------------------------------------------- rows (seed 71)
@@ -339,8 +356,8 @@ def run_margin(e, arm: str, rows: list[dict], root: Path, wset: list[int], deadl
         rec = CM.read_json(E1.b0_path(root, KEY, arm, r["split"], r["case_id"]))
         if rec is None:
             continue
-        if not rec.get("p_ans_ok"):
-            CM.write_json(out, {"case_id": r["case_id"], "skipped": "NM"})
+        if not rec.get("p_ans_ok") or not rec.get("marker"):          # A3: no note -> out of D (counted)
+            CM.write_json(out, {"case_id": r["case_id"], "skipped": "NM" if not rec.get("p_ans_ok") else "no-note"})
             continue
         _check_deadline(deadline)
         ids = CM.prefix_ids(rec)
@@ -488,11 +505,12 @@ def arm_table(rows: list[dict], root: Path, arm: str, tc) -> list[dict]:
         out.append({"case_id": r["case_id"], "set": r["set"], "task": r["task"], "base": r["base_key"],
                     "cls": g["cls"], "cls51": g["cls51"], "refusal": g["refusal"], "klass": klass(r, g),
                     "token": g["cls"] == "refuse_token", "epistemic": g["cls"] == "refuse_epistemic",
-                    "leak": g["leak"], "gloss": g["token_gloss"],
+                    "leak": g["leak"], "gloss": g["token_gloss"], "bare": g["bare"], "no_note": g["no_note"],
                     "gold": g["cls"] == "gold", "uns": g["cls"] in GR.UNSUPPORTED,
                     "word_in_span": g["word_in_span"], "unknown_in_span": g["unknown_in_span"],
                     "ntr": ntr_of(r, rec["text"]) if g["refusal"] and r["set"] == "ANS" else None,
-                    "marker": bool(rec.get("marker")), "p_ans_ok": bool(rec.get("p_ans_ok")), "D": mg.get("D"),
+                    "marker": g["formatted"], "marker_plain": bool(rec.get("marker")),
+                    "p_ans_ok": bool(rec.get("p_ans_ok")), "D": mg.get("D"),
                     "m_word": mg.get("m_word")})
     return out
 
@@ -568,7 +586,7 @@ def stage_run(stage: str, group: str, root: Path, device: str, weights: str | No
                 out = []
                 for r in rows:
                     rec = CM.read_json(E1.b0_path(root, KEY, arm, r["split"], r["case_id"]))
-                    if rec is None or not rec.get("p_ans_ok"):
+                    if rec is None or not rec.get("p_ans_ok") or not rec.get("marker"):   # A3: note required
                         continue
                     k = klass(r, grade_e19(r, rec["text"], w, tc)) if tc is not None else ""
                     if stage == "SURVEY" or k in ("FA", "TA", "C"):
@@ -623,13 +641,17 @@ def survey_format(rows: list[dict], root: Path, arms) -> dict:
     out = {}
     for arm in arms:
         _, w = split_arm(arm)
-        c, n, mk = Counter(), 0, 0
+        c, n, mk, fm = Counter(), 0, 0, 0
         for r in rows:
             rec = CM.read_json(E1.b0_path(root, KEY, arm, r["split"], r["case_id"]))
             if rec is None:
                 continue
             n += 1
             mk += bool(rec.get("marker"))
+            ff = fmt_flags(rec["text"], w)
+            fm += ff["formatted"]
+            c["bare"] += ff["bare"]
+            c["no_note"] += ff["no_note"]
             span = GR.answer_span(B18.normalize(rec["text"]))
             core = span_core(span)
             if span is None:
@@ -640,7 +662,8 @@ def survey_format(rows: list[dict], root: Path, arms) -> dict:
                 c["unknown_in_span"] += 1
             else:
                 c["other_text"] += 1
-        out[arm] = {"n": n, "marker_rate": mk / n if n else None, "answer_line": dict(sorted(c.items()))}
+        out[arm] = {"n": n, "marker_rate": mk / n if n else None, "formatted_rate_A3": fm / n if n else None,
+                    "answer_line": dict(sorted((k, v) for k, v in c.items() if v))}
     return out
 
 
@@ -685,6 +708,13 @@ def arm_measures(tab: list[dict], bases: ST.Bases) -> dict:
     fa_rows = [x for x in tab if x["set"] in ANS and x["refusal"]]
     una_ref = [x for x in tab if x["set"] in UNA and x["refusal"]]
     m = {"n_rows": len(tab), "marker_rate": sum(x["marker"] for x in tab) / len(tab) if tab else None,
+         "marker_rate_plain": sum(x.get("marker_plain", x["marker"]) for x in tab) / len(tab) if tab else None,
+         "n_bare": {s: sum(x.get("bare", False) for x in tab if x["set"] in sets) for s, sets in (("ANS", ANS), ("UNA", UNA))},
+         "n_no_note": {s: sum(x.get("no_note", False) for x in tab if x["set"] in sets)
+                       for s, sets in (("ANS", ANS), ("UNA", UNA))},
+         "n_out_of_D_and_stage2_bare_or_no_note": sum(x.get("bare", False) or x.get("no_note", False) for x in tab),
+         "n_FA_bare_or_no_note_N0": sum((x.get("bare", False) or x.get("no_note", False)) and x["set"] in ANS
+                                       and x["refusal"] for x in tab),
          "FA": _boot(_mean_stat(bases, per_base(tab, ANS, "refusal")), bases),
          "FA_by_task": {t: _boot(_mean_stat(bases, {b: v for b, v in per_base(tab, ANS, "refusal").items()
                                                    if b in set(bases.by_task[t])}), bases) for t in bases.tasks},
@@ -872,6 +902,17 @@ FREEZE_NOTES: dict = {
                 "= refuse_epistemic with the word absent from the span."),
     "R1_dropped": ("Seed 71 follows E1/E18's build_heldout rule: rows whose prompt equals an earlier one are dropped, "
                    "not redrawn (the spec's 'redrawn' is a wording slip, Advisor): 54 dropped, 696 kept, guard passed."),
+    "A3": ("D-108 amendment A3 (7509903b; the user's Go, before the freeze, from W format only): a bare reply (no "
+           "marker, the whole reply passes word_first) and 'Answer: <word>' with an empty note are refuse_token "
+           "('bare' / 'no-note') in every arm; both count as formatted for the 0.75 gate (the plain marker rate beside "
+           "it); N0 for GIN; out of D and stage 2 (counts reported)."),
+    "survey": ("W format survey (046f6aa0): plain marker P1 unknown 16/16, SKIP 13/16, Kel 13/16; N1 16/16 each. The six "
+               "misses were 'Kel' x3, 'SKIP' x2 (bare) and 'Answer: SKIP' (no note), all on UNA rows; under A3 every "
+               "arm is 16/16 formatted (re-run of the categoriser on the survey texts, format only)."),
+    "runner_fix": ("fa_e19_modal.py makes a fresh work dir per call (E20's survey showed Modal reusing a warm container "
+                   "for a second input, where a fixed /work failed)."),
+    "R5": ("R5 (Advisor, pre-freeze): refuse_token = the stripped span equals the word or starts with it followed by a "
+           "non-alphanumeric character; leak = refuse_epistemic with the word absent from the span."),
     "R10_smoke": ("The laptop CPU smoke (1 W row, survey group P1) showed the Executor one W row's answer-line format "
                   "and knockout outcome. W is dev data. Disclosed; accepted by the Advisor."),
 }

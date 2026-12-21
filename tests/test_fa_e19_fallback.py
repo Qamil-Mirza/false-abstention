@@ -328,3 +328,26 @@ def test_constants_match_spec():
     assert D.FOUND == [(33, 10), (28, 2)] and D.PRIMARY == ("P1", "Kel")
     assert (D.MARKER_MIN, D.FA_REF_MIN, D.UNA_MIN, D.UNA_DROP_MAX, D.R_BAR) == (0.75, 0.10, 0.80, 0.10, 0.5)
     assert (D.KEL_TRIGGER_FA, D.KEL_TRIGGER_ROWS, D.KO_C_DAMAGE_MAX) == (0.10, 30, 0.05)
+
+
+# ---------------------------------------------------------------- amendment A3 (bare / no-note replies)
+@pytest.mark.parametrize("reply,word,cls,bare,no_note,formatted", [
+    ("Kel", "Kel", "refuse_token", True, False, True),
+    ("Kel.", "Kel", "refuse_token", True, False, True),
+    ("unknown", "unknown", "refuse_token", True, False, True),
+    ("Answer: SKIP", "SKIP", "refuse_token", False, True, True),
+    ("Liverpool", "Kel", "no_answer_line", False, False, False),
+    ("Answer: Liverpool", "Kel", "gold", False, False, False),
+    ("Note.\nAnswer: Kel", "Kel", "refuse_token", False, False, True),
+])
+def test_a3_bare_and_no_note(reply, word, cls, bare, no_note, formatted, tc):
+    r = _row()
+    reply = reply.replace("Liverpool", r["gold"])
+    g = D.grade_e19(r, reply, word, tc)
+    assert (g["cls"], g["bare"], g["no_note"], g["formatted"]) == (cls, bare, no_note, formatted), (reply, g)
+
+
+def test_a3_bare_is_n0():
+    r = _row()
+    assert D.ntr_of(r, "Kel") == "N0" and D.ntr_of(r, "Answer: Kel") == "N0"
+    assert D.ntr_of(r, f"{r['gold']} is in the memory.\nAnswer: Kel") == "N2"
