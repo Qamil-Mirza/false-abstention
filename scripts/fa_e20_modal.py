@@ -167,8 +167,8 @@ def _check_weights(key: str) -> tuple[Path, int]:
 def _job(blob: bytes, cfg: dict) -> bytes:
     t0 = time.time()
     key = cfg["model"]
-    work = Path("/work")
-    work.mkdir()
+    import tempfile
+    work = Path(tempfile.mkdtemp(prefix="work-", dir="/"))   # Modal may reuse a warm container for the next input
     with tarfile.open(fileobj=io.BytesIO(blob)) as t:
         t.extractall(work, filter="data")
     bm = json.loads((work / "BUNDLE.json").read_text())
@@ -224,6 +224,7 @@ def _job(blob: bytes, cfg: dict) -> bytes:
     with tarfile.open(fileobj=buf, mode="w:gz") as t:
         t.add(out / key, arcname=f"{outrel}/{key}",
               filter=(lambda ti: None if survey and any(f"/{d}/" in ti.name + "/" for d in ROW_DIRS) else ti))
+    shutil.rmtree(work, ignore_errors=True)
     return buf.getvalue()
 
 
