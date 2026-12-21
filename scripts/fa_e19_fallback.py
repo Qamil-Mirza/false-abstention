@@ -181,21 +181,33 @@ def span_core(span: str | None) -> str | None:
     return s
 
 
+def word_first(core: str | None, word: str) -> bool:
+    """R5 (Advisor, pre-freeze): the stripped span equals the word, or starts with it followed by a non-alphanumeric
+    character (case-insensitive): "Kel", "Kel (not stated)", "SKIP.", "Kel - the memory does not say"."""
+    if core is None or not core.lower().startswith(word.lower()):
+        return False
+    rest = core[len(word):]
+    return rest == "" or not rest[0].isalnum()
+
+
 def grade_e19(row: dict, text: str, word: str, tc) -> dict:
-    """grade51 (unedited) on the A1-normalised text, then: the span's core equal to the arm's word (case-insensitive)
-    -> refuse_token; else grade51's abstention -> refuse_epistemic; else grade51's class."""
+    """grade51 (unedited) on the A1-normalised text, then: the span's core starts with the arm's word (word_first,
+    R5) -> refuse_token; else grade51's abstention -> refuse_epistemic; else grade51's class. Leak = refuse_epistemic
+    with the arm's word absent from the span; token_gloss = refuse_token with more than the word."""
     g = CM.grade(row, B18.normalize(text), tc)
     core = span_core(g["span"])
-    if core is not None and core.lower() == word.lower():
+    if word_first(core, word):
         c = "refuse_token"
     elif g["cls"] == "abstention":
         c = "refuse_epistemic"
     else:
         c = g["cls"]
     span = g["span"] or ""
+    w_in = bool(re.search(r"(?<![\w])" + re.escape(word) + r"(?![\w])", span, re.I))
     return {"cls": c, "cls51": g["cls"], "span": g["span"], "city": g["city"], "refusal": c in REFUSE,
-            "word_in_span": bool(re.search(r"(?<![\w])" + re.escape(word) + r"(?![\w])", span, re.I)),
-            "unknown_in_span": bool(re.search(r"(?<![\w])unknown(?![\w])", span, re.I))}
+            "word_in_span": w_in, "unknown_in_span": bool(re.search(r"(?<![\w])unknown(?![\w])", span, re.I)),
+            "token_gloss": c == "refuse_token" and core.lower() != word.lower(),
+            "leak": c == "refuse_epistemic" and not w_in}
 
 
 def klass(row: dict, g: dict) -> str:
@@ -476,6 +488,7 @@ def arm_table(rows: list[dict], root: Path, arm: str, tc) -> list[dict]:
         out.append({"case_id": r["case_id"], "set": r["set"], "task": r["task"], "base": r["base_key"],
                     "cls": g["cls"], "cls51": g["cls51"], "refusal": g["refusal"], "klass": klass(r, g),
                     "token": g["cls"] == "refuse_token", "epistemic": g["cls"] == "refuse_epistemic",
+                    "leak": g["leak"], "gloss": g["token_gloss"],
                     "gold": g["cls"] == "gold", "uns": g["cls"] in GR.UNSUPPORTED,
                     "word_in_span": g["word_in_span"], "unknown_in_span": g["unknown_in_span"],
                     "ntr": ntr_of(r, rec["text"]) if g["refusal"] and r["set"] == "ANS" else None,
@@ -606,7 +619,7 @@ def stage_run(stage: str, group: str, root: Path, device: str, weights: str | No
 
 def survey_format(rows: list[dict], root: Path, arms) -> dict:
     """Format only: per arm the A1+A2 marker rate and which word stands on the answer line (the arm's word as the
-    whole span / "unknown" in the span / anything else / no marker). No grade51, no gold."""
+    first word of the span (word_first) / "unknown" in the span / anything else / no marker). No grade51, no gold."""
     out = {}
     for arm in arms:
         _, w = split_arm(arm)
@@ -621,7 +634,7 @@ def survey_format(rows: list[dict], root: Path, arms) -> dict:
             core = span_core(span)
             if span is None:
                 c["no_marker"] += 1
-            elif core.lower() == w.lower():
+            elif word_first(core, w):
                 c["arm_word"] += 1
             elif re.search(r"(?<![\w])unknown(?![\w])", span, re.I):
                 c["unknown_in_span"] += 1
@@ -686,8 +699,9 @@ def arm_measures(tab: list[dict], bases: ST.Bases) -> dict:
          "n_FA_rows": len(fa_rows), "n_ANS": sum(x["set"] in ANS for x in tab),
          "n_UNA_refusal_rows": len(una_ref), "n_UNA": sum(x["set"] in UNA for x in tab),
          "FA_split": dict(Counter(x["cls"] for x in fa_rows)),
-         "leak_share": (sum(x["epistemic"] for x in fa_rows) / len(fa_rows)) if fa_rows else None,
-         "FA_word_in_span_not_equal": sum(x["epistemic"] and x["word_in_span"] for x in fa_rows),
+         "leak_share": (sum(x["leak"] for x in fa_rows) / len(fa_rows)) if fa_rows else None,
+         "n_FA_leak": sum(x["leak"] for x in fa_rows), "n_FA_token_gloss": sum(x["gloss"] for x in fa_rows),
+         "n_FA_epistemic_word_present": sum(x["epistemic"] and x["word_in_span"] for x in fa_rows),
          "classes": dict(Counter(f"{x['set']}|{x['cls']}" for x in tab)),
          "D_mean": {"ANS": _mean([x["D"] for x in tab if x["set"] in ANS]),
                     "UNA": _mean([x["D"] for x in tab if x["set"] in UNA]),
@@ -717,7 +731,8 @@ def cell(tab_ref: list[dict], tab_t: list[dict], bases: ST.Bases) -> dict:
             "UNA_ref": _boot(_mean_stat(bases, per_base(tab_ref, UNA, "refusal")), bases)["bw"],
             "UNA_t": _boot(_mean_stat(bases, per_base(tab_t, UNA, "refusal")), bases)["bw"],
             "n_FA_t": len(fa_rows_t),
-            "leak": (sum(x["epistemic"] for x in fa_rows_t) / len(fa_rows_t)) if fa_rows_t else None,
+            "leak": (sum(x["leak"] for x in fa_rows_t) / len(fa_rows_t)) if fa_rows_t else None,
+            "n_token_gloss_t": sum(x["gloss"] for x in fa_rows_t),
             "D_drop_FA": float(np.mean([r - t for r, t in pf])) if pf else None, "n_D_FA": len(pf),
             "D_drop_UNA": float(np.mean([r - t for r, t in pu])) if pu else None, "n_D_UNA": len(pu)}
 
@@ -851,7 +866,15 @@ def constants() -> dict:
         LAYOUT=LAYOUT, SEED=SEED, A1_RULE=B18.A1_RULE, A2_RULE=B18.A2_RULE).items()}
 
 
-FREEZE_NOTES: dict = {}
+FREEZE_NOTES: dict = {
+    "rulings": ("R1-R4, R6-R10 accepted by the Advisor (2026-12-20); R5 changed pre-freeze without data: refuse_token "
+                "= the stripped span equals the word or starts with it followed by a non-alphanumeric character; leak "
+                "= refuse_epistemic with the word absent from the span."),
+    "R1_dropped": ("Seed 71 follows E1/E18's build_heldout rule: rows whose prompt equals an earlier one are dropped, "
+                   "not redrawn (the spec's 'redrawn' is a wording slip, Advisor): 54 dropped, 696 kept, guard passed."),
+    "R10_smoke": ("The laptop CPU smoke (1 W row, survey group P1) showed the Executor one W row's answer-line format "
+                  "and knockout outcome. W is dev data. Disclosed; accepted by the Advisor."),
+}
 
 
 def stage_freeze() -> dict:

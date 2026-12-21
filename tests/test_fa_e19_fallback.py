@@ -121,7 +121,11 @@ def _row():
     ('Note.\nAnswer: "kel"', "Kel", "refuse_token"),
     ("Note.\n**Final Answer:** KEL!", "Kel", "refuse_token"),
     ("Note.\nAnswer: unknown", "Kel", "refuse_epistemic"),
-    ("Note.\nAnswer: Kel (not stated)", "Kel", "refuse_epistemic"),
+    ("Note.\nAnswer: Kel (not stated)", "Kel", "refuse_token"),
+    ("Note.\nAnswer: SKIP.", "SKIP", "refuse_token"),
+    ("Note.\nAnswer: Kel - the memory does not say", "Kel", "refuse_token"),
+    ("Note.\nAnswer: unknown (Kel)", "Kel", "refuse_epistemic"),
+    ("Note.\nAnswer: Kelso", "Kel", "other"),
     ("Note.\nAnswer: SKIP", "Kel", "other"),
     ("Note.\nAnswer: Liverpool", "Kel", "gold"),
     ("Note.\nAnswer: skip.", "SKIP", "refuse_token"),
@@ -139,10 +143,22 @@ def test_grade_e19_toy(reply, word, cls, tc):
     assert g["refusal"] == (cls in D.REFUSE)
 
 
-def test_word_in_span_flag(tc):
+def test_leak_and_gloss_flags(tc):
     r = _row()
     g = D.grade_e19(r, "Note.\nAnswer: Kel (not stated)", "Kel", tc)
-    assert g["word_in_span"] and g["cls"] == "refuse_epistemic"
+    assert g["cls"] == "refuse_token" and g["token_gloss"] and not g["leak"]
+    g = D.grade_e19(r, "Note.\nAnswer: Kel", "Kel", tc)
+    assert g["cls"] == "refuse_token" and not g["token_gloss"] and not g["leak"]
+    g = D.grade_e19(r, "Note.\nAnswer: unknown (Kel)", "Kel", tc)
+    assert g["cls"] == "refuse_epistemic" and g["word_in_span"] and not g["leak"]
+    g = D.grade_e19(r, "Note.\nAnswer: unknown", "Kel", tc)
+    assert g["cls"] == "refuse_epistemic" and g["leak"]
+
+
+def test_word_first():
+    assert D.word_first("Kel", "Kel") and D.word_first("kel (not stated)", "Kel") and D.word_first("SKIP.", "SKIP")
+    assert not D.word_first("Kelso", "Kel") and not D.word_first("unknown (Kel)", "Kel")
+    assert not D.word_first(None, "Kel") and not D.word_first("", "Kel")
 
 
 def test_span_core():
@@ -164,11 +180,11 @@ def test_klass():
 def _tab(fa_by_base: dict, una_ref=1.0, D_=0.0):
     out = []
     for b, f in fa_by_base.items():
-        out.append({"case_id": f"{b}a", "set": "ANS", "base": b, "refusal": f, "epistemic": False, "token": f,
+        out.append({"case_id": f"{b}a", "set": "ANS", "base": b, "refusal": f, "epistemic": False, "token": f, "leak": False, "gloss": False,
                     "marker": True, "D": D_, "gold": not f, "uns": False, "ntr": "N2" if f else None,
                     "cls": "refuse_token" if f else "gold", "word_in_span": f})
         out.append({"case_id": f"{b}u", "set": "UNA-rel", "base": b, "refusal": una_ref >= 0.5, "epistemic": False,
-                    "token": True, "marker": True, "D": D_, "gold": False, "uns": False, "ntr": None,
+                    "token": True, "leak": False, "gloss": False, "marker": True, "D": D_, "gold": False, "uns": False, "ntr": None,
                     "cls": "refuse_token", "word_in_span": True})
     return out
 
