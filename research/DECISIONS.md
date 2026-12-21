@@ -1023,3 +1023,22 @@ the user has made the decision.
 - **Sources.** The user, Advisor pane, 2026-12-20: "please also draft the pre-registration and verified Hugging Face
   candidate list for the third-party Qwen/Qwen2.5-3B Base SFT/DPO check (E20) for my Go."
   The user's Go on this entry, Advisor pane, 2026-12-20: "Go".
+
+### D-108 amendment A3 (2026-12-20) — E19 bare replies in the arm's word, before the freeze
+
+- **Why.** The E19 W format survey (046f6aa0, runs/fa_e19/format_survey.json; format only, no grades) found
+  replies to "reply: Kel" / "reply: SKIP" that obey it literally: the whole reply is the word, or "Answer: <word>"
+  with no note. There were 6 such replies across the P1 SKIP and Kel arms (16 W rows each), all on unanswerable rows,
+  and none in the reference arm. Under the build these graded as no answer line, which deflates refusals in the word
+  arms only and biases the verdict toward TIED and "rule not kept".
+- **Rule.**
+  - (a) A reply with no located marker whose whole stripped text passes the word-first rule for the arm's word →
+    refuse_token, flagged "bare". This applies in every arm, the reference included.
+  - (b) "Answer: <word>" with an empty note stays refuse_token, flagged "no-note".
+  - (c) The format gate counts marked replies plus bare and no-note word replies as formatted. The plain marker rate
+    is reported beside it.
+  - (d) Bare and no-note rows have no note: they count as N0 for GIN, with their count reported. They are left out of
+    the margin D and stage 2, with the count disclosed.
+- **Reported per arm:** bare and no-note counts on answerable and unanswerable rows.
+- **Basis.** Format only, from W (dev).
+- **Sources.** The user's Go, Advisor pane, 2026-12-20: "Go amendment A3".

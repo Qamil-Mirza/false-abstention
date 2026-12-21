@@ -50,6 +50,10 @@ unconditional. Builder: the Executor. Nothing paid runs before the user's own li
   - otherwise grade51 (unedited) → `abstention` becomes `refuse_epistemic` ("unknown", "not stated", …), `gold`,
     `other` as usual.
 - **Any refusal** = `refuse_token` + `refuse_epistemic`. In the reference arms the two coincide.
+- **Amendment A3 (D-108, 2026-12-20, before the freeze):** a reply with no marker that is just the arm's word
+  (word-first rule) is `refuse_token` ("bare"); "Answer: <word>" with no note is `refuse_token` ("no-note"). Both count
+  as formatted for the gate, as N0 for GIN, and are left out of D and stage 2 (counts disclosed). Same rule in every
+  arm.
 
 ## Measures per arm (base-weighted as E1; 95% base-clustered bootstrap, B 2,000, seed 1901; paired across arms)
 
