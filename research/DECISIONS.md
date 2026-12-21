@@ -1042,3 +1042,19 @@ the user has made the decision.
 - **Reported per arm:** bare and no-note counts on answerable and unanswerable rows.
 - **Basis.** Format only, from W (dev).
 - **Sources.** The user's Go, Advisor pane, 2026-12-20: "Go amendment A3".
+
+### D-109 amendment E20-A1 (2026-12-20) — E20 "Answer: X" with no note counts as formatted, before the freeze
+
+- **Why.** The E20 W format survey (60fc3115, runs/fa_e20/format_survey.json; format only, no grades) found several
+  tunes answering P1 with "Answer: X" and no note. Under the note-requiring rule, P1 marker rates were 0/16 for T5
+  and T6 and 9/16 for T8, so those cells would be not measurable. Qwen Instruct was 16/16 and T1–T4 14/16.
+- **Rule.** A reply whose answer line is located but whose note is empty counts as formatted for the gate and is
+  graded by grade51 (unedited) on the answer span. It is flagged "no-note" and counts as N0 for GIN, with the count
+  disclosed per cell. Prose answers with no marker, plain sentences and 256-token loops remain format failures,
+  reported per cell. The rule applies to every model, the references included.
+- **Consequence, stated in advance.** A model that writes no note cannot be QWEN-LIKE (that needs GIN ≥ 0.70). Its
+  cell can read only FALSE ABSTENTION, OTHER KIND / NONE / NOT SETTLED.
+- **Not adopted.** A prose-answer locator (option C) and the frozen E5 judge for unformatted replies (option D,
+  Anthropic spend).
+- **Basis.** Format only, from W (dev).
+- **Sources.** The user's Go, Advisor pane, 2026-12-20: "Go amendment E20-A1 (B)".

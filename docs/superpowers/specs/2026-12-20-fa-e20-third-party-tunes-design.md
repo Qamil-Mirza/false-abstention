@@ -63,6 +63,10 @@ weights (not a LoRA adapter only) and a chat template (ChatML for all).
 - **Engine:** E18's fp32 HF engine on Modal L40S, greedy, 256 new tokens, E18's A1+A2 answer-line locator and stop
   rule. Grading is grade51, unedited, with no Anthropic spend.
 
+**Amendment E20-A1 (D-109, 2026-12-20, before the freeze):** "Answer: X" with an empty note counts as formatted, is
+graded by grade51 on its span, and counts as N0 for GIN ("no-note", count disclosed). Every model, the references
+included. A no-note model cannot be QWEN-LIKE.
+
 ## Measures per model × prompt (base-weighted as E1; 95% base-clustered bootstrap, B 2,000, seed 2001)
 
 Marker rate; FA overall and by DE/RC/TU; abstention on unanswerable rows; GIN (E1's `ntr_label`: N2 strict, with N3
