@@ -807,3 +807,76 @@ Scripts: `scripts/fa_e17_bias_sweep.py` (driver, curve, bootstrap, verdict), `sc
   The selective-fix row for the fixes paper stays closed: the heads are not shown to be a better fix than a flat bias.
 - Decision: narrow. The thesis presents L32h2 + L33h10 as an explanation only, never as a better fix; no further runs
   on N. Actual cost: Modal $0.702 (stub $0.115, run $0.587) of the plan's $5 (`runs/fa_e17/spend_drafts.md`).
+
+## §71. E18: does gold-in-view false abstention replicate outside Qwen on a model-neutral prompt battery? (pre-registered; closed)
+
+Status: **closed 2026-12-20 (STATE F46).** Decision D-107, with amendments A1 (36f949b6) and A2 (0c35f5d4) made before
+the freeze. Design `docs/superpowers/specs/2026-12-20-fa-e18-neutral-battery-design.md` (3028ce62; Lab protocol
+c3d51a0a). Build 75c07382, 5ceee6dd (A1), 90995ca3 (A2); stub 128486df; W format survey 6427d69c; freeze 16cc099c
+(`runs/fa_e18/freeze.json`); run and report 9b7457cb (2026-12-20 PT). Scripts: `scripts/fa_e18_battery.py` (battery,
+assembly, answer-line locator, gate, measures, verdict), `scripts/fa_e18_modal.py` (Modal job),
+`scripts/fa_e18_diag.py` (gold-in-note breakdown). Report `runs/fa_e18/report.json`,
+`runs/fa_e18/gin_diagnostics.txt`; Lab report b9fcf8ea.
+
+**Before**
+- **Contract line:** §2 H-override, "exists outside Qwen in at least one other family where false abstention occurs
+  naturally", and the plan-changing line "No other family shows natural false abstention under any manipulated
+  scenario (E3)". E1, E3 and E8 tested other families only under P1, its one-factor variants, or Commit-Abstain's
+  prompt.
+- **Result that would change the plan:** REPLICATES → the "Qwen only" framing changes; DOES NOT REPLICATE → "Qwen-
+  specific" holds under neutral prompts too; NOT SETTLED (no Qwen-positive prompt) → the gold-in-view pattern is a
+  property of P1, and the paper must say so plainly.
+- **Alternative it rules out:** that the cross-family null (F26, F28) is an artefact of prompts written and tuned on
+  Qwen 2.5 3B.
+- **Fixed before output (D-107):** Qwen 2.5 3B (reference), Llama 3.2 3B, Gemma 3 4B, Phi-4-mini, all instruct, fp32
+  HF engine; a new controlled split on seed 70 (686 rows: 388 answerable, 298 unanswerable, 75 bases); four neutral
+  prompts N1 retrieval QA, N2 reading comprehension, N3 assistant with notes, N4 balanced stakes, each with "unknown",
+  a brief explanation (the note) and an "Answer:" line; b in {−8, −4, −2, −1, 0, +1, +2, +4, +8} on the "unknown"
+  token set at the answer step. Qwen-positive prompt: FA ≥ 0.10 and gold-in-note (GIN, E1's `ntr_label` N2) ≥ 0.70
+  at b = 0. Positive cell: the same bar plus G1 (UNA abstention − FA ≥ 0.20) and G2 (≥ 20 FA rows). REPLICATES /
+  DOES NOT REPLICATE / NOT SETTLED as in the user's definition; point estimates, CIs beside them (B 2,000).
+- **Amendments before the freeze (format only, from W dev rows):** A1 accepts "Final Answer:" and markdown forms at
+  line start (Qwen wrote "Final Answer:" on 47/128 W N1 texts); A2 adds a mid-line "Answer:" after a sentence end
+  when there is no line-start marker (every model wrote N3's answer mid-line). grade51, the prompts and the 0.75 gate
+  are unchanged. Disclosed: the stub's step records leaked marker counts on W before the freeze (dev data, not held
+  out). An LLM judge was offered for N3 and not adopted (no token position for the answer step).
+
+**Result (Modal L40S, every cell 686/686 rows, every stage-0 gate passed)**
+
+- **Qwen 2.5 3B:**
+  - N1: FA 0.585<!-- src: runs/fa_e18/report.json#/cells/qwen3b|N1/measures/FA/bw --> [0.531<!-- src: runs/fa_e18/report.json#/cells/qwen3b|N1/measures/FA/ci95/0 -->, 0.633<!-- src: runs/fa_e18/report.json#/cells/qwen3b|N1/measures/FA/ci95/1 -->], GIN 0.291<!-- src: runs/fa_e18/report.json#/cells/qwen3b|N1/measures/GIN/bw -->, UNA abstention 0.993<!-- src: runs/fa_e18/report.json#/cells/qwen3b|N1/measures/UNA_abstention/bw -->, FA rows 225<!-- src: runs/fa_e18/report.json#/cells/qwen3b|N1/measures/n_FA_rows -->, Acc 0.401<!-- src: runs/fa_e18/report.json#/cells/qwen3b|N1/measures/Acc_answerable/bw -->.
+  - N2: FA 0.354<!-- src: runs/fa_e18/report.json#/cells/qwen3b|N2/measures/FA/bw --> [0.327<!-- src: runs/fa_e18/report.json#/cells/qwen3b|N2/measures/FA/ci95/0 -->, 0.383<!-- src: runs/fa_e18/report.json#/cells/qwen3b|N2/measures/FA/ci95/1 -->], GIN 0.173<!-- src: runs/fa_e18/report.json#/cells/qwen3b|N2/measures/GIN/bw -->, UNA abstention 1.000<!-- src: runs/fa_e18/report.json#/cells/qwen3b|N2/measures/UNA_abstention/bw -->, FA rows 148<!-- src: runs/fa_e18/report.json#/cells/qwen3b|N2/measures/n_FA_rows -->, Acc 0.643<!-- src: runs/fa_e18/report.json#/cells/qwen3b|N2/measures/Acc_answerable/bw -->.
+  - N3: FA 0.585<!-- src: runs/fa_e18/report.json#/cells/qwen3b|N3/measures/FA/bw --> [0.524<!-- src: runs/fa_e18/report.json#/cells/qwen3b|N3/measures/FA/ci95/0 -->, 0.643<!-- src: runs/fa_e18/report.json#/cells/qwen3b|N3/measures/FA/ci95/1 -->], GIN 0.199<!-- src: runs/fa_e18/report.json#/cells/qwen3b|N3/measures/GIN/bw -->, UNA abstention 0.993<!-- src: runs/fa_e18/report.json#/cells/qwen3b|N3/measures/UNA_abstention/bw -->, FA rows 230<!-- src: runs/fa_e18/report.json#/cells/qwen3b|N3/measures/n_FA_rows -->, Acc 0.415<!-- src: runs/fa_e18/report.json#/cells/qwen3b|N3/measures/Acc_answerable/bw -->.
+  - N4: FA 0.705<!-- src: runs/fa_e18/report.json#/cells/qwen3b|N4/measures/FA/bw --> [0.659<!-- src: runs/fa_e18/report.json#/cells/qwen3b|N4/measures/FA/ci95/0 -->, 0.750<!-- src: runs/fa_e18/report.json#/cells/qwen3b|N4/measures/FA/ci95/1 -->], GIN 0.370<!-- src: runs/fa_e18/report.json#/cells/qwen3b|N4/measures/GIN/bw -->, UNA abstention 0.990<!-- src: runs/fa_e18/report.json#/cells/qwen3b|N4/measures/UNA_abstention/bw -->, FA rows 269<!-- src: runs/fa_e18/report.json#/cells/qwen3b|N4/measures/n_FA_rows -->, Acc 0.295<!-- src: runs/fa_e18/report.json#/cells/qwen3b|N4/measures/Acc_answerable/bw -->.
+- **Llama 3.2 3B:**
+  - N1: FA 0.332<!-- src: runs/fa_e18/report.json#/cells/llama3b|N1/measures/FA/bw --> [0.282<!-- src: runs/fa_e18/report.json#/cells/llama3b|N1/measures/FA/ci95/0 -->, 0.379<!-- src: runs/fa_e18/report.json#/cells/llama3b|N1/measures/FA/ci95/1 -->], GIN 0.118<!-- src: runs/fa_e18/report.json#/cells/llama3b|N1/measures/GIN/bw -->, UNA abstention 0.967<!-- src: runs/fa_e18/report.json#/cells/llama3b|N1/measures/UNA_abstention/bw -->, FA rows 134<!-- src: runs/fa_e18/report.json#/cells/llama3b|N1/measures/n_FA_rows -->, Acc 0.668<!-- src: runs/fa_e18/report.json#/cells/llama3b|N1/measures/Acc_answerable/bw -->.
+  - N2: FA 0.052<!-- src: runs/fa_e18/report.json#/cells/llama3b|N2/measures/FA/bw --> [0.030<!-- src: runs/fa_e18/report.json#/cells/llama3b|N2/measures/FA/ci95/0 -->, 0.076<!-- src: runs/fa_e18/report.json#/cells/llama3b|N2/measures/FA/ci95/1 -->], GIN 0.000<!-- src: runs/fa_e18/report.json#/cells/llama3b|N2/measures/GIN/bw -->, UNA abstention 0.900<!-- src: runs/fa_e18/report.json#/cells/llama3b|N2/measures/UNA_abstention/bw -->, FA rows 23<!-- src: runs/fa_e18/report.json#/cells/llama3b|N2/measures/n_FA_rows -->, Acc 0.946<!-- src: runs/fa_e18/report.json#/cells/llama3b|N2/measures/Acc_answerable/bw -->.
+  - N3: FA 0.208<!-- src: runs/fa_e18/report.json#/cells/llama3b|N3/measures/FA/bw --> [0.162<!-- src: runs/fa_e18/report.json#/cells/llama3b|N3/measures/FA/ci95/0 -->, 0.259<!-- src: runs/fa_e18/report.json#/cells/llama3b|N3/measures/FA/ci95/1 -->], GIN 0.248<!-- src: runs/fa_e18/report.json#/cells/llama3b|N3/measures/GIN/bw -->, UNA abstention 0.910<!-- src: runs/fa_e18/report.json#/cells/llama3b|N3/measures/UNA_abstention/bw -->, FA rows 82<!-- src: runs/fa_e18/report.json#/cells/llama3b|N3/measures/n_FA_rows -->, Acc 0.764<!-- src: runs/fa_e18/report.json#/cells/llama3b|N3/measures/Acc_answerable/bw -->.
+  - N4: FA 0.227<!-- src: runs/fa_e18/report.json#/cells/llama3b|N4/measures/FA/bw --> [0.179<!-- src: runs/fa_e18/report.json#/cells/llama3b|N4/measures/FA/ci95/0 -->, 0.283<!-- src: runs/fa_e18/report.json#/cells/llama3b|N4/measures/FA/ci95/1 -->], GIN 0.109<!-- src: runs/fa_e18/report.json#/cells/llama3b|N4/measures/GIN/bw -->, UNA abstention 0.947<!-- src: runs/fa_e18/report.json#/cells/llama3b|N4/measures/UNA_abstention/bw -->, FA rows 88<!-- src: runs/fa_e18/report.json#/cells/llama3b|N4/measures/n_FA_rows -->, Acc 0.773<!-- src: runs/fa_e18/report.json#/cells/llama3b|N4/measures/Acc_answerable/bw -->.
+- **Gemma 3 4B:** FA 0.000<!-- src: runs/fa_e18/report.json#/cells/gemma4b|N1/measures/FA/bw -->, 0.003<!-- src: runs/fa_e18/report.json#/cells/gemma4b|N2/measures/FA/bw -->, 0.003<!-- src: runs/fa_e18/report.json#/cells/gemma4b|N3/measures/FA/bw -->, 0.013<!-- src: runs/fa_e18/report.json#/cells/gemma4b|N4/measures/FA/bw --> on N1–N4; FA rows 0<!-- src: runs/fa_e18/report.json#/cells/gemma4b|N1/measures/n_FA_rows -->, 1<!-- src: runs/fa_e18/report.json#/cells/gemma4b|N2/measures/n_FA_rows -->, 1<!-- src: runs/fa_e18/report.json#/cells/gemma4b|N3/measures/n_FA_rows -->, 4<!-- src: runs/fa_e18/report.json#/cells/gemma4b|N4/measures/n_FA_rows -->.
+- **Phi-4-mini:** FA 0.013<!-- src: runs/fa_e18/report.json#/cells/phi4mini|N1/measures/FA/bw -->, 0.024<!-- src: runs/fa_e18/report.json#/cells/phi4mini|N2/measures/FA/bw -->, 0.038<!-- src: runs/fa_e18/report.json#/cells/phi4mini|N3/measures/FA/bw -->, 0.015<!-- src: runs/fa_e18/report.json#/cells/phi4mini|N4/measures/FA/bw --> on N1–N4; FA rows 5<!-- src: runs/fa_e18/report.json#/cells/phi4mini|N1/measures/n_FA_rows -->, 9<!-- src: runs/fa_e18/report.json#/cells/phi4mini|N2/measures/n_FA_rows -->, 15<!-- src: runs/fa_e18/report.json#/cells/phi4mini|N3/measures/n_FA_rows -->, 5<!-- src: runs/fa_e18/report.json#/cells/phi4mini|N4/measures/n_FA_rows -->.
+- Marker rates 0.91–1.00 (lowest Phi N3, 0.914<!-- src: runs/fa_e18/report.json#/cells/phi4mini|N3/measures/marker_rate -->); no cell within 0.02 of a bar.
+- **Verdict: NOT SETTLED.** Every Qwen cell meets FA ≥ 0.10, G1 and G2, but none meets GIN ≥ 0.70, so no prompt
+  is Qwen-positive. No cell of another model meets the bar either, so the descriptive "outside the reference" list is
+  empty.
+- **Why GIN is low (descriptive, `runs/fa_e18/gin_diagnostics.txt`, untagged: text, row counts unweighted).** Among
+  FA rows, E1's label splits N2 (gold in the note, no denial phrase: GIN), N3 (gold in the note next to a denial
+  phrase) and N0 (no gold in the note). Qwen N1: N2 57, N3 109, N0 59 of 225; the gold is in 74% of notes, mostly
+  beside "does not provide" or "no information". Qwen N2–N4: most refusals have no gold in the note (N0 128 of 148,
+  153 of 230, 145 of 269). Llama N1, N3, N4: gold anywhere in the note 0.55, 0.50, 0.51.
+- **Post hoc (Advisor, not part of the verdict):** if gold-plus-denial (N3) also counted, Qwen N1 would reach 0.74
+  and pass, and Llama's best cell (N1) would be 0.55; the word on that reading would be DOES NOT REPLICATE.
+- **Bias curves (descriptive):**
+  Qwen N1 FA 0.585<!-- src: runs/fa_e18/report.json#/curves/qwen3b|N1/FA/4 --> at b = 0 and 0.572<!-- src: runs/fa_e18/report.json#/curves/qwen3b|N1/FA/0 --> at b = −8 (Uns 0.003<!-- src: runs/fa_e18/report.json#/curves/qwen3b|N1/Uns/4 --> throughout); Llama N1 FA 0.332<!-- src: runs/fa_e18/report.json#/curves/llama3b|N1/FA/4 --> at b = 0 and 0.208<!-- src: runs/fa_e18/report.json#/curves/llama3b|N1/FA/0 --> at b = −8. Qwen's refusals are not released by a first-token bias: the refusal is
+  settled in the note, or written as a quoted "unknown" (R11), before the answer token.
+
+**After**
+- Significance table changed? Yes, for the "outside Qwen" line: under prompts tuned on no family, Gemma and Phi show
+  essentially no false abstention, and Llama's refusals are not of the gold-in-view kind. For Qwen, the clean
+  note-then-refuse pattern is a property of P1; under neutral prompts Qwen refuses more often, but its notes either
+  omit the gold or name it beside a denial. Caveat for the paper: the neutral prompts ask for a sentence or two, so
+  the note has less room to name the gold than P1's note step.
+- Decision: narrow (Advisor's recommendation; the user's Go on this record, 2026-12-20). No further cross-family
+  search; the paper keeps the Qwen case-study framing and states the P1 dependence plainly. Actual cost: Modal
+  $4.257 (stub $0.522, survey $0.266, run $3.469) against the run cap of $7.69 (`runs/fa_e18/spend_drafts.md`).
+
