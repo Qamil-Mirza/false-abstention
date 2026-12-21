@@ -64,7 +64,7 @@ def resolve_pointer(doc, pointer: str):
         return doc
     cur = doc
     for raw in pointer.lstrip("/").split("/"):
-        key = raw.replace("~1", "/").replace("~0", "~")
+        key = raw.replace("\\|", "|").replace("~1", "/").replace("~0", "~")  # "\|": a pipe escaped for a markdown table
         if isinstance(cur, list):
             try:
                 cur = cur[int(key)]
