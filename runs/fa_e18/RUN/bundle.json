@@ -1,0 +1,18 @@
+{
+ "head": "16cc099cf16405a89e0e8331151a98a9b9048069",
+ "n_data": 1,
+ "bytes": 37756592,
+ "sha256": "e4d034a42bfeb2ec52901c1b9dc8ea6bf6edb143918db3201d4e60da86c7efd7",
+ "stage": "RUN",
+ "gpu": "L40S",
+ "outrel": "runs/fa_e18/RUN",
+ "hard_s": 2700,
+ "run_name": "RUN",
+ "freeze_sha256": "b4809b5f5aaad1ca209a5e60e50fd85ce1fc8da41dd3e6367388040fa3ef51de",
+ "models": [
+  "qwen3b",
+  "llama3b",
+  "gemma4b",
+  "phi4mini"
+ ]
+}

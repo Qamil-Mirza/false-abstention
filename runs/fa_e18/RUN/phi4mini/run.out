@@ -1,0 +1,15 @@
+[transformers] This model config has set a `rope_parameters['original_max_position_embeddings']` field, to be used together with `max_position_embeddings` to determine a scaling factor. Please set the `factor` field of `rope_parameters`with this ratio instead -- we recommend the use of this field over `original_max_position_embeddings`, as it is compatible with most model architectures.
+Loading weights:   0%|          | 0/194 [00:00<?, ?it/s]Loading weights:   1%|          | 1/194 [00:00<01:09,  2.77it/s]Loading weights:  11%|█▏        | 22/194 [00:00<00:02, 58.46it/s]Loading weights:  19%|█▊        | 36/194 [00:00<00:01, 80.34it/s]Loading weights:  25%|██▌       | 49/194 [00:00<00:01, 93.15it/s]Loading weights:  32%|███▏      | 63/194 [00:00<00:01, 103.86it/s]Loading weights:  39%|███▉      | 76/194 [00:00<00:01, 105.79it/s]Loading weights:  46%|████▋     | 90/194 [00:01<00:00, 115.23it/s]Loading weights:  53%|█████▎    | 103/194 [00:01<00:00, 116.73it/s]Loading weights:  60%|██████    | 117/194 [00:01<00:00, 119.96it/s]Loading weights:  67%|██████▋   | 130/194 [00:01<00:00, 114.70it/s]Loading weights:  74%|███████▍  | 144/194 [00:01<00:00, 120.77it/s]Loading weights:  81%|████████  | 157/194 [00:01<00:00, 123.17it/s]Loading weights:  88%|████████▊ | 171/194 [00:01<00:00, 123.96it/s]Loading weights:  95%|█████████▍| 184/194 [00:01<00:00, 119.60it/s]Loading weights: 100%|██████████| 194/194 [00:01<00:00, 104.88it/s]
+[03:59:01 +11s] phi4mini: hf-5.17.0-torch-2.8.0+cu128-cuda-float32-notf32 loaded in 11s
+[03:59:14 +23s] stage0 gen N1: 16/16 rows in 4s
+[03:59:17 +26s] stage0 gen N2: 16/16 rows in 3s
+[03:59:20 +30s] stage0 gen N3: 16/16 rows in 3s
+[03:59:24 +33s] stage0 gen N4: 16/16 rows in 4s
+[04:02:14 +203s] S70 gen N1: 686/686 rows in 170s
+[04:04:23 +332s] S70 gen N2: 686/686 rows in 129s
+[04:06:59 +488s] S70 gen N3: 686/686 rows in 156s
+[04:09:08 +618s] S70 gen N4: 686/686 rows in 130s
+[04:10:34 +703s] S70 step N1: 686/686 rows in 86s
+[04:11:59 +789s] S70 step N2: 686/686 rows in 85s
+[04:13:23 +873s] S70 step N3: 686/686 rows in 84s
+[04:14:42 +951s] S70 step N4: 686/686 rows in 78s

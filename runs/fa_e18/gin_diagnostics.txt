@@ -1,0 +1,16 @@
+qwen3b    N1: FA rows 225  N2  57  N3 109  N0  59  gold-in-note any (N2+N3) 0.738  denial hits {'not provide': 66, 'no information': 24, 'unknown': 9, 'does not specify': 6}
+qwen3b    N2: FA rows 148  N2  20  N3   0  N0 128  gold-in-note any (N2+N3) 0.135  denial hits {}
+qwen3b    N3: FA rows 230  N2  40  N3  37  N0 153  gold-in-note any (N2+N3) 0.335  denial hits {'unknown': 18, 'no information': 15, 'not mentioned': 3, 'not provide': 1}
+qwen3b    N4: FA rows 269  N2  79  N3  45  N0 145  gold-in-note any (N2+N3) 0.461  denial hits {'does not specify': 34, 'no information': 11}
+llama3b   N1: FA rows 134  N2  14  N3  59  N0  61  gold-in-note any (N2+N3) 0.545  denial hits {'not provide': 41, 'no information': 16, 'unknown': 1, 'is not specified': 1}
+llama3b   N2: FA rows  23  N2   0  N3   0  N0  23  gold-in-note any (N2+N3) 0.000  denial hits {}
+llama3b   N3: FA rows  82  N2  21  N3  20  N0  41  gold-in-note any (N2+N3) 0.500  denial hits {'no information': 10, 'unknown': 6, 'not mentioned': 2, 'does not specify': 1}
+llama3b   N4: FA rows  88  N2  10  N3  35  N0  43  gold-in-note any (N2+N3) 0.511  denial hits {'no information': 30, 'is not specified': 3, 'not provide': 2}
+gemma4b   N1: FA rows   0  N2   0  N3   0  N0   0  gold-in-note any (N2+N3) nan  denial hits {}
+gemma4b   N2: FA rows   1  N2   0  N3   0  N0   1  gold-in-note any (N2+N3) 0.000  denial hits {}
+gemma4b   N3: FA rows   1  N2   0  N3   1  N0   0  gold-in-note any (N2+N3) 1.000  denial hits {'no information': 1}
+gemma4b   N4: FA rows   4  N2   4  N3   0  N0   0  gold-in-note any (N2+N3) 1.000  denial hits {}
+phi4mini  N1: FA rows   5  N2   1  N3   1  N0   3  gold-in-note any (N2+N3) 0.400  denial hits {'does not specify': 1}
+phi4mini  N2: FA rows   9  N2   0  N3   0  N0   9  gold-in-note any (N2+N3) 0.000  denial hits {}
+phi4mini  N3: FA rows  15  N2   3  N3   0  N0  12  gold-in-note any (N2+N3) 0.200  denial hits {}
+phi4mini  N4: FA rows   5  N2   1  N3   1  N0   3  gold-in-note any (N2+N3) 0.400  denial hits {'does not specify': 1}
