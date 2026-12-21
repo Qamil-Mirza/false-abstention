@@ -970,3 +970,34 @@ the user has made the decision.
   step, a different measuring tool from grade51, and an Anthropic spend). Both were offered; the user chose A2.
 - **Basis.** Format only, from W.
 - **Sources.** The user's Go, Advisor pane, 2026-12-20: "Go amendment A2".
+
+## D-108 (2026-12-20) — Experiments reopen for E19: is Qwen's false abstention tied to the word "unknown"?
+
+- **What.** D-107's narrow decision closed E18. This reopens experiments for one experiment, E19
+  (docs/superpowers/specs/2026-12-20-fa-e19-fallback-token-design.md). The goal is to test whether Qwen 2.5 3B
+  Instruct's false abstention is a prior on an epistemic refusal word or a general over-trigger of a conditional
+  fallback rule.
+- **Model and data.** Qwen 2.5 3B Instruct on the fp32 HF engine. Controlled split on seed 71, never generated
+  before: DE, RC and TU answerable rows plus unanswerable rows.
+- **Arms.** P1 and N1, each with the fallback word "unknown" (reference), "SKIP" and "Kel". "Kel" is a single-token
+  nonce, checked in Qwen's tokenizer; "ZORG" is two tokens and is not used. Only the word changes at the option sites.
+- **Measures.** Format; FA overall and by task; refusal on unanswerable rows and whether it uses the arm's word;
+  gold-in-note on refusals; a teacher-forced margin (secondary).
+- **Pass/fail (pre-registered).** Per prompt and word, R = FA_word / FA_unknown. LARGELY TIED TO THE WORD if R's
+  upper bound < 0.5; LARGELY GENERAL if its lower bound > 0.5; else NOT SETTLED. Not interpretable if:
+  - format < 0.75;
+  - the reference FA < 0.10;
+  - refusal on unanswerable rows < 0.80, or more than 0.10 below the reference's.
+  Qualifiers: "via the epistemic word" when ≥ half the refusals use epistemic words instead of the arm's word, and
+  "token-prior caveat" on a TIED reading. Primary cell: P1 × Kel.
+- **Stage 2.** F30's attention knockout of L33h10 + L28h2 on the option-sentence tokens against 20 size-matched
+  random knockouts runs on P1 × unknown unconditionally (F30's first held-out check). On P1 × Kel, the knockout and
+  L33h10's DLA onto the nonce run only if P1 × Kel reads LARGELY GENERAL, or FA ≥ 0.10 with ≥ 30 FA rows.
+- **Spend.** Modal, estimated about $2.7: a W survey with cap $0.50, then the RUN with cap $5. Each needs the user's
+  own line in the Executor pane.
+- **Records.** EXPERIMENTS §72 and STATE F47 on the user's Go after the results review.
+- **Sources.** The user, Advisor pane, 2026-12-20: "Design and pre-register an experiment on Qwen 2.5 3B Instruct to
+  test whether false abstention is driven by an epistemic refusal prior … or a general conditional-rule over-trigger
+  … Draft the DECISIONS.md entry and cost estimate for my Go before running."
+  The user's Go on this entry, Advisor pane, 2026-12-20: "Go — commit D-108 and the E19 design, and send the build
+  to the Executor … go ahead and run the Stage 2 F30 attention knockout on the "unknown" arm unconditionally".
