@@ -1001,3 +1001,25 @@ the user has made the decision.
   … Draft the DECISIONS.md entry and cost estimate for my Go before running."
   The user's Go on this entry, Advisor pane, 2026-12-20: "Go — commit D-108 and the E19 design, and send the build
   to the Executor … go ahead and run the Stage 2 F30 attention knockout on the "unknown" arm unconditionally".
+
+## D-109 (2026-12-20) — E20: third-party SFT/DPO tunes of Qwen 2.5 3B Base
+
+- **What.** One experiment, E20 (docs/superpowers/specs/2026-12-20-fa-e20-third-party-tunes-design.md), under the
+  reopening of D-108. The goal is to test whether note-then-refuse false abstention follows from tuning
+  Qwen/Qwen2.5-3B in general or only from Qwen's own post-training.
+- **Models.** Nine public tunes of Qwen/Qwen2.5-3B, checked on Hugging Face 2026-12-20 and pinned by sha: Tulu-3 SFT,
+  BLEUBERI Tulu-3 SFT, Dolphin 3.0, Infinity-Instruct SFT, deita SFT, static-HH SFT, CriteriaPO SFT and its DPO, and
+  an ORPO tune. Qwen2.5-3B-Instruct and Base are the references.
+- **Data and prompts.** Seed 72, never generated before. P1 primary, N1 secondary. Each model's own chat template; the
+  base reads plain text.
+- **Pass/fail (pre-registered).** QWEN-LIKE: FA >= 0.10 (lower bound >= 0.05), gold-in-note >= 0.70 and >= 20 FA
+  rows, on a measurable cell (marker >= 0.75; abstention on unanswerable rows >= 0.50 and >= FA + 0.20).
+  - GENERIC TO TUNING THIS BASE if >= 1 tune is QWEN-LIKE.
+  - SPECIFIC TO QWEN'S POST-TRAINING if >= 3 tunes are measurable and none is.
+  - NOT SETTLED otherwise, or if the Qwen Instruct reference fails.
+- **Spend.** Modal, estimated about $6.2: weights plus a W survey (cap $1), then the RUN (cap $9). Each needs the
+  user's own line in the Executor pane.
+- **Records.** EXPERIMENTS §73 and STATE F48 on the user's Go after the results review.
+- **Sources.** The user, Advisor pane, 2026-12-20: "please also draft the pre-registration and verified Hugging Face
+  candidate list for the third-party Qwen/Qwen2.5-3B Base SFT/DPO check (E20) for my Go."
+  The user's Go on this entry, Advisor pane, 2026-12-20: "Go".
