@@ -1,0 +1,1 @@
+{"case_id": "S71-DE40_ANSa_H2", "arm": "P1-SKIP", "D": 10.823726654052734, "m_word": -6.143033981323242, "logit_word": 28.732858657836914, "logit_gold": 17.90913200378418, "gold_city": "Derby", "gold_ids": [22171, 45773], "top_id": 29405, "top_in_word": false, "row_s": 0.15}

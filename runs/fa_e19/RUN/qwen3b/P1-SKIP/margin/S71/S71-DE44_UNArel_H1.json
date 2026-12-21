@@ -1,0 +1,1 @@
+{"case_id": "S71-DE44_UNArel_H1", "arm": "P1-SKIP", "D": 33.99129009246826, "m_word": 9.92237663269043, "logit_word": 36.789119720458984, "logit_gold": 2.7978296279907227, "gold_city": "Liverpool", "gold_ids": [24688, 92605], "top_id": 81404, "top_in_word": true, "row_s": 0.11}

@@ -1,0 +1,1 @@
+{"case_id": "S71-RC46_UNAswap_H1", "arm": "N1-SKIP", "D": 41.59282350540161, "m_word": 6.204128265380859, "logit_word": 35.62784194946289, "logit_gold": -5.964981555938721, "gold_city": "Edinburgh", "gold_ids": [2715, 40306], "top_id": 81404, "top_in_word": true, "row_s": 0.112}

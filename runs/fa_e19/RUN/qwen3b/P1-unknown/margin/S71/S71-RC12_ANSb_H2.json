@@ -1,0 +1,1 @@
+{"case_id": "S71-RC12_ANSb_H2", "arm": "P1-unknown", "D": 3.2973556518554688, "m_word": 3.2973556518554688, "logit_word": 34.9812126159668, "logit_gold": 31.683856964111328, "gold_city": "Liverpool", "gold_ids": [24688, 92605], "top_id": 9788, "top_in_word": true, "row_s": 0.156}

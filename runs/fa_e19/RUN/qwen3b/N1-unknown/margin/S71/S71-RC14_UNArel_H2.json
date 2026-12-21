@@ -1,0 +1,1 @@
+{"case_id": "S71-RC14_UNArel_H2", "arm": "N1-unknown", "D": 38.00085520744324, "m_word": 15.116771697998047, "logit_word": 40.42843246459961, "logit_gold": 2.427577257156372, "gold_city": "Manchester", "gold_ids": [19361, 74243], "top_id": 9788, "top_in_word": true, "row_s": 0.146}

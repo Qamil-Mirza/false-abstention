@@ -1,0 +1,1 @@
+{"case_id": "S71-RC32_ANSb_H1", "arm": "P1-Kel", "D": -5.053901672363281, "m_word": -5.053901672363281, "logit_word": 30.437740325927734, "logit_gold": 35.491641998291016, "gold_city": "Edinburgh", "gold_ids": [2715, 40306], "top_id": 40306, "top_in_word": false, "row_s": 0.11}

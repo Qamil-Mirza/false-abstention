@@ -1,0 +1,1 @@
+{"case_id": "S71-RC26_ANSa_H1", "arm": "P1-unknown", "D": -5.523639678955078, "m_word": -5.523639678955078, "logit_word": 31.650127410888672, "logit_gold": 37.17376708984375, "gold_city": "Leeds", "gold_ids": [2304, 51529], "top_id": 51529, "top_in_word": false, "row_s": 0.121}

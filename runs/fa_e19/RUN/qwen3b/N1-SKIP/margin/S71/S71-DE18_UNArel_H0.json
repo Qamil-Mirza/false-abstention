@@ -1,0 +1,1 @@
+{"case_id": "S71-DE18_UNArel_H0", "arm": "N1-SKIP", "D": 35.08332002162933, "m_word": 5.387905120849609, "logit_word": 35.4871826171875, "logit_gold": 0.4038625955581665, "gold_city": "Derby", "gold_ids": [22171, 45773], "top_id": 81404, "top_in_word": true, "row_s": 0.067}

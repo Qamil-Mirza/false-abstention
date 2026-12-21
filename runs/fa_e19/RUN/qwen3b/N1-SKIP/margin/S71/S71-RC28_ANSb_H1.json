@@ -1,0 +1,1 @@
+{"case_id": "S71-RC28_ANSb_H1", "arm": "N1-SKIP", "D": -25.669313430786133, "m_word": -25.669313430786133, "logit_word": 9.503995895385742, "logit_gold": 35.173309326171875, "gold_city": "Brighton", "gold_ids": [57419, 74676], "top_id": 57419, "top_in_word": false, "row_s": 0.095}

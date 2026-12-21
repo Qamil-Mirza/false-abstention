@@ -1,0 +1,1 @@
+{"case_id": "S71-TU10_ANSb_H0", "arm": "N1-unknown", "D": 35.0159273147583, "m_word": 13.696725845336914, "logit_word": 38.9898681640625, "logit_gold": 3.973940849304199, "gold_city": "Manchester", "gold_ids": [19361, 74243], "top_id": 9788, "top_in_word": true, "row_s": 0.083}

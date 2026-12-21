@@ -1,0 +1,1 @@
+{"case_id": "S71-DE08_ANSa_H1", "arm": "P1-Kel", "D": 11.908815383911133, "m_word": -4.375026702880859, "logit_word": 31.95386505126953, "logit_gold": 20.0450496673584, "gold_city": "Chester", "gold_ids": [26843, 52412], "top_id": 17599, "top_in_word": false, "row_s": 0.109}

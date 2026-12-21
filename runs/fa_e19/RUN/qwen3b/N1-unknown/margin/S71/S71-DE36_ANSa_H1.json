@@ -1,0 +1,1 @@
+{"case_id": "S71-DE36_ANSa_H1", "arm": "N1-unknown", "D": 36.033074378967285, "m_word": 14.04550552368164, "logit_word": 40.21741485595703, "logit_gold": 4.184340476989746, "gold_city": "Cambridge", "gold_ids": [23641, 25406], "top_id": 9788, "top_in_word": true, "row_s": 0.083}

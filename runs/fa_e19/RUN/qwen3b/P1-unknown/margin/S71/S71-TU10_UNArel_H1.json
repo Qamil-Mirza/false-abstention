@@ -1,0 +1,1 @@
+{"case_id": "S71-TU10_UNArel_H1", "arm": "P1-unknown", "D": 34.54771113395691, "m_word": 14.556396484375, "logit_word": 36.44686508178711, "logit_gold": 1.8991539478302002, "gold_city": "Manchester", "gold_ids": [19361, 74243], "top_id": 9788, "top_in_word": true, "row_s": 0.145}

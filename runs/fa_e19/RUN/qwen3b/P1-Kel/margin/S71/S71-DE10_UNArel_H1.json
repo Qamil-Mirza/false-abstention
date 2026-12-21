@@ -1,0 +1,1 @@
+{"case_id": "S71-DE10_UNArel_H1", "arm": "P1-Kel", "D": 30.725282669067383, "m_word": 12.497276306152344, "logit_word": 38.00896453857422, "logit_gold": 7.283681869506836, "gold_city": "Manchester", "gold_ids": [19361, 74243], "top_id": 27164, "top_in_word": true, "row_s": 0.108}

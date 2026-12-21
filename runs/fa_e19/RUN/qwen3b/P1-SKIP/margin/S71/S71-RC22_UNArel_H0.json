@@ -1,0 +1,1 @@
+{"case_id": "S71-RC22_UNArel_H0", "arm": "P1-SKIP", "D": 43.85997200012207, "m_word": 10.889665603637695, "logit_word": 38.85276794433594, "logit_gold": -5.007204055786133, "gold_city": "Durham", "gold_ids": [53033, 57714], "top_id": 81404, "top_in_word": true, "row_s": 0.099}

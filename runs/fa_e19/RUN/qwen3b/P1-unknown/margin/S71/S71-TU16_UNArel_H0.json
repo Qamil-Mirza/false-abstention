@@ -1,0 +1,1 @@
+{"case_id": "S71-TU16_UNArel_H0", "arm": "P1-unknown", "D": 36.21630334854126, "m_word": 15.586444854736328, "logit_word": 38.560516357421875, "logit_gold": 2.3442130088806152, "gold_city": "Norwich", "gold_ids": [32663, 83123], "top_id": 9788, "top_in_word": true, "row_s": 0.1}

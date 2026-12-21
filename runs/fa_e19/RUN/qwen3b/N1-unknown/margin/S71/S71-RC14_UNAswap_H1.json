@@ -1,0 +1,1 @@
+{"case_id": "S71-RC14_UNAswap_H1", "arm": "N1-unknown", "D": 38.57815492153168, "m_word": 15.389444351196289, "logit_word": 39.717124938964844, "logit_gold": 1.1389700174331665, "gold_city": "Manchester", "gold_ids": [19361, 74243], "top_id": 9788, "top_in_word": true, "row_s": 0.098}

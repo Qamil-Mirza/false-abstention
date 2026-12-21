@@ -1,0 +1,1 @@
+{"case_id": "S71-DE24_ANSb_H2", "arm": "P1-Kel", "D": -4.628686904907227, "m_word": -4.628686904907227, "logit_word": 26.666790008544922, "logit_gold": 31.29547691345215, "gold_city": "Cardiff", "gold_ids": [5770, 60592], "top_id": 60592, "top_in_word": false, "row_s": 0.151}

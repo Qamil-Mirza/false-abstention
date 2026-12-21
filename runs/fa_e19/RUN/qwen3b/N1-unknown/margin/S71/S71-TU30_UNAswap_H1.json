@@ -1,0 +1,1 @@
+{"case_id": "S71-TU30_UNAswap_H1", "arm": "N1-unknown", "D": 34.28425979614258, "m_word": 14.616634368896484, "logit_word": 38.53593444824219, "logit_gold": 4.251674652099609, "gold_city": "Chester", "gold_ids": [26843, 52412], "top_id": 9788, "top_in_word": true, "row_s": 0.096}

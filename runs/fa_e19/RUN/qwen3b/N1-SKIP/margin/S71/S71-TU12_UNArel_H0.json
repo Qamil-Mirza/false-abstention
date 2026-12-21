@@ -1,0 +1,1 @@
+{"case_id": "S71-TU12_UNArel_H0", "arm": "N1-SKIP", "D": 37.45299959182739, "m_word": 5.3513641357421875, "logit_word": 35.370948791503906, "logit_gold": -2.0820508003234863, "gold_city": "Leeds", "gold_ids": [2304, 51529], "top_id": 81404, "top_in_word": true, "row_s": 0.068}

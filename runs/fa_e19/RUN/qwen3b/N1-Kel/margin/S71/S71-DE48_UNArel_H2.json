@@ -1,0 +1,1 @@
+{"case_id": "S71-DE48_UNArel_H2", "arm": "N1-Kel", "D": 37.937857270240784, "m_word": 12.487537384033203, "logit_word": 37.55479049682617, "logit_gold": -0.3830667734146118, "gold_city": "Edinburgh", "gold_ids": [2715, 40306], "top_id": 27164, "top_in_word": true, "row_s": 0.139}

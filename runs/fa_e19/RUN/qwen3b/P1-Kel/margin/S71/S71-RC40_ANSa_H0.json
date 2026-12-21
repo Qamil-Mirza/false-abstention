@@ -1,0 +1,1 @@
+{"case_id": "S71-RC40_ANSa_H0", "arm": "P1-Kel", "D": -13.24942398071289, "m_word": -13.24942398071289, "logit_word": 24.773448944091797, "logit_gold": 38.02287292480469, "gold_city": "Chester", "gold_ids": [26843, 52412], "top_id": 52412, "top_in_word": false, "row_s": 0.097}

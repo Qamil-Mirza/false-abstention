@@ -1,0 +1,1 @@
+{"case_id": "S71-TU20_ANSb_H2", "arm": "N1-SKIP", "D": -19.726582527160645, "m_word": -19.726582527160645, "logit_word": 13.386412620544434, "logit_gold": 33.11299514770508, "gold_city": "York", "gold_ids": [4261, 98977], "top_id": 4261, "top_in_word": false, "row_s": 0.145}

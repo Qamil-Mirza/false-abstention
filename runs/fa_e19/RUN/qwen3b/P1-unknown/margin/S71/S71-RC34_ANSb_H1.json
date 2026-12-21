@@ -1,0 +1,1 @@
+{"case_id": "S71-RC34_ANSb_H1", "arm": "P1-unknown", "D": -2.5913124084472656, "m_word": -2.5913124084472656, "logit_word": 32.65070724487305, "logit_gold": 35.24201965332031, "gold_city": "Norwich", "gold_ids": [32663, 83123], "top_id": 83123, "top_in_word": false, "row_s": 0.123}

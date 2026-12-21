@@ -1,0 +1,1 @@
+{"case_id": "S71-RC06_UNAswap_H1", "arm": "N1-SKIP", "D": 35.16153037548065, "m_word": 6.016042709350586, "logit_word": 35.64504623413086, "logit_gold": 0.4835158586502075, "gold_city": "Cardiff", "gold_ids": [5770, 60592], "top_id": 81404, "top_in_word": true, "row_s": 0.096}

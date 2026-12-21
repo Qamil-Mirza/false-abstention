@@ -1,0 +1,1 @@
+{"case_id": "S71-DE20_UNAswap_H1", "arm": "N1-SKIP", "D": 34.950087904930115, "m_word": 5.693470001220703, "logit_word": 35.48324966430664, "logit_gold": 0.5331617593765259, "gold_city": "York", "gold_ids": [4261, 98977], "top_id": 81404, "top_in_word": true, "row_s": 0.098}

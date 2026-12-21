@@ -1,0 +1,1 @@
+{"case_id": "S71-TU32_ANSb_H2", "arm": "N1-SKIP", "D": -21.291650772094727, "m_word": -21.291650772094727, "logit_word": 11.003149032592773, "logit_gold": 32.2947998046875, "gold_city": "Manchester", "gold_ids": [19361, 74243], "top_id": 19361, "top_in_word": false, "row_s": 0.149}

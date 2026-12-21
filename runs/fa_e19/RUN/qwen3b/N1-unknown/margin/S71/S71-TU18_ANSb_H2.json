@@ -1,0 +1,1 @@
+{"case_id": "S71-TU18_ANSb_H2", "arm": "N1-unknown", "D": 35.30126762390137, "m_word": 14.700897216796875, "logit_word": 38.78717803955078, "logit_gold": 3.485910415649414, "gold_city": "Derby", "gold_ids": [22171, 45773], "top_id": 9788, "top_in_word": true, "row_s": 0.138}

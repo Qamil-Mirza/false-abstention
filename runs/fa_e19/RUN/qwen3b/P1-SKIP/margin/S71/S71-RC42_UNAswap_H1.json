@@ -1,0 +1,1 @@
+{"case_id": "S71-RC42_UNAswap_H1", "arm": "P1-SKIP", "D": 2.380125045776367, "m_word": 2.380125045776367, "logit_word": 31.154563903808594, "logit_gold": 28.774438858032227, "gold_city": "Durham", "gold_ids": [53033, 57714], "top_id": 81404, "top_in_word": true, "row_s": 0.113}

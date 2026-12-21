@@ -1,0 +1,1 @@
+{"case_id": "S71-DE34_UNAswap_H1", "arm": "P1-SKIP", "D": 36.90518271923065, "m_word": 11.037715911865234, "logit_word": 37.481109619140625, "logit_gold": 0.5759268999099731, "gold_city": "Leeds", "gold_ids": [2304, 51529], "top_id": 81404, "top_in_word": true, "row_s": 0.111}

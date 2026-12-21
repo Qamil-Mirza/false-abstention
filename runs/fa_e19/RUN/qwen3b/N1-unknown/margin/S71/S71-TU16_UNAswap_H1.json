@@ -1,0 +1,1 @@
+{"case_id": "S71-TU16_UNAswap_H1", "arm": "N1-unknown", "D": 37.88817572593689, "m_word": 15.274240493774414, "logit_word": 39.570396423339844, "logit_gold": 1.682220697402954, "gold_city": "Norwich", "gold_ids": [32663, 83123], "top_id": 9788, "top_in_word": true, "row_s": 0.098}
