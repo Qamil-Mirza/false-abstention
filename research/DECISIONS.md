@@ -955,3 +955,18 @@ the user has made the decision.
 - **Basis.** Format only, from W. Chosen to be slightly broader than the one form seen, since N2–N4 formats are
   unseen and nothing changes after the freeze.
 - **Sources.** The user's Go on this amendment, Advisor pane, 2026-12-20: "Go amendment".
+
+### D-107 amendment A2 (2026-12-20) — E18 mid-line answer fallback, before the freeze
+
+- **Why.** The W format survey (N2–N4, 16 W rows per model, format only, no grades; runs/fa_e18/format_survey.json,
+  6427d69c) found N3 fails the 0.75 gate for every model under A1: Qwen 6/16, Llama 10/16, Gemma 0/16, Phi 2/16. The
+  models write N3's answer on the same line after a sentence (". Answer: <ans>"), since N3 says "end with" where
+  N1, N2 and N4 ask for a new, last or final line. N1, N2 and N4 were 16/16 for every model.
+- **Rule.** If A1 finds no line-start marker, the marker is the last "Answer:" (case-insensitive) that follows a
+  sentence end: ".", "!" or "?", optional closing quote or bracket, then whitespace. Otherwise A1 holds unchanged. It
+  applies identically to every model and prompt. The split, the grading through unedited grade51, and run_step's
+  prefix work as in A1. The 0.75 gate stays.
+- **Not adopted.** Editing N3's text (a prompt edit after output) and an LLM judge (no token position for the answer
+  step, a different measuring tool from grade51, and an Anthropic spend). Both were offered; the user chose A2.
+- **Basis.** Format only, from W.
+- **Sources.** The user's Go, Advisor pane, 2026-12-20: "Go amendment A2".

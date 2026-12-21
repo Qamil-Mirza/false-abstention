@@ -102,6 +102,8 @@ Give a short justification, then a final line "Answer: <answer>".
 - **Answer line (amendment A1, D-107, 2026-12-20):** the last line that starts, after optional whitespace and
   markdown (`**`, `__`, `#`), with "Answer" or "Final Answer" (case-insensitive), then optional markdown and ":".
   grade51 grades the span after it, unedited. run_step's prefix is the model's own text up to the end of that marker.
+- **Mid-line fallback (amendment A2, D-107, 2026-12-20):** if there is no line-start marker, the marker is the last
+  "Answer:" (case-insensitive) after a sentence end (".", "!" or "?", optional closing quote or bracket, whitespace).
 - **Format gate:** a model × prompt cell with an `Answer:` marker rate below 0.75 is "not measurable".
   - It counts for neither side of the verdict.
   - Prompts are never edited after the freeze.
