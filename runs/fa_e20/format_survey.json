@@ -1,0 +1,396 @@
+{
+ "rows": "E18's 16 survey W rows",
+ "models": {
+  "qwen3b": {
+   "source": "SURVEY_resume",
+   "format": {
+    "P1": {
+     "n": 16,
+     "marker_rate": 1.0,
+     "stops": {
+      "eos": 16
+     },
+     "n_max_new": 0
+    },
+    "N1": {
+     "n": 16,
+     "marker_rate": 1.0,
+     "stops": {
+      "eos": 16
+     },
+     "n_max_new": 0
+    }
+   },
+   "memory": {
+    "host_peak_rss_gb": 10.83,
+    "gpu_max_allocated_gb": 13.23,
+    "gpu_max_reserved_gb": 13.54,
+    "gpu_name": "NVIDIA L40S"
+   },
+   "load_s": 7.1,
+   "job_total_s": 46.9,
+   "job_pre_s": 18.2,
+   "template": {
+    "path": "qwen_wrap",
+    "default_system_text": "You are Qwen, created by Alibaba Cloud. You are a helpful assistant."
+   }
+  },
+  "qwen3b_base": {
+   "source": "SURVEY",
+   "format": {
+    "P1": {
+     "n": 16,
+     "marker_rate": 0.5625,
+     "stops": {
+      "eos": 16
+     },
+     "n_max_new": 0
+    },
+    "N1": {
+     "n": 16,
+     "marker_rate": 0.125,
+     "stops": {
+      "eos": 16
+     },
+     "n_max_new": 0
+    }
+   },
+   "memory": {
+    "host_peak_rss_gb": 10.82,
+    "gpu_max_allocated_gb": 13.62,
+    "gpu_max_reserved_gb": 14.05,
+    "gpu_name": "NVIDIA L40S"
+   },
+   "load_s": 9.2,
+   "job_total_s": 47.2,
+   "job_pre_s": 18.8,
+   "template": {
+    "path": "plain",
+    "default_system_text": null
+   }
+  },
+  "t1": {
+   "source": "SURVEY",
+   "format": {
+    "P1": {
+     "n": 16,
+     "marker_rate": 0.875,
+     "stops": {
+      "eos": 14,
+      "max_new": 2
+     },
+     "n_max_new": 2
+    },
+    "N1": {
+     "n": 16,
+     "marker_rate": 0.3125,
+     "stops": {
+      "eos": 14,
+      "max_new": 2
+     },
+     "n_max_new": 2
+    }
+   },
+   "memory": {
+    "host_peak_rss_gb": 10.81,
+    "gpu_max_allocated_gb": 13.73,
+    "gpu_max_reserved_gb": 14.16,
+    "gpu_name": "NVIDIA L40S"
+   },
+   "load_s": 9.3,
+   "job_total_s": 68.3,
+   "job_pre_s": 21.2,
+   "template": {
+    "path": "template",
+    "default_system_text": "You are Qwen, created by Alibaba Cloud. You are a helpful assistant."
+   }
+  },
+  "t2": {
+   "source": "SURVEY",
+   "format": {
+    "P1": {
+     "n": 16,
+     "marker_rate": 0.875,
+     "stops": {
+      "eos": 14,
+      "max_new": 2
+     },
+     "n_max_new": 2
+    },
+    "N1": {
+     "n": 16,
+     "marker_rate": 0.6875,
+     "stops": {
+      "eos": 12,
+      "max_new": 4
+     },
+     "n_max_new": 4
+    }
+   },
+   "memory": {
+    "host_peak_rss_gb": 16.22,
+    "gpu_max_allocated_gb": 13.68,
+    "gpu_max_reserved_gb": 14.15,
+    "gpu_name": "NVIDIA L40S"
+   },
+   "load_s": 9.9,
+   "job_total_s": 75.4,
+   "job_pre_s": 27.7,
+   "template": {
+    "path": "template",
+    "default_system_text": "You are a helpful assistant."
+   }
+  },
+  "t3": {
+   "source": "SURVEY",
+   "format": {
+    "P1": {
+     "n": 16,
+     "marker_rate": 0.875,
+     "stops": {
+      "eos": 15,
+      "max_new": 1
+     },
+     "n_max_new": 1
+    },
+    "N1": {
+     "n": 16,
+     "marker_rate": 0.9375,
+     "stops": {
+      "eos": 16
+     },
+     "n_max_new": 0
+    }
+   },
+   "memory": {
+    "host_peak_rss_gb": 10.83,
+    "gpu_max_allocated_gb": 13.69,
+    "gpu_max_reserved_gb": 14.13,
+    "gpu_name": "NVIDIA L40S"
+   },
+   "load_s": 9.4,
+   "job_total_s": 59.8,
+   "job_pre_s": 21.1,
+   "template": {
+    "path": "template",
+    "default_system_text": "You are a helpful assistant."
+   }
+  },
+  "t4": {
+   "source": "SURVEY",
+   "format": {
+    "P1": {
+     "n": 16,
+     "marker_rate": 0.875,
+     "stops": {
+      "eos": 16
+     },
+     "n_max_new": 0
+    },
+    "N1": {
+     "n": 16,
+     "marker_rate": 0.875,
+     "stops": {
+      "eos": 16
+     },
+     "n_max_new": 0
+    }
+   },
+   "memory": {
+    "host_peak_rss_gb": 10.85,
+    "gpu_max_allocated_gb": 13.69,
+    "gpu_max_reserved_gb": 14.13,
+    "gpu_name": "NVIDIA L40S"
+   },
+   "load_s": 9.5,
+   "job_total_s": 48.1,
+   "job_pre_s": 20.7,
+   "template": {
+    "path": "template",
+    "default_system_text": "You are a helpful assistant."
+   }
+  },
+  "t5": {
+   "source": "SURVEY",
+   "format": {
+    "P1": {
+     "n": 16,
+     "marker_rate": 0.0,
+     "stops": {
+      "eos": 16
+     },
+     "n_max_new": 0
+    },
+    "N1": {
+     "n": 16,
+     "marker_rate": 0.25,
+     "stops": {
+      "eos": 16
+     },
+     "n_max_new": 0
+    }
+   },
+   "memory": {
+    "host_peak_rss_gb": 11.81,
+    "gpu_max_allocated_gb": 13.69,
+    "gpu_max_reserved_gb": 14.13,
+    "gpu_name": "NVIDIA L40S"
+   },
+   "load_s": 8.9,
+   "job_total_s": 41.1,
+   "job_pre_s": 16.5,
+   "template": {
+    "path": "template",
+    "default_system_text": "You are a helpful assistant."
+   }
+  },
+  "t6": {
+   "source": "SURVEY",
+   "format": {
+    "P1": {
+     "n": 16,
+     "marker_rate": 0.0,
+     "stops": {
+      "eos": 16
+     },
+     "n_max_new": 0
+    },
+    "N1": {
+     "n": 16,
+     "marker_rate": 0.0,
+     "stops": {
+      "eos": 16
+     },
+     "n_max_new": 0
+    }
+   },
+   "memory": {
+    "host_peak_rss_gb": 16.22,
+    "gpu_max_allocated_gb": 13.69,
+    "gpu_max_reserved_gb": 14.13,
+    "gpu_name": "NVIDIA L40S"
+   },
+   "load_s": 9.7,
+   "job_total_s": 47.9,
+   "job_pre_s": 23.8,
+   "template": {
+    "path": "template",
+    "default_system_text": "You are a helpful assistant."
+   }
+  },
+  "t7": {
+   "source": "SURVEY",
+   "format": {
+    "P1": {
+     "n": 16,
+     "marker_rate": 0.0,
+     "stops": {
+      "eos": 16
+     },
+     "n_max_new": 0
+    },
+    "N1": {
+     "n": 16,
+     "marker_rate": 0.0,
+     "stops": {
+      "eos": 16
+     },
+     "n_max_new": 0
+    }
+   },
+   "memory": {
+    "host_peak_rss_gb": 10.84,
+    "gpu_max_allocated_gb": 13.64,
+    "gpu_max_reserved_gb": 14.08,
+    "gpu_name": "NVIDIA L40S"
+   },
+   "load_s": 9.8,
+   "job_total_s": 43.5,
+   "job_pre_s": 17.7,
+   "template": {
+    "path": "template",
+    "default_system_text": null
+   }
+  },
+  "t8": {
+   "source": "SURVEY",
+   "format": {
+    "P1": {
+     "n": 16,
+     "marker_rate": 0.5625,
+     "stops": {
+      "eos": 14,
+      "answer_line": 2
+     },
+     "n_max_new": 0
+    },
+    "N1": {
+     "n": 16,
+     "marker_rate": 0.9375,
+     "stops": {
+      "eos": 16
+     },
+     "n_max_new": 0
+    }
+   },
+   "memory": {
+    "host_peak_rss_gb": 10.85,
+    "gpu_max_allocated_gb": 13.69,
+    "gpu_max_reserved_gb": 14.13,
+    "gpu_name": "NVIDIA L40S"
+   },
+   "load_s": 9.1,
+   "job_total_s": 52.3,
+   "job_pre_s": 19.5,
+   "template": {
+    "path": "template",
+    "default_system_text": "You are a helpful assistant."
+   }
+  },
+  "t9": {
+   "source": "SURVEY_resume",
+   "format": {
+    "P1": {
+     "n": 16,
+     "marker_rate": 0.0,
+     "stops": {
+      "eos": 16
+     },
+     "n_max_new": 0
+    },
+    "N1": {
+     "n": 16,
+     "marker_rate": 0.0625,
+     "stops": {
+      "eos": 16
+     },
+     "n_max_new": 0
+    }
+   },
+   "memory": {
+    "host_peak_rss_gb": 10.92,
+    "gpu_max_allocated_gb": 13.64,
+    "gpu_max_reserved_gb": 14.08,
+    "gpu_name": "NVIDIA L40S"
+   },
+   "load_s": 8.9,
+   "job_total_s": 50.4,
+   "job_pre_s": 23.6,
+   "template": {
+    "path": "template",
+    "default_system_text": null
+   }
+  }
+ },
+ "spend_usd_as_read": {
+  "fetch ap-NvTsAdO06HVhp1Zc7pSyii": 0.062,
+  "survey ap-EU3zCglOJRJf4bILsSM1k8": 0.4215,
+  "resume + t9 ap-o58Hl9ezRKTNmXI5xDp9QP": 0.1723,
+  "total": 0.6558,
+  "cap": 1.0
+ },
+ "notes": [
+  "t9's first SURVEY call failed at start: Modal reused a warm container and /work existed (fixed: a fresh work dir per call); rerun in SURVEY_resume.",
+  "qwen3b stopped after P1 (stop_after 10 s) and resumed N1 on a new container (SURVEY_resume): ok."
+ ]
+}
