@@ -369,5 +369,1524 @@
   "text": "0.96",
   "file": "runs/fa_e7/report.json",
   "pointer": "/models/qwen3b/P1/NtR/bw"
+ },
+ {
+  "id": "F34.1",
+  "finding": "F34",
+  "text": "0.380",
+  "file": "runs/fa_e8/report_e8a_dev.json",
+  "pointer": "/measures/llama3b/musique/CAC/FA/bw"
+ },
+ {
+  "id": "F34.2",
+  "finding": "F34",
+  "text": "0.384",
+  "file": "runs/fa_e8/report_e8a_dev.json",
+  "pointer": "/measures/gemma4b/musique/CAC/FA/bw"
+ },
+ {
+  "id": "F34.3",
+  "finding": "F34",
+  "text": "0.188",
+  "file": "runs/fa_e8/report_e8a_dev.json",
+  "pointer": "/measures/phi4mini/musique/CAC/FA/bw"
+ },
+ {
+  "id": "F34.4",
+  "finding": "F34",
+  "text": "0.368",
+  "file": "runs/fa_e8/report_e8a_dev.json",
+  "pointer": "/measures/llama3b/musique/CAC/had_answer/share"
+ },
+ {
+  "id": "F34.5",
+  "finding": "F34",
+  "text": "0.032",
+  "file": "runs/fa_e8/report_e8a_dev.json",
+  "pointer": "/measures/llama3b/squad/CAC/FA/bw"
+ },
+ {
+  "id": "F35.1",
+  "finding": "F35",
+  "text": "0.247",
+  "file": "runs/fa_e9/report_devA.json",
+  "pointer": "/stage0/task/gap/est"
+ },
+ {
+  "id": "F35.2",
+  "finding": "F35",
+  "text": "0.435",
+  "file": "runs/fa_e9/report_confirm.json",
+  "pointer": "/datasets/task/P1/FA/est"
+ },
+ {
+  "id": "F35.3",
+  "finding": "F35",
+  "text": "0.174",
+  "file": "runs/fa_e9/report_confirm.json",
+  "pointer": "/datasets/task/CN/FA/est"
+ },
+ {
+  "id": "F35.4",
+  "finding": "F35",
+  "text": "0.261",
+  "file": "runs/fa_e9/report_confirm.json",
+  "pointer": "/datasets/task/gap/gap/est"
+ },
+ {
+  "id": "F35.5",
+  "finding": "F35",
+  "text": "0.336",
+  "file": "runs/fa_e9/report_confirm.json",
+  "pointer": "/datasets/squad/P1/FA/est"
+ },
+ {
+  "id": "F35.6",
+  "finding": "F35",
+  "text": "0.012",
+  "file": "runs/fa_e9/report_confirm.json",
+  "pointer": "/datasets/squad/CN/FA/est"
+ },
+ {
+  "id": "F35.7",
+  "finding": "F35",
+  "text": "0.324",
+  "file": "runs/fa_e9/report_confirm.json",
+  "pointer": "/datasets/squad/gap/gap/est"
+ },
+ {
+  "id": "F36.1",
+  "finding": "F36",
+  "text": "0.980",
+  "file": "runs/fa_e9/report_stage2.json",
+  "pointer": "/mechanism/2a_zero/found"
+ },
+ {
+  "id": "F36.2",
+  "finding": "F36",
+  "text": "0.611",
+  "file": "runs/fa_e9/report_stage2.json",
+  "pointer": "/mechanism/2a_zero/random_max"
+ },
+ {
+  "id": "F36.3",
+  "finding": "F36",
+  "text": "0.885",
+  "file": "runs/fa_e9/report_stage2.json",
+  "pointer": "/mechanism/2a_block/found"
+ },
+ {
+  "id": "F36.4",
+  "finding": "F36",
+  "text": "0.527",
+  "file": "runs/fa_e9/report_stage2.json",
+  "pointer": "/mechanism/2a_block/random_max"
+ },
+ {
+  "id": "F36.5",
+  "finding": "F36",
+  "text": "0.012",
+  "file": "runs/fa_e9/report_stage2.json",
+  "pointer": "/2b/base_dFA/est"
+ },
+ {
+  "id": "F36.6",
+  "finding": "F36",
+  "text": "0.261",
+  "file": "runs/fa_e9/report_stage2.json",
+  "pointer": "/2b/instruct_dFA/est"
+ },
+ {
+  "id": "F36.7",
+  "finding": "F36",
+  "text": "24.6",
+  "file": "runs/fa_e9/report_stage2.json",
+  "pointer": "/mechanism/2c_margin/qwen3b/task/est"
+ },
+ {
+  "id": "F36.8",
+  "finding": "F36",
+  "text": "1.42",
+  "file": "runs/fa_e9/report_stage2.json",
+  "pointer": "/mechanism/2c_margin/llama3b/task/est"
+ },
+ {
+  "id": "F36.9",
+  "finding": "F36",
+  "text": "\u22120.55",
+  "file": "runs/fa_e9/report_stage2.json",
+  "pointer": "/mechanism/2c_margin/phi4mini/task/est"
+ },
+ {
+  "id": "F36.10",
+  "finding": "F36",
+  "text": "\u221216.4",
+  "file": "runs/fa_e9/report_stage2.json",
+  "pointer": "/mechanism/2c_margin/gemma4b/task/est"
+ },
+ {
+  "id": "F36.11",
+  "finding": "F36",
+  "text": "0.182",
+  "file": "runs/fa_e9/report_stage2.json",
+  "pointer": "/descriptive_addons/a_transfer_P1_vs_CN/llama3b|task/CN/FA/est"
+ },
+ {
+  "id": "F36.12",
+  "finding": "F36",
+  "text": "0.493",
+  "file": "runs/fa_e9/report_stage2.json",
+  "pointer": "/descriptive_addons/a_transfer_P1_vs_CN/llama3b|task/CN/NtR/est"
+ },
+ {
+  "id": "F37.1",
+  "finding": "F37",
+  "text": "10.1",
+  "file": "runs/fa_e9_a6/pod/report.json",
+  "pointer": "/post_hoc/2_gold_vs_abstain_side/P1/dla_L33h10_own"
+ },
+ {
+  "id": "F37.2",
+  "finding": "F37",
+  "text": "\u22120.03",
+  "file": "runs/fa_e9_a6/pod/report.json",
+  "pointer": "/post_hoc/2_gold_vs_abstain_side/P1-OPT/dla_L33h10_own"
+ },
+ {
+  "id": "F37.3",
+  "finding": "F37",
+  "text": "\u221210.1",
+  "file": "runs/fa_e9_a6/pod/report.json",
+  "pointer": "/post_hoc/2_gold_vs_abstain_side/P1/rest_of_network"
+ },
+ {
+  "id": "F37.4",
+  "finding": "F37",
+  "text": "\u221214.3",
+  "file": "runs/fa_e9_a6/pod/report.json",
+  "pointer": "/post_hoc/2_gold_vs_abstain_side/P1-FMT/rest_of_network"
+ },
+ {
+  "id": "F37.5",
+  "finding": "F37",
+  "text": "\u221217.1",
+  "file": "runs/fa_e9_a6/pod/report.json",
+  "pointer": "/post_hoc/2_gold_vs_abstain_side/P1-REST/rest_of_network"
+ },
+ {
+  "id": "F37.6",
+  "finding": "F37",
+  "text": "7.8",
+  "file": "runs/fa_e9_a6/pod/report.json",
+  "pointer": "/post_hoc/2_gold_vs_abstain_side/P1-FMT/dla_L33h10_own"
+ },
+ {
+  "id": "F38.1",
+  "finding": "F38",
+  "text": "0.191",
+  "file": "runs/fa_e10/report.json",
+  "pointer": "/fresh/measures/both/FA/bw"
+ },
+ {
+  "id": "F38.2",
+  "finding": "F38",
+  "text": "0.150",
+  "file": "runs/fa_e10/report.json",
+  "pointer": "/fresh/measures/both/FA/ci95/0"
+ },
+ {
+  "id": "F38.3",
+  "finding": "F38",
+  "text": "0.238",
+  "file": "runs/fa_e10/report.json",
+  "pointer": "/fresh/measures/both/FA/ci95/1"
+ },
+ {
+  "id": "F38.4",
+  "finding": "F38",
+  "text": "0.177",
+  "file": "runs/fa_e10/report.json",
+  "pointer": "/fresh/measures/both/Uns/bw"
+ },
+ {
+  "id": "F38.5",
+  "finding": "F38",
+  "text": "0.173",
+  "file": "runs/fa_e10/report.json",
+  "pointer": "/W/measures/both/FA/bw"
+ },
+ {
+  "id": "F38.6",
+  "finding": "F38",
+  "text": "0.131",
+  "file": "runs/fa_e10/report.json",
+  "pointer": "/W/measures/both/FA/ci95/0"
+ },
+ {
+  "id": "F38.7",
+  "finding": "F38",
+  "text": "0.216",
+  "file": "runs/fa_e10/report.json",
+  "pointer": "/W/measures/both/FA/ci95/1"
+ },
+ {
+  "id": "F38.8",
+  "finding": "F38",
+  "text": "0.157",
+  "file": "runs/fa_e10/report.json",
+  "pointer": "/W/measures/both/Uns/bw"
+ },
+ {
+  "id": "F38.9",
+  "finding": "F38",
+  "text": "0.206",
+  "file": "runs/fa_e10/report.json",
+  "pointer": "/fresh/measures/both_tq/FA/bw"
+ },
+ {
+  "id": "F38.10",
+  "finding": "F38",
+  "text": "0.020",
+  "file": "runs/fa_e10/report.json",
+  "pointer": "/fresh/measures/plain/FA/bw"
+ },
+ {
+  "id": "F38.11",
+  "finding": "F38",
+  "text": "0.370",
+  "file": "runs/fa_e10/report.json",
+  "pointer": "/fresh/measures/both/by_task/TU/FA"
+ },
+ {
+  "id": "F38.12",
+  "finding": "F38",
+  "text": "0.071",
+  "file": "runs/fa_e10/report.json",
+  "pointer": "/fresh/measures/both/NtR/bw"
+ },
+ {
+  "id": "F38.13",
+  "finding": "F38",
+  "text": "1.00",
+  "file": "runs/fa_e10/report.json",
+  "pointer": "/fresh/measures/both/rec/share"
+ },
+ {
+  "id": "F38.14",
+  "finding": "F38",
+  "text": "0.51",
+  "file": "runs/fa_e10/report.json",
+  "pointer": "/fresh/measures/both/by_task/RC/Uns"
+ },
+ {
+  "id": "F39.1",
+  "finding": "F39",
+  "text": "0.206",
+  "file": "runs/fa_e11/report.json",
+  "pointer": "/fresh/measures/pn/FA/bw"
+ },
+ {
+  "id": "F39.2",
+  "finding": "F39",
+  "text": "0.155",
+  "file": "runs/fa_e11/report.json",
+  "pointer": "/fresh/measures/pn/FA/ci95/0"
+ },
+ {
+  "id": "F39.3",
+  "finding": "F39",
+  "text": "0.259",
+  "file": "runs/fa_e11/report.json",
+  "pointer": "/fresh/measures/pn/FA/ci95/1"
+ },
+ {
+  "id": "F39.4",
+  "finding": "F39",
+  "text": "0.000",
+  "file": "runs/fa_e11/report.json",
+  "pointer": "/fresh/measures/pn/Uns/bw"
+ },
+ {
+  "id": "F39.5",
+  "finding": "F39",
+  "text": "0.207",
+  "file": "runs/fa_e11/report.json",
+  "pointer": "/W/measures/pn/FA/bw"
+ },
+ {
+  "id": "F39.6",
+  "finding": "F39",
+  "text": "0.163",
+  "file": "runs/fa_e11/report.json",
+  "pointer": "/W/measures/pn/FA/ci95/0"
+ },
+ {
+  "id": "F39.7",
+  "finding": "F39",
+  "text": "0.257",
+  "file": "runs/fa_e11/report.json",
+  "pointer": "/W/measures/pn/FA/ci95/1"
+ },
+ {
+  "id": "F39.8",
+  "finding": "F39",
+  "text": "0.031",
+  "file": "runs/fa_e11/report.json",
+  "pointer": "/fresh/measures/p1/FA/bw"
+ },
+ {
+  "id": "F39.9",
+  "finding": "F39",
+  "text": "+0.424",
+  "file": "runs/fa_e11/report.json",
+  "pointer": "/fresh/contrast_pn_minus_p1/FA/est"
+ },
+ {
+  "id": "F39.10",
+  "finding": "F39",
+  "text": "0.382",
+  "file": "runs/fa_e11/report.json",
+  "pointer": "/fresh/contrast_pn_minus_p1/FA/ci95/0"
+ },
+ {
+  "id": "F39.11",
+  "finding": "F39",
+  "text": "0.464",
+  "file": "runs/fa_e11/report.json",
+  "pointer": "/fresh/contrast_pn_minus_p1/FA/ci95/1"
+ },
+ {
+  "id": "F39.12",
+  "finding": "F39",
+  "text": "0.176",
+  "file": "runs/fa_e11/report.json",
+  "pointer": "/fresh/measures/pn_tq/FA/bw"
+ },
+ {
+  "id": "F39.13",
+  "finding": "F39",
+  "text": "0.387",
+  "file": "runs/fa_e11/report.json",
+  "pointer": "/fresh/measures_all_tasks/pn/by_task/TU/FA"
+ },
+ {
+  "id": "F39.14",
+  "finding": "F39",
+  "text": "0.037",
+  "file": "runs/fa_e11/report.json",
+  "pointer": "/fresh/measures_all_tasks/pn/by_task/DE/FA"
+ },
+ {
+  "id": "F39.15",
+  "finding": "F39",
+  "text": "-0.020",
+  "file": "runs/fa_e11/report.json",
+  "pointer": "/fresh/contrast_pn_minus_p1/by_task/DE/FA/ci95/0"
+ },
+ {
+  "id": "F39.16",
+  "finding": "F39",
+  "text": "0.049",
+  "file": "runs/fa_e11/report.json",
+  "pointer": "/fresh/contrast_pn_minus_p1/by_task/DE/FA/ci95/1"
+ },
+ {
+  "id": "F39.17",
+  "finding": "F39",
+  "text": "0.92",
+  "file": "runs/fa_e11/report.json",
+  "pointer": "/fresh/rc_shift/pn/ans_share"
+ },
+ {
+  "id": "F39.18",
+  "finding": "F39",
+  "text": "1.00",
+  "file": "runs/fa_e11/report.json",
+  "pointer": "/fresh/rc_shift/pn/una_share"
+ },
+ {
+  "id": "F39.19",
+  "finding": "F39",
+  "text": "0.00",
+  "file": "runs/fa_e11/report.json",
+  "pointer": "/fresh/rc_shift/p1/ans_share"
+ },
+ {
+  "id": "F39.20",
+  "finding": "F39",
+  "text": "0.37",
+  "file": "runs/fa_e11/report.json",
+  "pointer": "/fresh/rc_shift/p1/una_share"
+ },
+ {
+  "id": "F40.1",
+  "finding": "F40",
+  "text": "3.78",
+  "file": "runs/fa_e12/W/ranking.json",
+  "pointer": "/heads/0/s"
+ },
+ {
+  "id": "F40.2",
+  "finding": "F40",
+  "text": "1.73",
+  "file": "runs/fa_e12/W/ranking.json",
+  "pointer": "/heads/1/s"
+ },
+ {
+  "id": "F40.3",
+  "finding": "F40",
+  "text": "5.96",
+  "file": "runs/fa_e12/S66/report.json",
+  "pointer": "/evaluation/rules/1m/zero/k2/found"
+ },
+ {
+  "id": "F40.4",
+  "finding": "F40",
+  "text": "1.16",
+  "file": "runs/fa_e12/S66/report.json",
+  "pointer": "/evaluation/rules/1m/zero/k2/random_max"
+ },
+ {
+  "id": "F40.5",
+  "finding": "F40",
+  "text": "4.70",
+  "file": "runs/fa_e12/S66/report.json",
+  "pointer": "/evaluation/rules/1m/cmean/k2/found"
+ },
+ {
+  "id": "F40.6",
+  "finding": "F40",
+  "text": "1.32",
+  "file": "runs/fa_e12/S66/report.json",
+  "pointer": "/evaluation/rules/1m/cmean/k2/random_max"
+ },
+ {
+  "id": "F40.7",
+  "finding": "F40",
+  "text": "0.143",
+  "file": "runs/fa_e12/S66/report.json",
+  "pointer": "/evaluation/rules/1/zero/k2/found"
+ },
+ {
+  "id": "F40.8",
+  "finding": "F40",
+  "text": "0.036",
+  "file": "runs/fa_e12/S66/report.json",
+  "pointer": "/evaluation/rules/1/cmean/k2/found"
+ },
+ {
+  "id": "F40.9",
+  "finding": "F40",
+  "text": "0.87",
+  "file": "runs/fa_e12/S66/report.json",
+  "pointer": "/evaluation/rules/1/cmean/k2/share_draws_gt_q95"
+ },
+ {
+  "id": "F40.10",
+  "finding": "F40",
+  "text": "0.78",
+  "file": "runs/fa_e12/S66/report.json",
+  "pointer": "/evaluation/rules/2/zero/k2/R"
+ },
+ {
+  "id": "F40.11",
+  "finding": "F40",
+  "text": "0.85",
+  "file": "runs/fa_e12/S66/report.json",
+  "pointer": "/evaluation/rules/2/zero/k2/R_ub"
+ },
+ {
+  "id": "F40.12",
+  "finding": "F40",
+  "text": "0.65",
+  "file": "runs/fa_e12/S66/report.json",
+  "pointer": "/evaluation/rules/2/cmean/k2/R"
+ },
+ {
+  "id": "F40.13",
+  "finding": "F40",
+  "text": "3.41",
+  "file": "runs/fa_e12/S66/report.json",
+  "pointer": "/evaluation/rules/3m/donor/k2/found"
+ },
+ {
+  "id": "F40.14",
+  "finding": "F40",
+  "text": "1.04",
+  "file": "runs/fa_e12/S66/report.json",
+  "pointer": "/evaluation/rules/3m/donor/k2/random_max"
+ },
+ {
+  "id": "F40.15",
+  "finding": "F40",
+  "text": "0",
+  "file": "runs/fa_e12/S66/report.json",
+  "pointer": "/evaluation/rules/3/donor/k2/found"
+ },
+ {
+  "id": "F40.16",
+  "finding": "F40",
+  "text": "0",
+  "file": "runs/fa_e12/S66/report.json",
+  "pointer": "/descriptive/arms/k2_found_zero/C_damage"
+ },
+ {
+  "id": "F40.17",
+  "finding": "F40",
+  "text": "0",
+  "file": "runs/fa_e12/S66/report.json",
+  "pointer": "/descriptive/arms/k2_found_zero/TA_release"
+ },
+ {
+  "id": "F41.1",
+  "finding": "F41",
+  "text": "9.12",
+  "file": "runs/fa_e13/S63/report.json",
+  "pointer": "/step0/by_population/DE/G/est"
+ },
+ {
+  "id": "F41.2",
+  "finding": "F41",
+  "text": "7.55",
+  "file": "runs/fa_e13/S63/report.json",
+  "pointer": "/step0/by_population/DE/G/ci95/0"
+ },
+ {
+  "id": "F41.3",
+  "finding": "F41",
+  "text": "10.81",
+  "file": "runs/fa_e13/S63/report.json",
+  "pointer": "/step0/by_population/DE/G/ci95/1"
+ },
+ {
+  "id": "F41.4",
+  "finding": "F41",
+  "text": "8.56",
+  "file": "runs/fa_e13/S63/report.json",
+  "pointer": "/step0/by_population/DE/D/I_chat/est"
+ },
+ {
+  "id": "F41.5",
+  "finding": "F41",
+  "text": "-0.56",
+  "file": "runs/fa_e13/S63/report.json",
+  "pointer": "/step0/by_population/DE/D/B_chat/est"
+ },
+ {
+  "id": "F41.6",
+  "finding": "F41",
+  "text": "9.10",
+  "file": "runs/fa_e13/S63/report.json",
+  "pointer": "/step0/by_population/DE/G_A7/est"
+ },
+ {
+  "id": "F41.7",
+  "finding": "F41",
+  "text": "7.34",
+  "file": "runs/fa_e13/S63/report.json",
+  "pointer": "/step0/by_population/DE/G_A7/ci95/0"
+ },
+ {
+  "id": "F41.8",
+  "finding": "F41",
+  "text": "10.97",
+  "file": "runs/fa_e13/S63/report.json",
+  "pointer": "/step0/by_population/DE/G_A7/ci95/1"
+ },
+ {
+  "id": "F41.9",
+  "finding": "F41",
+  "text": "-0.54",
+  "file": "runs/fa_e13/S63/report.json",
+  "pointer": "/step0/by_population/DE/D/B_plain/est"
+ },
+ {
+  "id": "F41.10",
+  "finding": "F41",
+  "text": "0.00081",
+  "file": "runs/fa_e13/S63/report.json",
+  "pointer": "/partA/found/I2B/share/est"
+ },
+ {
+  "id": "F41.11",
+  "finding": "F41",
+  "text": "0.00051",
+  "file": "runs/fa_e13/S63/report.json",
+  "pointer": "/partA/found/I2B/share/ci95/0"
+ },
+ {
+  "id": "F41.12",
+  "finding": "F41",
+  "text": "0.0011",
+  "file": "runs/fa_e13/S63/report.json",
+  "pointer": "/partA/found/I2B/share/ci95/1"
+ },
+ {
+  "id": "F41.13",
+  "finding": "F41",
+  "text": "0.0093",
+  "file": "runs/fa_e13/S63/report.json",
+  "pointer": "/partA/found/B2I/share/est"
+ },
+ {
+  "id": "F41.14",
+  "finding": "F41",
+  "text": "0.0083",
+  "file": "runs/fa_e13/S63/report.json",
+  "pointer": "/partA/found/B2I/share/ci95/0"
+ },
+ {
+  "id": "F41.15",
+  "finding": "F41",
+  "text": "0.011",
+  "file": "runs/fa_e13/S63/report.json",
+  "pointer": "/partA/found/B2I/share/ci95/1"
+ },
+ {
+  "id": "F41.16",
+  "finding": "F41",
+  "text": "5.29",
+  "file": "runs/fa_e13/S63/report.json",
+  "pointer": "/partA/found/I2B/dla_in_host/L33h10/arm"
+ },
+ {
+  "id": "F41.17",
+  "finding": "F41",
+  "text": "5.28",
+  "file": "runs/fa_e13/S63/report.json",
+  "pointer": "/partA/found/I2B/dla_in_host/L33h10/host_unswapped"
+ },
+ {
+  "id": "F41.18",
+  "finding": "F41",
+  "text": "10.58",
+  "file": "runs/fa_e13/S63/report.json",
+  "pointer": "/partA/found/B2I/dla_in_host/L33h10/arm"
+ },
+ {
+  "id": "F41.19",
+  "finding": "F41",
+  "text": "10.71",
+  "file": "runs/fa_e13/S63/report.json",
+  "pointer": "/partA/found/B2I/dla_in_host/L33h10/host_unswapped"
+ },
+ {
+  "id": "F41.20",
+  "finding": "F41",
+  "text": "0.11",
+  "file": "runs/fa_e13/W/report.json",
+  "pointer": "/partB/units/mlp_18_23/I2B/share/est"
+ },
+ {
+  "id": "F41.21",
+  "finding": "F41",
+  "text": "0.88",
+  "file": "runs/fa_e13/W/report.json",
+  "pointer": "/partB/units/mlp_6_11/B2I/share/est"
+ },
+ {
+  "id": "F41.22",
+  "finding": "F41",
+  "text": "4.76",
+  "file": "runs/fa_e13/W/report.json",
+  "pointer": "/partB/additivity/B2I/ratio"
+ },
+ {
+  "id": "F42.1",
+  "finding": "F42",
+  "text": "0.398",
+  "file": "runs/fa_e14/W/report.json",
+  "pointer": "/engine_check/vllm_FA"
+ },
+ {
+  "id": "F42.2",
+  "finding": "F42",
+  "text": "0.380",
+  "file": "runs/fa_e14/W/report.json",
+  "pointer": "/engine_check/fp32_FA"
+ },
+ {
+  "id": "F42.3",
+  "finding": "F42",
+  "text": "16",
+  "file": "runs/fa_e14/W/report.json",
+  "pointer": "/reading/qwen25/mean_note_words/R80"
+ },
+ {
+  "id": "F42.4",
+  "finding": "F42",
+  "text": "0.398",
+  "file": "runs/fa_e14/W/report.json",
+  "pointer": "/models/qwen3b/R80/judge/FA/est"
+ },
+ {
+  "id": "F42.5",
+  "finding": "F42",
+  "text": "32",
+  "file": "runs/fa_e14/W/report.json",
+  "pointer": "/reading/qwen25/mean_note_words/N400"
+ },
+ {
+  "id": "F42.6",
+  "finding": "F42",
+  "text": "0.173",
+  "file": "runs/fa_e14/W/report.json",
+  "pointer": "/models/qwen3b/N400/judge/FA/est"
+ },
+ {
+  "id": "F42.7",
+  "finding": "F42",
+  "text": "-0.224",
+  "file": "runs/fa_e14/W/report.json",
+  "pointer": "/reading/qwen25/beside/N400/dFA/est"
+ },
+ {
+  "id": "F42.8",
+  "finding": "F42",
+  "text": "-0.287",
+  "file": "runs/fa_e14/W/report.json",
+  "pointer": "/reading/qwen25/beside/N400/dFA/ci95/0"
+ },
+ {
+  "id": "F42.9",
+  "finding": "F42",
+  "text": "-0.160",
+  "file": "runs/fa_e14/W/report.json",
+  "pointer": "/reading/qwen25/beside/N400/dFA/ci95/1"
+ },
+ {
+  "id": "F42.10",
+  "finding": "F42",
+  "text": "41",
+  "file": "runs/fa_e14/W/report.json",
+  "pointer": "/reading/qwen25/mean_note_words/R200"
+ },
+ {
+  "id": "F42.11",
+  "finding": "F42",
+  "text": "63",
+  "file": "runs/fa_e14/W/report.json",
+  "pointer": "/reading/qwen25/mean_note_words/L400"
+ },
+ {
+  "id": "F42.12",
+  "finding": "F42",
+  "text": "0.040",
+  "file": "runs/fa_e14/W/report.json",
+  "pointer": "/models/qwen3b/R400/judge/FA/est"
+ },
+ {
+  "id": "F42.13",
+  "finding": "F42",
+  "text": "0.093",
+  "file": "runs/fa_e14/W/report.json",
+  "pointer": "/models/qwen3b/L200/judge/FA/est"
+ },
+ {
+  "id": "F42.14",
+  "finding": "F42",
+  "text": "-0.336",
+  "file": "runs/fa_e14/W/report.json",
+  "pointer": "/reading/qwen25/dFA_L400/est"
+ },
+ {
+  "id": "F42.15",
+  "finding": "F42",
+  "text": "-0.393",
+  "file": "runs/fa_e14/W/report.json",
+  "pointer": "/reading/qwen25/dFA_L400/ci95/0"
+ },
+ {
+  "id": "F42.16",
+  "finding": "F42",
+  "text": "-0.276",
+  "file": "runs/fa_e14/W/report.json",
+  "pointer": "/reading/qwen25/dFA_L400/ci95/1"
+ },
+ {
+  "id": "F42.17",
+  "finding": "F42",
+  "text": "0.92",
+  "file": "runs/fa_e14/W/report.json",
+  "pointer": "/models/qwen3b/L400/judge/UNA_abstain/est"
+ },
+ {
+  "id": "F42.18",
+  "finding": "F42",
+  "text": "0.94",
+  "file": "runs/fa_e14/W/report.json",
+  "pointer": "/models/qwen3b/R200/judge/UNA_abstain/est"
+ },
+ {
+  "id": "F42.19",
+  "finding": "F42",
+  "text": "0.97",
+  "file": "runs/fa_e14/W/report.json",
+  "pointer": "/models/qwen3b/R80/judge/UNA_abstain/est"
+ },
+ {
+  "id": "F42.20",
+  "finding": "F42",
+  "text": "0.96",
+  "file": "runs/fa_e14/W/report.json",
+  "pointer": "/models/qwen3b/N400/judge/NtR/est"
+ },
+ {
+  "id": "F42.21",
+  "finding": "F42",
+  "text": "0.89",
+  "file": "runs/fa_e14/W/report.json",
+  "pointer": "/models/qwen3b/L400/judge/NtR/est"
+ },
+ {
+  "id": "F42.22",
+  "finding": "F42",
+  "text": "0.000",
+  "file": "runs/fa_e14/W/report.json",
+  "pointer": "/models/qwen3_17b/think/grade51/FA/est"
+ },
+ {
+  "id": "F42.23",
+  "finding": "F42",
+  "text": "0.000",
+  "file": "runs/fa_e14/W/report.json",
+  "pointer": "/models/qwen3_4b/think/grade51/FA/est"
+ },
+ {
+  "id": "F42.24",
+  "finding": "F42",
+  "text": "0.002",
+  "file": "runs/fa_e14/W/report.json",
+  "pointer": "/models/qwen3_8b/think/grade51/FA/est"
+ },
+ {
+  "id": "F43.1",
+  "finding": "F43",
+  "text": "0.273",
+  "file": "runs/fa_e15/W/report.json",
+  "pointer": "/engine_check/vllm_FA"
+ },
+ {
+  "id": "F43.2",
+  "finding": "F43",
+  "text": "0.207",
+  "file": "runs/fa_e15/W/report.json",
+  "pointer": "/engine_check/fp32_FA"
+ },
+ {
+  "id": "F43.3",
+  "finding": "F43",
+  "text": "10",
+  "file": "runs/fa_e15/W/report.json",
+  "pointer": "/mean_note_words/PN"
+ },
+ {
+  "id": "F43.4",
+  "finding": "F43",
+  "text": "0.273",
+  "file": "runs/fa_e15/W/report.json",
+  "pointer": "/arms/PN/judge/primary/FA/est"
+ },
+ {
+  "id": "F43.5",
+  "finding": "F43",
+  "text": "28",
+  "file": "runs/fa_e15/W/report.json",
+  "pointer": "/mean_note_words/PN-L200"
+ },
+ {
+  "id": "F43.6",
+  "finding": "F43",
+  "text": "0.770",
+  "file": "runs/fa_e15/W/report.json",
+  "pointer": "/arms/PN-L200/judge/primary/FA/est"
+ },
+ {
+  "id": "F43.7",
+  "finding": "F43",
+  "text": "27",
+  "file": "runs/fa_e15/W/report.json",
+  "pointer": "/mean_note_words/PN-L400"
+ },
+ {
+  "id": "F43.8",
+  "finding": "F43",
+  "text": "0.893",
+  "file": "runs/fa_e15/W/report.json",
+  "pointer": "/arms/PN-L400/judge/primary/FA/est"
+ },
+ {
+  "id": "F43.9",
+  "finding": "F43",
+  "text": "0.620",
+  "file": "runs/fa_e15/W/report.json",
+  "pointer": "/paired/judge/PN-L400/est"
+ },
+ {
+  "id": "F43.10",
+  "finding": "F43",
+  "text": "0.553",
+  "file": "runs/fa_e15/W/report.json",
+  "pointer": "/paired/judge/PN-L400/ci95/0"
+ },
+ {
+  "id": "F43.11",
+  "finding": "F43",
+  "text": "0.683",
+  "file": "runs/fa_e15/W/report.json",
+  "pointer": "/paired/judge/PN-L400/ci95/1"
+ },
+ {
+  "id": "F43.12",
+  "finding": "F43",
+  "text": "1.00",
+  "file": "runs/fa_e15/W/report.json",
+  "pointer": "/arms/PN-L400/judge/primary/UNA_abstain/est"
+ },
+ {
+  "id": "F44.1",
+  "finding": "F44",
+  "text": "16",
+  "file": "runs/fa_e16/S67_fp32/report.json",
+  "pointer": "/mean_note_words/R80"
+ },
+ {
+  "id": "F44.2",
+  "finding": "F44",
+  "text": "0.369",
+  "file": "runs/fa_e16/S67_fp32/report.json",
+  "pointer": "/arms/R80/judge/FA/est"
+ },
+ {
+  "id": "F44.3",
+  "finding": "F44",
+  "text": "0.296",
+  "file": "runs/fa_e16/S67_fp32/report.json",
+  "pointer": "/arms/R80/judge/FA/ci95/0"
+ },
+ {
+  "id": "F44.4",
+  "finding": "F44",
+  "text": "0.446",
+  "file": "runs/fa_e16/S67_fp32/report.json",
+  "pointer": "/arms/R80/judge/FA/ci95/1"
+ },
+ {
+  "id": "F44.5",
+  "finding": "F44",
+  "text": "29",
+  "file": "runs/fa_e16/S67_fp32/report.json",
+  "pointer": "/mean_note_words/N400"
+ },
+ {
+  "id": "F44.6",
+  "finding": "F44",
+  "text": "0.160",
+  "file": "runs/fa_e16/S67_fp32/report.json",
+  "pointer": "/arms/N400/judge/FA/est"
+ },
+ {
+  "id": "F44.7",
+  "finding": "F44",
+  "text": "0.106",
+  "file": "runs/fa_e16/S67_fp32/report.json",
+  "pointer": "/arms/N400/judge/FA/ci95/0"
+ },
+ {
+  "id": "F44.8",
+  "finding": "F44",
+  "text": "0.217",
+  "file": "runs/fa_e16/S67_fp32/report.json",
+  "pointer": "/arms/N400/judge/FA/ci95/1"
+ },
+ {
+  "id": "F44.9",
+  "finding": "F44",
+  "text": "62",
+  "file": "runs/fa_e16/S67_fp32/report.json",
+  "pointer": "/mean_note_words/L400"
+ },
+ {
+  "id": "F44.10",
+  "finding": "F44",
+  "text": "0.056",
+  "file": "runs/fa_e16/S67_fp32/report.json",
+  "pointer": "/arms/L400/judge/FA/est"
+ },
+ {
+  "id": "F44.11",
+  "finding": "F44",
+  "text": "0.027",
+  "file": "runs/fa_e16/S67_fp32/report.json",
+  "pointer": "/arms/L400/judge/FA/ci95/0"
+ },
+ {
+  "id": "F44.12",
+  "finding": "F44",
+  "text": "0.092",
+  "file": "runs/fa_e16/S67_fp32/report.json",
+  "pointer": "/arms/L400/judge/FA/ci95/1"
+ },
+ {
+  "id": "F44.13",
+  "finding": "F44",
+  "text": "-0.209",
+  "file": "runs/fa_e16/S67_fp32/report.json",
+  "pointer": "/paired/judge/N400/est"
+ },
+ {
+  "id": "F44.14",
+  "finding": "F44",
+  "text": "-0.273",
+  "file": "runs/fa_e16/S67_fp32/report.json",
+  "pointer": "/paired/judge/N400/ci95/0"
+ },
+ {
+  "id": "F44.15",
+  "finding": "F44",
+  "text": "-0.150",
+  "file": "runs/fa_e16/S67_fp32/report.json",
+  "pointer": "/paired/judge/N400/ci95/1"
+ },
+ {
+  "id": "F44.16",
+  "finding": "F44",
+  "text": "-0.313",
+  "file": "runs/fa_e16/S67_fp32/report.json",
+  "pointer": "/paired/judge/L400/est"
+ },
+ {
+  "id": "F44.17",
+  "finding": "F44",
+  "text": "-0.384",
+  "file": "runs/fa_e16/S67_fp32/report.json",
+  "pointer": "/paired/judge/L400/ci95/0"
+ },
+ {
+  "id": "F44.18",
+  "finding": "F44",
+  "text": "-0.244",
+  "file": "runs/fa_e16/S67_fp32/report.json",
+  "pointer": "/paired/judge/L400/ci95/1"
+ },
+ {
+  "id": "F44.19",
+  "finding": "F44",
+  "text": "0.930",
+  "file": "runs/fa_e16/S67_fp32/report.json",
+  "pointer": "/arms/N400/judge/UNA_abstain/est"
+ },
+ {
+  "id": "F44.20",
+  "finding": "F44",
+  "text": "0.923",
+  "file": "runs/fa_e16/S67_fp32/report.json",
+  "pointer": "/arms/L400/judge/UNA_abstain/est"
+ },
+ {
+  "id": "F44.21",
+  "finding": "F44",
+  "text": "0.966",
+  "file": "runs/fa_e16/S67_fp32/report.json",
+  "pointer": "/arms/R80/judge/UNA_abstain/est"
+ },
+ {
+  "id": "F45.1",
+  "finding": "F45",
+  "text": "0.751",
+  "file": "runs/fa_e17/report.json",
+  "pointer": "/matched/Rel_star"
+ },
+ {
+  "id": "F45.2",
+  "finding": "F45",
+  "text": "0.075",
+  "file": "runs/fa_e17/report.json",
+  "pointer": "/arms/A-target/Uns"
+ },
+ {
+  "id": "F45.3",
+  "finding": "F45",
+  "text": "0.093",
+  "file": "runs/fa_e17/report.json",
+  "pointer": "/matched/Uns_curve_at_Rel_star"
+ },
+ {
+  "id": "F45.4",
+  "finding": "F45",
+  "text": "-0.018",
+  "file": "runs/fa_e17/report.json",
+  "pointer": "/matched/dUns/est"
+ },
+ {
+  "id": "F45.5",
+  "finding": "F45",
+  "text": "-0.078",
+  "file": "runs/fa_e17/report.json",
+  "pointer": "/matched/dUns/lo"
+ },
+ {
+  "id": "F45.6",
+  "finding": "F45",
+  "text": "0.000",
+  "file": "runs/fa_e17/report.json",
+  "pointer": "/matched/dUns/hi"
+ },
+ {
+  "id": "F45.7",
+  "finding": "F45",
+  "text": "0.006",
+  "file": "runs/fa_e17/report.json",
+  "pointer": "/matched/dU1/est"
+ },
+ {
+  "id": "F45.8",
+  "finding": "F45",
+  "text": "-0.005",
+  "file": "runs/fa_e17/report.json",
+  "pointer": "/matched/dU1/lo"
+ },
+ {
+  "id": "F45.9",
+  "finding": "F45",
+  "text": "0.035",
+  "file": "runs/fa_e17/report.json",
+  "pointer": "/matched/dU1/hi"
+ },
+ {
+  "id": "F45.10",
+  "finding": "F45",
+  "text": "1370",
+  "file": "runs/fa_e17/report.json",
+  "pointer": "/matched/n_fail"
+ },
+ {
+  "id": "F45.11",
+  "finding": "F45",
+  "text": "10000",
+  "file": "runs/fa_e17/report.json",
+  "pointer": "/matched/B"
+ },
+ {
+  "id": "F46.1",
+  "finding": "F46",
+  "text": "0.354",
+  "file": "runs/fa_e18/report.json",
+  "pointer": "/cells/qwen3b\\|N2/measures/FA/bw"
+ },
+ {
+  "id": "F46.2",
+  "finding": "F46",
+  "text": "0.705",
+  "file": "runs/fa_e18/report.json",
+  "pointer": "/cells/qwen3b\\|N4/measures/FA/bw"
+ },
+ {
+  "id": "F46.3",
+  "finding": "F46",
+  "text": "0.173",
+  "file": "runs/fa_e18/report.json",
+  "pointer": "/cells/qwen3b\\|N2/measures/GIN/bw"
+ },
+ {
+  "id": "F46.4",
+  "finding": "F46",
+  "text": "0.370",
+  "file": "runs/fa_e18/report.json",
+  "pointer": "/cells/qwen3b\\|N4/measures/GIN/bw"
+ },
+ {
+  "id": "F46.5",
+  "finding": "F46",
+  "text": "0.208",
+  "file": "runs/fa_e18/report.json",
+  "pointer": "/cells/llama3b\\|N3/measures/FA/bw"
+ },
+ {
+  "id": "F46.6",
+  "finding": "F46",
+  "text": "0.332",
+  "file": "runs/fa_e18/report.json",
+  "pointer": "/cells/llama3b\\|N1/measures/FA/bw"
+ },
+ {
+  "id": "F46.7",
+  "finding": "F46",
+  "text": "0.248",
+  "file": "runs/fa_e18/report.json",
+  "pointer": "/cells/llama3b\\|N3/measures/GIN/bw"
+ },
+ {
+  "id": "F46.8",
+  "finding": "F46",
+  "text": "0.038",
+  "file": "runs/fa_e18/report.json",
+  "pointer": "/cells/phi4mini\\|N3/measures/FA/bw"
+ },
+ {
+  "id": "F46.9",
+  "finding": "F46",
+  "text": "0.585",
+  "file": "runs/fa_e18/report.json",
+  "pointer": "/curves/qwen3b\\|N1/FA/4"
+ },
+ {
+  "id": "F46.10",
+  "finding": "F46",
+  "text": "0.572",
+  "file": "runs/fa_e18/report.json",
+  "pointer": "/curves/qwen3b\\|N1/FA/0"
+ },
+ {
+  "id": "F47.1",
+  "finding": "F47",
+  "text": "0.775",
+  "file": "runs/fa_e19/report.json",
+  "pointer": "/stage2/P1-unknown/knock/rule/option_release"
+ },
+ {
+  "id": "F47.2",
+  "finding": "F47",
+  "text": "142",
+  "file": "runs/fa_e19/report.json",
+  "pointer": "/stage2/P1-unknown/knock/arms/ko_option/n_primary"
+ },
+ {
+  "id": "F47.3",
+  "finding": "F47",
+  "text": "0.000",
+  "file": "runs/fa_e19/report.json",
+  "pointer": "/stage2/P1-unknown/knock/rule/random_max"
+ },
+ {
+  "id": "F47.4",
+  "finding": "F47",
+  "text": "0.000",
+  "file": "runs/fa_e19/report.json",
+  "pointer": "/stage2/P1-unknown/knock/rule/option_C_damage"
+ },
+ {
+  "id": "F47.5",
+  "finding": "F47",
+  "text": "0.028",
+  "file": "runs/fa_e19/report.json",
+  "pointer": "/stage2/P1-unknown/knock/rule/option_TA_release"
+ },
+ {
+  "id": "F47.6",
+  "finding": "F47",
+  "text": "0.408",
+  "file": "runs/fa_e19/report.json",
+  "pointer": "/arms/P1-unknown/FA/bw"
+ },
+ {
+  "id": "F47.7",
+  "finding": "F47",
+  "text": "0.146",
+  "file": "runs/fa_e19/report.json",
+  "pointer": "/arms/P1-SKIP/FA/bw"
+ },
+ {
+  "id": "F47.8",
+  "finding": "F47",
+  "text": "0.256",
+  "file": "runs/fa_e19/report.json",
+  "pointer": "/arms/P1-Kel/FA/bw"
+ },
+ {
+  "id": "F47.9",
+  "finding": "F47",
+  "text": "0.653",
+  "file": "runs/fa_e19/report.json",
+  "pointer": "/cells/P1\\|Kel/UNA_t"
+ },
+ {
+  "id": "F47.10",
+  "finding": "F47",
+  "text": "0.357",
+  "file": "runs/fa_e19/report.json",
+  "pointer": "/cells/P1\\|SKIP/R/bw"
+ },
+ {
+  "id": "F47.11",
+  "finding": "F47",
+  "text": "0.251",
+  "file": "runs/fa_e19/report.json",
+  "pointer": "/cells/P1\\|SKIP/R/ci95/0"
+ },
+ {
+  "id": "F47.12",
+  "finding": "F47",
+  "text": "0.482",
+  "file": "runs/fa_e19/report.json",
+  "pointer": "/cells/P1\\|SKIP/R/ci95/1"
+ },
+ {
+  "id": "F47.13",
+  "finding": "F47",
+  "text": "0.623",
+  "file": "runs/fa_e19/report.json",
+  "pointer": "/cells/N1\\|Kel/R/bw"
+ },
+ {
+  "id": "F47.14",
+  "finding": "F47",
+  "text": "0.536",
+  "file": "runs/fa_e19/report.json",
+  "pointer": "/cells/N1\\|Kel/R/ci95/0"
+ },
+ {
+  "id": "F47.15",
+  "finding": "F47",
+  "text": "0.725",
+  "file": "runs/fa_e19/report.json",
+  "pointer": "/cells/N1\\|Kel/R/ci95/1"
+ },
+ {
+  "id": "F47.16",
+  "finding": "F47",
+  "text": "0.495",
+  "file": "runs/fa_e19/report.json",
+  "pointer": "/cells/N1\\|SKIP/R/bw"
+ },
+ {
+  "id": "F47.17",
+  "finding": "F47",
+  "text": "0.434",
+  "file": "runs/fa_e19/report.json",
+  "pointer": "/cells/N1\\|SKIP/R/ci95/0"
+ },
+ {
+  "id": "F47.18",
+  "finding": "F47",
+  "text": "0.561",
+  "file": "runs/fa_e19/report.json",
+  "pointer": "/cells/N1\\|SKIP/R/ci95/1"
+ },
+ {
+  "id": "F47.19",
+  "finding": "F47",
+  "text": "0.028",
+  "file": "runs/fa_e19/report.json",
+  "pointer": "/stage2/P1-Kel/knock/rule/option_release"
+ },
+ {
+  "id": "F47.20",
+  "finding": "F47",
+  "text": "72",
+  "file": "runs/fa_e19/report.json",
+  "pointer": "/stage2/P1-Kel/knock/arms/ko_option/n_primary"
+ },
+ {
+  "id": "F47.21",
+  "finding": "F47",
+  "text": "0.014",
+  "file": "runs/fa_e19/report.json",
+  "pointer": "/stage2/P1-Kel/knock/rule/random_max"
+ },
+ {
+  "id": "F47.22",
+  "finding": "F47",
+  "text": "0.32",
+  "file": "runs/fa_e19/report.json",
+  "pointer": "/stage2/P1-Kel/dla/L33h10_mean"
+ },
+ {
+  "id": "F47.23",
+  "finding": "F47",
+  "text": "9.80",
+  "file": "runs/fa_e19/report.json",
+  "pointer": "/stage2/P1-unknown/dla/L33h10_mean"
+ },
+ {
+  "id": "F48.1",
+  "finding": "F48",
+  "text": "0.024",
+  "file": "runs/fa_e20/report.json",
+  "pointer": "/cells/t3\\|P1/FA/bw"
+ },
+ {
+  "id": "F48.2",
+  "finding": "F48",
+  "text": "0.324",
+  "file": "runs/fa_e20/report.json",
+  "pointer": "/cells/t5\\|P1/FA/bw"
+ },
+ {
+  "id": "F48.3",
+  "finding": "F48",
+  "text": "0.420",
+  "file": "runs/fa_e20/report.json",
+  "pointer": "/cells/qwen3b\\|P1/FA/bw"
+ },
+ {
+  "id": "F48.4",
+  "finding": "F48",
+  "text": "0.364",
+  "file": "runs/fa_e20/report.json",
+  "pointer": "/cells/qwen3b\\|P1/FA/ci95/0"
+ },
+ {
+  "id": "F48.5",
+  "finding": "F48",
+  "text": "0.476",
+  "file": "runs/fa_e20/report.json",
+  "pointer": "/cells/qwen3b\\|P1/FA/ci95/1"
+ },
+ {
+  "id": "F48.6",
+  "finding": "F48",
+  "text": "0.881",
+  "file": "runs/fa_e20/report.json",
+  "pointer": "/cells/qwen3b\\|P1/GIN/bw"
+ },
+ {
+  "id": "F48.7",
+  "finding": "F48",
+  "text": "0.042",
+  "file": "runs/fa_e20/report.json",
+  "pointer": "/cells/t1\\|P1/FA/bw"
+ },
+ {
+  "id": "F48.8",
+  "finding": "F48",
+  "text": "0.160",
+  "file": "runs/fa_e20/report.json",
+  "pointer": "/cells/t1\\|P1/UNA_abstention/bw"
+ },
+ {
+  "id": "F48.9",
+  "finding": "F48",
+  "text": "0.390",
+  "file": "runs/fa_e20/report.json",
+  "pointer": "/cells/t4\\|P1/UNA_abstention/bw"
+ },
+ {
+  "id": "F48.10",
+  "finding": "F48",
+  "text": "0.172",
+  "file": "runs/fa_e20/report.json",
+  "pointer": "/cells/t8\\|N1/FA/bw"
+ },
+ {
+  "id": "F48.11",
+  "finding": "F48",
+  "text": "0.784",
+  "file": "runs/fa_e20/report.json",
+  "pointer": "/cells/t8\\|N1/GIN_N3/bw"
+ },
+ {
+  "id": "F48.12",
+  "finding": "F48",
+  "text": "0.747",
+  "file": "runs/fa_e20/report.json",
+  "pointer": "/cells/t8\\|N1/marker_rate"
+ },
+ {
+  "id": "F48.13",
+  "finding": "F48",
+  "text": "0.571",
+  "file": "runs/fa_e20/report.json",
+  "pointer": "/cells/qwen3b_base\\|P1/marker_rate"
  }
 ]
