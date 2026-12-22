@@ -1,0 +1,8 @@
+19:59:45 fa_e9 pod; stage devA; attr 1; models qwen3b; mode run; run budget 17727 s; self-stop 17877 s
+19:59:45 self-stop watchdog armed at +17877 s
+NVIDIA A40, 46068 MiB, 595.112.07
+20:00:11 install done at +26 s
+20:00:50 attribution probe: {"s_per_pass": 0.29107956886291503, "prompt_tokens": 620, "n_pass": 20, "projection_180_rows_x_154_words": {"s_per_pass": 0.29107956886291503, "n_rows": 180, "n_words": 154, "total_s": 8121.11997127533, "left_s": 17701.0, "fits": true}}
+21:33:03 qwen3b rc 0 at +5598 s
+23:23:45 attribution rc 0 at +12240 s
+23:23:45 pod done at +12240 s (rc 0): copy back runs/fa_e9/pod

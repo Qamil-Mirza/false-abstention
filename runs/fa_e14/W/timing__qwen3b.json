@@ -1,0 +1,40 @@
+{
+ "load_s": 66.8,
+ "arms": {
+  "R80": {
+   "n": 750,
+   "wall_s": 8.7,
+   "gen_tokens": 23856,
+   "cut": 0,
+   "tok_per_s": 2729.2
+  },
+  "R200": {
+   "n": 750,
+   "wall_s": 12.6,
+   "gen_tokens": 49304,
+   "cut": 0,
+   "tok_per_s": 3899.5
+  },
+  "R400": {
+   "n": 750,
+   "wall_s": 15.3,
+   "gen_tokens": 59864,
+   "cut": 0,
+   "tok_per_s": 3915.1
+  },
+  "L200": {
+   "n": 750,
+   "wall_s": 12.4,
+   "gen_tokens": 59500,
+   "cut": 0,
+   "tok_per_s": 4779.5
+  },
+  "L400": {
+   "n": 750,
+   "wall_s": 15.1,
+   "gen_tokens": 71978,
+   "cut": 0,
+   "tok_per_s": 4755.7
+  }
+ }
+}

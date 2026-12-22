@@ -1,0 +1,10 @@
+[23:51:57 +37s] prompts 519f5fdf5f63 ok; weights 40 files ok; cfg {'stage': 'W', 'gpu': 'L40S', 'hard_s': 2500, 'margin_s': 300, 'outrel': 'runs/fa_e14/W', 'run_id': 'W-L40S-20261203T155114', 'models': ['qwen3b', 'qwen3_17b', 'qwen3_4b', 'qwen3_8b'], 'prompts_sha256': '519f5fdf5f63d179333913de9c96e0077e96688001b36a7e26541f97d8b03be3', 'head': 'd10d8b6c288bba84629fe436b149112b32a6a993'}
+[23:51:58 +38s] start qwen3b
+[23:54:21 +182s] end qwen3b rc 0 in 143s
+[23:54:21 +182s] start qwen3_17b
+[23:56:23 +303s] end qwen3_17b rc 0 in 121s
+[23:56:23 +303s] start qwen3_4b
+[23:58:57 +457s] end qwen3_4b rc 0 in 154s
+[23:58:57 +457s] start qwen3_8b
+[00:01:45 +625s] end qwen3_8b rc 0 in 168s
+[00:01:45 +625s] done

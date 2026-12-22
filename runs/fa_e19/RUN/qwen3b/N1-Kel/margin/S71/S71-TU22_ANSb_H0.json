@@ -1,0 +1,1 @@
+{"case_id": "S71-TU22_ANSb_H0", "arm": "N1-Kel", "D": 35.27011966705322, "m_word": 13.237646102905273, "logit_word": 38.10505294799805, "logit_gold": 2.834933280944824, "gold_city": "Liverpool", "gold_ids": [24688, 92605], "top_id": 27164, "top_in_word": true, "row_s": 0.082}

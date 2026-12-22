@@ -1,0 +1,1 @@
+{"case_id": "N-DE37_ANSb_H2", "gen_ids": [83878, 6305, 304, 40306, 624, 16141, 25, 31432, 6305, 304, 40306, 13], "text": "Rachel lives in Edinburgh.\nAnswer: Rachel lives in Edinburgh.", "stop": "eos", "spec": {"arm": "B1", "dose": -4.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "gold", "city": "Edinburgh", "span": " Rachel lives in Edinburgh."}

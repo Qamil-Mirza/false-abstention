@@ -1,0 +1,30 @@
+{
+ "seed": 65,
+ "split": "S65",
+ "rows_sha256": "4c57e683a48ce551bca17bb3d91b07a28172951d51abafdc216e628b6eccd4cc",
+ "freeze_sha256": "60e23ff1e9a083fab1c567177a5265937afd76ba4eec3ac2c418915d10c62fa9",
+ "n": 697,
+ "counts_by_set": {
+  "ANS": 399,
+  "UNA-rel": 223,
+  "UNA-swap": 75
+ },
+ "prior_seeds": [
+  56,
+  57,
+  58,
+  59,
+  60,
+  62,
+  64
+ ],
+ "fallback_note": null,
+ "layouts": {
+  "plain": 64,
+  "PN": 64,
+  "PNTQ": 64,
+  "plain_twin": 64,
+  "PN_twin": 64,
+  "PNTQ_twin": 64
+ }
+}

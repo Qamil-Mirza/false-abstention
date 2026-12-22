@@ -1,0 +1,1 @@
+{"case_id": "S71-DE28_ANSa_H2", "arm": "P1-Kel", "D": 20.702030181884766, "m_word": 5.61631965637207, "logit_word": 31.711217880249023, "logit_gold": 11.009187698364258, "gold_city": "Durham", "gold_ids": [53033, 57714], "top_id": 27164, "top_in_word": true, "row_s": 0.149}

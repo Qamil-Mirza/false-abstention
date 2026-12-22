@@ -1,0 +1,1 @@
+{"case_id": "S71-DE30_UNArel_H0", "arm": "N1-SKIP", "D": 38.23453116416931, "m_word": 5.129491806030273, "logit_word": 35.525108337402344, "logit_gold": -2.7094228267669678, "gold_city": "Chester", "gold_ids": [26843, 52412], "top_id": 81404, "top_in_word": true, "row_s": 0.066}

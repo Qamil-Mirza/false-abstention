@@ -1,0 +1,16 @@
+{
+ "head": "79fcc03e53de27c2efb5480b91d49b1962d6f6c3",
+ "cfg": {
+  "stage": "RUN",
+  "gpu": "L40S",
+  "outrel": "runs/fa_e20/RUN",
+  "run_name": "RUN",
+  "freeze_sha256": "71e993219ea38f7fb21d2ec633653288b288d8d36fbb7fe12b60b541d2bbce62",
+  "model": "t5",
+  "hard_s": 1100
+ },
+ "rc": 0,
+ "run_s": 260.1,
+ "pre_s": 18.0,
+ "total_s": 278.1
+}

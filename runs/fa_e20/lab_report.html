@@ -1,0 +1,31 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>E20 third-party tunes</title><style>body{font:15px/1.5 system-ui,sans-serif;max-width:860px;margin:24px auto;padding:0 16px;color:#1a1a1a;background:#fff}
+h1{font-size:22px}h2{font-size:17px;margin-top:26px}table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px}
+td,th{border:1px solid #ccc;padding:4px 7px;text-align:left}th{background:#f2f2f2}.v{font-weight:600}.note{color:#555;font-size:13px}</style></head><body>
+<h1>E20: do other groups' tunes of Qwen 2.5 3B Base falsely abstain like Qwen's own Instruct?</h1>
+<p>Nine public SFT / DPO / ORPO tunes of Qwen/Qwen2.5-3B, plus Qwen's Instruct and Base, on seed 72 (680 new rows), prompts P1 and N1,
+fp32 on Modal L40S. A tune is "QWEN-LIKE" if it falsely refuses ≥ 10% of answerable questions with the answer written in its own note.</p>
+<h2>What we found</h2>
+<p class="v">Overall (P1): NOT SETTLED. Only 2 of 9 tunes were measurable (3 needed); none was QWEN-LIKE.</p>
+<table><tr><th>Model</th><th>Format</th><th>False abstention</th><th>Refuses unanswerable</th><th>Gold in note</th><th>P1 word</th></tr>
+<tr><td>Qwen Instruct</td><td>0.99</td><td>0.42</td><td>0.94</td><td>0.88</td><td class="v">QWEN-LIKE</td></tr>
+<tr><td>Qwen Base</td><td>0.57</td><td>0.07</td><td>0.50</td><td>0.42</td><td>not measurable</td></tr>
+<tr><td>T1 Tulu SFT</td><td>0.74</td><td>0.04</td><td>0.16</td><td>—</td><td>not measurable</td></tr>
+<tr><td>T2 Tulu SFT</td><td>0.93</td><td>0.04</td><td>0.25</td><td>—</td><td>not measurable</td></tr>
+<tr><td>T3 Dolphin</td><td>0.95</td><td>0.02</td><td>0.59</td><td>—</td><td>NONE</td></tr>
+<tr><td>T4 Infinity</td><td>0.97</td><td>0.00</td><td>0.39</td><td>—</td><td>not measurable</td></tr>
+<tr><td>T5 deita</td><td>1.00*</td><td>0.32</td><td>0.85</td><td>0 (no notes)</td><td>OTHER KIND</td></tr>
+<tr><td>T6 static-HH</td><td>0.99*</td><td>0.48</td><td>0.66</td><td>0 (no notes)</td><td>not measurable</td></tr>
+<tr><td>T7 CriteriaPO SFT</td><td>0.71*</td><td>0.05</td><td>0.12</td><td>—</td><td>not measurable</td></tr>
+<tr><td>T8 CriteriaPO DPO</td><td>1.00*</td><td>0.00</td><td>0.18</td><td>—</td><td>not measurable</td></tr>
+<tr><td>T9 ORPO</td><td>0.09</td><td>0.00</td><td>0.10</td><td>—</td><td>not measurable</td></tr></table>
+<p class="note">* mostly "Answer: X" with no note (allowed by amendment E20-A1; such rows cannot show gold in a note).</p>
+<ul><li>Qwen's own Instruct reproduces its pattern on fresh rows: 42% false abstention, 88% of them with the answer in the note.</li>
+<li>The tunes that write notes (T1–T4) almost never refuse answerable questions (≤ 4%), but most also fail to refuse unanswerable
+ones, so the pre-registered check calls them not measurable rather than "none".</li>
+<li>The two tunes that do refuse often (T5, T6) write no note at all, so their refusals cannot be note-then-refuse.</li></ul>
+<h2>Why it matters</h2><p>No outside tune shows Qwen's note-then-refuse pattern, which leans toward "specific to Qwen's own
+post-training", but by the pre-registered rule the test does not settle it, because too few tunes follow the format and the
+refuse-when-unanswerable rule.</p>
+<p class="note">Spec docs/superpowers/specs/2026-12-20-fa-e20-third-party-tunes-design.md (D-109, amendment E20-A1); freeze 79fcc03e;
+report runs/fa_e20/report.json (95dbd8a9). Spend $5.12 (weights + survey $0.66 + run $4.46, as read).
+Disclosed: templates add default system texts (T7 none, T8 "You are a helpful assistant."), one model per recipe.</p></body></html>

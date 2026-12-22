@@ -1,0 +1,16 @@
+{
+ "head": "5ceee6dd890693f8b36832c66a64dd7b3657c8f5",
+ "cfg": {
+  "stage": "SURVEY",
+  "gpu": "L40S",
+  "outrel": "runs/fa_e18/SURVEY",
+  "hard_s": 170,
+  "run_name": "SURVEY",
+  "margin_s": 25,
+  "model": "gemma4b"
+ },
+ "rc": 0,
+ "run_s": 45.5,
+ "pre_s": 13.0,
+ "total_s": 58.5
+}

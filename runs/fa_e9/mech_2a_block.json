@@ -1,0 +1,58 @@
+{
+ "found": 0.8847736625514403,
+ "random_max": 0.5267489711934157,
+ "random": [
+  0.5185185185185185,
+  0.5185185185185185,
+  0.5102880658436214,
+  0.5102880658436214,
+  0.5185185185185185,
+  0.51440329218107,
+  0.5185185185185185,
+  0.5102880658436214,
+  0.5102880658436214,
+  0.5102880658436214,
+  0.5061728395061729,
+  0.5102880658436214,
+  0.51440329218107,
+  0.5185185185185185,
+  0.51440329218107,
+  0.5185185185185185,
+  0.5267489711934157,
+  0.51440329218107,
+  0.522633744855967,
+  0.5061728395061729
+ ],
+ "a_found_gt_max": true,
+ "share_draws_gt_q95": 1.0,
+ "b_share_ge_095": true,
+ "verdict": "PASS",
+ "n_rows": 243,
+ "effect": "release",
+ "base_abstain": 0.43621399176954734,
+ "scope": "H1/H2 only (feasible rows)",
+ "claim": "rule1",
+ "primary_qwen_head_test": "2a_zero (all rows)",
+ "n_skipped_infeasible": 148,
+ "representativeness": {
+  "by_H": {
+   "H0": [
+    0,
+    102
+   ],
+   "H1": [
+    100,
+    150
+   ],
+   "H2": [
+    150,
+    150
+   ]
+  },
+  "FA_feasible": 0.448,
+  "NtR_feasible": 0.9464285714285714,
+  "FA_all": 0.43532338308457713,
+  "NtR_all": 0.9428571428571428,
+  "rule": "a row is feasible iff its prompt has at least as many tokens outside the trigger as the trigger has (so 20 size-matched random blocks can be drawn); decided by prompt length alone, before any reply is read (Advisor ruling (a), 2026-11-24)"
+ }
+}

@@ -1,0 +1,1 @@
+{"case_id": "S71-DE10_ANSa_H1", "arm": "N1-unknown", "D": 37.433724880218506, "m_word": 14.78878402709961, "logit_word": 39.77296447753906, "logit_gold": 2.3392395973205566, "gold_city": "Manchester", "gold_ids": [19361, 74243], "top_id": 9788, "top_in_word": true, "row_s": 0.086}

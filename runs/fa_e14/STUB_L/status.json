@@ -1,0 +1,13 @@
+{
+ "stage": "STUB",
+ "gpu": "L40S",
+ "prompts_sha256": "e00b2a25c9bd5f404d881dc26b931d4552fa07ffecfe77eb9bafb23f21439c2a",
+ "steps": [
+  {
+   "model": "qwen3b",
+   "rc": 0,
+   "s": 74.1
+  }
+ ],
+ "total_s": 112.8
+}

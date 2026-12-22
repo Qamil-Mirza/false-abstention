@@ -1,0 +1,1 @@
+{"case_id": "S71-TU06_UNAswap_H1", "arm": "N1-Kel", "D": 34.50262808799744, "m_word": 12.81114387512207, "logit_word": 38.238529205322266, "logit_gold": 3.735901117324829, "gold_city": "Durham", "gold_ids": [53033, 57714], "top_id": 27164, "top_in_word": true, "row_s": 0.096}

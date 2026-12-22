@@ -1,0 +1,270 @@
+{
+ "experiment": "E9 A7: head push vs evidence side, base Qwen-3B and Qwen-7B-Instruct (dev W only)",
+ "plan": "research/plans/2026-11-25-fa-e9-a7-base-7b-split.md",
+ "plan_sha256": "b115dd39feb65b861cca8c2973ca4eba372ccb61d57f795f7acb78e8e8d92aa8",
+ "spec_sha256": "20404313ad75986f77c45447a44f4612bb48f6d68182b4e2d954c6e58af0f1c0",
+ "code": {
+  "scripts/fa_e9_a7.py": "c5b9472c30fbb34a7a4bf0f9bff3f9b29b120c90f824955a1d27708ed04b9b13",
+  "scripts/fa_e9_a6.py": "263fde476fc44092cea75afafbe0486f159a28105276ad51c80bbd422904ddd9",
+  "scripts/fa_e9_a5.py": "0bcc69002bab9e6a68f921c20c8aed80fb0f65f9e468e413807d41fe5c46531e",
+  "scripts/fa_e9.py": "a13b2e179dda3a953df37e0b7b8dbc95373978747aafca6a93cf4256ccd009eb",
+  "scripts/fa_e9_prompts.py": "6dd66c347032e169947103e81ddfca6795e4995f5bc6d185545ac080f5dbe674",
+  "scripts/fa_e9_report.py": "e4df8a8265ef59dbcd04b86764944d24c9dfd349eb4fa967af81049de579dbeb",
+  "scripts/fa_e2_heads.py": "90803382959e9d2e73d871174effae027a2b1e8ad76fd77503d250a6596dc1a8",
+  "scripts/fa_e1.py": "e3406bc9ba218581ac75f40f71f5d0ceabd1bf20d4d9b4cc522b7a63d07675a2",
+  "scripts/exp55_prompts.py": "2d7cb6f9638e52ec285347c4f36641b5c20e0d8f16956c9bab9c4b76b0364801",
+  "scripts/exp51_engine.py": "b54c1e886024be82c05319402d40122bd5ffc333dad61791cd35604281b3c8ce",
+  "scripts/exp51_common.py": "9d3b436b8f83cf3211602d6537a7e94ff38874a2469c7ca1fc9e9ec5779d19fe",
+  "scripts/fa_screen.py": "f221e69f406f04a575088f0df774857ac607601e7b4ccd22fc6ec6a6fa422d9a",
+  "scripts/fa_e3.py": "b61560c74d313d36d090566cc25f766dc76e45e75bfc0867b61a31835bf0fbe4",
+  "memctl/analysis/grade51.py": "560846fc912776165d0289f39c35cd136435f722e3d4318504563dcf913c2ab9",
+  "memctl/analysis/jacobian.py": "dd262ace714cb635be445395cc620b683aef195364f7ffc2f6402903aa1a72e3",
+  "memctl/analysis/families.py": "c8c8fd6afc1a0aa803c93564ecaaebaa04bb87816c1393ebb55c7fd74d06ad66"
+ },
+ "revisions": {
+  "qwen3b": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "qwen3b_base": "3aab1f1954e9cc14eb9509a215f9e5ca08227a9b",
+  "qwen7b": "a09a35458c702b33eeacc393d103063234e8bc28"
+ },
+ "models": [
+  "qwen3b",
+  "qwen3b_base",
+  "qwen7b"
+ ],
+ "variants": [
+  "P1",
+  "CN"
+ ],
+ "sample_sha256": "e72209f745a914a893cfbe63fe3597a545cc4c1220dde25a9aa1d85596fdadc3",
+ "inputs_manifest_sha256": "dd3ded2f8b37cb3f26a8191edc8cb2f0a68870b64e1b0ad8f2ff32075e4ca704",
+ "sets": {
+  "found": [
+   [
+    28,
+    2
+   ],
+   [
+    33,
+    10
+   ]
+  ],
+  "random": [
+   [
+    [
+     28,
+     14
+    ],
+    [
+     33,
+     1
+    ]
+   ],
+   [
+    [
+     28,
+     11
+    ],
+    [
+     33,
+     3
+    ]
+   ],
+   [
+    [
+     28,
+     9
+    ],
+    [
+     33,
+     15
+    ]
+   ],
+   [
+    [
+     28,
+     7
+    ],
+    [
+     33,
+     3
+    ]
+   ],
+   [
+    [
+     28,
+     9
+    ],
+    [
+     33,
+     14
+    ]
+   ],
+   [
+    [
+     28,
+     7
+    ],
+    [
+     33,
+     1
+    ]
+   ],
+   [
+    [
+     28,
+     0
+    ],
+    [
+     33,
+     4
+    ]
+   ],
+   [
+    [
+     28,
+     13
+    ],
+    [
+     33,
+     4
+    ]
+   ],
+   [
+    [
+     28,
+     7
+    ],
+    [
+     33,
+     5
+    ]
+   ],
+   [
+    [
+     28,
+     14
+    ],
+    [
+     33,
+     7
+    ]
+   ],
+   [
+    [
+     28,
+     9
+    ],
+    [
+     33,
+     13
+    ]
+   ],
+   [
+    [
+     28,
+     11
+    ],
+    [
+     33,
+     1
+    ]
+   ],
+   [
+    [
+     28,
+     9
+    ],
+    [
+     33,
+     5
+    ]
+   ],
+   [
+    [
+     28,
+     15
+    ],
+    [
+     33,
+     8
+    ]
+   ],
+   [
+    [
+     28,
+     4
+    ],
+    [
+     33,
+     15
+    ]
+   ],
+   [
+    [
+     28,
+     15
+    ],
+    [
+     33,
+     7
+    ]
+   ],
+   [
+    [
+     28,
+     11
+    ],
+    [
+     33,
+     5
+    ]
+   ],
+   [
+    [
+     28,
+     12
+    ],
+    [
+     33,
+     6
+    ]
+   ],
+   [
+    [
+     28,
+     1
+    ],
+    [
+     33,
+     7
+    ]
+   ],
+   [
+    [
+     28,
+     15
+    ],
+    [
+     33,
+     5
+    ]
+   ]
+  ],
+  "e2_freeze_sha256": "b0be0c4d6c34f7368ecc9b66c8c548c85b5936644a79e037d4a5e53fb0918782"
+ },
+ "tokens": {
+  "unknown": 9788,
+  "I": 358
+ },
+ "thresholds": {
+  "built_ci_upper_lt": 0.25,
+  "predates_ci_lower_gt": 0.75,
+  "relocated_frac": 0.75,
+  "late_frac": 0.8
+ },
+ "bootstrap": {
+  "B": 2000,
+  "seed": 6901,
+  "unit": "base key"
+ }
+}

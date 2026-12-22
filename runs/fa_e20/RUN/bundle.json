@@ -1,0 +1,37 @@
+{
+ "head": "79fcc03e53de27c2efb5480b91d49b1962d6f6c3",
+ "n_data": 1,
+ "bytes": 40413852,
+ "sha256": "6dcce09ff7004f465d4f3f8c784d49c57b56d097c77d77031e944ccd46c52bc7",
+ "stage": "RUN",
+ "gpu": "L40S",
+ "outrel": "runs/fa_e20/RUN",
+ "run_name": "RUN",
+ "freeze_sha256": "71e993219ea38f7fb21d2ec633653288b288d8d36fbb7fe12b60b541d2bbce62",
+ "models": [
+  "qwen3b",
+  "qwen3b_base",
+  "t1",
+  "t2",
+  "t3",
+  "t4",
+  "t5",
+  "t6",
+  "t7",
+  "t8",
+  "t9"
+ ],
+ "caps": {
+  "qwen3b": 1100,
+  "qwen3b_base": 1100,
+  "t1": 1100,
+  "t2": 1200,
+  "t3": 1100,
+  "t4": 1100,
+  "t5": 1100,
+  "t6": 1200,
+  "t7": 1100,
+  "t8": 1100,
+  "t9": 1100
+ }
+}

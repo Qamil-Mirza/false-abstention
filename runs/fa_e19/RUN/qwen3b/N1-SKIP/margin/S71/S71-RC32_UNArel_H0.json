@@ -1,0 +1,1 @@
+{"case_id": "S71-RC32_UNArel_H0", "arm": "N1-SKIP", "D": 40.557071685791016, "m_word": 5.628732681274414, "logit_word": 34.60395431518555, "logit_gold": -5.953117370605469, "gold_city": "Edinburgh", "gold_ids": [2715, 40306], "top_id": 81404, "top_in_word": true, "row_s": 0.083}

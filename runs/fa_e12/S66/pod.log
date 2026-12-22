@@ -1,0 +1,10 @@
+04:17:29 fa_e12 pod 2 (held-out); mode run; out runs/fa_e12/S66; run budget 1588 s; self-stop 1738 s
+04:17:29 self-stop watchdog armed at +1738 s
+NVIDIA A40, 46068 MiB, 595.112.07
+04:17:58 install done at +29 s
+04:19:20 model tests rc 0 at +111 s: 13 passed, 38 deselected in 66.74s (0:01:06)
+04:20:16 device rc 0 at +167 s
+04:24:37 gen66 rc 0 at +428 s
+04:39:39 arms rc 0 at +1330 s
+04:40:22 report rc 0 at +1373 s
+04:40:22 pod done at +1373 s (rc 0): copy back runs/fa_e12/S66

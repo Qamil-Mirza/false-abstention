@@ -1,0 +1,14 @@
+{
+ "head": "65522fb57b71f05dd32fb9f3d951c897deec77f2",
+ "cfg": {
+  "stage": "RUN",
+  "gpu": "L40S",
+  "outrel": "runs/fa_e17/RUN",
+  "hard_s": 2400,
+  "run_id": "RUN-L40S-20261220T101021"
+ },
+ "rc": 0,
+ "run_s": 807.7,
+ "pre_s": 8.2,
+ "total_s": 815.9
+}

@@ -1,0 +1,13 @@
+{
+ "stage": "W",
+ "gpu": "L40S",
+ "prompts_sha256": "8c1b6dac9b61ba801d9e9be4eaac8268d15e7b579e181a93b3250dd8c8b1aa78",
+ "steps": [
+  {
+   "model": "llama3b",
+   "rc": 0,
+   "s": 80.7
+  }
+ ],
+ "total_s": 126.3
+}

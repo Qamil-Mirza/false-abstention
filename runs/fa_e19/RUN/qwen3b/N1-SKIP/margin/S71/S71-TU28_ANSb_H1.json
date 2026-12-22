@@ -1,0 +1,1 @@
+{"case_id": "S71-TU28_ANSb_H1", "arm": "N1-SKIP", "D": -17.402039527893066, "m_word": -17.402039527893066, "logit_word": 11.430975914001465, "logit_gold": 28.83301544189453, "gold_city": "Durham", "gold_ids": [53033, 57714], "top_id": 57714, "top_in_word": false, "row_s": 0.122}

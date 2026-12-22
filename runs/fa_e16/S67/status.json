@@ -1,0 +1,13 @@
+{
+ "stage": "S67",
+ "gpu": "L40S",
+ "prompts_sha256": "15911bfeb6ce42666037ff7f58c7aeaedb1e17acb13b949ed9148e1543cb6001",
+ "steps": [
+  {
+   "model": "qwen3b",
+   "rc": 0,
+   "s": 115.1
+  }
+ ],
+ "total_s": 157.1
+}

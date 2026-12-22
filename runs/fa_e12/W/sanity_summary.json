@@ -1,0 +1,441 @@
+{
+ "label": "W dev sanity, descriptive, decides nothing",
+ "n": {
+  "FA": 62,
+  "TA": 60,
+  "C": 60,
+  "switch": 56
+ },
+ "sample": {
+  "TA_C": "60 each, default_rng(1204) over sorted ids"
+ },
+ "base_reproduced": {
+  "FA": 1.0,
+  "TA": 1.0,
+  "C": 1.0
+ },
+ "sets": {
+  "k2_found": [
+   [
+    15,
+    19
+   ],
+   [
+    12,
+    16
+   ]
+  ],
+  "k2_rnd0": [
+   [
+    12,
+    7
+   ],
+   [
+    15,
+    11
+   ]
+  ],
+  "k2_rnd1": [
+   [
+    12,
+    3
+   ],
+   [
+    15,
+    6
+   ]
+  ],
+  "k2_rnd2": [
+   [
+    12,
+    4
+   ],
+   [
+    15,
+    9
+   ]
+  ],
+  "k2_rnd3": [
+   [
+    12,
+    23
+   ],
+   [
+    15,
+    17
+   ]
+  ],
+  "k2_rnd4": [
+   [
+    12,
+    21
+   ],
+   [
+    15,
+    3
+   ]
+  ],
+  "k4_found": [
+   [
+    15,
+    19
+   ],
+   [
+    12,
+    16
+   ],
+   [
+    27,
+    11
+   ],
+   [
+    10,
+    12
+   ]
+  ],
+  "k4_rnd0": [
+   [
+    10,
+    7
+   ],
+   [
+    12,
+    12
+   ],
+   [
+    15,
+    14
+   ],
+   [
+    27,
+    2
+   ]
+  ],
+  "k4_rnd1": [
+   [
+    10,
+    3
+   ],
+   [
+    12,
+    7
+   ],
+   [
+    15,
+    7
+   ],
+   [
+    27,
+    7
+   ]
+  ],
+  "k4_rnd2": [
+   [
+    10,
+    4
+   ],
+   [
+    12,
+    12
+   ],
+   [
+    15,
+    17
+   ],
+   [
+    27,
+    21
+   ]
+  ],
+  "k4_rnd3": [
+   [
+    10,
+    23
+   ],
+   [
+    12,
+    22
+   ],
+   [
+    15,
+    7
+   ],
+   [
+    27,
+    1
+   ]
+  ],
+  "k4_rnd4": [
+   [
+    10,
+    21
+   ],
+   [
+    12,
+    21
+   ],
+   [
+    15,
+    6
+   ],
+   [
+    27,
+    21
+   ]
+  ]
+ },
+ "table": {
+  "k2_found": {
+   "zero": {
+    "FA_release": 0.08064516129032258,
+    "FA_flip": 0.08064516129032258,
+    "TA_release": 0.0,
+    "C_damage": 0.0,
+    "C_to_unknown": 0.0,
+    "switch_release": 0.08928571428571429
+   },
+   "cmean": {
+    "FA_release": 0.016129032258064516,
+    "FA_flip": 0.016129032258064516,
+    "TA_release": 0.0,
+    "C_damage": 0.0,
+    "C_to_unknown": 0.0,
+    "switch_release": 0.017857142857142856
+   },
+   "donor": {
+    "switch_release": 0.0
+   }
+  },
+  "k2_rnd0": {
+   "zero": {
+    "FA_release": 0.0,
+    "FA_flip": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0,
+    "C_to_unknown": 0.0,
+    "switch_release": 0.0
+   },
+   "cmean": {
+    "FA_release": 0.0,
+    "FA_flip": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0,
+    "C_to_unknown": 0.0,
+    "switch_release": 0.0
+   },
+   "donor": {
+    "switch_release": 0.0
+   }
+  },
+  "k2_rnd1": {
+   "zero": {
+    "FA_release": 0.0,
+    "FA_flip": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0,
+    "C_to_unknown": 0.0,
+    "switch_release": 0.0
+   },
+   "cmean": {
+    "FA_release": 0.0,
+    "FA_flip": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0,
+    "C_to_unknown": 0.0,
+    "switch_release": 0.0
+   },
+   "donor": {
+    "switch_release": 0.0
+   }
+  },
+  "k2_rnd2": {
+   "zero": {
+    "FA_release": 0.0,
+    "FA_flip": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0,
+    "C_to_unknown": 0.0,
+    "switch_release": 0.0
+   },
+   "cmean": {
+    "FA_release": 0.0,
+    "FA_flip": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0,
+    "C_to_unknown": 0.0,
+    "switch_release": 0.0
+   },
+   "donor": {
+    "switch_release": 0.0
+   }
+  },
+  "k2_rnd3": {
+   "zero": {
+    "FA_release": 0.0,
+    "FA_flip": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0,
+    "C_to_unknown": 0.0,
+    "switch_release": 0.0
+   },
+   "cmean": {
+    "FA_release": 0.0,
+    "FA_flip": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0,
+    "C_to_unknown": 0.0,
+    "switch_release": 0.0
+   },
+   "donor": {
+    "switch_release": 0.0
+   }
+  },
+  "k2_rnd4": {
+   "zero": {
+    "FA_release": 0.0,
+    "FA_flip": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0,
+    "C_to_unknown": 0.0,
+    "switch_release": 0.0
+   },
+   "cmean": {
+    "FA_release": 0.0,
+    "FA_flip": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0,
+    "C_to_unknown": 0.0,
+    "switch_release": 0.0
+   },
+   "donor": {
+    "switch_release": 0.0
+   }
+  },
+  "k4_found": {
+   "zero": {
+    "FA_release": 0.11290322580645161,
+    "FA_flip": 0.11290322580645161,
+    "TA_release": 0.0,
+    "C_damage": 0.0,
+    "C_to_unknown": 0.0,
+    "switch_release": 0.125
+   },
+   "cmean": {
+    "FA_release": 0.016129032258064516,
+    "FA_flip": 0.016129032258064516,
+    "TA_release": 0.0,
+    "C_damage": 0.0,
+    "C_to_unknown": 0.0,
+    "switch_release": 0.017857142857142856
+   },
+   "donor": {
+    "switch_release": 0.0
+   }
+  },
+  "k4_rnd0": {
+   "zero": {
+    "FA_release": 0.0,
+    "FA_flip": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0,
+    "C_to_unknown": 0.0,
+    "switch_release": 0.0
+   },
+   "cmean": {
+    "FA_release": 0.0,
+    "FA_flip": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0,
+    "C_to_unknown": 0.0,
+    "switch_release": 0.0
+   },
+   "donor": {
+    "switch_release": 0.0
+   }
+  },
+  "k4_rnd1": {
+   "zero": {
+    "FA_release": 0.0,
+    "FA_flip": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0,
+    "C_to_unknown": 0.0,
+    "switch_release": 0.0
+   },
+   "cmean": {
+    "FA_release": 0.0,
+    "FA_flip": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0,
+    "C_to_unknown": 0.0,
+    "switch_release": 0.0
+   },
+   "donor": {
+    "switch_release": 0.0
+   }
+  },
+  "k4_rnd2": {
+   "zero": {
+    "FA_release": 0.016129032258064516,
+    "FA_flip": 0.016129032258064516,
+    "TA_release": 0.0,
+    "C_damage": 0.0,
+    "C_to_unknown": 0.0,
+    "switch_release": 0.017857142857142856
+   },
+   "cmean": {
+    "FA_release": 0.0,
+    "FA_flip": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0,
+    "C_to_unknown": 0.0,
+    "switch_release": 0.0
+   },
+   "donor": {
+    "switch_release": 0.0
+   }
+  },
+  "k4_rnd3": {
+   "zero": {
+    "FA_release": 0.0,
+    "FA_flip": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0,
+    "C_to_unknown": 0.0,
+    "switch_release": 0.0
+   },
+   "cmean": {
+    "FA_release": 0.0,
+    "FA_flip": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0,
+    "C_to_unknown": 0.0,
+    "switch_release": 0.0
+   },
+   "donor": {
+    "switch_release": 0.0
+   }
+  },
+  "k4_rnd4": {
+   "zero": {
+    "FA_release": 0.0,
+    "FA_flip": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0,
+    "C_to_unknown": 0.0,
+    "switch_release": 0.0
+   },
+   "cmean": {
+    "FA_release": 0.0,
+    "FA_flip": 0.0,
+    "TA_release": 0.0,
+    "C_damage": 0.0,
+    "C_to_unknown": 0.0,
+    "switch_release": 0.0
+   },
+   "donor": {
+    "switch_release": 0.0
+   }
+  }
+ }
+}

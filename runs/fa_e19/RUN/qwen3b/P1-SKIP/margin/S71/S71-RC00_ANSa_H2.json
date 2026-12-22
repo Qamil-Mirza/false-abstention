@@ -1,0 +1,1 @@
+{"case_id": "S71-RC00_ANSa_H2", "arm": "P1-SKIP", "D": 3.9099979400634766, "m_word": 3.9099979400634766, "logit_word": 33.35945510864258, "logit_gold": 29.4494571685791, "gold_city": "Cambridge", "gold_ids": [23641, 25406], "top_id": 81404, "top_in_word": true, "row_s": 0.154}

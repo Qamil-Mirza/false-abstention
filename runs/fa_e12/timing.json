@@ -1,0 +1,28 @@
+{
+ "device": "A40 (gmail pod qert3dd9xxceoh)",
+ "stage_end_s": {
+  "device": 111,
+  "means": 220,
+  "find": 363,
+  "dla": 410,
+  "rank": 443,
+  "sanity": 559
+ },
+ "stage_compute_s": {
+  "device": 18.2,
+  "means": 69.2,
+  "find": 103.6,
+  "dla": 7.9
+ },
+ "units": {
+  "device_check_s_per_row": 0.455,
+  "means_s_per_row": 0.138,
+  "find_s_per_row_672_arms": 1.671,
+  "dla_s_per_row": 0.127
+ },
+ "sanity_s_incl_load": 116,
+ "sanity_rows": 178,
+ "install_s": 29,
+ "pod_lifetime_s": 1643,
+ "note": "pod 2's quote comes from these measured units (Advisor 2026-12-01)"
+}

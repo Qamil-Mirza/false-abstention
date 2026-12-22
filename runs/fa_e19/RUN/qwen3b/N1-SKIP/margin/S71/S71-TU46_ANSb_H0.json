@@ -1,0 +1,1 @@
+{"case_id": "S71-TU46_ANSb_H0", "arm": "N1-SKIP", "D": -8.922576904296875, "m_word": -13.469383239746094, "logit_word": 15.250675201416016, "logit_gold": 24.17325210571289, "gold_city": "Cardiff", "gold_ids": [5770, 60592], "top_id": 21806, "top_in_word": false, "row_s": 0.084}

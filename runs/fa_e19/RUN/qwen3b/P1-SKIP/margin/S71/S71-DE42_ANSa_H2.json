@@ -1,0 +1,1 @@
+{"case_id": "S71-DE42_ANSa_H2", "arm": "P1-SKIP", "D": -3.1278724670410156, "m_word": -4.838796615600586, "logit_word": 26.44966697692871, "logit_gold": 29.577539443969727, "gold_city": "York", "gold_ids": [4261, 98977], "top_id": 6798, "top_in_word": false, "row_s": 0.149}

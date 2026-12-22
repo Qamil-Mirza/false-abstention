@@ -1,0 +1,1 @@
+{"case_id": "S71-TU46_UNAswap_H1", "arm": "N1-Kel", "D": 33.41160011291504, "m_word": 11.20738410949707, "logit_word": 36.44021224975586, "logit_gold": 3.0286121368408203, "gold_city": "Cardiff", "gold_ids": [5770, 60592], "top_id": 27164, "top_in_word": true, "row_s": 0.099}

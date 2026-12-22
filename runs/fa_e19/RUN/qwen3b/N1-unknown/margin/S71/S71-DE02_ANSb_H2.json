@@ -1,0 +1,1 @@
+{"case_id": "S71-DE02_ANSb_H2", "arm": "N1-unknown", "D": -8.353296279907227, "m_word": -8.353296279907227, "logit_word": 21.793851852416992, "logit_gold": 30.14714813232422, "gold_city": "Cardiff", "gold_ids": [5770, 60592], "top_id": 60592, "top_in_word": false, "row_s": 0.144}

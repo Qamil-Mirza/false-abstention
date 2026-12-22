@@ -1,0 +1,26 @@
+{
+ "load_s": 69.5,
+ "arms": {
+  "R80": {
+   "n": 20,
+   "wall_s": 1.2,
+   "gen_tokens": 683,
+   "cut": 0,
+   "tok_per_s": 592.8
+  },
+  "R200": {
+   "n": 20,
+   "wall_s": 1.9,
+   "gen_tokens": 978,
+   "cut": 0,
+   "tok_per_s": 509.5
+  },
+  "R400": {
+   "n": 20,
+   "wall_s": 2.0,
+   "gen_tokens": 1388,
+   "cut": 0,
+   "tok_per_s": 703.2
+  }
+ }
+}

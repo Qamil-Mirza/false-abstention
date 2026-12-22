@@ -1,0 +1,39 @@
+{
+ "DE": {
+  "W": {
+   "keys_split": 25,
+   "keys_shared": 25,
+   "share": 1.0
+  },
+  "N": {
+   "keys_split": 25,
+   "keys_shared": 25,
+   "share": 1.0
+  }
+ },
+ "TU": {
+  "W": {
+   "keys_split": 25,
+   "keys_shared": 25,
+   "share": 1.0
+  },
+  "N": {
+   "keys_split": 25,
+   "keys_shared": 25,
+   "share": 1.0
+  }
+ },
+ "RC": {
+  "W": {
+   "keys_split": 25,
+   "keys_shared": 0,
+   "share": 0.0
+  },
+  "N": {
+   "keys_split": 25,
+   "keys_shared": 1,
+   "share": 0.04
+  }
+ },
+ "note": "DE / TU keys come from elig[k] independently of the seed: held out = unseen prompts (fillers, distractors, hardness draws), not unseen DE / TU facts (disclosed)"
+}

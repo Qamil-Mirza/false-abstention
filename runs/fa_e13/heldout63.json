@@ -1,0 +1,43 @@
+{
+ "seed": 63,
+ "split": "S63",
+ "rows_file": "runs/fa_e1/rows63.jsonl",
+ "rows_sha256": "ae80b958a0956b78f755ef2ccb85b70e01180091861693959b210226ae9e446e",
+ "freeze_sha256": "89074038f5f14e9372c276b4ecc5e963e4cc0cf46fa7fc0eb904ae3921b86812",
+ "n": 679,
+ "n_answerable": 380,
+ "counts_by_set": {
+  "ANS": 380,
+  "UNA-rel": 224,
+  "UNA-swap": 75
+ },
+ "counts_task_set": {
+  "DE|ANS": 102,
+  "DE|UNA-rel": 74,
+  "DE|UNA-swap": 25,
+  "RC|ANS": 148,
+  "RC|UNA-rel": 75,
+  "RC|UNA-swap": 25,
+  "TU|ANS": 130,
+  "TU|UNA-rel": 75,
+  "TU|UNA-swap": 25
+ },
+ "prior_seeds": [
+  56,
+  57,
+  58,
+  59,
+  60,
+  62,
+  64,
+  65,
+  66
+ ],
+ "fallback_note": null,
+ "disjoint": {
+  "shared_W_cases": 0,
+  "shared_W_P1_prompts": 0
+ },
+ "layout": 64,
+ "max_chat_len": 620
+}

@@ -1,0 +1,1 @@
+{"case_id": "S71-TU32_ANSa_H2", "arm": "P1-unknown", "D": -3.507495880126953, "m_word": -3.507495880126953, "logit_word": 32.27219009399414, "logit_gold": 35.779685974121094, "gold_city": "Manchester", "gold_ids": [19361, 74243], "top_id": 19361, "top_in_word": false, "row_s": 0.165}

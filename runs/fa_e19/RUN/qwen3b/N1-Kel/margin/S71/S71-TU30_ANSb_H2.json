@@ -1,0 +1,1 @@
+{"case_id": "S71-TU30_ANSb_H2", "arm": "N1-Kel", "D": -19.7048282623291, "m_word": -19.7048282623291, "logit_word": 11.416543960571289, "logit_gold": 31.12137222290039, "gold_city": "Chester", "gold_ids": [26843, 52412], "top_id": 52412, "top_in_word": false, "row_s": 0.146}

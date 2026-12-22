@@ -1,0 +1,1 @@
+{"case_id": "S71-RC26_ANSb_H1", "arm": "N1-Kel", "D": -17.261600494384766, "m_word": -17.261600494384766, "logit_word": 20.646434783935547, "logit_gold": 37.90803527832031, "gold_city": "Leeds", "gold_ids": [2304, 51529], "top_id": 51529, "top_in_word": false, "row_s": 0.109}

@@ -1,0 +1,1 @@
+{"case_id": "S71-DE34_ANSb_H1", "arm": "P1-SKIP", "D": 10.521602630615234, "m_word": -1.1568527221679688, "logit_word": 31.939319610595703, "logit_gold": 21.41771697998047, "gold_city": "Leeds", "gold_ids": [2304, 51529], "top_id": 29201, "top_in_word": false, "row_s": 0.11}

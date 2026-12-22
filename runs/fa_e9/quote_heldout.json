@@ -1,0 +1,9 @@
+{"stage": "heldout", "trigger": "ALL",
+ "rows": {"qwen3b": 2388, "qwen3b_base": 1402, "llama3b_gemma4b_phi4mini": 7164, "W_P1_dev_for_ranking": 2250, "total": 13204,
+          "S62": 701, "S62_answerable": 402, "squad_heldout": 493},
+ "pod": {"basis": "generation 0.43 s/row (qwen3b, devA measured; other families 0.7-1.1x by E3 W P1 ratios); mechanism from the dev stub (CPU) scaled by devA's measured CPU/A40 ratio of 44x",
+         "hours": {"generation": [1.65, 2.2], "loads": 0.17, "mech_qwen": 0.4, "mech_others": [1.0, 1.2], "total": [3.2, 4.0]},
+         "price_per_h": 0.59, "usd": [1.89, 2.36], "HARD_S": 21600, "cap_usd": 3.54},
+ "judge": {"replies": 3944, "routed_share_from_devA": 0.72, "requests_est": 2840, "tokens_per_request": 1000,
+           "bound_usd": 4.66, "cap_usd": 5.8, "anthropic_log_usd": 30.2994},
+ "approval": "the user's own line in the Executor pane: Go held-out: pod cap $3.54 (6 h), judge cap $5.80"}

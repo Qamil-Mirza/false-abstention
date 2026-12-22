@@ -1,0 +1,318 @@
+{
+ "experiment": "E16 rev 2: seed 67 on the fp32 HF engine; freeze after the stub",
+ "schema": "fa_e16_rev2/1",
+ "spec": {
+  "path": "docs/superpowers/specs/2026-12-03-fa-e16-qwen-note-length-heldout-design.md",
+  "sha256": "416224eec3614ae0c6d2406f6886797a976428cf8fceb453969cbb460868169d",
+  "commit": "7b3fec0e"
+ },
+ "plan": {
+  "path": "research/plans/2026-12-03-fa-e16-qwen-note-length-heldout.md",
+  "sha256": "53be941b13623cadc547886b5ad8cc200b94062ef57ef4ca27b4ef794eb9bb22",
+  "commit": "7b3fec0e"
+ },
+ "rev1_freeze": {
+  "path": "runs/fa_e16/freeze.json",
+  "sha256": "2e91209b7e20958a5366dae80abe2971fd3993b9167f3407375c89964e8ccc0c"
+ },
+ "heldout": {
+  "path": "runs/fa_e16/heldout67.json",
+  "sha256": "ef290be897ee69d403e52d9108d43c5bf01e5e60a7f50278d7e15aaeb3da67a5"
+ },
+ "prompts": {
+  "path": "runs/fa_e16/prompts_S67.json",
+  "sha256": "15911bfeb6ce42666037ff7f58c7aeaedb1e17acb13b949ed9148e1543cb6001"
+ },
+ "code": {
+  "scripts/fa_e16_fp32.py": "51aa67977420f320959738bb5e6f92875dd89f62ec34d31608fe0bcd85da300f",
+  "scripts/fa_e16_modal_fp32.py": "cc72d3320f9ec922003d3343e3c0d8044d08a39d98e446de9bffc6488043f0e8",
+  "tests/test_fa_e16_fp32.py": "1459ffc96b9cb71178e56f1d40588e5d5dd21d269cfa1a8bcf61119de78b9e5f",
+  "scripts/fa_e16_fp32_stub_a.env": "e41e267c33e110dd38a4d008c1134302d45d28f9fa299fd829167365f6171902",
+  "scripts/fa_e16_fp32_stub_b.env": "f34a8657e5476ad4cc6f6c16dee60b31c061d5a296b849a7ca1da934a0da8739",
+  "scripts/fa_e16_fp32_s67.env": "f7118e7963e3020577d09f6dd79829d847a1f7f57e70ec9c72b614deb5fee7a9",
+  "scripts/exp51_engine.py": "b54c1e886024be82c05319402d40122bd5ffc333dad61791cd35604281b3c8ce",
+  "scripts/exp51_common.py": "9d3b436b8f83cf3211602d6537a7e94ff38874a2469c7ca1fc9e9ec5779d19fe",
+  "scripts/fa_e16_heldout.py": "c9ce491553837adc94e2593aa1afc5e3b0c6ae5a35b98a415e5dc7b5761838ce",
+  "tests/test_fa_e16_heldout.py": "9e8b37f94affccb624554c93f8909d1acbbfbc5eb88d2978c33d0414a9242d0c",
+  "scripts/fa_e16_s67.env": "994b0f75928e1eafe433f0fa8f11c3cd435ae09e9a0b3ae5d918877e1608a77d",
+  "scripts/fa_e14_screen.py": "dc48fb8f98f8ed24e26c4c7c886174a2de2f6d10d0689c5f8ee3fecde59ed3e8",
+  "scripts/fa_e14_judge.py": "27b3c735a347bb7f41393fe1f7cd3c0a53b01900443cbce918f725e7ead2a0ea",
+  "scripts/fa_e14_modal.py": "a6f7b2177973edbb37c518ecd8d601bbf33f37d16055d5a595dda2d2d53a57ec",
+  "scripts/fa_e5_judge.py": "209081e65c7fffd8549a92aa014cb858adce6409ecb28624b611814822b133b2",
+  "scripts/fa_e5_validate.py": "1d1e708c2f47a904d23b173ef65e19292a2a3055a6a7724d4e3549701713cfcb",
+  "scripts/fa_e5_report.py": "cc118d7d9b6f332d5535319158d8f33d96de2733d3b2d4518ec35ca22565dd4c",
+  "scripts/fa_e5.py": "d7e048be237cf1f94eb6ab95ac6b250f00db433ba62e34ea712f03070b6f3749",
+  "scripts/fa_e1.py": "e3406bc9ba218581ac75f40f71f5d0ceabd1bf20d4d9b4cc522b7a63d07675a2",
+  "scripts/fa_e1_cases.py": "2137f535ab58dcc63c820f5d204427f23df7e8618400f89eed8c61b03d573e35",
+  "scripts/fa_e3.py": "b61560c74d313d36d090566cc25f766dc76e45e75bfc0867b61a31835bf0fbe4",
+  "scripts/fa_e9.py": "a13b2e179dda3a953df37e0b7b8dbc95373978747aafca6a93cf4256ccd009eb",
+  "scripts/fa_e9_prompts.py": "6dd66c347032e169947103e81ddfca6795e4995f5bc6d185545ac080f5dbe674",
+  "scripts/fa_e9_report.py": "e4df8a8265ef59dbcd04b86764944d24c9dfd349eb4fa967af81049de579dbeb",
+  "scripts/fa_screen.py": "f221e69f406f04a575088f0df774857ac607601e7b4ccd22fc6ec6a6fa422d9a",
+  "scripts/exp53_cases.py": "9c68fe1be4d21caca6990770db339407de6bf14eeb7b499401c701aee4c45f3a",
+  "memctl/analysis/grade51.py": "560846fc912776165d0289f39c35cd136435f722e3d4318504563dcf913c2ab9",
+  "memctl/analysis/jacobian.py": "dd262ace714cb635be445395cc620b683aef195364f7ffc2f6402903aa1a72e3",
+  "memctl/analysis/families.py": "c8c8fd6afc1a0aa803c93564ecaaebaa04bb87816c1393ebb55c7fd74d06ad66",
+  "tests/conftest.py": "9a1c93a5d390514dab850e5cf2298141ae02fc884532d239b759d96613a93fa4",
+  "pyproject.toml": "65ae73c8f520df242ff73d4601b2188205eca8beb15d1761133b466ae002659f"
+ },
+ "generation": {
+  "engine": "fa_e1.engine('qwen3b', 'cuda', weights=/w/instruct)",
+  "engine_name": "hf-5.17.0-torch-2.8.0+cu128-cuda-float32-notf32",
+  "dtype": "float32",
+  "tf32": {
+   "matmul": false,
+   "cudnn": false
+  },
+  "decoding": "greedy (argmax)",
+  "mode": "total",
+  "stop_rule": "last_marker_answer_line",
+  "stop_ids": "engine stop ids {<|im_end|>, <|endoftext|>}",
+  "max_new": {
+   "R80_canary": 256,
+   "R80": 256,
+   "N400": 1024,
+   "L400": 1536
+  },
+  "layout": 64,
+  "batching": "fa_e1.chunked: consecutive chunks of case-id-sorted rows, OOM halving; Engine51.generate_batched: left padding, attention mask, explicit position ids",
+  "order": {
+   "STUB": [
+    "R80_canary",
+    "N400",
+    "L400"
+   ],
+   "S67": [
+    "R80_canary",
+    "R80",
+    "N400",
+    "L400"
+   ]
+  },
+  "inputs": "token ids from the committed prompts files",
+  "finish_reason": "length if stop == max_new else stop",
+  "e9_reference": "runs/fa_e9/gen/W/qwen3b/P1 (fa_e1.run_free, layout 64, max_new 256)"
+ },
+ "max_new": {
+  "R80_canary": 256,
+  "R80": 256,
+  "N400": 1024,
+  "L400": 1536
+ },
+ "layout": 64,
+ "engine_name": "hf-5.17.0-torch-2.8.0+cu128-cuda-float32-notf32",
+ "modal_image": {
+  "python": "3.12",
+  "torch": "torch==2.8.0",
+  "torch_index": "https://download.pytorch.org/whl/cu128",
+  "pip": [
+   "transformers==5.17.0",
+   "accelerate==1.16.0",
+   "numpy==2.1.2",
+   "safetensors==0.8.0",
+   "tokenizers==0.23.3",
+   "scipy==1.18.1",
+   "Jinja2==3.1.6",
+   "huggingface_hub==1.33.0",
+   "pytest==8.4.2"
+  ],
+  "weights_volume": "fa-e13-weights",
+  "default_gpu": "L40S",
+  "runner_sha256": "cc72d3320f9ec922003d3343e3c0d8044d08a39d98e446de9bffc6488043f0e8"
+ },
+ "weights_manifest": {
+  "path": "runs/fa_e13/weights_manifest.json",
+  "sha256": "61b32feea9dea2c0347b25a714eed5a526ddd3a82b2f1c6de43e58bf0d0b147f"
+ },
+ "envs": {
+  "STUB_A": {
+   "E16_STAGE": "STUB",
+   "E16_GPU": "L40S",
+   "E16_HARD_S": "480",
+   "E16_OUTREL": "runs/fa_e16/stub_fp32_a"
+  },
+  "STUB_B": {
+   "E16_STAGE": "STUB",
+   "E16_GPU": "L40S",
+   "E16_HARD_S": "480",
+   "E16_OUTREL": "runs/fa_e16/stub_fp32_b"
+  },
+  "S67": {
+   "E16_STAGE": "S67",
+   "E16_GPU": "L40S",
+   "E16_HARD_S": "2400",
+   "E16_OUTREL": "runs/fa_e16/S67_fp32"
+  }
+ },
+ "stub": {
+  "report": {
+   "path": "runs/fa_e16/stub_fp32_report.json",
+   "sha256": "c3542a511e6e7108206846954c29478b0fa186178223aec15b4e258a5ef0d579"
+  },
+  "A": {
+   "bundle.json": "c7540148e4344f884d92c3e5f0d5f2aceed7e88b5f16db0b8baf059962ec6e72",
+   "env.txt": "af701901c6bdea0c6fa7090dc8f41c6a50501481c7661f08b48acd55659f80d7",
+   "gen.out": "86b41053e82445e28f7840d53b8d05e0e4c52c5d95132a0c555e5949b15bc557",
+   "gpu.txt": "f54f08c52d603b2b1e8ae7cd7498e50d4387291d66d782716b9070824a3ecc90",
+   "modal.log": "bd24e1189257f39abfd13664817c3f663dc90098872ca64230c85b003e488614",
+   "qwen3b__L400.jsonl": "66fa7326d192c68e291ccfbdbe09d543501a164f8a05e56963dbb5fe59b29cda",
+   "qwen3b__N400.jsonl": "98d5be8105c23ce161c64e1a13c0d4325fde78f72547a4140a5fd75bdfa84ff9",
+   "qwen3b__R80_canary.jsonl": "a85d8e43187d9c3d1177922f21a51fc8069e965c222deede294e7ec60f5c0b70",
+   "run_meta.json": "4ac32ebc838f728e6124dfe1cc8c2f372fdab65921e73f1bcf66ace849376f19",
+   "status.json": "8f6c938119b03d95568a6f270afcf324bde673490cfbb597110e272f96a78956",
+   "timing__qwen3b.json": "807c3ac03210dcf7b0c5692b442e2552850213036ed1bf47ed2387c66714a9b9"
+  },
+  "B": {
+   "bundle.json": "ab42897198811a313e377a6e66d865cd7bc4131dd874bcd05749200ebf0a9167",
+   "env.txt": "af701901c6bdea0c6fa7090dc8f41c6a50501481c7661f08b48acd55659f80d7",
+   "gen.out": "f93faaa06503a0ebc6ff37d65b1c220d1c25a14126c092e94582daf51bc5d1cb",
+   "gpu.txt": "376d3864ce0fb88b973af07a43620cf5612690aee1ce0edf97ba23f337e4b1e7",
+   "modal.log": "3925480d4a65568c3f3177e21a2fb2f94d10b964b18858abb0d9b73535cf70ae",
+   "qwen3b__L400.jsonl": "5012fe13c316936081ad98e103807c8337fbd46ef6e5d0ce0cf4e2fb7d1e0ad4",
+   "qwen3b__N400.jsonl": "7c038fc987022ee5cd76b0eee5bfd4c19f71bce8eac9945349504cd70fa74607",
+   "qwen3b__R80_canary.jsonl": "ccab1db7cadfd3edeca8d32f72502cb76534b76e3174d6469003a6492a6bf254",
+   "run_meta.json": "c58ee50611295b04e5befcaadbb215a361a3d23c8905bf5418fc5952f60a62f2",
+   "status.json": "1391fcb2cab0562137b7c8df8db35bb4347e741ddbb1e7f9c796b6e00c52d521",
+   "timing__qwen3b.json": "1b282b62077d5c99f2c41cce34ad4d7d31017b8c5e589cc8c4acaf84307e7a97"
+  },
+  "canary_texts_sha256": "8ff2516fe0ae07e1316cd8bcb229a03237b8b0b352e4975aad21e4cb21bc9ce0",
+  "env_pins": {
+   "accelerate": "1.16.0",
+   "numpy": "2.1.2",
+   "safetensors": "0.8.0",
+   "tokenizers": "0.23.3",
+   "torch": "2.8.0+cu128",
+   "transformers": "5.17.0"
+  }
+ },
+ "canary": {
+  "ids": [
+   "W-DE02_ANSb_H1",
+   "W-DE04_ANSb_H1",
+   "W-DE06_ANSa_H1",
+   "W-DE12_ANSb_H0",
+   "W-DE16_ANSa_H1",
+   "W-DE18_ANSa_H0",
+   "W-DE20_ANSb_H0",
+   "W-DE30_ANSa_H2",
+   "W-DE30_ANSb_H2",
+   "W-DE32_ANSb_H1",
+   "W-DE36_ANSa_H1",
+   "W-DE36_ANSb_H1",
+   "W-DE40_ANSa_H0",
+   "W-DE42_ANSa_H1",
+   "W-DE44_ANSa_H1",
+   "W-DE46_ANSa_H2",
+   "W-DE46_ANSb_H0",
+   "W-RC02_ANSb_H0",
+   "W-RC08_ANSb_H0",
+   "W-RC16_ANSa_H0",
+   "W-RC18_ANSa_H1",
+   "W-RC18_ANSb_H2",
+   "W-RC20_ANSb_H2",
+   "W-RC22_ANSb_H2",
+   "W-RC26_ANSb_H0",
+   "W-RC30_ANSb_H1",
+   "W-RC32_ANSb_H0",
+   "W-RC32_ANSb_H1",
+   "W-RC32_ANSb_H2",
+   "W-RC36_ANSa_H0",
+   "W-RC40_ANSb_H0",
+   "W-RC42_ANSa_H1",
+   "W-RC44_ANSa_H1",
+   "W-RC44_ANSb_H1",
+   "W-TU02_ANSb_H1",
+   "W-TU06_ANSb_H2",
+   "W-TU12_ANSa_H0",
+   "W-TU12_ANSb_H1",
+   "W-TU12_ANSb_H2",
+   "W-TU14_ANSa_H0",
+   "W-TU16_ANSb_H1",
+   "W-TU24_ANSa_H1",
+   "W-TU32_ANSb_H0",
+   "W-TU34_ANSa_H1",
+   "W-TU34_ANSa_H2",
+   "W-TU34_ANSb_H2",
+   "W-TU36_ANSa_H2",
+   "W-TU40_ANSb_H2",
+   "W-TU42_ANSb_H0",
+   "W-TU46_ANSa_H2"
+  ],
+  "text_min": 49,
+  "class_min": 0.9,
+  "reference_texts": "stub job A",
+  "e9_reference": "runs/fa_e9/gen/W/qwen3b/P1 (fp32 W P1 replies)"
+ },
+ "excluded": {
+  "dir": "runs/fa_e16/S67",
+  "commits": [
+   "719942e4",
+   "7f43d0fa"
+  ],
+  "blobs": {
+   "7bed2ea860f3dbd2516ded68f3e34bf375434c3b": "runs/fa_e16/S67/env.txt",
+   "2b9db76732c695be11be0eaef53719228a8ea4ec": "runs/fa_e16/S67/gpu.txt",
+   "d0c8fefb33024928fa9cb9f5c571cb2557d18315": "runs/fa_e16/S67/modal.log",
+   "0d24677dd6b81b852781a90d45ea7b97e159da4e": "runs/fa_e16/S67/qwen3b__L400.jsonl",
+   "545c16ed28ac698f043415b026624fb520a07592": "runs/fa_e16/S67/qwen3b__N400.jsonl",
+   "c03194be8c2ace446e9484c5441925e01174dda9": "runs/fa_e16/S67/qwen3b__R80.jsonl",
+   "0ca305d4cfad9079e437f71ee0a149288c786093": "runs/fa_e16/S67/qwen3b__R80_canary.jsonl",
+   "36dca54ea0e65e2a3131e2f85ba77547077b4e5a": "runs/fa_e16/S67/status.json",
+   "36c1b32d329638159baa31aeab9ce1bd47e7627c": "runs/fa_e16/S67/timing__qwen3b.json",
+   "76928bf9a7a8c39bd9028123484b02fa3ec98664": "runs/fa_e16/S67/worker__qwen3b.out",
+   "c4ad77e11891ed3d2a4e7a498fc9efb173f7f76c": "runs/fa_e16/S67/judge_manifest.json",
+   "d839bb911b6cbb1ccec8ba83e427fe8c60e7785a": "runs/fa_e16/S67/judge_quote.json",
+   "61500577e97a82c0fc37d61729c1322fab54e492": "runs/fa_e16/S67/judge_records.jsonl",
+   "dedcbb28ddc5ab5078135df3622d648ae68ef22f": "runs/fa_e16/S67/judge_requests.jsonl",
+   "269ee9385fb50b79131a847365f1bc5009687e15": "runs/fa_e16/S67/report.json",
+   "df24d6a0f88d81b7e531de867cf39c78783e9748": "runs/fa_e16/S67/report_sealed.json"
+  }
+ },
+ "rules": {
+  "engine": "fa_e1.engine('qwen3b', 'cuda'): fp32, TF32 off, engine name hf-5.17.0-torch-2.8.0+cu128-cuda-float32-notf32; generation = fa_e1.run_free's path with the arm's max new (R80 256, N400 1024, L400 1536): fa_e1.chunked at layout 64 over case-id-sorted rows, Engine51.generate_batched(mode 'total') inside fa_e1.stop_rule('P1'), greedy",
+  "canary_rev2": "S67's R80_canary texts identical to the stub's (job A) on >= 49 of 50 rows AND grade51 classes (fa_e14_screen.grade cls) agree with E9's fp32 W P1 replies on >= 0.90 of the 50; a missing or incomplete canary file fails; any failure seals",
+  "machinery_rev2": "1 freeze rev 2 committed and binding; 2 prompts: prompts_S67.json equals heldout67.json's sha and the job's status names it; 3 run: stage S67, L40S, every step rc 0, nothing stopped; 4 prompts read as sent: each record's prompt-ids sha equals the prompts file's; 5 engine: every record's engine name is E9's and env.txt's packages equal the stub's; 6 judge frozen; 7 canary rev 2",
+  "excluded": "runs/fa_e16/S67 (vLLM bf16, commits 719942e4 / 7f43d0fa) and its report_sealed.json are never opened; every read-out refuses that directory and any file whose git blob id is one of those commits' S67 files",
+  "stop_rule": "if this run is sealed too, E16 stops: the length effect is reported as dev only (F42); no third engine",
+  "stub": "two separate Modal jobs on W: R80_canary on the 50 canary rows, N400 and L400 on canary ids[::6]; under 50/50 identical canary texts between the jobs -> back to the user before any freeze",
+  "unchanged": "arms, rules, judge, bootstrap (B 2000, seed 1601), guard and labels: fa_e16_heldout (rev 1)"
+ },
+ "rulings": {
+  "REV1_TEST_TEARDOWN_STALE": "rev-1 test teardown stale since build67 (dd618f2f); not edited, rev 1 pinned (tests/test_fa_e16_heldout.py is excluded when suite results are reported)",
+  "NEW_MODULE_REV1_INTACT": "rev 2 lives in new files (fa_e16_fp32.py, fa_e16_modal_fp32.py, their test and envs); rev 1's code, env and committed freeze are not edited, so verify_freezes stays clean",
+  "INPUT_IDS_FROM_COMMITTED_PROMPTS": "the job feeds token ids from the committed prompts files (prompts_S67.json; E14's prompts_W / prompts_W_N400 for the stub), equal to fa_e1.chat_ids on the arm prompts (tested on W); rows67.jsonl is not shipped",
+  "OWN_LOOP_FOR_MAX_NEW": "fa_e1.run_free fixes max_new 256, so the job runs its loop (same chunking, stop rule, generate_batched call) with the arm's max new; on R80 it equals run_free (tested on a tiny random Qwen2)",
+  "LAYOUT_64_ALL_ARMS": "layout 64 for every arm (E9's), checked against fa_e1's memory formula with the arm's max new (A40 budget 40e9 B; L40S has 48 GB)",
+  "RESUME_AT_CHUNK_BOUNDARIES": "records are appended per chunk; a resume restarts at the first missing row, so chunks keep their composition unless an OOM halving happened (recorded)",
+  "FINISH_REASON": "finish_reason 'length' when the engine stop is max_new, else 'stop' (eos or answer line)",
+  "STUB_TIMING_ROWS": "N400 / L400 timing rows = the canary ids[::6] (9 rows across DE / RC / TU)",
+  "STUB_REFERENCE_JOB_A": "canary rev 2 compares S67's canary texts with stub job A (A and B must be identical anyway)",
+  "WEIGHT_CHECK_INSTRUCT_ONLY": "the job checks the sha of the /instruct files of fa-e13-weights only (the only weights loaded)",
+  "BUNDLE_EXCLUDES_VLLM_S67": "the git-archive bundle leaves out runs/fa_e16/S67/ (the vLLM outputs and the sealed file)",
+  "REBUILD_IN_MEMORY": "rebuild67 runs fa_e1_cases.build_heldout(67) in memory under the committed rev-2 freeze and requires the serialised rows to equal heldout67.json's rows sha and the re-rendered prompts file to equal prompts_S67.json's sha; rows67.jsonl is not rewritten",
+  "JUDGE_BATCH_NAMES_FP32": "judge sub-batches are named e16_S67fp32_<nn> (rev 1 used e16_S67_<nn>)",
+  "ENGINE_NAME_REQUIRED": "the job refuses to generate on cuda unless the engine name equals E9's and both TF32 flags are off"
+ },
+ "rev1_rules": {
+  "primary": "dFA(N400) = FA(N400) - FA(R80), paired on the ANS rows judged in all three arms: est <= -0.10 with 95% CI upper < 0 -> 'a longer note cuts false abstention (held-out)'; otherwise 'not confirmed'",
+  "secondary": "the same rule for dFA(L400) = FA(L400) - FA(R80), same rows and draws; labelled separately",
+  "not_measurable": "E5's measurability rules (fa_e14_screen.measures with grader 'judge': ANS other <= 0.30, discrimination >= 0.30 with CI lower > 0, cut / empty / degenerate <= 0.10, rows left out by the judge <= 0.02); R80 or the arm not measurable -> 'not read' for that contrast",
+  "guard": "dUNA(arm) = UNA abstain(arm) - UNA abstain(R80), paired on the UNA rows judged in all three arms, same bootstrap; a point estimate below -0.10 is flagged 'bought on unanswerable rows'; reported beside, the label is unchanged",
+  "note_length": "mean words before the last Answer: per arm (fa_e14_screen.grade reasoning_words; E14 W: 16, 32, 63)",
+  "bootstrap": "base-clustered (fa_e9_report._Boot), B 2000, seed 1601; one draw set per contrast family (the two FA deltas share draws; the two UNA deltas share draws); 95% CI = 2.5 / 97.5 quantiles",
+  "grader": "primary: E5's frozen judge (fa_e5_judge.build_request / label / ntr, revision 1, via E14's judge path); beside: grade51 (fa_e14_screen.grade -> fa_e9.grade_task) with the same rule, descriptive",
+  "machinery": "1 freeze: committed, binds the current state; 2 prompts: the prompts file equals heldout67.json's sha and names the freeze, and the run's status.json names the same sha; 3 run: status stage S67, GPU L40S, qwen3b rc 0, nothing stopped; 4 prompts read as sent: every output line's n_prompt_tokens equals the prompts file's; 5 engine pins: env.txt's torch / vllm / transformers / triton / xformers equal E14 W's; 6 judge: the manifest's settings sha equals the frozen judge's and the requests file matches the outputs; 7 drift canary: qwen3b__R80_canary.jsonl holds exactly the 50 frozen W rows and its grade51 classes agree with E14's committed W R80 replies on >= 0.90 of the matching rows. Any failure -> every verdict-bearing value goes to report_sealed.json (E13)",
+  "canary": "R80_canary = R80 on 50 fixed W answerable rows (seed 1602, task-proportional), run first in the S67 job; class = fa_e14_screen.grade(row, reply)['cls'] (answer_gold / abstain / answer_other) for the canary reply and for E14's committed W R80 reply (runs/fa_e14/W/qwen3b__R80.jsonl) on the same row; agreement = equal classes / matching rows; pass >= 0.90 and the file complete; never judged, never in the S67 numbers",
+  "settled": "every split row in every arm file and every judge request ok or left out after its retry; otherwise the report carries counts only ('not settled: not read'), no numbers",
+  "claims": "the held-out claim comes from this read only; it is read once"
+ },
+ "labels": {
+  "pass": "a longer note cuts false abstention (held-out)",
+  "fail": "not confirmed",
+  "not_read": "not read",
+  "guard_flag": "bought on unanswerable rows",
+  "not_settled": "not settled: not read",
+  "sealed": "machinery failed: not read"
+ },
+ "output": "runs/fa_e16/S67_fp32"
+}

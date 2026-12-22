@@ -1,0 +1,6 @@
+[18:09:59 +15s] bundle head 0ebbf1c0b74fad3b74f7d3ef4bca100afe71f5de data 0 files ok; weights 18 files ok; cfg {'stage': 'STUB', 'gpu': 'L40S', 'cmds': ['device'], 'outrel': 'runs/fa_e13/stub_L40S', 'run_id': 'STUB-L40S-20261203T100937', 'model_tests': True}
+[18:10:00 +16s] start model_tests: -m pytest -q -m model tests/test_fa_e13_transplant.py
+[18:10:27 +43s] end model_tests rc 0 in 27s
+[18:10:27 +43s] start device: scripts/fa_e13_transplant.py device --device cuda
+[18:10:59 +76s] end device rc 0 in 33s
+[18:10:59 +76s] done

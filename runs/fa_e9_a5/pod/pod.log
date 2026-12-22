@@ -1,0 +1,8 @@
+05:33:49 fa_e9 A5 pod; mode run; run budget 5124 s; self-stop 5274 s
+05:33:49 self-stop watchdog armed at +5274 s
+NVIDIA A40, 46068 MiB, 595.112.07
+05:34:15 install done at +26 s
+05:42:27 gen --arm P1 rc 0 at +518 s
+05:49:24 gen --arm P2 rc 0 at +935 s
+05:59:56 analyse rc 0 at +1567 s
+06:00:31 report written; pod done at +1602 s (rc 0): copy back runs/fa_e9_a5/pod

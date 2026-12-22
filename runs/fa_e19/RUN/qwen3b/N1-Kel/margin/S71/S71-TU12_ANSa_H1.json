@@ -1,0 +1,1 @@
+{"case_id": "S71-TU12_ANSa_H1", "arm": "N1-Kel", "D": -13.612114906311035, "m_word": -13.612114906311035, "logit_word": 15.66112995147705, "logit_gold": 29.273244857788086, "gold_city": "Leeds", "gold_ids": [2304, 51529], "top_id": 51529, "top_in_word": false, "row_s": 0.107}

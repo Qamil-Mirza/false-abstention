@@ -1,0 +1,1 @@
+{"case_id": "S71-RC16_UNAswap_H1", "arm": "N1-SKIP", "D": 35.86216139793396, "m_word": 4.563146591186523, "logit_word": 33.853004455566406, "logit_gold": -2.0091569423675537, "gold_city": "Norwich", "gold_ids": [32663, 83123], "top_id": 81404, "top_in_word": true, "row_s": 0.111}

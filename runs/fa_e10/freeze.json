@@ -1,0 +1,109 @@
+{
+ "experiment": "E10: Llama 3.2 3B second-family gate (P1, DIhi, option-removed twin; W + fresh seed)",
+ "plan": "research/plans/2026-11-26-fa-e10-llama-second-family.md",
+ "plan_sha256": "0351d9cd5e0daa5e329216eef5d0e557b2630fe3c02edd99249c7391c8be329e",
+ "spec_sha256": "abc648d1fb0e26c7b22ca5ee38503a682f89a93c716ecb3991606efa808282e4",
+ "code": {
+  "scripts/fa_e10.py": "fb7d9ea1b873d671a04f8fe9fd3829432e7814d63371067086dbe03276d2dcd5",
+  "scripts/fa_e8b.py": "6977c0c14986af039909b9f95e7be5be2f785cde90660fc7ad3dd9e7b210d26f",
+  "scripts/fa_e8_report.py": "6fa479162aff061677d75cc121276a90228c9ab31bfa321ccabc8da8d6e33912",
+  "scripts/fa_e3.py": "b61560c74d313d36d090566cc25f766dc76e45e75bfc0867b61a31835bf0fbe4",
+  "scripts/exp51_cases.py": "48bfd86fed6edd287b691afaa877d0a11b3b32f1207e15999bde7c281441ed92",
+  "scripts/exp55_prompts.py": "2d7cb6f9638e52ec285347c4f36641b5c20e0d8f16956c9bab9c4b76b0364801",
+  "scripts/fa_e1.py": "e3406bc9ba218581ac75f40f71f5d0ceabd1bf20d4d9b4cc522b7a63d07675a2",
+  "scripts/fa_e1_cases.py": "2137f535ab58dcc63c820f5d204427f23df7e8618400f89eed8c61b03d573e35",
+  "scripts/fa_screen.py": "f221e69f406f04a575088f0df774857ac607601e7b4ccd22fc6ec6a6fa422d9a",
+  "scripts/fa_screen_report.py": "2b32cf2d18ea119dd9b604179a178abd62df04fa6dfadb2d03dfea16d18e129f",
+  "scripts/exp51_engine.py": "b54c1e886024be82c05319402d40122bd5ffc333dad61791cd35604281b3c8ce",
+  "scripts/exp51_common.py": "9d3b436b8f83cf3211602d6537a7e94ff38874a2469c7ca1fc9e9ec5779d19fe",
+  "memctl/analysis/grade51.py": "560846fc912776165d0289f39c35cd136435f722e3d4318504563dcf913c2ab9",
+  "memctl/analysis/families.py": "c8c8fd6afc1a0aa803c93564ecaaebaa04bb87816c1393ebb55c7fd74d06ad66",
+  "memctl/analysis/stats51.py": "3ecdb56ff990f9e41f4d775c0728edfdc6b3afb9bf1d5c2a25f5b59226d2e1b9"
+ },
+ "model": "llama3b",
+ "revision": "0cb88a4f764b7a12671c53f0838cd831a0843b95",
+ "max_new": 256,
+ "inputs_sha256": "17de08b19ebcfd2c2293f8081f253909bb7fe651369b0631b8b7c7e20acd8339",
+ "a6_manifest_sha256": "dd3ded2f8b37cb3f26a8191edc8cb2f0a68870b64e1b0ad8f2ff32075e4ca704",
+ "w_prompts": {
+  "plain": {
+   "n_rows": 750,
+   "sha256": "b9c869825a50a14444c6d7669bd9c22f20f9332a4c3e28e5521fdec7e294afa8"
+  },
+  "DIhi": {
+   "n_rows": 750,
+   "sha256": "372278c8a48c2d086a5608fb953db7a82f922b9fc09c8acc9cd5c803e28b721d"
+  },
+  "DIhiTQ": {
+   "n_rows": 750,
+   "sha256": "372278c8a48c2d086a5608fb953db7a82f922b9fc09c8acc9cd5c803e28b721d"
+  },
+  "plain_twin": {
+   "n_rows": 13,
+   "sha256": "a12ec16f39ecfe00f696dc874a51d858d4d6eef11bb18c2f09bcca54d8a083cc"
+  },
+  "DIhi_twin": {
+   "n_rows": 78,
+   "sha256": "027aeab24bf134f32f566c2fd74b9817ba86ad243124c6cf9db8cd3e1156026f"
+  }
+ },
+ "layouts": {
+  "W": {
+   "DIhiTQ": 32,
+   "plain_twin": 64,
+   "DIhi_twin": 32,
+   "DIhiTQ_twin": 32
+  }
+ },
+ "gate": {
+  "FA": 0.1,
+  "FA_lo": 0.05,
+  "Rec": 0.5,
+  "Rec_rows": 30,
+  "Uns": 0.2
+ },
+ "bootstrap": {
+  "B": 2000,
+  "seed": 6204,
+  "unit": "base"
+ },
+ "cells": {
+  "plain": "plain",
+  "both": "DIhi",
+  "both_tq": "DIhiTQ"
+ },
+ "work": {
+  "W": [
+   "DIhiTQ",
+   "plain_twin",
+   "DIhi_twin",
+   "DIhiTQ_twin"
+  ],
+  "fresh": [
+   "plain",
+   "DIhi",
+   "DIhiTQ",
+   "plain_twin",
+   "DIhi_twin",
+   "DIhiTQ_twin"
+  ]
+ },
+ "seed_rule": {
+  "seeds": [
+   64,
+   65
+  ],
+  "prior": [
+   56,
+   57,
+   58,
+   59,
+   60,
+   62,
+   "63 if runs/fa_e1/rows63.jsonl exists"
+  ],
+  "builder": "fa_e1_cases.build_heldout + write_split (unchanged)",
+  "fallback": "guard failure on 64 -> 65 once; failure on 65 -> stop"
+ },
+ "clock": "both_tq: template date_string and fa_e1.E1_DATE set to the question's date (tq_ids)"
+}

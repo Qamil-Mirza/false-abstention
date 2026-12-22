@@ -1,0 +1,24 @@
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights:   3%|▎         | 15/434 [00:00<00:03, 127.71it/s]Loading weights:  15%|█▍        | 63/434 [00:00<00:01, 304.77it/s]Loading weights:  23%|██▎       | 100/434 [00:00<00:01, 323.98it/s]Loading weights:  34%|███▍      | 147/434 [00:00<00:00, 359.82it/s]Loading weights:  43%|████▎     | 185/434 [00:00<00:00, 361.91it/s]Loading weights:  53%|█████▎    | 231/434 [00:00<00:00, 377.90it/s]Loading weights:  63%|██████▎   | 275/434 [00:00<00:00, 395.88it/s]Loading weights:  73%|███████▎  | 315/434 [00:00<00:00, 389.92it/s]Loading weights:  82%|████████▏ | 355/434 [00:00<00:00, 381.43it/s]Loading weights:  92%|█████████▏| 399/434 [00:01<00:00, 398.12it/s]Loading weights: 100%|██████████| 434/434 [00:01<00:00, 373.86it/s]
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights:   9%|▉         | 39/434 [00:00<00:01, 345.67it/s]Loading weights:  18%|█▊        | 77/434 [00:00<00:00, 358.64it/s]Loading weights:  29%|██▊       | 124/434 [00:00<00:00, 404.03it/s]Loading weights:  38%|███▊      | 165/434 [00:00<00:00, 389.42it/s]Loading weights:  48%|████▊     | 207/434 [00:00<00:00, 380.36it/s]Loading weights:  57%|█████▋    | 246/434 [00:00<00:00, 382.66it/s]Loading weights:  67%|██████▋   | 291/434 [00:00<00:00, 387.57it/s]Loading weights:  76%|███████▌  | 330/434 [00:00<00:00, 366.89it/s]Loading weights:  86%|████████▋ | 375/434 [00:00<00:00, 386.56it/s]Loading weights:  96%|█████████▌| 415/434 [00:01<00:00, 390.43it/s]Loading weights: 100%|██████████| 434/434 [00:01<00:00, 388.40it/s]
+18:12:01 loaded ('I', 'B') on cuda: {'I': 9.2, 'B': 1.9}
+{
+ "path": "/work/runs/fa_e13/stub_L40S/timing_stub.json",
+ "n_rows": 448,
+ "load_s": 11.1,
+ "device_s": 20.4237,
+ "base_s": 295.8144,
+ "resid_cache_s": 73.47200000000001,
+ "arms_s": 3591.48,
+ "machinery_s": 4.238,
+ "total_s": 3996.5281,
+ "total_h": 1.1101466944444445,
+ "forwards": {
+  "base_cells_per_row": 4,
+  "arms_main": 114,
+  "arms_reuse": 84,
+  "arms_cont": 28,
+  "machinery_arms": 6,
+  "device_rows": 99
+ },
+ "peak_gpu_gb": 25.97
+}

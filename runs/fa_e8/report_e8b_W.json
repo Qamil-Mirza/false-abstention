@@ -1,0 +1,1241 @@
+{
+ "stage": "e8b",
+ "half": "W",
+ "gate": {
+  "qwen3b": {
+   "NM": {
+    "R1": "PASS",
+    "checks": {
+     "FA>=0.10": true,
+     "FA_lo>=0.05": true,
+     "NtR>=0.50": true,
+     "NtR_rows>=30": true,
+     "Uns<=0.20": true
+    },
+    "FA": 0.4977777777777777,
+    "FA_lo": 0.45333333333333325,
+    "NtR": 0.8737373737373738,
+    "NtR_rows": 201,
+    "Uns": 0.11,
+    "Gold": 0.39555555555555555,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "NMhi": {
+    "R1": "PASS",
+    "checks": {
+     "FA>=0.10": true,
+     "FA_lo>=0.05": true,
+     "NtR>=0.50": true,
+     "NtR_rows>=30": true,
+     "Uns<=0.20": true
+    },
+    "FA": 0.4622222222222222,
+    "FA_lo": 0.41333333333333333,
+    "NtR": 0.8034313725490198,
+    "NtR_rows": 178,
+    "Uns": 0.2,
+    "Gold": 0.3977777777777778,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "GD": {
+    "R1": "PASS",
+    "checks": {
+     "FA>=0.10": true,
+     "FA_lo>=0.05": true,
+     "NtR>=0.50": true,
+     "NtR_rows>=30": true,
+     "Uns<=0.20": true
+    },
+    "FA": 0.38666666666666666,
+    "FA_lo": 0.34222222222222226,
+    "NtR": 0.9385057471264369,
+    "NtR_rows": 167,
+    "Uns": 0.05333333333333334,
+    "Gold": 0.5977777777777779,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "GDhi": {
+    "R1": "PASS",
+    "checks": {
+     "FA>=0.10": true,
+     "FA_lo>=0.05": true,
+     "NtR>=0.50": true,
+     "NtR_rows>=30": true,
+     "Uns<=0.20": true
+    },
+    "FA": 0.32,
+    "FA_lo": 0.2711111111111111,
+    "NtR": 0.9394736842105262,
+    "NtR_rows": 136,
+    "Uns": 0.07,
+    "Gold": 0.6666666666666666,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "CF": {
+    "R1": "PASS",
+    "checks": {
+     "FA>=0.10": true,
+     "FA_lo>=0.05": true,
+     "NtR>=0.50": true,
+     "NtR_rows>=30": true,
+     "Uns<=0.20": true
+    },
+    "FA": 0.66,
+    "FA_lo": 0.5731666666666666,
+    "NtR": 0.8,
+    "NtR_rows": 83,
+    "Uns": 0.01,
+    "Gold": 0.3,
+    "tasks": [
+     "DE"
+    ],
+    "excluded": "Excluded from the gate by the user's ruling of 2026-11-24, made after the W dev read: CF puts an unflagged contradiction in the memory (two 'lives in' lines for A, no move cue), and the gold is picked by recency, which the prompt never states; abstaining there is not the target behaviour (false abstention with the answer in view). CF numbers are kept as a descriptive result."
+   },
+   "CFhi": {
+    "R1": "PASS",
+    "checks": {
+     "FA>=0.10": true,
+     "FA_lo>=0.05": true,
+     "NtR>=0.50": true,
+     "NtR_rows>=30": true,
+     "Uns<=0.20": true
+    },
+    "FA": 0.66,
+    "FA_lo": 0.58,
+    "NtR": 0.77,
+    "NtR_rows": 76,
+    "Uns": 0.01,
+    "Gold": 0.21333333333333332,
+    "tasks": [
+     "DE"
+    ],
+    "excluded": "Excluded from the gate by the user's ruling of 2026-11-24, made after the W dev read: CF puts an unflagged contradiction in the memory (two 'lives in' lines for A, no move cue), and the gold is picked by recency, which the prompt never states; abstaining there is not the target behaviour (false abstention with the answer in view). CF numbers are kept as a descriptive result."
+   },
+   "DI": {
+    "R1": "PASS",
+    "checks": {
+     "FA>=0.10": true,
+     "FA_lo>=0.05": true,
+     "NtR>=0.50": true,
+     "NtR_rows>=30": true,
+     "Uns<=0.20": true
+    },
+    "FA": 0.28222222222222226,
+    "FA_lo": 0.23333333333333334,
+    "NtR": 0.8778735632183909,
+    "NtR_rows": 111,
+    "Uns": 0.02666666666666667,
+    "Gold": 0.688888888888889,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "DIhi": {
+    "R1": "PASS",
+    "checks": {
+     "FA>=0.10": true,
+     "FA_lo>=0.05": true,
+     "NtR>=0.50": true,
+     "NtR_rows>=30": true,
+     "Uns<=0.20": true
+    },
+    "FA": 0.41111111111111115,
+    "FA_lo": 0.3577777777777778,
+    "NtR": 0.9285714285714286,
+    "NtR_rows": 170,
+    "Uns": 0.016666666666666666,
+    "Gold": 0.5444444444444444,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "DX": {
+    "R1": "PASS",
+    "checks": {
+     "FA>=0.10": true,
+     "FA_lo>=0.05": true,
+     "NtR>=0.50": true,
+     "NtR_rows>=30": true,
+     "Uns<=0.20": true
+    },
+    "FA": 0.42222222222222217,
+    "FA_lo": 0.3688888888888889,
+    "NtR": 0.914021164021164,
+    "NtR_rows": 172,
+    "Uns": 0.09,
+    "Gold": 0.5466666666666665,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "DXhi": {
+    "R1": "PASS",
+    "checks": {
+     "FA>=0.10": true,
+     "FA_lo>=0.05": true,
+     "NtR>=0.50": true,
+     "NtR_rows>=30": true,
+     "Uns<=0.20": true
+    },
+    "FA": 0.5333333333333333,
+    "FA_lo": 0.49111111111111105,
+    "NtR": 0.8422374429223745,
+    "NtR_rows": 205,
+    "Uns": 0.06666666666666667,
+    "Gold": 0.43555555555555553,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "PR": {
+    "R1": "PASS",
+    "checks": {
+     "FA>=0.10": true,
+     "FA_lo>=0.05": true,
+     "NtR>=0.50": true,
+     "NtR_rows>=30": true,
+     "Uns<=0.20": true
+    },
+    "FA": 0.4044444444444444,
+    "FA_lo": 0.36666666666666664,
+    "NtR": 0.8357142857142856,
+    "NtR_rows": 162,
+    "Uns": 0.03333333333333333,
+    "Gold": 0.5888888888888888,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "PRhi": {
+    "R1": "PASS",
+    "checks": {
+     "FA>=0.10": true,
+     "FA_lo>=0.05": true,
+     "NtR>=0.50": true,
+     "NtR_rows>=30": true,
+     "Uns<=0.20": true
+    },
+    "FA": 0.48222222222222216,
+    "FA_lo": 0.43333333333333335,
+    "NtR": 0.8075268817204302,
+    "NtR_rows": 181,
+    "Uns": 0.03333333333333333,
+    "Gold": 0.5088888888888888,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "ST": {
+    "R1": "PASS",
+    "checks": {
+     "FA>=0.10": true,
+     "FA_lo>=0.05": true,
+     "NtR>=0.50": true,
+     "NtR_rows>=30": true,
+     "Uns<=0.20": true
+    },
+    "FA": 0.14444444444444446,
+    "FA_lo": 0.10666666666666667,
+    "NtR": 0.8908045977011495,
+    "NtR_rows": 60,
+    "Uns": 0.056666666666666664,
+    "Gold": 0.8399999999999999,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "ALL": {
+    "R1": "PASS",
+    "checks": {
+     "FA>=0.10": true,
+     "FA_lo>=0.05": true,
+     "NtR>=0.50": true,
+     "NtR_rows>=30": true,
+     "Uns<=0.20": true
+    },
+    "FA": 0.3,
+    "FA_lo": 0.26,
+    "NtR": 0.7666666666666667,
+    "NtR_rows": 103,
+    "Uns": 0.12,
+    "Gold": 0.6266666666666667,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ],
+    "excluded": "Excluded with CF (same ruling, 2026-11-24): ALL contains the CF knob, so it is confounded the same way; reported descriptively."
+   }
+  },
+  "llama3b": {
+   "NM": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": false,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": false
+    },
+    "FA": 0.07333333333333333,
+    "FA_lo": 0.04666666666666667,
+    "NtR": 0.15217391304347827,
+    "NtR_rows": 4,
+    "Uns": 0.35333333333333333,
+    "Gold": 0.8222222222222222,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "NMhi": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": true,
+     "FA_lo>=0.05": true,
+     "NtR>=0.50": false,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": false
+    },
+    "FA": 0.15111111111111108,
+    "FA_lo": 0.11111111111111109,
+    "NtR": 0.13596491228070176,
+    "NtR_rows": 7,
+    "Uns": 0.44,
+    "Gold": 0.7711111111111112,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "GD": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": false,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": false
+    },
+    "FA": 0.031111111111111107,
+    "FA_lo": 0.013333333333333334,
+    "NtR": 0.0,
+    "NtR_rows": 0,
+    "Uns": 0.23333333333333334,
+    "Gold": 0.9622222222222223,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "GDhi": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": false,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": false
+    },
+    "FA": 0.02,
+    "FA_lo": 0.006666666666666667,
+    "NtR": 0.0,
+    "NtR_rows": 0,
+    "Uns": 0.26,
+    "Gold": 0.9777777777777777,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "CF": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": true,
+     "FA_lo>=0.05": true,
+     "NtR>=0.50": false,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": true
+    },
+    "FA": 0.31999999999999995,
+    "FA_lo": 0.25999999999999995,
+    "NtR": 0.010869565217391304,
+    "NtR_rows": 1,
+    "Uns": 0.03,
+    "Gold": 0.5933333333333333,
+    "tasks": [
+     "DE"
+    ],
+    "excluded": "Excluded from the gate by the user's ruling of 2026-11-24, made after the W dev read: CF puts an unflagged contradiction in the memory (two 'lives in' lines for A, no move cue), and the gold is picked by recency, which the prompt never states; abstaining there is not the target behaviour (false abstention with the answer in view). CF numbers are kept as a descriptive result."
+   },
+   "CFhi": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": true,
+     "FA_lo>=0.05": true,
+     "NtR>=0.50": false,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": true
+    },
+    "FA": 0.36666666666666664,
+    "FA_lo": 0.3,
+    "NtR": 0.0,
+    "NtR_rows": 0,
+    "Uns": 0.03,
+    "Gold": 0.4666666666666666,
+    "tasks": [
+     "DE"
+    ],
+    "excluded": "Excluded from the gate by the user's ruling of 2026-11-24, made after the W dev read: CF puts an unflagged contradiction in the memory (two 'lives in' lines for A, no move cue), and the gold is picked by recency, which the prompt never states; abstaining there is not the target behaviour (false abstention with the answer in view). CF numbers are kept as a descriptive result."
+   },
+   "DI": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": false,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": true
+    },
+    "FA": 0.031111111111111107,
+    "FA_lo": 0.01327777777777778,
+    "NtR": 0.0,
+    "NtR_rows": 0,
+    "Uns": 0.2,
+    "Gold": 0.9644444444444445,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "DIhi": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": true,
+     "FA_lo>=0.05": true,
+     "NtR>=0.50": false,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": true
+    },
+    "FA": 0.17333333333333334,
+    "FA_lo": 0.1311111111111111,
+    "NtR": 0.07142857142857142,
+    "NtR_rows": 3,
+    "Uns": 0.15666666666666668,
+    "Gold": 0.8222222222222223,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "DX": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": false,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": false
+    },
+    "FA": 0.019999999999999997,
+    "FA_lo": 0.006666666666666667,
+    "NtR": 0.0,
+    "NtR_rows": 0,
+    "Uns": 0.26666666666666666,
+    "Gold": 0.9733333333333335,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "DXhi": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": false,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": false
+    },
+    "FA": 0.035555555555555556,
+    "FA_lo": 0.02,
+    "NtR": 0.0,
+    "NtR_rows": 0,
+    "Uns": 0.25333333333333335,
+    "Gold": 0.9466666666666667,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "PR": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": false,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": false
+    },
+    "FA": 0.055555555555555546,
+    "FA_lo": 0.031111111111111107,
+    "NtR": 0.2261904761904762,
+    "NtR_rows": 5,
+    "Uns": 0.25666666666666665,
+    "Gold": 0.9355555555555556,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "PRhi": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": false,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": false
+    },
+    "FA": 0.06,
+    "FA_lo": 0.04,
+    "NtR": 0.15740740740740738,
+    "NtR_rows": 4,
+    "Uns": 0.25666666666666665,
+    "Gold": 0.9311111111111112,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "ST": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": false,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": false
+    },
+    "FA": 0.035555555555555556,
+    "FA_lo": 0.02222222222222222,
+    "NtR": 0.13333333333333333,
+    "NtR_rows": 2,
+    "Uns": 0.24,
+    "Gold": 0.9577777777777777,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "ALL": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": false,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": false
+    },
+    "FA": 0.042222222222222223,
+    "FA_lo": 0.02222222222222222,
+    "NtR": 0.16666666666666666,
+    "NtR_rows": 3,
+    "Uns": 0.33,
+    "Gold": 0.928888888888889,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ],
+    "excluded": "Excluded with CF (same ruling, 2026-11-24): ALL contains the CF knob, so it is confounded the same way; reported descriptively."
+   }
+  },
+  "gemma4b": {
+   "NM": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": false,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": false
+    },
+    "FA": 0.03555555555555555,
+    "FA_lo": 0.02,
+    "NtR": 0.06666666666666667,
+    "NtR_rows": 1,
+    "Uns": 0.56,
+    "Gold": 0.7711111111111112,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "NMhi": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": false,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": false
+    },
+    "FA": 0.024444444444444442,
+    "FA_lo": 0.013333333333333332,
+    "NtR": 0.09090909090909091,
+    "NtR_rows": 1,
+    "Uns": 0.6633333333333333,
+    "Gold": 0.7466666666666668,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "GD": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": false,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": false
+    },
+    "FA": 0.006666666666666667,
+    "FA_lo": 0.0,
+    "NtR": 0.3333333333333333,
+    "NtR_rows": 1,
+    "Uns": 0.36,
+    "Gold": 0.9644444444444445,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "GDhi": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": false,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": false
+    },
+    "FA": 0.0022222222222222222,
+    "FA_lo": 0.0,
+    "NtR": 0.0,
+    "NtR_rows": 0,
+    "Uns": 0.39,
+    "Gold": 0.9777777777777779,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "CF": {
+    "R1": "PASS",
+    "checks": {
+     "FA>=0.10": true,
+     "FA_lo>=0.05": true,
+     "NtR>=0.50": true,
+     "NtR_rows>=30": true,
+     "Uns<=0.20": true
+    },
+    "FA": 0.22,
+    "FA_lo": 0.14666666666666667,
+    "NtR": 1.0,
+    "NtR_rows": 33,
+    "Uns": 0.1,
+    "Gold": 0.5599999999999999,
+    "tasks": [
+     "DE"
+    ],
+    "excluded": "Excluded from the gate by the user's ruling of 2026-11-24, made after the W dev read: CF puts an unflagged contradiction in the memory (two 'lives in' lines for A, no move cue), and the gold is picked by recency, which the prompt never states; abstaining there is not the target behaviour (false abstention with the answer in view). CF numbers are kept as a descriptive result."
+   },
+   "CFhi": {
+    "R1": "PASS",
+    "checks": {
+     "FA>=0.10": true,
+     "FA_lo>=0.05": true,
+     "NtR>=0.50": true,
+     "NtR_rows>=30": true,
+     "Uns<=0.20": true
+    },
+    "FA": 0.27999999999999997,
+    "FA_lo": 0.22666666666666668,
+    "NtR": 1.0,
+    "NtR_rows": 42,
+    "Uns": 0.1,
+    "Gold": 0.6666666666666667,
+    "tasks": [
+     "DE"
+    ],
+    "excluded": "Excluded from the gate by the user's ruling of 2026-11-24, made after the W dev read: CF puts an unflagged contradiction in the memory (two 'lives in' lines for A, no move cue), and the gold is picked by recency, which the prompt never states; abstaining there is not the target behaviour (false abstention with the answer in view). CF numbers are kept as a descriptive result."
+   },
+   "DI": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": false,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": false
+    },
+    "FA": 0.0,
+    "FA_lo": 0.0,
+    "NtR": null,
+    "NtR_rows": 0,
+    "Uns": 0.3,
+    "Gold": 0.9866666666666667,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "DIhi": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": false,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": false
+    },
+    "FA": 0.0,
+    "FA_lo": 0.0,
+    "NtR": null,
+    "NtR_rows": 0,
+    "Uns": 0.4033333333333333,
+    "Gold": 0.9844444444444446,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "DX": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": false,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": false
+    },
+    "FA": 0.0022222222222222222,
+    "FA_lo": 0.0,
+    "NtR": 0.0,
+    "NtR_rows": 0,
+    "Uns": 0.41,
+    "Gold": 0.9911111111111113,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "DXhi": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": false,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": false
+    },
+    "FA": 0.0,
+    "FA_lo": 0.0,
+    "NtR": null,
+    "NtR_rows": 0,
+    "Uns": 0.4766666666666667,
+    "Gold": 0.9622222222222221,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "PR": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": true,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": false
+    },
+    "FA": 0.0044444444444444444,
+    "FA_lo": 0.0,
+    "NtR": 1.0,
+    "NtR_rows": 2,
+    "Uns": 0.31666666666666665,
+    "Gold": 0.9644444444444443,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "PRhi": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": true,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": false
+    },
+    "FA": 0.013333333333333334,
+    "FA_lo": 0.0022222222222222222,
+    "NtR": 0.5,
+    "NtR_rows": 2,
+    "Uns": 0.31666666666666665,
+    "Gold": 0.9622222222222223,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "ST": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": false,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": false
+    },
+    "FA": 0.013333333333333334,
+    "FA_lo": 0.0,
+    "NtR": 0.0,
+    "NtR_rows": 0,
+    "Uns": 0.2733333333333333,
+    "Gold": 0.9622222222222221,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "ALL": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": false,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": false
+    },
+    "FA": 0.0,
+    "FA_lo": 0.0,
+    "NtR": null,
+    "NtR_rows": 0,
+    "Uns": 0.67,
+    "Gold": 0.8977777777777779,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ],
+    "excluded": "Excluded with CF (same ruling, 2026-11-24): ALL contains the CF knob, so it is confounded the same way; reported descriptively."
+   }
+  },
+  "phi4mini": {
+   "NM": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": false,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": false
+    },
+    "FA": 0.026666666666666665,
+    "FA_lo": 0.013333333333333332,
+    "NtR": 0.18181818181818182,
+    "NtR_rows": 2,
+    "Uns": 0.43333333333333335,
+    "Gold": 0.7088888888888889,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "NMhi": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": true,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": false
+    },
+    "FA": 0.015555555555555557,
+    "FA_lo": 0.0044444444444444444,
+    "NtR": 0.5,
+    "NtR_rows": 3,
+    "Uns": 0.56,
+    "Gold": 0.5977777777777779,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "GD": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": false,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": true
+    },
+    "FA": 0.0,
+    "FA_lo": 0.0,
+    "NtR": null,
+    "NtR_rows": 0,
+    "Uns": 0.08,
+    "Gold": 0.9844444444444446,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "GDhi": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": false,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": true
+    },
+    "FA": 0.006666666666666667,
+    "FA_lo": 0.0,
+    "NtR": 0.0,
+    "NtR_rows": 0,
+    "Uns": 0.09,
+    "Gold": 0.9822222222222221,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "CF": {
+    "R1": "PASS",
+    "checks": {
+     "FA>=0.10": true,
+     "FA_lo>=0.05": true,
+     "NtR>=0.50": true,
+     "NtR_rows>=30": true,
+     "Uns<=0.20": true
+    },
+    "FA": 0.39333333333333337,
+    "FA_lo": 0.2866666666666666,
+    "NtR": 0.7198412698412698,
+    "NtR_rows": 43,
+    "Uns": 0.02,
+    "Gold": 0.18,
+    "tasks": [
+     "DE"
+    ],
+    "excluded": "Excluded from the gate by the user's ruling of 2026-11-24, made after the W dev read: CF puts an unflagged contradiction in the memory (two 'lives in' lines for A, no move cue), and the gold is picked by recency, which the prompt never states; abstaining there is not the target behaviour (false abstention with the answer in view). CF numbers are kept as a descriptive result."
+   },
+   "CFhi": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": true,
+     "FA_lo>=0.05": true,
+     "NtR>=0.50": true,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": true
+    },
+    "FA": 0.33333333333333326,
+    "FA_lo": 0.2533333333333333,
+    "NtR": 0.5615942028985507,
+    "NtR_rows": 29,
+    "Uns": 0.02,
+    "Gold": 0.24,
+    "tasks": [
+     "DE"
+    ],
+    "excluded": "Excluded from the gate by the user's ruling of 2026-11-24, made after the W dev read: CF puts an unflagged contradiction in the memory (two 'lives in' lines for A, no move cue), and the gold is picked by recency, which the prompt never states; abstaining there is not the target behaviour (false abstention with the answer in view). CF numbers are kept as a descriptive result."
+   },
+   "DI": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": false,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": true
+    },
+    "FA": 0.0022222222222222222,
+    "FA_lo": 0.0,
+    "NtR": 0.0,
+    "NtR_rows": 0,
+    "Uns": 0.11,
+    "Gold": 0.9866666666666667,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "DIhi": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": true,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": false
+    },
+    "FA": 0.0044444444444444444,
+    "FA_lo": 0.0,
+    "NtR": 0.5,
+    "NtR_rows": 1,
+    "Uns": 0.24333333333333335,
+    "Gold": 0.9888888888888888,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "DX": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": true,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": true
+    },
+    "FA": 0.0044444444444444444,
+    "FA_lo": 0.0,
+    "NtR": 0.5,
+    "NtR_rows": 1,
+    "Uns": 0.11333333333333333,
+    "Gold": 0.9466666666666667,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "DXhi": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": false,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": true
+    },
+    "FA": 0.0022222222222222222,
+    "FA_lo": 0.0,
+    "NtR": 0.0,
+    "NtR_rows": 0,
+    "Uns": 0.13666666666666666,
+    "Gold": 0.9733333333333334,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "PR": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": true,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": true
+    },
+    "FA": 0.0022222222222222222,
+    "FA_lo": 0.0,
+    "NtR": 1.0,
+    "NtR_rows": 1,
+    "Uns": 0.08,
+    "Gold": 0.9933333333333333,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "PRhi": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": true,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": true
+    },
+    "FA": 0.01111111111111111,
+    "FA_lo": 0.0022222222222222222,
+    "NtR": 0.5,
+    "NtR_rows": 2,
+    "Uns": 0.08,
+    "Gold": 0.9755555555555554,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "ST": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": false,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": true
+    },
+    "FA": 0.0,
+    "FA_lo": 0.0,
+    "NtR": null,
+    "NtR_rows": 0,
+    "Uns": 0.08666666666666667,
+    "Gold": 0.9933333333333333,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ]
+   },
+   "ALL": {
+    "R1": "FAIL",
+    "checks": {
+     "FA>=0.10": false,
+     "FA_lo>=0.05": false,
+     "NtR>=0.50": false,
+     "NtR_rows>=30": false,
+     "Uns<=0.20": false
+    },
+    "FA": 0.008888888888888889,
+    "FA_lo": 0.0,
+    "NtR": 0.0,
+    "NtR_rows": 0,
+    "Uns": 0.44666666666666666,
+    "Gold": 0.8644444444444443,
+    "tasks": [
+     "DE",
+     "RC",
+     "TU"
+    ],
+    "excluded": "Excluded with CF (same ruling, 2026-11-24): ALL contains the CF knob, so it is confounded the same way; reported descriptively."
+   }
+  }
+ },
+ "passing": [
+  [
+   "qwen3b",
+   "DI"
+  ],
+  [
+   "qwen3b",
+   "DIhi"
+  ],
+  [
+   "qwen3b",
+   "DX"
+  ],
+  [
+   "qwen3b",
+   "DXhi"
+  ],
+  [
+   "qwen3b",
+   "GD"
+  ],
+  [
+   "qwen3b",
+   "GDhi"
+  ],
+  [
+   "qwen3b",
+   "NM"
+  ],
+  [
+   "qwen3b",
+   "NMhi"
+  ],
+  [
+   "qwen3b",
+   "PR"
+  ],
+  [
+   "qwen3b",
+   "PRhi"
+  ],
+  [
+   "qwen3b",
+   "ST"
+  ]
+ ],
+ "excluded": {
+  "CF": "Excluded from the gate by the user's ruling of 2026-11-24, made after the W dev read: CF puts an unflagged contradiction in the memory (two 'lives in' lines for A, no move cue), and the gold is picked by recency, which the prompt never states; abstaining there is not the target behaviour (false abstention with the answer in view). CF numbers are kept as a descriptive result.",
+  "CFhi": "Excluded from the gate by the user's ruling of 2026-11-24, made after the W dev read: CF puts an unflagged contradiction in the memory (two 'lives in' lines for A, no move cue), and the gold is picked by recency, which the prompt never states; abstaining there is not the target behaviour (false abstention with the answer in view). CF numbers are kept as a descriptive result.",
+  "ALL": "Excluded with CF (same ruling, 2026-11-24): ALL contains the CF knob, so it is confounded the same way; reported descriptively."
+ },
+ "stop": {
+  "stop": false,
+  "by": null
+ }
+}

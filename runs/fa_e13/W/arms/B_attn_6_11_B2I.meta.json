@@ -1,0 +1,1 @@
+{"arm": "B_attn_6_11_B2I", "kind": "unit", "dir": "B2I", "host": "I", "donor": "B", "complete": true, "checksum_ok": true, "n_rows": 448, "n_this_pass": 448, "n_items": 48, "first_layer": 6, "reuse": false, "cont": true, "s_fixed": 0.762, "s_rows": 73.421}

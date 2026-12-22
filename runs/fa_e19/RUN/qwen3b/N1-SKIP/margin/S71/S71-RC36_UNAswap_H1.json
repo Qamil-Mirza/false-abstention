@@ -1,0 +1,1 @@
+{"case_id": "S71-RC36_UNAswap_H1", "arm": "N1-SKIP", "D": 37.69147825241089, "m_word": 6.65443229675293, "logit_word": 36.013641357421875, "logit_gold": -1.6778368949890137, "gold_city": "York", "gold_ids": [4261, 98977], "top_id": 81404, "top_in_word": true, "row_s": 0.107}

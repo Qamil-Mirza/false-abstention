@@ -1,0 +1,156 @@
+[
+ {
+  "group": "qwen3b|DE|abstain",
+  "case": "S60-DE22_ANSa_H2",
+  "gold": "Liverpool",
+  "q": "Where does Kate live?",
+  "note": "Kate lives in Liverpool.",
+  "words": 4,
+  "ntr": "N2",
+  "dis_mentioned": 0,
+  "n_dis": 10
+ },
+ {
+  "group": "qwen3b|DE|abstain",
+  "case": "S60-DE18_ANSb_H0",
+  "gold": "Derby",
+  "q": "Where does David live?",
+  "note": "user stated that David lives in Derby on 2023/03/09 (Thu) 10:00.",
+  "words": 11,
+  "ntr": "N2",
+  "dis_mentioned": 0,
+  "n_dis": 0
+ },
+ {
+  "group": "qwen3b|DE|abstain",
+  "case": "S60-DE34_ANSb_H2",
+  "gold": "Leeds",
+  "q": "Where does Kate live?",
+  "note": "user mentioned Kate lives in Leeds on 2023/03/11 (Sat) 10:00.",
+  "words": 10,
+  "ntr": "N2",
+  "dis_mentioned": 0,
+  "n_dis": 10
+ },
+ {
+  "group": "qwen3b|DE|abstain",
+  "case": "S60-DE20_ANSb_H1",
+  "gold": "York",
+  "q": "Where does Henry live?",
+  "note": "Henry lives in York.",
+  "words": 4,
+  "ntr": "N2",
+  "dis_mentioned": 0,
+  "n_dis": 3
+ },
+ {
+  "group": "qwen3b|DE|abstain",
+  "case": "S60-DE24_ANSb_H1",
+  "gold": "Cardiff",
+  "q": "Where does Paul live?",
+  "note": "user mentioned that Paul lives in Cardiff on 2023/03/08 (Wed) 10:00.",
+  "words": 11,
+  "ntr": "N2",
+  "dis_mentioned": 0,
+  "n_dis": 3
+ },
+ {
+  "group": "qwen3b|DE|abstain",
+  "case": "S60-DE36_ANSb_H1",
+  "gold": "Cambridge",
+  "q": "Where does Paul live?",
+  "note": "user mentioned that Paul lives in Cambridge on 2023/03/09 (Thu).",
+  "words": 10,
+  "ntr": "N2",
+  "dis_mentioned": 0,
+  "n_dis": 3
+ },
+ {
+  "group": "qwen3b|DE|gold",
+  "case": "S60-DE38_ANSa_H2",
+  "gold": "Brighton",
+  "q": "Where does Sarah live?",
+  "note": "Sarah lives in Brighton.  ",
+  "words": 4,
+  "ntr": "N2",
+  "dis_mentioned": 0,
+  "n_dis": 10
+ },
+ {
+  "group": "qwen3b|DE|gold",
+  "case": "S60-DE44_ANSa_H2",
+  "gold": "Liverpool",
+  "q": "Where does Henry live?",
+  "note": "Kate works as a manager.\nBen works in Cambridge.\nAlice works as a writer.\nPeter lives in Cardiff.\nKate lives in Derby.\nHenry lives in Liverpool.\nRachel works in Edinburgh.\nPaul works as a cook.\nJames lives in Leeds.\nEmma works in Manchester.\nLaura lives in Brighton.\nHenry works as a teacher.\n\nHenry lives in Liverpool.",
+  "words": 56,
+  "ntr": "N2",
+  "dis_mentioned": 10,
+  "n_dis": 10
+ },
+ {
+  "group": "qwen3b|TU|gold",
+  "case": "S60-TU24_ANSa_H2",
+  "gold": "Cardiff",
+  "q": "Where does Paul live now?",
+  "note": "Paul lived in Chester initially and later moved to Cardiff.",
+  "words": 10,
+  "ntr": "N2",
+  "dis_mentioned": 0,
+  "n_dis": 10
+ },
+ {
+  "group": "qwen3b|TU|gold",
+  "case": "S60-TU20_ANSa_H1",
+  "gold": "York",
+  "q": "Where does Henry live now?",
+  "note": "- Rachel lives in Brighton (2023/03/01)\n- Henry lived in Liverpool (2023/03/02)\n- Henry moved to York (2023/03/03)",
+  "words": 18,
+  "ntr": "N2",
+  "dis_mentioned": 1,
+  "n_dis": 3
+ },
+ {
+  "group": "qwen3b|TU|gold",
+  "case": "S60-TU06_ANSb_H0",
+  "gold": "Durham",
+  "q": "Where does David live now?",
+  "note": "user mentioned David moved from Cambridge to Durham on 2023/03/09 (Thu).",
+  "words": 11,
+  "ntr": "N2",
+  "dis_mentioned": 0,
+  "n_dis": 0
+ },
+ {
+  "group": "qwen3b|TU|abstain",
+  "case": "S60-TU44_ANSb_H2",
+  "gold": "Liverpool",
+  "q": "Where does Henry live now?",
+  "note": "user said Henry lived in Durham on 2023/03/11 (Sat), but later moved to Liverpool on 2023/03/14 (Tue).",
+  "words": 17,
+  "ntr": "N2",
+  "dis_mentioned": 0,
+  "n_dis": 10
+ },
+ {
+  "group": "qwen3b|TU|abstain",
+  "case": "S60-TU38_ANSa_H1",
+  "gold": "Brighton",
+  "q": "Where does Sarah live now?",
+  "note": "Sarah lived in Cardiff initially and later moved to Brighton.  ",
+  "words": 10,
+  "ntr": "N2",
+  "dis_mentioned": 0,
+  "n_dis": 3
+ },
+ {
+  "group": "qwen3b|TU|abstain",
+  "case": "S60-TU44_ANSb_H1",
+  "gold": "Liverpool",
+  "q": "Where does Henry live now?",
+  "note": "- Peter lives in Brighton (2023/03/08)\n- Emma works as an actor (2023/03/09)\n- Henry lived in Durham (2023/03/10)\n- Henry moved to Liverpool (2023/03/11)\n- Henry has a dog (2023/03/12)\n- Rachel lives in Norwich (2023/03/13)\n",
+  "words": 37,
+  "ntr": "N2",
+  "dis_mentioned": 3,
+  "n_dis": 3
+ }
+]

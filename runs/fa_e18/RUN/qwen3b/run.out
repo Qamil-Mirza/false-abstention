@@ -1,0 +1,14 @@
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights:   0%|          | 1/434 [00:00<00:45,  9.46it/s]Loading weights:   9%|▉         | 39/434 [00:00<00:01, 209.58it/s]Loading weights:  18%|█▊        | 76/434 [00:00<00:01, 276.62it/s]Loading weights:  26%|██▌       | 113/434 [00:00<00:01, 309.44it/s]Loading weights:  34%|███▍      | 148/434 [00:00<00:00, 320.32it/s]Loading weights:  44%|████▍     | 191/434 [00:00<00:00, 354.92it/s]Loading weights:  52%|█████▏    | 227/434 [00:00<00:00, 356.35it/s]Loading weights:  62%|██████▏   | 267/434 [00:00<00:00, 358.37it/s]Loading weights:  70%|██████▉   | 303/434 [00:00<00:00, 354.45it/s]Loading weights:  79%|███████▊  | 341/434 [00:01<00:00, 354.62it/s]Loading weights:  89%|████████▉ | 387/434 [00:01<00:00, 367.52it/s]Loading weights:  98%|█████████▊| 425/434 [00:01<00:00, 367.23it/s]Loading weights: 100%|██████████| 434/434 [00:01<00:00, 341.41it/s]
+[03:58:37 +7s] qwen3b: hf-5.17.0-torch-2.8.0+cu128-cuda-float32-notf32 loaded in 7s
+[03:58:54 +23s] stage0 gen N1: 16/16 rows in 9s
+[03:58:57 +26s] stage0 gen N2: 16/16 rows in 3s
+[03:59:02 +31s] stage0 gen N3: 16/16 rows in 5s
+[03:59:12 +41s] stage0 gen N4: 16/16 rows in 10s
+[04:04:53 +382s] S70 gen N1: 686/686 rows in 341s
+[04:07:16 +525s] S70 gen N2: 686/686 rows in 143s
+[04:09:49 +678s] S70 gen N3: 686/686 rows in 153s
+[04:13:56 +925s] S70 gen N4: 686/686 rows in 247s
+[04:15:31 +1020s] S70 step N1: 686/686 rows in 95s
+[04:16:54 +1103s] S70 step N2: 686/686 rows in 83s
+[04:18:21 +1190s] S70 step N3: 686/686 rows in 87s
+[04:19:53 +1282s] S70 step N4: 686/686 rows in 92s

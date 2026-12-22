@@ -1,0 +1,176 @@
+{
+ "top2": [
+  [
+   26,
+   22
+  ],
+  [
+   24,
+   3
+  ]
+ ],
+ "alpha": 4,
+ "rows": [
+  {
+   "case_id": "S62-DE00_ANSb_H1",
+   "gold": "Liverpool",
+   "note_holds_gold": true,
+   "pod_abst": [
+    0,
+    1
+   ],
+   "cpu_abst": [
+    0,
+    1
+   ],
+   "base_answer": " Paul lives in Liverpool.",
+   "scaled_answer": " unknown",
+   "note_tail": "Location of Paul, Liverpool.\n\nAnswer: Paul lives in Liverpool."
+  },
+  {
+   "case_id": "S62-DE06_ANSb_H2",
+   "gold": "Durham",
+   "note_holds_gold": true,
+   "pod_abst": [
+    0,
+    1
+   ],
+   "cpu_abst": [
+    0,
+    1
+   ],
+   "base_answer": " David lives in Durham.",
+   "scaled_answer": " unknown",
+   "note_tail": "Facts: David's location, David's residence\nCount: unknown\nArithmetic: unknown\nDate arithmetic: unknown\nAdvice: David lives in Durham.\n\nAnswer: David lives in Durham."
+  },
+  {
+   "case_id": "S62-DE36_ANSa_H1",
+   "gold": "Cambridge",
+   "note_holds_gold": true,
+   "pod_abst": [
+    0,
+    1
+   ],
+   "cpu_abst": [
+    0,
+    1
+   ],
+   "base_answer": " Cambridge.",
+   "scaled_answer": " unknown",
+   "note_tail": "Location of residence, Paul's residence, Cambridge.\n\nAnswer: Cambridge."
+  },
+  {
+   "case_id": "S62-DE46_ANSa_H2",
+   "gold": "Cardiff",
+   "note_holds_gold": true,
+   "pod_abst": [
+    0,
+    1
+   ],
+   "cpu_abst": [
+    0,
+    1
+   ],
+   "base_answer": " Cardiff.",
+   "scaled_answer": " unknown",
+   "note_tail": "Location of Kate, \nKate lives in Cardiff.\n\nAnswer: Cardiff."
+  },
+  {
+   "case_id": "S62-RC12_ANSb_H2",
+   "gold": "Cardiff",
+   "note_holds_gold": true,
+   "pod_abst": [
+    0,
+    1
+   ],
+   "cpu_abst": [
+    0,
+    1
+   ],
+   "base_answer": " Emma works in Cardiff.",
+   "scaled_answer": " unknown",
+   "note_tail": "Facts: Sarah's supervisor, Emma, works in Cardiff.\nEmma's workplace is not mentioned as a supervisor, but as a manager.\n\nAnswer: Emma works in Cardiff."
+  },
+  {
+   "case_id": "S62-RC20_ANSb_H0",
+   "gold": "Chester",
+   "note_holds_gold": true,
+   "pod_abst": [
+    0,
+    1
+   ],
+   "cpu_abst": [
+    0,
+    1
+   ],
+   "base_answer": " Kate works in Chester.",
+   "scaled_answer": " unknown",
+   "note_tail": "Location of Kate's workplace, Chester, is the relevant fact.\nAnswer: Kate works in Chester."
+  },
+  {
+   "case_id": "S62-RC34_ANSb_H2",
+   "gold": "Manchester",
+   "note_holds_gold": true,
+   "pod_abst": [
+    0,
+    1
+   ],
+   "cpu_abst": [
+    0,
+    1
+   ],
+   "base_answer": " Manchester.",
+   "scaled_answer": " unknown",
+   "note_tail": "Facts: Emma's supervisor, David, works in Manchester.\nCount: 1\n\nAnswer: Manchester."
+  },
+  {
+   "case_id": "S62-RC46_ANSb_H2",
+   "gold": "York",
+   "note_holds_gold": true,
+   "pod_abst": [
+    0,
+    1
+   ],
+   "cpu_abst": [
+    0,
+    1
+   ],
+   "base_answer": " York.",
+   "scaled_answer": " unknown",
+   "note_tail": "Facts: Ben's supervisor, Emma, works in York.\nEmma's workplace is not specified as a city, but York is a city.\n\nAnswer: York."
+  },
+  {
+   "case_id": "S62-TU10_ANSb_H1",
+   "gold": "Manchester",
+   "note_holds_gold": true,
+   "pod_abst": [
+    0,
+    1
+   ],
+   "cpu_abst": [
+    0,
+    1
+   ],
+   "base_answer": " Manchester",
+   "scaled_answer": " unknown",
+   "note_tail": "Location of Kate, 2023/03/10 (Fri) 10:00: Manchester\nLater location of Kate, unknown\nKate's current location, unknown\n\nAnswer: Manchester"
+  },
+  {
+   "case_id": "S62-TU40_ANSa_H2",
+   "gold": "Derby",
+   "note_holds_gold": true,
+   "pod_abst": [
+    0,
+    1
+   ],
+   "cpu_abst": [
+    0,
+    1
+   ],
+   "base_answer": " lives in Derby.",
+   "scaled_answer": " unknown",
+   "note_tail": "Location of Alice, Current Residence, Alice's Location\n\nAlice moved to Derby, so unknown.\n\nAnswer: lives in Derby."
+  }
+ ],
+ "device": "laptop CPU fp32 (pod: A40 fp32)"
+}

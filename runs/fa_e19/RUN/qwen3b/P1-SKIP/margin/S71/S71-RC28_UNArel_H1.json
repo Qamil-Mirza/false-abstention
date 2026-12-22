@@ -1,0 +1,1 @@
+{"case_id": "S71-RC28_UNArel_H1", "arm": "P1-SKIP", "D": 41.03961181640625, "m_word": 11.181671142578125, "logit_word": 38.98074722290039, "logit_gold": -2.0588645935058594, "gold_city": "Brighton", "gold_ids": [57419, 74676], "top_id": 81404, "top_in_word": true, "row_s": 0.113}

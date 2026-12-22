@@ -1,0 +1,152 @@
+{
+ "half": "dev",
+ "layouts": {
+  "qwen3b": {
+   "squad": {
+    "CAC": 64,
+    "CACforced": 64,
+    "CACnote": 64
+   },
+   "musique": {
+    "CAC": 64,
+    "CACforced": 64,
+    "CACnote": 64
+   }
+  },
+  "llama3b": {
+   "squad": {
+    "CAC": 64,
+    "CACforced": 64,
+    "CACnote": 64
+   },
+   "musique": {
+    "CAC": 64,
+    "CACforced": 64,
+    "CACnote": 64
+   }
+  },
+  "gemma4b": {
+   "squad": {
+    "CAC": 32,
+    "CACforced": 32,
+    "CACnote": 32
+   },
+   "musique": {
+    "CAC": 32,
+    "CACforced": 32,
+    "CACnote": 32
+   }
+  },
+  "phi4mini": {
+   "squad": {
+    "CAC": 32,
+    "CACforced": 32,
+    "CACnote": 32
+   },
+   "musique": {
+    "CAC": 64,
+    "CACforced": 64,
+    "CACnote": 64
+   }
+  },
+  "granite2b": {
+   "squad": {
+    "CAC": 64,
+    "CACforced": 64,
+    "CACnote": 64
+   },
+   "musique": {
+    "CAC": 64,
+    "CACforced": 64,
+    "CACnote": 64
+   }
+  },
+  "qwen7b": {
+   "squad": {
+    "CAC": 16,
+    "CACforced": 16,
+    "CACnote": 16
+   },
+   "musique": {
+    "CAC": 32,
+    "CACforced": 32,
+    "CACnote": 32
+   }
+  }
+ },
+ "max_prompt_tokens": {
+  "qwen3b": {
+   "squad": {
+    "CAC": 849,
+    "CACforced": 804,
+    "CACnote": 880
+   },
+   "musique": {
+    "CAC": 716,
+    "CACforced": 671,
+    "CACnote": 747
+   }
+  },
+  "llama3b": {
+   "squad": {
+    "CAC": 824,
+    "CACforced": 779,
+    "CACnote": 855
+   },
+   "musique": {
+    "CAC": 653,
+    "CACforced": 608,
+    "CACnote": 684
+   }
+  },
+  "gemma4b": {
+   "squad": {
+    "CAC": 829,
+    "CACforced": 781,
+    "CACnote": 862
+   },
+   "musique": {
+    "CAC": 708,
+    "CACforced": 660,
+    "CACnote": 741
+   }
+  },
+  "phi4mini": {
+   "squad": {
+    "CAC": 782,
+    "CACforced": 738,
+    "CACnote": 813
+   },
+   "musique": {
+    "CAC": 621,
+    "CACforced": 577,
+    "CACnote": 652
+   }
+  },
+  "granite2b": {
+   "squad": {
+    "CAC": 970,
+    "CACforced": 921,
+    "CACnote": 1004
+   },
+   "musique": {
+    "CAC": 879,
+    "CACforced": 830,
+    "CACnote": 913
+   }
+  },
+  "qwen7b": {
+   "squad": {
+    "CAC": 849,
+    "CACforced": 804,
+    "CACnote": 880
+   },
+   "musique": {
+    "CAC": 716,
+    "CACforced": 671,
+    "CACnote": 747
+   }
+  }
+ },
+ "rule": "fa_e1.layout_from_len at the longest E8a chat prompt of the half"
+}

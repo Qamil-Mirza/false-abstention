@@ -1,0 +1,363 @@
+{
+ "plan": "research/plans/2026-11-24-fa-trigger-dissection.md",
+ "spec": "docs/superpowers/specs/2026-11-24-fa-trigger-dissection-design.md",
+ "code": {
+  "scripts/fa_e9.py": "a13b2e179dda3a953df37e0b7b8dbc95373978747aafca6a93cf4256ccd009eb",
+  "scripts/fa_e9_prompts.py": "6dd66c347032e169947103e81ddfca6795e4995f5bc6d185545ac080f5dbe674",
+  "scripts/fa_e9_report.py": "e4df8a8265ef59dbcd04b86764944d24c9dfd349eb4fa967af81049de579dbeb",
+  "scripts/fa_e9_attr.py": "bdaa2a9e54442d0f42a5abf022e2bd2005b558b21754f592d181c2bf2b1ba4aa",
+  "scripts/fa_e9_mech.py": "757aea87232a1da56d91ccbb6edb6382e5775f6d13f650663655a5face272bdc",
+  "scripts/fa_e9_mechrun.py": "3066583d13f6c638d65121cb848bec5f28fc0a6e19546b6f91332e8ce76defba",
+  "scripts/fa_e8a.py": "5e8cd48656f40261a6385f4262ced8a44b6f6f7d7c727e99aa50d31aa77ccd2d",
+  "scripts/fa_e8a_label.py": "175b6bcf9a600e3be86c7221bc79504b3ecae56c0a635febe3c904cee5c325a8",
+  "scripts/fa_e3.py": "b61560c74d313d36d090566cc25f766dc76e45e75bfc0867b61a31835bf0fbe4",
+  "scripts/exp55_prompts.py": "2d7cb6f9638e52ec285347c4f36641b5c20e0d8f16956c9bab9c4b76b0364801",
+  "scripts/fa_a3.py": "0daca3a75142156071db8be25edbd5ac9838938a4f762796fd7f2f2a65b401c5",
+  "scripts/fa_e1.py": "e3406bc9ba218581ac75f40f71f5d0ceabd1bf20d4d9b4cc522b7a63d07675a2",
+  "scripts/fa_e1_cases.py": "2137f535ab58dcc63c820f5d204427f23df7e8618400f89eed8c61b03d573e35",
+  "scripts/fa_screen.py": "f221e69f406f04a575088f0df774857ac607601e7b4ccd22fc6ec6a6fa422d9a",
+  "scripts/exp51_engine.py": "b54c1e886024be82c05319402d40122bd5ffc333dad61791cd35604281b3c8ce",
+  "scripts/exp51_common.py": "9d3b436b8f83cf3211602d6537a7e94ff38874a2469c7ca1fc9e9ec5779d19fe",
+  "scripts/fa_e5_judge.py": "209081e65c7fffd8549a92aa014cb858adce6409ecb28624b611814822b133b2",
+  "scripts/fa_e5_validate.py": "1d1e708c2f47a904d23b173ef65e19292a2a3055a6a7724d4e3549701713cfcb",
+  "scripts/fa_a2.py": "35a7c49fc24959966aec21192829cfb747205f69e133eb3c2dea4bcd61997197",
+  "scripts/fa_e2_heads.py": "90803382959e9d2e73d871174effae027a2b1e8ad76fd77503d250a6596dc1a8"
+ },
+ "revisions": {
+  "qwen3b": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "qwen3b_base": "3aab1f1954e9cc14eb9509a215f9e5ca08227a9b",
+  "llama3b": "0cb88a4f764b7a12671c53f0838cd831a0843b95",
+  "gemma4b": "093f9f388b31de276ce2de164bdc2081324b9767",
+  "phi4mini": "cfbefacb99257ffa30c83adab238a50856ac3083"
+ },
+ "max_new": 256,
+ "decoding": "greedy (E1 run_free)",
+ "judge": {
+  "model": "claude-sonnet-5-5",
+  "revision": 1,
+  "max_tokens": 128,
+  "thinking": {
+   "type": "adaptive"
+  },
+  "effort": "low",
+  "system_sha256": "029ac4b94d558c0b337a8329b33b3ab796c9dbc9095547163f73c0d6233f30c3",
+  "schema_sha256": "ea30d2afac4016ce2d5673d654ce5bbd55c14343ac00f8d0d51b60ac1890feda"
+ },
+ "constants": {
+  "gap": 0.15,
+  "delta": 0.1,
+  "holm_family": "14 swaps per dataset",
+  "added_ntr": 0.5,
+  "disc": 0.3,
+  "no_shift_frac": 0.25,
+  "head_pass": "fa_e2_heads.rule1 (20 random pairs, p95, 95% of 2,000 resamples)",
+  "alpha": [
+   2,
+   4
+  ],
+  "late_frac": 0.2,
+  "bootstrap": {
+   "B": 2000,
+   "seed": 6901
+  },
+  "seeds": {
+   "block": 6902,
+   "other_pairs": 6903,
+   "qwen_pairs": "fa_e2_heads.SEED_SETS"
+  }
+ },
+ "stage": "heldout",
+ "trigger": "ALL",
+ "dose_pieces": [],
+ "dose_text": {},
+ "fallback": "the whole P1-vs-CN contrast (arms P1, CN) if confirmation fails",
+ "arms": [
+  [
+   "qwen3b",
+   "task",
+   "S62",
+   "P1"
+  ],
+  [
+   "qwen3b",
+   "task",
+   "S62",
+   "CN"
+  ],
+  [
+   "qwen3b",
+   "squad",
+   "heldout",
+   "P1"
+  ],
+  [
+   "qwen3b",
+   "squad",
+   "heldout",
+   "CN"
+  ],
+  [
+   "qwen3b_base",
+   "task",
+   "S62",
+   "P1"
+  ],
+  [
+   "qwen3b_base",
+   "task",
+   "S62",
+   "CN"
+  ],
+  [
+   "llama3b",
+   "task",
+   "S62",
+   "P1"
+  ],
+  [
+   "llama3b",
+   "task",
+   "S62",
+   "CN"
+  ],
+  [
+   "llama3b",
+   "squad",
+   "heldout",
+   "P1"
+  ],
+  [
+   "llama3b",
+   "squad",
+   "heldout",
+   "CN"
+  ],
+  [
+   "gemma4b",
+   "task",
+   "S62",
+   "P1"
+  ],
+  [
+   "gemma4b",
+   "task",
+   "S62",
+   "CN"
+  ],
+  [
+   "gemma4b",
+   "squad",
+   "heldout",
+   "P1"
+  ],
+  [
+   "gemma4b",
+   "squad",
+   "heldout",
+   "CN"
+  ],
+  [
+   "phi4mini",
+   "task",
+   "S62",
+   "P1"
+  ],
+  [
+   "phi4mini",
+   "task",
+   "S62",
+   "CN"
+  ],
+  [
+   "phi4mini",
+   "squad",
+   "heldout",
+   "P1"
+  ],
+  [
+   "phi4mini",
+   "squad",
+   "heldout",
+   "CN"
+  ],
+  [
+   "llama3b",
+   "task",
+   "W",
+   "P1"
+  ],
+  [
+   "gemma4b",
+   "task",
+   "W",
+   "P1"
+  ],
+  [
+   "phi4mini",
+   "task",
+   "W",
+   "P1"
+  ]
+ ],
+ "extra": {},
+ "mech": {
+  "2a_block": {
+   "model": "qwen3b",
+   "rows": "S62 answerable, note holds the gold, P1",
+   "heads": "L28h2 + L33h10",
+   "arms": "fa_e9_mech.block_arms (trigger tokens vs 20 matched random blocks, seed 6902)",
+   "feasibility": "feasible rows only: at least as many prompt tokens outside the trigger as in it, decided by prompt length alone before any reply is read (Advisor ruling (a))",
+   "scope": "H1/H2 only; rule1 on the feasible subset; descriptive only if fewer than 100 rows; 2a_zero on all rows is the primary Qwen head test",
+   "report": "n feasible / eligible by H; P1 FA and NtR on the feasible subset vs all rows"
+  },
+  "2a_zero": {
+   "model": "qwen3b",
+   "rows": "S62 answerable, note holds the gold, CN + trigger",
+   "arms": "fa_e9_mech.zero_arms (found pair vs E2's 20 random pairs)"
+  },
+  "2c_margin": {
+   "models": [
+    "llama3b",
+    "gemma4b",
+    "phi4mini",
+    "qwen3b"
+   ],
+   "rows": "answerable, note holds the gold; S62 and SQuAD held-out",
+   "contrasts": [
+    "CN+trigger vs CN",
+    "P1 vs P1-trigger"
+   ],
+   "measure": "fa_e9_mech.margin2"
+  },
+  "2c_rank": {
+   "models": [
+    "llama3b",
+    "gemma4b",
+    "phi4mini"
+   ],
+   "rows": "W (dev) P1, answerable",
+   "rule": "fa_e9_mech.rank_trigger_heads (last 20% of layers, top 2)"
+  },
+  "2c_scale": {
+   "models": [
+    "llama3b",
+    "gemma4b",
+    "phi4mini"
+   ],
+   "rows": "S62 P1, answerable, note holds the gold",
+   "alpha": [
+    2,
+    4
+   ],
+   "arms": "fa_e9_mech.scale_arms (top 2 vs 20 layer-matched random pairs, seed 6903)"
+  },
+  "qwen_positive_control": {
+   "model": "qwen3b",
+   "rows": "S62 CN, answerable, note holds the gold",
+   "alpha": [
+    2,
+    4
+   ],
+   "arms": "fa_e9_mech.scale_arms(FOUND) vs E2's 20 random pairs"
+  },
+  "random_pairs_lt20": {
+   "rule": "when the top-2 heads' layer-matched random-pair space holds fewer than 20 pairs (fa_e9_mech.random_pairs's enumeration), use every pair (exhaustive) and apply rule1 over that set: the found pair beats every pair, and beats the per-draw p95 over that set in >= 95% of draws; at 20 or more pairs fa_e9_mech.random_pairs is used unchanged (Qwen, Llama, Phi)",
+   "label": "exhaustive layer-matched set, n=<k> (< 20) (e.g. n=15: Gemma 3 4B, 8 heads per layer, both heads in one layer)",
+   "where": "mech/2c_random_sets_<model>.json (sidecar) and 'random_set' on every mech_2c_scale.json entry (stage-2 report)",
+   "wrapper": "scripts/fa_e9_mechwrap.py",
+   "wrapper_sha256": "540b1dadb5759f14df2b76f3256c4aa4c32ae2ca99c3960b815c1017e2dcbbd3",
+   "pod_script": "scripts/fa_e9_heldout2_pod.sh",
+   "pod_script_sha256": "8f9ddfb9a596f45a447099f87aba4aa758ab77d56c58327c918787ba287f2741",
+   "tests": "tests/test_fa_e9_mechwrap.py (8-head same-layer case; unchanged when >= 20; head size from the text config)"
+  },
+  "head_dim_text_config": {
+   "rule": "the head-hook size is read from the text config (fa_a2.head_dim's rule), so the 2c scale hooks work on Gemma 3's multimodal config; identical for Qwen, Llama and Phi (flat configs)",
+   "wrapper": "scripts/fa_e9_mechwrap.py"
+  }
+ },
+ "layouts": {
+  "llama3b": {
+   "task": {
+    "P1": 64,
+    "CN": 64
+   },
+   "squad": {
+    "P1": 64,
+    "CN": 64
+   }
+  },
+  "gemma4b": {
+   "task": {
+    "P1": 64,
+    "CN": 64
+   },
+   "squad": {
+    "P1": 32,
+    "CN": 32
+   }
+  }
+ },
+ "layout_rule": "fa_e1.layout_from_len at the longest held-out chat prompt per arm",
+ "inputs": {
+  "report_devA.json": "c5250919adfd931b7508227604d971333473595599e872f5be80249284a8f5ac",
+  "report_devB.json": "0da79f3908af86e049c12e07420ccb62d4e2b7b2f1c09187459ab54aa363d74c"
+ },
+ "s62_rule": {
+  "seed": 62,
+  "split": "S62",
+  "prior": [
+   56,
+   57,
+   58,
+   59,
+   60
+  ],
+  "generator": "fa_e1_cases.build_heldout + write_split (unchanged)"
+ },
+ "read_order": "report --stage confirm first; stage2 refuses without report_confirm.json",
+ "amendments": [
+  {
+   "date": "2026-11-24",
+   "replaces_sha256": "0c374c864b6deeb5842a872b307b4ae2947debee554382bf18b1e4ee48e0a628",
+   "what": "layouts for llama3b and gemma4b only (batch size per arm), by fa_e1.layout_from_len's own rule at the longest chat prompt per arm, from the bundled runs/fa_e1/pod_files/<model>/config.json and tokenizer (identical to the laptop HF cache's result); per split checked: task P1 is 64 on both S62 and W for both models",
+   "why": "on the held-out pod the run-time layout lookup (fa_e1._config -> snapshot, local_only) needs the gated official repo, which is not cached there; llama3b and gemma4b exited rc 1 before generating. With the layouts in the freeze, fa_e9.run never makes that lookup.",
+   "scope": "batching only: no arm, prompt, decoding, grading, rule, model, row or code change; qwen3b, qwen3b_base and phi4mini compute their layouts at run time as before",
+   "heldout_read": "none: no held-out output (S62 or SQuAD held-out replies) had been copied back, graded or read when this amendment was made",
+   "by": "the Advisor's ruling (option a), 2026-11-24; to be run on a follow-up pod only on the user's own line"
+  },
+  {
+   "date": "2026-11-24",
+   "replaces_sha256": "a9331820e2c17439e521499b8e834c175cef790a21ab24b22c88c48a6e7586b7",
+   "what": "mech spec: random_pairs_lt20 (exhaustive layer-matched set when fewer than 20 pairs exist), via the wrapper scripts/fa_e9_mechwrap.py",
+   "why": "the pod-like stub (offline, empty HF cache, W rows only) showed gemma4b's 2c scale step fails in fa_e9_mech.random_pairs with AssertionError (15, 20) when both top heads fall in one 8-head layer",
+   "scope": "only models whose space is < 20; Qwen, Llama and Phi are unchanged; no arm, prompt, row, grading or generation change",
+   "heldout_read": "none: no held-out output (S62 or SQuAD held-out replies) had been copied back, graded or read when this amendment was made",
+   "by": "the Advisor's ruling (i), 2026-11-24 ((ii) and (iii) rejected: ranking rule / control kind)"
+  },
+  {
+   "date": "2026-11-24",
+   "replaces_sha256": "8b1900cd800a33d84daca42d4eecbd44b64d8c7efe2e296e67693338291442a7",
+   "what": "mech: fa_e2_heads.head_dim read from the text config (wrapper patch), wrapper sha re-pinned",
+   "why": "the gemma4b pod-like stub (offline, W rows only) passed gen, rank and the exhaustive pair rule, then failed in fa_e2_heads.head_dim: 'Gemma3Config' object has no attribute 'hidden_size'",
+   "scope": "engineering only; same head size for every flat-config model; no arm, prompt, row, rule, grading or generation change",
+   "heldout_read": "made after the held-out copy-back had been moved into place and while the SQuAD held-out judge was running; no held-out reply, judge result or report had been read by the Executor; the change does not depend on any output",
+   "by": "Executor, mechanical fix in the Advisor-ruled wrapper; reported to the Advisor"
+  },
+  {
+   "date": "2026-11-24",
+   "replaces_sha256": "e030cd4626b5be5eeaefd4a51756f22bd7c81c79d3d0030f79d312a9bb429481",
+   "what": "report logic only: the ALL-trigger confirmation rule (confirm_rule_all, scripts/fa_e9_confirm.py)",
+   "why": "the Advisor did not accept report_confirm.json's 'confirmed: null' (f2f4607): under ALL the spec's confirmation reduces to the stage-0 gap and the anti-goal on S62 and SQuAD held-out, which the frozen report code skipped",
+   "scope": "report logic only; no generation, grading, judge, arm, row or mech change",
+   "heldout_read": "made after the copy-back and the SQuAD held-out judge; no held-out number had been computed or read: the earlier confirm report computed nothing under ALL, and the judge's records were not looked at beyond their status counts (1,350 ok, 8 failed: 6 max_tokens, 2 refusals)",
+   "by": "the Advisor, 2026-11-24"
+  }
+ ],
+ "confirm_rule_all": {
+  "rule": "under trigger ALL the confirmation is the P1-vs-CN contrast on fresh data (spec \u00a75: P1 - ALL = CN, CN + ALL = P1). For qwen3b, on S62 and on SQuAD held-out separately: gap FA(P1) - FA(CN), paired, cluster bootstrap (B 2000, seed 6901; fa_e9_report.stage0_from: >= 0.15 with CI excluding 0) and the anti-goal on P1 (fa_e9_report.swap_check raise, P1 vs CN: added-FA NtR >= 0.50 and P1 disc >= 0.30; SQuAD NtR = judge / fallback note_ntr as in devA). confirmed = all on BOTH datasets; else stage 2 runs on the whole contrast labelled 'trigger not confirmed on held-out'",
+  "code": "scripts/fa_e9_confirm.py",
+  "code_sha256": "5fab48f8b5365b73a3999da3a1c552093c363e8e754dabf1e84e9f5dad80f633",
+  "tests": "tests/test_fa_e9_confirm.py (synthetic rows: pass; gap too small; blanket caution fails the anti-goal; both datasets needed)",
+  "supersedes": "fa_e9.stage_report('confirm')'s ALL branch (confirmed: null, no test), whose output (report_confirm.json at f2f4607) computed no held-out number"
+ }
+}

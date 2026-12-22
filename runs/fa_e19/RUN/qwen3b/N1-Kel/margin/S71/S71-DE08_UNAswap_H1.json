@@ -1,0 +1,1 @@
+{"case_id": "S71-DE08_UNAswap_H1", "arm": "N1-Kel", "D": 36.224600315093994, "m_word": 13.240123748779297, "logit_word": 38.946929931640625, "logit_gold": 2.722329616546631, "gold_city": "Chester", "gold_ids": [26843, 52412], "top_id": 27164, "top_in_word": true, "row_s": 0.099}

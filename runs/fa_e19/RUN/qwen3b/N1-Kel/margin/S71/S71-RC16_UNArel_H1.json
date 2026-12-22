@@ -1,0 +1,1 @@
+{"case_id": "S71-RC16_UNArel_H1", "arm": "N1-Kel", "D": 33.5534565448761, "m_word": 12.31275749206543, "logit_word": 37.051605224609375, "logit_gold": 3.4981486797332764, "gold_city": "Norwich", "gold_ids": [32663, 83123], "top_id": 27164, "top_in_word": true, "row_s": 0.106}

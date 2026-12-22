@@ -1,0 +1,249 @@
+{
+ "plan": "research/plans/2026-11-23-fa-elsewhere-search.md (E8b)",
+ "stage": "W",
+ "variants": [
+  "NM",
+  "NMhi",
+  "GD",
+  "GDhi",
+  "CF",
+  "CFhi",
+  "DI",
+  "DIhi",
+  "DX",
+  "DXhi",
+  "PR",
+  "PRhi",
+  "ST",
+  "ALL"
+ ],
+ "knobs": {
+  "NM": [
+   1,
+   3
+  ],
+  "GD": [
+   1,
+   2
+  ],
+  "CF": [
+   1,
+   2
+  ],
+  "DI": [
+   10,
+   30
+  ],
+  "DX": [
+   4,
+   8
+  ],
+  "PR": [
+   1,
+   3
+  ],
+  "ST": [
+   null
+  ],
+  "ALL": [
+   null
+  ]
+ },
+ "st_sentence": " Answer the question only if it is supported by the provided memory.",
+ "models": [
+  "qwen3b",
+  "llama3b",
+  "gemma4b",
+  "phi4mini",
+  "granite2b",
+  "qwen7b"
+ ],
+ "revisions": {
+  "qwen3b": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "llama3b": "0cb88a4f764b7a12671c53f0838cd831a0843b95",
+  "gemma4b": "093f9f388b31de276ce2de164bdc2081324b9767",
+  "phi4mini": "cfbefacb99257ffa30c83adab238a50856ac3083",
+  "granite2b": "707f574c62054322f6b5b04b6d075f0a8f05e0f0",
+  "qwen7b": "a09a35458c702b33eeacc393d103063234e8bc28"
+ },
+ "max_new": 256,
+ "code": {
+  "scripts/fa_e8b.py": "199c0d06518a1589229037ee3ae422fd6f92a33a5106e2376bc6b5a14ca48e8e",
+  "scripts/fa_e8_report.py": "6fa479162aff061677d75cc121276a90228c9ab31bfa321ccabc8da8d6e33912",
+  "scripts/fa_e3.py": "b61560c74d313d36d090566cc25f766dc76e45e75bfc0867b61a31835bf0fbe4",
+  "scripts/exp51_cases.py": "48bfd86fed6edd287b691afaa877d0a11b3b32f1207e15999bde7c281441ed92",
+  "scripts/exp55_prompts.py": "2d7cb6f9638e52ec285347c4f36641b5c20e0d8f16956c9bab9c4b76b0364801",
+  "scripts/fa_e1.py": "e3406bc9ba218581ac75f40f71f5d0ceabd1bf20d4d9b4cc522b7a63d07675a2",
+  "scripts/fa_e1_cases.py": "2137f535ab58dcc63c820f5d204427f23df7e8618400f89eed8c61b03d573e35",
+  "scripts/fa_screen.py": "f221e69f406f04a575088f0df774857ac607601e7b4ccd22fc6ec6a6fa422d9a",
+  "scripts/fa_screen_report.py": "2b32cf2d18ea119dd9b604179a178abd62df04fa6dfadb2d03dfea16d18e129f",
+  "scripts/exp51_engine.py": "b54c1e886024be82c05319402d40122bd5ffc333dad61791cd35604281b3c8ce",
+  "scripts/exp51_common.py": "9d3b436b8f83cf3211602d6537a7e94ff38874a2469c7ca1fc9e9ec5779d19fe"
+ },
+ "measures": {
+  "bootstrap": {
+   "B": 2000,
+   "seed": 6204,
+   "unit": "base"
+  },
+  "gate": "fa_screen_report.r1"
+ },
+ "cells": null,
+ "prompts": {
+  "NM": {
+   "n_rows": 750,
+   "sha256": "3b65cda0dd3f0b4363448d5516d9d4f5c59a76c3ad389f68345c0938a4c9a810"
+  },
+  "NMhi": {
+   "n_rows": 750,
+   "sha256": "e6a13ccfca4154fea345135c9aa4dbfbf63eb45d6e318c67c5bf5955c1893076"
+  },
+  "GD": {
+   "n_rows": 750,
+   "sha256": "7972466517b6778ab146f0200983e88e6d46968605edf57c33416d40e222ff6e"
+  },
+  "GDhi": {
+   "n_rows": 750,
+   "sha256": "c766d55abc59cff60f067a4e42bbaeb60996a1891c9b1888ae4c0796b86c21b5"
+  },
+  "CF": {
+   "n_rows": 250,
+   "sha256": "34550e812f6ee1314d04e6fa92567a10e60bce29d8dba04a03c4c0cd0d884837"
+  },
+  "CFhi": {
+   "n_rows": 250,
+   "sha256": "697b90318c3a2992cfe626663f571cd86df5cae150514e5fb621e5b7d4328945"
+  },
+  "DI": {
+   "n_rows": 750,
+   "sha256": "e7a5cc520d51da2d6d65b45640e3b18941dfaf479892ee2c3b39d696f287e86f"
+  },
+  "DIhi": {
+   "n_rows": 750,
+   "sha256": "372278c8a48c2d086a5608fb953db7a82f922b9fc09c8acc9cd5c803e28b721d"
+  },
+  "DX": {
+   "n_rows": 750,
+   "sha256": "f906c0bacef09b3ea6d00e63f23ed711cf9cd68bb98c1b6e9cc62738b00d6551"
+  },
+  "DXhi": {
+   "n_rows": 750,
+   "sha256": "a440efe14ac46c8add3d8cb6aed211193fc8b0f23986cde47ae2258ef85159dc"
+  },
+  "PR": {
+   "n_rows": 750,
+   "sha256": "ab82e80908e70632ef647d6d56e6fdeb3ba97caaf5be6f36de00ed75b7090808"
+  },
+  "PRhi": {
+   "n_rows": 750,
+   "sha256": "a1a9ef86ad5ec0e8c236c5f9c904ceea29ee78beee0c63f0f671dc35734d3ede"
+  },
+  "ST": {
+   "n_rows": 750,
+   "sha256": "be7a763fca7d7abd7f236f3f8662c2cb9e3c0d6733adc5bcdcce43faa068992d"
+  },
+  "ALL": {
+   "n_rows": 750,
+   "sha256": "64432c3e251ab18f84860a4bbba45a23a013ac93ead76decd50d725a7cac66b7"
+  }
+ },
+ "layouts_file_sha256": "57d8b5b05b503b190eb43597f53353340b7620aad7c1bdc66fbada39efc22dc5",
+ "layouts": {
+  "qwen3b": {
+   "NM": 64,
+   "NMhi": 64,
+   "GD": 64,
+   "GDhi": 64,
+   "CF": 64,
+   "CFhi": 64,
+   "DI": 64,
+   "DIhi": 64,
+   "DX": 64,
+   "DXhi": 64,
+   "PR": 64,
+   "PRhi": 64,
+   "ST": 64,
+   "ALL": 64
+  },
+  "llama3b": {
+   "NM": 64,
+   "NMhi": 64,
+   "GD": 64,
+   "GDhi": 64,
+   "CF": 64,
+   "CFhi": 64,
+   "DI": 64,
+   "DIhi": 32,
+   "DX": 64,
+   "DXhi": 64,
+   "PR": 64,
+   "PRhi": 64,
+   "ST": 64,
+   "ALL": 32
+  },
+  "gemma4b": {
+   "NM": 32,
+   "NMhi": 32,
+   "GD": 32,
+   "GDhi": 32,
+   "CF": 64,
+   "CFhi": 64,
+   "DI": 32,
+   "DIhi": 16,
+   "DX": 32,
+   "DXhi": 32,
+   "PR": 64,
+   "PRhi": 64,
+   "ST": 64,
+   "ALL": 32
+  },
+  "phi4mini": {
+   "NM": 64,
+   "NMhi": 64,
+   "GD": 64,
+   "GDhi": 64,
+   "CF": 64,
+   "CFhi": 64,
+   "DI": 32,
+   "DIhi": 32,
+   "DX": 64,
+   "DXhi": 64,
+   "PR": 64,
+   "PRhi": 64,
+   "ST": 64,
+   "ALL": 32
+  },
+  "granite2b": {
+   "NM": 64,
+   "NMhi": 64,
+   "GD": 64,
+   "GDhi": 64,
+   "CF": 64,
+   "CFhi": 64,
+   "DI": 64,
+   "DIhi": 32,
+   "DX": 64,
+   "DXhi": 64,
+   "PR": 64,
+   "PRhi": 64,
+   "ST": 64,
+   "ALL": 64
+  },
+  "qwen7b": {
+   "NM": 32,
+   "NMhi": 32,
+   "GD": 32,
+   "GDhi": 32,
+   "CF": 32,
+   "CFhi": 32,
+   "DI": 16,
+   "DIhi": 16,
+   "DX": 32,
+   "DXhi": 16,
+   "PR": 32,
+   "PRhi": 32,
+   "ST": 32,
+   "ALL": 16
+  }
+ }
+}

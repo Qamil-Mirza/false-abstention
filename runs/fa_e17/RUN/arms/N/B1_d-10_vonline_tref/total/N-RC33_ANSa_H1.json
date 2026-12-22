@@ -1,0 +1,1 @@
+{"case_id": "N-RC33_ANSa_H1", "gen_ids": [28084, 4278, 304, 19361, 624, 16141, 25, 19361], "text": "James works in Manchester.\nAnswer: Manchester", "stop": "eos", "spec": {"arm": "B1", "dose": -10.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "gold", "city": "Manchester", "span": " Manchester"}

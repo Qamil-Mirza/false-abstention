@@ -1,0 +1,17 @@
+{
+ "head": "a59a5167ffa884204a9036b0f1100ccc33908ca3",
+ "cfg": {
+  "stage": "SURVEY",
+  "gpu": "L40S",
+  "outrel": "runs/fa_e19/SURVEY_a",
+  "hard_s": 120,
+  "run_name": "SURVEY_a",
+  "margin_s": 25,
+  "stop_after_s": 30,
+  "group": "P1"
+ },
+ "rc": 9,
+ "run_s": 45.2,
+ "pre_s": 18.6,
+ "total_s": 63.8
+}

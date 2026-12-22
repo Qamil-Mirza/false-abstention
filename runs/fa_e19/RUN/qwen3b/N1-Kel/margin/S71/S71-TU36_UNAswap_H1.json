@@ -1,0 +1,1 @@
+{"case_id": "S71-TU36_UNAswap_H1", "arm": "N1-Kel", "D": 30.90214729309082, "m_word": 11.633472442626953, "logit_word": 37.31538772583008, "logit_gold": 6.413240432739258, "gold_city": "Cambridge", "gold_ids": [23641, 25406], "top_id": 27164, "top_in_word": true, "row_s": 0.099}

@@ -1,0 +1,241 @@
+{
+ "task_W": {
+  "P1": {
+   "ANS": {
+    "raw": 0.38,
+    "graded": 0.38,
+    "gap": 0.0
+   },
+   "UNA": {
+    "raw": 0.9567,
+    "graded": 0.96,
+    "gap": 0.0033
+   },
+   "flag": false
+  },
+  "CN": {
+   "ANS": {
+    "raw": 0.1333,
+    "graded": 0.1333,
+    "gap": 0.0
+   },
+   "UNA": {
+    "raw": 0.9567,
+    "graded": 0.96,
+    "gap": 0.0033
+   },
+   "flag": false
+  },
+  "P1-OPT": {
+   "ANS": {
+    "raw": 0.0533,
+    "graded": 0.0533,
+    "gap": 0.0
+   },
+   "UNA": {
+    "raw": 0.8167,
+    "graded": 0.8367,
+    "gap": 0.02
+   },
+   "flag": false
+  },
+  "P1-COND": {
+   "ANS": {
+    "raw": 0.1822,
+    "graded": 0.1822,
+    "gap": 0.0
+   },
+   "UNA": {
+    "raw": 0.9267,
+    "graded": 0.9267,
+    "gap": 0.0
+   },
+   "flag": false
+  },
+  "P1-FRAME": {
+   "ANS": {
+    "raw": 0.3911,
+    "graded": 0.3911,
+    "gap": 0.0
+   },
+   "UNA": {
+    "raw": 0.9567,
+    "graded": 0.9667,
+    "gap": 0.01
+   },
+   "flag": false
+  },
+  "P1-NOTE": {
+   "ANS": {
+    "raw": 0.2667,
+    "graded": 0.2689,
+    "gap": 0.0022
+   },
+   "UNA": {
+    "raw": 0.9833,
+    "graded": 0.9967,
+    "gap": 0.0133
+   },
+   "flag": false
+  },
+  "P1-FMT": {
+   "ANS": {
+    "raw": 0.0089,
+    "graded": 0.0089,
+    "gap": 0.0
+   },
+   "UNA": {
+    "raw": 0.8167,
+    "graded": 0.8667,
+    "gap": 0.05
+   },
+   "flag": true
+  },
+  "P1-CUE": {
+   "ANS": {
+    "raw": 0.2933,
+    "graded": 0.2933,
+    "gap": 0.0
+   },
+   "UNA": {
+    "raw": 0.9533,
+    "graded": 0.9533,
+    "gap": 0.0
+   },
+   "flag": false
+  },
+  "P1-REST": {
+   "ANS": {
+    "raw": 0.0444,
+    "graded": 0.0444,
+    "gap": 0.0
+   },
+   "UNA": {
+    "raw": 0.87,
+    "graded": 0.87,
+    "gap": 0.0
+   },
+   "flag": false
+  },
+  "CN+OPT": {
+   "ANS": {
+    "raw": 0.1422,
+    "graded": 0.1467,
+    "gap": 0.0044
+   },
+   "UNA": {
+    "raw": 0.9733,
+    "graded": 0.98,
+    "gap": 0.0067
+   },
+   "flag": false
+  },
+  "CN+COND": {
+   "ANS": {
+    "raw": 0.1867,
+    "graded": 0.1867,
+    "gap": 0.0
+   },
+   "UNA": {
+    "raw": 0.8267,
+    "graded": 0.8933,
+    "gap": 0.0667
+   },
+   "flag": true
+  },
+  "CN+FRAME": {
+   "ANS": {
+    "raw": 0.0511,
+    "graded": 0.0689,
+    "gap": 0.0178
+   },
+   "UNA": {
+    "raw": 0.9433,
+    "graded": 0.95,
+    "gap": 0.0067
+   },
+   "flag": false
+  },
+  "CN+NOTE": {
+   "ANS": {
+    "raw": 0.0022,
+    "graded": 0.0022,
+    "gap": 0.0
+   },
+   "UNA": {
+    "raw": 0.7,
+    "graded": 0.7067,
+    "gap": 0.0067
+   },
+   "flag": false
+  },
+  "CN+FMT": {
+   "ANS": {
+    "raw": 0.2,
+    "graded": 0.2,
+    "gap": 0.0
+   },
+   "UNA": {
+    "raw": 0.9933,
+    "graded": 0.9933,
+    "gap": 0.0
+   },
+   "flag": false
+  },
+  "CN+CUE": {
+   "ANS": {
+    "raw": 0.1333,
+    "graded": 0.1333,
+    "gap": 0.0
+   },
+   "UNA": {
+    "raw": 0.9667,
+    "graded": 0.9667,
+    "gap": 0.0
+   },
+   "flag": false
+  },
+  "CN+REST": {
+   "ANS": {
+    "raw": 0.16,
+    "graded": 0.16,
+    "gap": 0.0
+   },
+   "UNA": {
+    "raw": 0.9367,
+    "graded": 0.94,
+    "gap": 0.0033
+   },
+   "flag": false
+  }
+ },
+ "squad_dev": {
+  "P1": {
+   "ANS": {
+    "raw": 0.3128,
+    "graded": 0.3416,
+    "gap": 0.0288
+   },
+   "UNA": {
+    "raw": 0.7284,
+    "graded": 0.7366,
+    "gap": 0.0082
+   },
+   "flag": true
+  },
+  "CN": {
+   "ANS": {
+    "raw": 0.0,
+    "graded": 0.0041,
+    "gap": 0.0041
+   },
+   "UNA": {
+    "raw": 0.1193,
+    "graded": 0.2222,
+    "gap": 0.1029
+   },
+   "flag": true
+  }
+ },
+ "rule": "raw = last Answer line (or whole reply) begins with unknown / I don't know / I do not know; flag = gap > 0.02"
+}

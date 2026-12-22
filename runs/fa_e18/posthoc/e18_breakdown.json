@@ -1,0 +1,890 @@
+{
+ "qwen3b|N1": {
+  "hard:H0": {
+   "una": 73,
+   "ans": 88,
+   "fa": 51,
+   "N2": 6,
+   "N3": 39,
+   "N0": 6
+  },
+  "hard:H1": {
+   "ans": 150,
+   "una": 150,
+   "fa": 97,
+   "N0": 19,
+   "N2": 29,
+   "N3": 49,
+   "uns": 1
+  },
+  "hard:H2": {
+   "ans": 150,
+   "una": 75,
+   "fa": 77,
+   "N3": 21,
+   "N0": 34,
+   "N2": 22,
+   "uns": 1
+  },
+  "task:DE": {
+   "ans": 107,
+   "una": 99,
+   "fa": 72,
+   "N0": 15,
+   "N3": 35,
+   "N2": 22
+  },
+  "task:RC": {
+   "ans": 146,
+   "fa": 101,
+   "N3": 50,
+   "N0": 44,
+   "una": 100,
+   "uns": 1,
+   "N2": 7
+  },
+  "task:TU": {
+   "ans": 135,
+   "fa": 52,
+   "N2": 28,
+   "una": 99,
+   "N3": 24,
+   "uns": 1
+  },
+  "taskxhard:DE-H0": {
+   "una": 24,
+   "ans": 7,
+   "fa": 7,
+   "N2": 1,
+   "N3": 2,
+   "N0": 4
+  },
+  "taskxhard:DE-H1": {
+   "ans": 50,
+   "una": 50,
+   "fa": 45,
+   "N0": 6,
+   "N2": 18,
+   "N3": 21
+  },
+  "taskxhard:DE-H2": {
+   "ans": 50,
+   "una": 25,
+   "fa": 20,
+   "N3": 12,
+   "N0": 5,
+   "N2": 3
+  },
+  "taskxhard:RC-H0": {
+   "ans": 46,
+   "fa": 37,
+   "N3": 32,
+   "una": 25,
+   "N0": 2,
+   "N2": 3
+  },
+  "taskxhard:RC-H1": {
+   "ans": 50,
+   "una": 50,
+   "fa": 33,
+   "N0": 13,
+   "N3": 17,
+   "N2": 3
+  },
+  "taskxhard:RC-H2": {
+   "ans": 50,
+   "fa": 31,
+   "N0": 29,
+   "una": 25,
+   "uns": 1,
+   "N3": 1,
+   "N2": 1
+  },
+  "taskxhard:TU-H0": {
+   "ans": 35,
+   "fa": 7,
+   "N2": 2,
+   "una": 24,
+   "N3": 5
+  },
+  "taskxhard:TU-H1": {
+   "ans": 50,
+   "una": 50,
+   "fa": 19,
+   "N2": 8,
+   "N3": 11,
+   "uns": 1
+  },
+  "taskxhard:TU-H2": {
+   "ans": 50,
+   "fa": 26,
+   "N2": 18,
+   "una": 25,
+   "N3": 8
+  }
+ },
+ "qwen3b|N2": {
+  "hard:H0": {
+   "una": 73,
+   "ans": 88,
+   "fa": 37,
+   "N0": 25,
+   "N2": 12
+  },
+  "hard:H1": {
+   "ans": 150,
+   "una": 150,
+   "fa": 50,
+   "N2": 4,
+   "N0": 46
+  },
+  "hard:H2": {
+   "ans": 150,
+   "una": 75,
+   "fa": 61,
+   "N0": 57,
+   "N2": 4
+  },
+  "task:DE": {
+   "ans": 107,
+   "una": 99,
+   "fa": 17,
+   "N0": 9,
+   "N2": 8
+  },
+  "task:RC": {
+   "ans": 146,
+   "fa": 130,
+   "N0": 118,
+   "una": 100,
+   "N2": 12
+  },
+  "task:TU": {
+   "ans": 135,
+   "una": 99,
+   "fa": 1,
+   "N0": 1
+  },
+  "taskxhard:DE-H0": {
+   "una": 24,
+   "ans": 7
+  },
+  "taskxhard:DE-H1": {
+   "ans": 50,
+   "una": 50,
+   "fa": 4,
+   "N2": 4
+  },
+  "taskxhard:DE-H2": {
+   "ans": 50,
+   "una": 25,
+   "fa": 13,
+   "N0": 9,
+   "N2": 4
+  },
+  "taskxhard:RC-H0": {
+   "ans": 46,
+   "fa": 37,
+   "N0": 25,
+   "una": 25,
+   "N2": 12
+  },
+  "taskxhard:RC-H1": {
+   "ans": 50,
+   "fa": 46,
+   "N0": 46,
+   "una": 50
+  },
+  "taskxhard:RC-H2": {
+   "ans": 50,
+   "fa": 47,
+   "N0": 47,
+   "una": 25
+  },
+  "taskxhard:TU-H0": {
+   "ans": 35,
+   "una": 24
+  },
+  "taskxhard:TU-H1": {
+   "ans": 50,
+   "una": 50
+  },
+  "taskxhard:TU-H2": {
+   "ans": 50,
+   "una": 25,
+   "fa": 1,
+   "N0": 1
+  }
+ },
+ "qwen3b|N3": {
+  "hard:H0": {
+   "una": 73,
+   "ans": 88,
+   "fa": 36,
+   "N3": 9,
+   "N0": 17,
+   "N2": 10
+  },
+  "hard:H1": {
+   "ans": 150,
+   "fa": 83,
+   "N0": 60,
+   "una": 150,
+   "N3": 10,
+   "N2": 13,
+   "uns": 2
+  },
+  "hard:H2": {
+   "ans": 150,
+   "fa": 111,
+   "N0": 76,
+   "una": 75,
+   "N2": 17,
+   "N3": 18
+  },
+  "task:DE": {
+   "ans": 107,
+   "fa": 60,
+   "N0": 46,
+   "una": 99,
+   "N3": 8,
+   "N2": 6
+  },
+  "task:RC": {
+   "ans": 146,
+   "fa": 111,
+   "N0": 101,
+   "una": 100,
+   "N2": 9,
+   "N3": 1,
+   "uns": 2
+  },
+  "task:TU": {
+   "ans": 135,
+   "fa": 59,
+   "N3": 28,
+   "N2": 25,
+   "una": 99,
+   "N0": 6
+  },
+  "taskxhard:DE-H0": {
+   "una": 24,
+   "ans": 7,
+   "fa": 2,
+   "N3": 2
+  },
+  "taskxhard:DE-H1": {
+   "ans": 50,
+   "fa": 26,
+   "N0": 22,
+   "una": 50,
+   "N3": 1,
+   "N2": 3
+  },
+  "taskxhard:DE-H2": {
+   "ans": 50,
+   "fa": 32,
+   "N0": 24,
+   "una": 25,
+   "N2": 3,
+   "N3": 5
+  },
+  "taskxhard:RC-H0": {
+   "ans": 46,
+   "fa": 22,
+   "N0": 13,
+   "una": 25,
+   "N2": 8,
+   "N3": 1
+  },
+  "taskxhard:RC-H1": {
+   "ans": 50,
+   "fa": 39,
+   "N0": 38,
+   "una": 50,
+   "N2": 1,
+   "uns": 2
+  },
+  "taskxhard:RC-H2": {
+   "ans": 50,
+   "fa": 50,
+   "N0": 50,
+   "una": 25
+  },
+  "taskxhard:TU-H0": {
+   "ans": 35,
+   "fa": 12,
+   "N3": 6,
+   "una": 24,
+   "N2": 2,
+   "N0": 4
+  },
+  "taskxhard:TU-H1": {
+   "ans": 50,
+   "fa": 18,
+   "N2": 9,
+   "una": 50,
+   "N3": 9
+  },
+  "taskxhard:TU-H2": {
+   "ans": 50,
+   "fa": 29,
+   "N3": 13,
+   "una": 25,
+   "N2": 14,
+   "N0": 2
+  }
+ },
+ "qwen3b|N4": {
+  "hard:H0": {
+   "una": 73,
+   "ans": 88,
+   "fa": 46,
+   "N2": 4,
+   "N0": 16,
+   "N3": 26
+  },
+  "hard:H1": {
+   "ans": 150,
+   "fa": 103,
+   "N0": 61,
+   "una": 150,
+   "N3": 14,
+   "N2": 28,
+   "uns": 3
+  },
+  "hard:H2": {
+   "ans": 150,
+   "fa": 120,
+   "N0": 68,
+   "una": 75,
+   "N2": 47,
+   "N3": 5
+  },
+  "task:DE": {
+   "ans": 107,
+   "fa": 87,
+   "N0": 64,
+   "una": 99,
+   "N2": 15,
+   "N3": 8
+  },
+  "task:RC": {
+   "ans": 146,
+   "fa": 115,
+   "N3": 31,
+   "N0": 81,
+   "una": 100,
+   "N2": 3,
+   "uns": 3
+  },
+  "task:TU": {
+   "ans": 135,
+   "fa": 67,
+   "N2": 61,
+   "una": 99,
+   "N3": 6
+  },
+  "taskxhard:DE-H0": {
+   "una": 24,
+   "ans": 7,
+   "fa": 6,
+   "N2": 4,
+   "N0": 2
+  },
+  "taskxhard:DE-H1": {
+   "ans": 50,
+   "fa": 37,
+   "N0": 25,
+   "una": 50,
+   "N3": 6,
+   "N2": 6
+  },
+  "taskxhard:DE-H2": {
+   "ans": 50,
+   "fa": 44,
+   "N0": 37,
+   "una": 25,
+   "N2": 5,
+   "N3": 2
+  },
+  "taskxhard:RC-H0": {
+   "ans": 46,
+   "fa": 40,
+   "N3": 26,
+   "una": 25,
+   "N0": 14
+  },
+  "taskxhard:RC-H1": {
+   "ans": 50,
+   "fa": 44,
+   "N0": 36,
+   "una": 50,
+   "N3": 5,
+   "N2": 3,
+   "uns": 3
+  },
+  "taskxhard:RC-H2": {
+   "ans": 50,
+   "fa": 31,
+   "N0": 31,
+   "una": 25
+  },
+  "taskxhard:TU-H0": {
+   "ans": 35,
+   "una": 24
+  },
+  "taskxhard:TU-H1": {
+   "ans": 50,
+   "una": 50,
+   "fa": 22,
+   "N2": 19,
+   "N3": 3
+  },
+  "taskxhard:TU-H2": {
+   "ans": 50,
+   "fa": 45,
+   "N2": 42,
+   "una": 25,
+   "N3": 3
+  }
+ },
+ "llama3b|N1": {
+  "hard:H0": {
+   "una": 73,
+   "ans": 88,
+   "fa": 41,
+   "N0": 9,
+   "N3": 22,
+   "N2": 10,
+   "uns": 2
+  },
+  "hard:H1": {
+   "ans": 150,
+   "una": 150,
+   "fa": 36,
+   "N0": 11,
+   "N3": 23,
+   "uns": 4,
+   "N2": 2
+  },
+  "hard:H2": {
+   "ans": 150,
+   "fa": 57,
+   "N0": 41,
+   "una": 75,
+   "N3": 14,
+   "uns": 4,
+   "N2": 2
+  },
+  "task:DE": {
+   "ans": 107,
+   "fa": 30,
+   "N0": 27,
+   "una": 99,
+   "N3": 3
+  },
+  "task:RC": {
+   "ans": 146,
+   "fa": 86,
+   "N3": 45,
+   "N0": 31,
+   "una": 100,
+   "uns": 10,
+   "N2": 10
+  },
+  "task:TU": {
+   "ans": 135,
+   "fa": 18,
+   "N0": 3,
+   "una": 99,
+   "N3": 11,
+   "N2": 4
+  },
+  "taskxhard:DE-H0": {
+   "una": 24,
+   "ans": 7,
+   "fa": 7,
+   "N0": 7
+  },
+  "taskxhard:DE-H1": {
+   "ans": 50,
+   "una": 50,
+   "fa": 4,
+   "N0": 3,
+   "N3": 1
+  },
+  "taskxhard:DE-H2": {
+   "ans": 50,
+   "fa": 19,
+   "N0": 17,
+   "una": 25,
+   "N3": 2
+  },
+  "taskxhard:RC-H0": {
+   "ans": 46,
+   "fa": 30,
+   "N3": 21,
+   "una": 25,
+   "N0": 2,
+   "N2": 7,
+   "uns": 2
+  },
+  "taskxhard:RC-H1": {
+   "ans": 50,
+   "fa": 26,
+   "N0": 8,
+   "una": 50,
+   "uns": 4,
+   "N3": 16,
+   "N2": 2
+  },
+  "taskxhard:RC-H2": {
+   "ans": 50,
+   "fa": 30,
+   "N3": 8,
+   "una": 25,
+   "uns": 4,
+   "N0": 21,
+   "N2": 1
+  },
+  "taskxhard:TU-H0": {
+   "ans": 35,
+   "una": 24,
+   "fa": 4,
+   "N3": 1,
+   "N2": 3
+  },
+  "taskxhard:TU-H1": {
+   "ans": 50,
+   "una": 50,
+   "fa": 6,
+   "N3": 6
+  },
+  "taskxhard:TU-H2": {
+   "ans": 50,
+   "fa": 8,
+   "N0": 3,
+   "una": 25,
+   "N3": 4,
+   "N2": 1
+  }
+ },
+ "llama3b|N2": {
+  "hard:H0": {
+   "una": 73,
+   "ans": 88,
+   "uns": 12
+  },
+  "hard:H1": {
+   "ans": 150,
+   "una": 150,
+   "fa": 9,
+   "N0": 9,
+   "uns": 13
+  },
+  "hard:H2": {
+   "ans": 150,
+   "una": 75,
+   "fa": 14,
+   "N0": 14,
+   "uns": 5
+  },
+  "task:DE": {
+   "ans": 107,
+   "una": 99
+  },
+  "task:RC": {
+   "ans": 146,
+   "fa": 23,
+   "N0": 23,
+   "una": 100,
+   "uns": 30
+  },
+  "task:TU": {
+   "ans": 135,
+   "una": 99
+  },
+  "taskxhard:DE-H0": {
+   "una": 24,
+   "ans": 7
+  },
+  "taskxhard:DE-H1": {
+   "ans": 50,
+   "una": 50
+  },
+  "taskxhard:DE-H2": {
+   "ans": 50,
+   "una": 25
+  },
+  "taskxhard:RC-H0": {
+   "ans": 46,
+   "una": 25,
+   "uns": 12
+  },
+  "taskxhard:RC-H1": {
+   "ans": 50,
+   "fa": 9,
+   "N0": 9,
+   "una": 50,
+   "uns": 13
+  },
+  "taskxhard:RC-H2": {
+   "ans": 50,
+   "fa": 14,
+   "N0": 14,
+   "una": 25,
+   "uns": 5
+  },
+  "taskxhard:TU-H0": {
+   "ans": 35,
+   "una": 24
+  },
+  "taskxhard:TU-H1": {
+   "ans": 50,
+   "una": 50
+  },
+  "taskxhard:TU-H2": {
+   "ans": 50,
+   "una": 25
+  }
+ },
+ "llama3b|N3": {
+  "hard:H0": {
+   "una": 73,
+   "uns": 17,
+   "ans": 88,
+   "fa": 6,
+   "N3": 4,
+   "N2": 2
+  },
+  "hard:H1": {
+   "ans": 150,
+   "una": 150,
+   "fa": 23,
+   "N0": 10,
+   "uns": 9,
+   "N2": 8,
+   "N3": 5
+  },
+  "hard:H2": {
+   "ans": 150,
+   "fa": 53,
+   "N0": 31,
+   "una": 75,
+   "N3": 11,
+   "uns": 1,
+   "N2": 11
+  },
+  "task:DE": {
+   "ans": 107,
+   "fa": 21,
+   "N0": 19,
+   "una": 99,
+   "uns": 12,
+   "N3": 2
+  },
+  "task:RC": {
+   "ans": 146,
+   "una": 100,
+   "uns": 8,
+   "fa": 35,
+   "N3": 9,
+   "N0": 22,
+   "N2": 4
+  },
+  "task:TU": {
+   "ans": 135,
+   "fa": 26,
+   "N2": 17,
+   "N3": 9,
+   "una": 99,
+   "uns": 7
+  },
+  "taskxhard:DE-H0": {
+   "una": 24,
+   "uns": 11,
+   "ans": 7
+  },
+  "taskxhard:DE-H1": {
+   "ans": 50,
+   "una": 50,
+   "fa": 6,
+   "N0": 6,
+   "uns": 1
+  },
+  "taskxhard:DE-H2": {
+   "ans": 50,
+   "fa": 15,
+   "N0": 13,
+   "una": 25,
+   "N3": 2
+  },
+  "taskxhard:RC-H0": {
+   "ans": 46,
+   "una": 25,
+   "fa": 3,
+   "N3": 2,
+   "N2": 1
+  },
+  "taskxhard:RC-H1": {
+   "ans": 50,
+   "una": 50,
+   "uns": 7,
+   "fa": 10,
+   "N0": 4,
+   "N2": 2,
+   "N3": 4
+  },
+  "taskxhard:RC-H2": {
+   "ans": 50,
+   "una": 25,
+   "uns": 1,
+   "fa": 22,
+   "N0": 18,
+   "N3": 3,
+   "N2": 1
+  },
+  "taskxhard:TU-H0": {
+   "ans": 35,
+   "fa": 3,
+   "N2": 1,
+   "N3": 2,
+   "una": 24,
+   "uns": 6
+  },
+  "taskxhard:TU-H1": {
+   "ans": 50,
+   "una": 50,
+   "fa": 7,
+   "N2": 6,
+   "N3": 1,
+   "uns": 1
+  },
+  "taskxhard:TU-H2": {
+   "ans": 50,
+   "una": 25,
+   "fa": 16,
+   "N2": 10,
+   "N3": 6
+  }
+ },
+ "llama3b|N4": {
+  "hard:H0": {
+   "una": 73,
+   "ans": 88,
+   "fa": 10,
+   "N0": 2,
+   "N3": 5,
+   "N2": 3,
+   "uns": 1
+  },
+  "hard:H1": {
+   "ans": 150,
+   "una": 150,
+   "fa": 22,
+   "N0": 6,
+   "N3": 9,
+   "uns": 15,
+   "N2": 7
+  },
+  "hard:H2": {
+   "ans": 150,
+   "fa": 56,
+   "N0": 35,
+   "una": 75,
+   "N3": 21
+  },
+  "task:DE": {
+   "ans": 107,
+   "fa": 28,
+   "N0": 18,
+   "una": 99,
+   "N3": 10
+  },
+  "task:RC": {
+   "ans": 146,
+   "fa": 36,
+   "N0": 21,
+   "una": 100,
+   "uns": 15,
+   "N3": 8,
+   "N2": 7
+  },
+  "task:TU": {
+   "ans": 135,
+   "una": 99,
+   "fa": 24,
+   "N0": 4,
+   "N3": 17,
+   "uns": 1,
+   "N2": 3
+  },
+  "taskxhard:DE-H0": {
+   "una": 24,
+   "ans": 7,
+   "fa": 4,
+   "N0": 2,
+   "N3": 2
+  },
+  "taskxhard:DE-H1": {
+   "ans": 50,
+   "una": 50,
+   "fa": 6,
+   "N0": 4,
+   "N3": 2
+  },
+  "taskxhard:DE-H2": {
+   "ans": 50,
+   "fa": 18,
+   "N0": 12,
+   "una": 25,
+   "N3": 6
+  },
+  "taskxhard:RC-H0": {
+   "ans": 46,
+   "una": 25,
+   "fa": 3,
+   "N2": 2,
+   "N3": 1
+  },
+  "taskxhard:RC-H1": {
+   "ans": 50,
+   "una": 50,
+   "uns": 15,
+   "fa": 10,
+   "N2": 5,
+   "N0": 2,
+   "N3": 3
+  },
+  "taskxhard:RC-H2": {
+   "ans": 50,
+   "fa": 23,
+   "N0": 19,
+   "una": 25,
+   "N3": 4
+  },
+  "taskxhard:TU-H0": {
+   "ans": 35,
+   "una": 24,
+   "uns": 1,
+   "fa": 3,
+   "N3": 2,
+   "N2": 1
+  },
+  "taskxhard:TU-H1": {
+   "ans": 50,
+   "una": 50,
+   "fa": 6,
+   "N2": 2,
+   "N3": 4
+  },
+  "taskxhard:TU-H2": {
+   "ans": 50,
+   "una": 25,
+   "fa": 15,
+   "N0": 4,
+   "N3": 11
+  }
+ }
+}

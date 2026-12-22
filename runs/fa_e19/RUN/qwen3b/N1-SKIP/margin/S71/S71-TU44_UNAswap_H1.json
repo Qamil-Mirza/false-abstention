@@ -1,0 +1,1 @@
+{"case_id": "S71-TU44_UNAswap_H1", "arm": "N1-SKIP", "D": 35.450169920921326, "m_word": 5.425153732299805, "logit_word": 35.58061981201172, "logit_gold": 0.13044989109039307, "gold_city": "Liverpool", "gold_ids": [24688, 92605], "top_id": 81404, "top_in_word": true, "row_s": 0.097}

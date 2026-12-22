@@ -1,0 +1,13 @@
+{
+ "stage": "STUB",
+ "gpu": "L40S",
+ "prompts_sha256": "508e732d2470b8eb071d081e42351ce304837b71f8401239852edc6a454f482e",
+ "steps": [
+  {
+   "model": "llama3b",
+   "rc": 0,
+   "s": 101.9
+  }
+ ],
+ "total_s": 147.2
+}

@@ -1,0 +1,7 @@
+22:02:52 fa_e10 pod; splits W S64; mode run; run budget 3914 s; self-stop 4064 s
+22:02:52 self-stop watchdog armed at +4064 s
+NVIDIA A40, 46068 MiB, 595.112.07
+22:03:15 install done at +23 s
+22:20:40 llama3b W rc 0 at +1068 s
+22:57:07 llama3b S64 rc 0 at +3255 s
+22:57:07 pod done at +3255 s (rc 0): copy back runs/fa_e10/pod

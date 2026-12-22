@@ -1,0 +1,1 @@
+{"case_id": "S71-TU18_UNArel_H1", "arm": "N1-Kel", "D": 32.685757637023926, "m_word": 12.128541946411133, "logit_word": 37.45073699951172, "logit_gold": 4.764979362487793, "gold_city": "Derby", "gold_ids": [22171, 45773], "top_id": 27164, "top_in_word": true, "row_s": 0.096}

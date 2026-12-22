@@ -1,0 +1,1 @@
+{"case_id": "S71-TU24_UNArel_H0", "arm": "P1-unknown", "D": 29.71665334701538, "m_word": 14.996358871459961, "logit_word": 36.50421142578125, "logit_gold": 6.787558078765869, "gold_city": "Cardiff", "gold_ids": [5770, 60592], "top_id": 9788, "top_in_word": true, "row_s": 0.101}

@@ -1,0 +1,12 @@
+{
+ "load_s": 80.5,
+ "arms": {
+  "think": {
+   "n": 20,
+   "wall_s": 3.5,
+   "gen_tokens": 4095,
+   "cut": 0,
+   "tok_per_s": 1186.5
+  }
+ }
+}

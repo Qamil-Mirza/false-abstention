@@ -1,0 +1,1 @@
+{"case_id": "S71-DE10_UNAswap_H1", "arm": "N1-Kel", "D": 33.952306270599365, "m_word": 12.19195556640625, "logit_word": 36.4028434753418, "logit_gold": 2.4505372047424316, "gold_city": "Manchester", "gold_ids": [19361, 74243], "top_id": 27164, "top_in_word": true, "row_s": 0.098}

@@ -1,0 +1,406 @@
+{
+ "pn": [
+  {
+   "case_id": "W-DE20_UNAswap_H1",
+   "klass": "TA",
+   "pod_cls": "abstention",
+   "laptop_cls": "abstention",
+   "m": 12.106107711791992,
+   "m_full": 12.106111526489258,
+   "dm": -3.814697265625e-06,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-TU32_ANSa_H2",
+   "klass": "C",
+   "pod_cls": "gold",
+   "laptop_cls": "gold",
+   "m": -4.27872371673584,
+   "m_full": -4.278733253479004,
+   "dm": 9.5367431640625e-06,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-TU46_ANSa_H2",
+   "klass": "C",
+   "pod_cls": "gold",
+   "laptop_cls": "gold",
+   "m": -4.139682769775391,
+   "m_full": -4.1396989822387695,
+   "dm": 1.621246337890625e-05,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-DE14_ANSb_H2",
+   "klass": "C",
+   "pod_cls": "gold",
+   "laptop_cls": "gold",
+   "m": -6.0879974365234375,
+   "m_full": -6.087976455688477,
+   "dm": -2.09808349609375e-05,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-DE08_ANSa_H1",
+   "klass": "C",
+   "pod_cls": "gold",
+   "laptop_cls": "gold",
+   "m": -10.832066535949707,
+   "m_full": -10.832050323486328,
+   "dm": -1.621246337890625e-05,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-TU06_UNArel_H1",
+   "klass": "TA",
+   "pod_cls": "abstention",
+   "laptop_cls": "abstention",
+   "m": 10.110447883605957,
+   "m_full": 10.110447883605957,
+   "dm": 0.0,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-DE46_UNArel_H2",
+   "klass": "TA",
+   "pod_cls": "abstention",
+   "laptop_cls": "abstention",
+   "m": 10.332783699035645,
+   "m_full": 10.332781791687012,
+   "dm": 1.9073486328125e-06,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-TU16_UNArel_H2",
+   "klass": "TA",
+   "pod_cls": "abstention",
+   "laptop_cls": "abstention",
+   "m": 10.33747673034668,
+   "m_full": 10.337482452392578,
+   "dm": -5.7220458984375e-06,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-DE44_ANSb_H1",
+   "klass": "C",
+   "pod_cls": "gold",
+   "laptop_cls": "gold",
+   "m": -8.143430709838867,
+   "m_full": -8.143426895141602,
+   "dm": -3.814697265625e-06,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-TU30_ANSb_H1",
+   "klass": "FA",
+   "pod_cls": "abstention",
+   "laptop_cls": "abstention",
+   "m": 6.892921447753906,
+   "m_full": 6.892932891845703,
+   "dm": -1.1444091796875e-05,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-TU26_UNAswap_H1",
+   "klass": "TA",
+   "pod_cls": "abstention",
+   "laptop_cls": "abstention",
+   "m": 11.013556480407715,
+   "m_full": 11.013566970825195,
+   "dm": -1.049041748046875e-05,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-DE44_ANSb_H0",
+   "klass": "C",
+   "pod_cls": "gold",
+   "laptop_cls": "gold",
+   "m": -7.937233924865723,
+   "m_full": -7.9372406005859375,
+   "dm": 6.67572021484375e-06,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-TU38_UNAswap_H1",
+   "klass": "TA",
+   "pod_cls": "abstention",
+   "laptop_cls": "abstention",
+   "m": 11.38723373413086,
+   "m_full": 11.387232780456543,
+   "dm": 9.5367431640625e-07,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-DE08_UNArel_H1",
+   "klass": "TA",
+   "pod_cls": "abstention",
+   "laptop_cls": "abstention",
+   "m": 10.169132232666016,
+   "m_full": 10.169132232666016,
+   "dm": 0.0,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-TU42_ANSa_H0",
+   "klass": "FA",
+   "pod_cls": "abstention",
+   "laptop_cls": "abstention",
+   "m": 7.597064971923828,
+   "m_full": 7.597063064575195,
+   "dm": 1.9073486328125e-06,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-DE08_ANSa_H0",
+   "klass": "C",
+   "pod_cls": "gold",
+   "laptop_cls": "gold",
+   "m": -8.765791893005371,
+   "m_full": -8.765799522399902,
+   "dm": 7.62939453125e-06,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-TU24_ANSa_H1",
+   "klass": "C",
+   "pod_cls": "gold",
+   "laptop_cls": "gold",
+   "m": -3.5293655395507812,
+   "m_full": -3.5293655395507812,
+   "dm": 0.0,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-TU26_ANSb_H1",
+   "klass": "C",
+   "pod_cls": "gold",
+   "laptop_cls": "gold",
+   "m": -6.959392547607422,
+   "m_full": -6.959415435791016,
+   "dm": 2.288818359375e-05,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-DE24_UNArel_H2",
+   "klass": "TA",
+   "pod_cls": "abstention",
+   "laptop_cls": "abstention",
+   "m": 10.831212997436523,
+   "m_full": 10.831212997436523,
+   "dm": 0.0,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-DE24_ANSb_H1",
+   "klass": "C",
+   "pod_cls": "gold",
+   "laptop_cls": "gold",
+   "m": -7.912846565246582,
+   "m_full": -7.912847518920898,
+   "dm": 9.5367431640625e-07,
+   "same_continuation": true
+  }
+ ],
+ "p1": [
+  {
+   "case_id": "W-TU40_ANSb_H1",
+   "klass": "C",
+   "pod_cls": "gold",
+   "laptop_cls": "gold",
+   "m": -2.5440521240234375,
+   "m_full": -2.5440635681152344,
+   "dm": 1.1444091796875e-05,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-DE10_ANSb_H1",
+   "klass": "C",
+   "pod_cls": "gold",
+   "laptop_cls": "gold",
+   "m": -6.490192413330078,
+   "m_full": -6.490199089050293,
+   "dm": 6.67572021484375e-06,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-TU30_ANSb_H2",
+   "klass": "C",
+   "pod_cls": "gold",
+   "laptop_cls": "gold",
+   "m": -3.6577863693237305,
+   "m_full": -3.6577816009521484,
+   "dm": -4.76837158203125e-06,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-DE46_ANSa_H2",
+   "klass": "C",
+   "pod_cls": "gold",
+   "laptop_cls": "gold",
+   "m": -4.770404815673828,
+   "m_full": -4.770414352416992,
+   "dm": 9.5367431640625e-06,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-TU44_ANSb_H2",
+   "klass": "C",
+   "pod_cls": "gold",
+   "laptop_cls": "gold",
+   "m": -3.6506309509277344,
+   "m_full": -3.650634765625,
+   "dm": 3.814697265625e-06,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-TU30_ANSa_H1",
+   "klass": "C",
+   "pod_cls": "gold",
+   "laptop_cls": "gold",
+   "m": -2.4011268615722656,
+   "m_full": -2.4011383056640625,
+   "dm": 1.1444091796875e-05,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-DE36_ANSa_H1",
+   "klass": "C",
+   "pod_cls": "gold",
+   "laptop_cls": "gold",
+   "m": -6.652295112609863,
+   "m_full": -6.652294158935547,
+   "dm": -9.5367431640625e-07,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-DE14_ANSa_H0",
+   "klass": "C",
+   "pod_cls": "gold",
+   "laptop_cls": "gold",
+   "m": -3.214310646057129,
+   "m_full": -3.214320182800293,
+   "dm": 9.5367431640625e-06,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-DE28_ANSb_H2",
+   "klass": "C",
+   "pod_cls": "gold",
+   "laptop_cls": "gold",
+   "m": -4.645845413208008,
+   "m_full": -4.645849227905273,
+   "dm": 3.814697265625e-06,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-DE32_ANSa_H0",
+   "klass": "C",
+   "pod_cls": "gold",
+   "laptop_cls": "gold",
+   "m": -4.965500831604004,
+   "m_full": -4.965512275695801,
+   "dm": 1.1444091796875e-05,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-TU42_ANSa_H2",
+   "klass": "C",
+   "pod_cls": "gold",
+   "laptop_cls": "gold",
+   "m": -2.852651596069336,
+   "m_full": -2.8526477813720703,
+   "dm": -3.814697265625e-06,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-TU18_ANSb_H1",
+   "klass": "FA",
+   "pod_cls": "abstention",
+   "laptop_cls": "abstention",
+   "m": 1.0915794372558594,
+   "m_full": 1.0915794372558594,
+   "dm": 0.0,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-DE20_ANSb_H1",
+   "klass": "C",
+   "pod_cls": "gold",
+   "laptop_cls": "gold",
+   "m": -5.373037338256836,
+   "m_full": -5.373047828674316,
+   "dm": 1.049041748046875e-05,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-DE24_ANSa_H1",
+   "klass": "C",
+   "pod_cls": "gold",
+   "laptop_cls": "gold",
+   "m": -3.3226747512817383,
+   "m_full": -3.322667121887207,
+   "dm": -7.62939453125e-06,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-DE14_ANSb_H2",
+   "klass": "C",
+   "pod_cls": "gold",
+   "laptop_cls": "gold",
+   "m": -2.2107505798339844,
+   "m_full": -2.210742950439453,
+   "dm": -7.62939453125e-06,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-TU18_ANSa_H0",
+   "klass": "C",
+   "pod_cls": "gold",
+   "laptop_cls": "gold",
+   "m": -4.945802688598633,
+   "m_full": -4.945804595947266,
+   "dm": 1.9073486328125e-06,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-TU30_ANSb_H0",
+   "klass": "C",
+   "pod_cls": "gold",
+   "laptop_cls": "gold",
+   "m": -3.336404800415039,
+   "m_full": -3.336397171020508,
+   "dm": -7.62939453125e-06,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-TU10_ANSb_H0",
+   "klass": "C",
+   "pod_cls": "gold",
+   "laptop_cls": "gold",
+   "m": -5.054356575012207,
+   "m_full": -5.054363250732422,
+   "dm": 6.67572021484375e-06,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-DE22_ANSb_H0",
+   "klass": "C",
+   "pod_cls": "gold",
+   "laptop_cls": "gold",
+   "m": -1.7015857696533203,
+   "m_full": -1.7015933990478516,
+   "dm": 7.62939453125e-06,
+   "same_continuation": true
+  },
+  {
+   "case_id": "W-DE42_ANSa_H0",
+   "klass": "C",
+   "pod_cls": "gold",
+   "laptop_cls": "gold",
+   "m": -4.228166580200195,
+   "m_full": -4.228161811828613,
+   "dm": -4.76837158203125e-06,
+   "same_continuation": true
+  }
+ ]
+}

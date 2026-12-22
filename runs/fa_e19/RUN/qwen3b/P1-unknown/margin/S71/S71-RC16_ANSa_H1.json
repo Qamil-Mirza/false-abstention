@@ -1,0 +1,1 @@
+{"case_id": "S71-RC16_ANSa_H1", "arm": "P1-unknown", "D": 7.523187637329102, "m_word": 7.523187637329102, "logit_word": 34.38498306274414, "logit_gold": 26.86179542541504, "gold_city": "Norwich", "gold_ids": [32663, 83123], "top_id": 9788, "top_in_word": true, "row_s": 0.121}

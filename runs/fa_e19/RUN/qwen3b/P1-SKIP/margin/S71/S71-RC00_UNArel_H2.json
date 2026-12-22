@@ -1,0 +1,1 @@
+{"case_id": "S71-RC00_UNArel_H2", "arm": "P1-SKIP", "D": 14.277444839477539, "m_word": 7.737781524658203, "logit_word": 30.151695251464844, "logit_gold": 15.874250411987305, "gold_city": "Cambridge", "gold_ids": [23641, 25406], "top_id": 81404, "top_in_word": true, "row_s": 0.165}

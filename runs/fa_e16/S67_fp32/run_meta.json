@@ -1,0 +1,65 @@
+{
+ "stage": "S67",
+ "freeze_rev2_sha256": "eecbdea5bd919af660a064016231d460511c7d1c8cc46e9765062530119b81d4",
+ "engine": {
+  "name": "hf-5.17.0-torch-2.8.0+cu128-cuda-float32-notf32",
+  "dtype": "torch.float32",
+  "tf32": {
+   "matmul": false,
+   "cudnn": false
+  }
+ },
+ "fingerprint": {
+  "engine": "hf-5.17.0-torch-2.8.0+cu128-cuda-float32-notf32",
+  "model": "qwen3b",
+  "model_id": "Qwen/Qwen2.5-3B-Instruct",
+  "revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "weights": "/w/instruct",
+  "n_layers": 36,
+  "hidden": 2048
+ },
+ "load_s": 2.9,
+ "settings": {
+  "engine": "fa_e1.engine('qwen3b', 'cuda', weights=/w/instruct)",
+  "engine_name": "hf-5.17.0-torch-2.8.0+cu128-cuda-float32-notf32",
+  "dtype": "float32",
+  "tf32": {
+   "matmul": false,
+   "cudnn": false
+  },
+  "decoding": "greedy (argmax)",
+  "mode": "total",
+  "stop_rule": "last_marker_answer_line",
+  "stop_ids": "engine stop ids {<|im_end|>, <|endoftext|>}",
+  "max_new": {
+   "R80_canary": 256,
+   "R80": 256,
+   "N400": 1024,
+   "L400": 1536
+  },
+  "layout": 64,
+  "batching": "fa_e1.chunked: consecutive chunks of case-id-sorted rows, OOM halving; Engine51.generate_batched: left padding, attention mask, explicit position ids",
+  "order": {
+   "STUB": [
+    "R80_canary",
+    "N400",
+    "L400"
+   ],
+   "S67": [
+    "R80_canary",
+    "R80",
+    "N400",
+    "L400"
+   ]
+  },
+  "inputs": "token ids from the committed prompts files",
+  "finish_reason": "length if stop == max_new else stop",
+  "e9_reference": "runs/fa_e9/gen/W/qwen3b/P1 (fa_e1.run_free, layout 64, max_new 256)"
+ },
+ "items_sha256": {
+  "R80_canary": "14f25490ec8ce7137b0e72ab51dd398d61208fb2788ade3023053288b3a6aa7c",
+  "R80": "ae2d78ef76dcea672f50622bc8313f47e8188f4ddb8ea73a60e35bd0b7346360",
+  "N400": "7bec0d5e12c99133c63962077bebc5661350c83fd564c0efa3f6d7dc5ef40e85",
+  "L400": "8c4cb216e814a547f6f32a101d2aa783221ce56bf016688ed56c209306c5c58a"
+ }
+}

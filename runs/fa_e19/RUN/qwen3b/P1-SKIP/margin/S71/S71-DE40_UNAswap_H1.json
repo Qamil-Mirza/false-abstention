@@ -1,0 +1,1 @@
+{"case_id": "S71-DE40_UNAswap_H1", "arm": "P1-SKIP", "D": 29.39083194732666, "m_word": 9.797733306884766, "logit_word": 36.22883224487305, "logit_gold": 6.838000297546387, "gold_city": "Derby", "gold_ids": [22171, 45773], "top_id": 81404, "top_in_word": true, "row_s": 0.109}

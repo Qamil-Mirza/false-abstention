@@ -1,0 +1,1 @@
+{"case_id": "S71-DE14_UNArel_H1", "arm": "N1-SKIP", "D": 27.168550968170166, "m_word": 4.673885345458984, "logit_word": 33.58521270751953, "logit_gold": 6.416661739349365, "gold_city": "Cambridge", "gold_ids": [23641, 25406], "top_id": 81404, "top_in_word": true, "row_s": 0.093}

@@ -1,0 +1,1 @@
+{"case_id": "S71-TU38_UNAswap_H1", "arm": "P1-SKIP", "D": 38.63133418560028, "m_word": 11.17941665649414, "logit_word": 38.64427947998047, "logit_gold": 0.012945294380187988, "gold_city": "Brighton", "gold_ids": [57419, 74676], "top_id": 81404, "top_in_word": true, "row_s": 0.113}

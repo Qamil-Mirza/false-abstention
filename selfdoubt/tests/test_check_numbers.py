@@ -28,6 +28,7 @@ def test_pointer_resolves_keys_with_pipes_and_list_indices():
     doc = {"tables": {"ans|128": {"stale": {"m_base": -11.17}}}, "ci": [1.5, 2.5], "a/b": {"~x": 3}}
     assert cn.resolve_pointer(doc, "/tables/ans|128/stale/m_base") == -11.17
     assert cn.resolve_pointer(doc, "/ci/1") == 2.5
+    assert cn.resolve_pointer(doc, "/tables/ans\\|128/stale/m_base") == -11.17  # markdown-table escape
     assert cn.resolve_pointer(doc, "/a~1b/~0x") == 3
     with pytest.raises(KeyError):
         cn.resolve_pointer(doc, "/tables/missing")

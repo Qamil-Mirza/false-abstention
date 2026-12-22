@@ -1,0 +1,1 @@
+{"case_id": "N-RC37_ANSa_H0", "gen_ids": [79369, 594, 37319, 374, 17599, 11, 879, 4278, 304, 23641, 624, 16141, 25, 23641], "text": "Kate's supervisor is Henry, who works in Cambridge.\nAnswer: Cambridge", "stop": "eos", "spec": {"arm": "B1", "dose": -5.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "gold", "city": "Cambridge", "span": " Cambridge"}

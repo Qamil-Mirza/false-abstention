@@ -1,0 +1,25 @@
+{
+ "schema": "fa_e16_judge/1",
+ "dir": "/home/qamil-mirza/Code/llm-memctl/.worktrees/fa-e9/runs/fa_e16/S67_fp32",
+ "n_requests": 2073,
+ "input_tokens": 1826218,
+ "bound_usd": 3.1529,
+ "bound_with_one_full_retry_usd": 6.3059,
+ "expected_usd": 2.1813,
+ "expected_usd_e14_per_arm": 2.1944,
+ "anthropic_cap_usd": 50.0,
+ "anthropic_spent_usd": 42.7499,
+ "anthropic_cap_left_usd": 7.2501,
+ "requests_sha256": "e3cc168e19002e988ebf20c1834467406584f61de6ac1b2642a9a77f098d4d85",
+ "judge": {
+  "model": "claude-sonnet-5-5",
+  "revision": 1,
+  "max_tokens": 128,
+  "thinking": {
+   "type": "adaptive"
+  },
+  "effort": "low",
+  "system_sha256": "029ac4b94d558c0b337a8329b33b3ab796c9dbc9095547163f73c0d6233f30c3",
+  "schema_sha256": "ea30d2afac4016ce2d5673d654ce5bbd55c14343ac00f8d0d51b60ac1890feda"
+ }
+}

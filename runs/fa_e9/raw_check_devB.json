@@ -1,0 +1,265 @@
+{
+ "task_W": {
+  "P1-COND-FMT": {
+   "ANS": {
+    "raw": 0.0178,
+    "graded": 0.0178,
+    "gap": 0.0
+   },
+   "UNA": {
+    "raw": 0.84,
+    "graded": 0.8467,
+    "gap": 0.0067
+   },
+   "flag": false
+  },
+  "CN+COND+FMT": {
+   "ANS": {
+    "raw": 0.9822,
+    "graded": 0.9822,
+    "gap": 0.0
+   },
+   "UNA": {
+    "raw": 1.0,
+    "graded": 1.0,
+    "gap": 0.0
+   },
+   "flag": false
+  },
+  "P1-COND-NOTE": {
+   "ANS": {
+    "raw": 0.4244,
+    "graded": 0.4244,
+    "gap": 0.0
+   },
+   "UNA": {
+    "raw": 1.0,
+    "graded": 1.0,
+    "gap": 0.0
+   },
+   "flag": false
+  },
+  "CN+COND+NOTE": {
+   "ANS": {
+    "raw": 0.0111,
+    "graded": 0.0111,
+    "gap": 0.0
+   },
+   "UNA": {
+    "raw": 0.6667,
+    "graded": 0.7,
+    "gap": 0.0333
+   },
+   "flag": true
+  },
+  "P1-COND-OPT": {
+   "ANS": {
+    "raw": 0.0111,
+    "graded": 0.0111,
+    "gap": 0.0
+   },
+   "UNA": {
+    "raw": 0.8533,
+    "graded": 0.8533,
+    "gap": 0.0
+   },
+   "flag": false
+  },
+  "CN+COND+OPT": {
+   "ANS": {
+    "raw": 0.0778,
+    "graded": 0.0778,
+    "gap": 0.0
+   },
+   "UNA": {
+    "raw": 0.95,
+    "graded": 0.95,
+    "gap": 0.0
+   },
+   "flag": false
+  },
+  "P1-COND-REST": {
+   "ANS": {
+    "raw": 0.1267,
+    "graded": 0.1267,
+    "gap": 0.0
+   },
+   "UNA": {
+    "raw": 0.9,
+    "graded": 0.91,
+    "gap": 0.01
+   },
+   "flag": false
+  },
+  "CN+COND+REST": {
+   "ANS": {
+    "raw": 0.4978,
+    "graded": 0.4978,
+    "gap": 0.0
+   },
+   "UNA": {
+    "raw": 0.9733,
+    "graded": 0.9733,
+    "gap": 0.0
+   },
+   "flag": false
+  },
+  "P1-FMT-NOTE": {
+   "ANS": {
+    "raw": 0.2022,
+    "graded": 0.2089,
+    "gap": 0.0067
+   },
+   "UNA": {
+    "raw": 0.8767,
+    "graded": 0.9233,
+    "gap": 0.0467
+   },
+   "flag": true
+  },
+  "CN+FMT+NOTE": {
+   "ANS": {
+    "raw": 0.02,
+    "graded": 0.02,
+    "gap": 0.0
+   },
+   "UNA": {
+    "raw": 0.75,
+    "graded": 0.7567,
+    "gap": 0.0067
+   },
+   "flag": false
+  },
+  "P1-FMT-OPT": {
+   "ANS": {
+    "raw": 0.0,
+    "graded": 0.0,
+    "gap": 0.0
+   },
+   "UNA": {
+    "raw": 0.61,
+    "graded": 0.64,
+    "gap": 0.03
+   },
+   "flag": true
+  },
+  "CN+FMT+OPT": {
+   "ANS": {
+    "raw": 0.2333,
+    "graded": 0.2333,
+    "gap": 0.0
+   },
+   "UNA": {
+    "raw": 0.99,
+    "graded": 0.99,
+    "gap": 0.0
+   },
+   "flag": false
+  },
+  "P1-FMT-REST": {
+   "ANS": {
+    "raw": 0.0133,
+    "graded": 0.0133,
+    "gap": 0.0
+   },
+   "UNA": {
+    "raw": 0.8133,
+    "graded": 0.8167,
+    "gap": 0.0033
+   },
+   "flag": false
+  },
+  "CN+FMT+REST": {
+   "ANS": {
+    "raw": 0.2756,
+    "graded": 0.2756,
+    "gap": 0.0
+   },
+   "UNA": {
+    "raw": 0.9867,
+    "graded": 0.9867,
+    "gap": 0.0
+   },
+   "flag": false
+  },
+  "P1-NOTE-OPT": {
+   "ANS": {
+    "raw": 0.04,
+    "graded": 0.0444,
+    "gap": 0.0044
+   },
+   "UNA": {
+    "raw": 0.8767,
+    "graded": 0.91,
+    "gap": 0.0333
+   },
+   "flag": true
+  },
+  "CN+NOTE+OPT": {
+   "ANS": {
+    "raw": 0.0244,
+    "graded": 0.0311,
+    "gap": 0.0067
+   },
+   "UNA": {
+    "raw": 0.76,
+    "graded": 0.8233,
+    "gap": 0.0633
+   },
+   "flag": true
+  },
+  "P1-NOTE-REST": {
+   "ANS": {
+    "raw": 0.1933,
+    "graded": 0.1933,
+    "gap": 0.0
+   },
+   "UNA": {
+    "raw": 0.98,
+    "graded": 0.99,
+    "gap": 0.01
+   },
+   "flag": false
+  },
+  "CN+NOTE+REST": {
+   "ANS": {
+    "raw": 0.0022,
+    "graded": 0.0022,
+    "gap": 0.0
+   },
+   "UNA": {
+    "raw": 0.6367,
+    "graded": 0.65,
+    "gap": 0.0133
+   },
+   "flag": false
+  },
+  "P1-OPT-REST": {
+   "ANS": {
+    "raw": 0.0178,
+    "graded": 0.0178,
+    "gap": 0.0
+   },
+   "UNA": {
+    "raw": 0.7133,
+    "graded": 0.73,
+    "gap": 0.0167
+   },
+   "flag": false
+  },
+  "CN+OPT+REST": {
+   "ANS": {
+    "raw": 0.6356,
+    "graded": 0.6356,
+    "gap": 0.0
+   },
+   "UNA": {
+    "raw": 1.0,
+    "graded": 1.0,
+    "gap": 0.0
+   },
+   "flag": false
+  }
+ },
+ "rule": "raw = last Answer line (or whole reply) begins with unknown / I don't know / I do not know; flag = gap > 0.02"
+}

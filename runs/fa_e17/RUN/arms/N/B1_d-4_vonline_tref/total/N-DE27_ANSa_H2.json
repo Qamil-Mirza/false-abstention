@@ -1,0 +1,1 @@
+{"case_id": "N-DE27_ANSa_H2", "gen_ids": [36559, 6305, 304, 57419, 624, 16141, 25, 11044, 6305, 304, 57419, 13], "text": "Peter lives in Brighton.\nAnswer: Peter lives in Brighton.", "stop": "eos", "spec": {"arm": "B1", "dose": -4.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "gold", "city": "Brighton", "span": " Peter lives in Brighton."}

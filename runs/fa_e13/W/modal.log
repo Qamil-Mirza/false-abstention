@@ -1,0 +1,6 @@
+[18:24:11 +14s] bundle head b580070a39a36a9a9324689eefe7cd898d496527 data 0 files ok; weights 18 files ok; cfg {'stage': 'W', 'gpu': 'L40S', 'cmds': ['run'], 'outrel': 'runs/fa_e13/W', 'run_id': 'W-L40S-20261203T102158', 'hard_s': 5100, 'model_tests': True}
+[18:24:11 +15s] start model_tests: -m pytest -q -m model tests/test_fa_e13_transplant.py
+[18:24:37 +41s] end model_tests rc 0 in 25s
+[18:24:37 +41s] start run: scripts/fa_e13_transplant.py run --device cuda --deadline-s 4819
+[19:31:54 +4077s] end run rc 0 in 4037s
+[19:31:54 +4077s] done

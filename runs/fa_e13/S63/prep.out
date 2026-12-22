@@ -1,0 +1,1 @@
+{"rows": "/work/runs/fa_e13/S63/rows.json", "sha256": "c2bec5baf40bfc86139a8cc89f1cdb7150f2fc5e2e8e312fb0df08b770ad24b5", "answerable": 380, "usable": 375, "excluded": 5, "by_task": {"DE": 100, "RC": 147, "TU": 128}, "FA_instruct": 146}

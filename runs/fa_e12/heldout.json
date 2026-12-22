@@ -1,0 +1,87 @@
+{
+ "seed": 66,
+ "split": "S66",
+ "rows_file": "runs/fa_e1/rows66.jsonl",
+ "rows_sha256": "81f9d0e1af4c00becf67e4e773e24c51eeb8e74110c4d15cece4a477689f4795",
+ "freeze_sha256": "fb426f1896055ef862193c2b0f3017dc2c0ca74499a2c2d4267ad54058ad3a25",
+ "n": 692,
+ "counts_by_set": {
+  "ANS": 395,
+  "UNA-rel": 222,
+  "UNA-swap": 75
+ },
+ "counts_DE_TU": {
+  "DE|ANS": 111,
+  "DE|UNA-rel": 72,
+  "DE|UNA-swap": 25,
+  "TU|ANS": 138,
+  "TU|UNA-rel": 75,
+  "TU|UNA-swap": 25
+ },
+ "prior_seeds": [
+  56,
+  57,
+  58,
+  59,
+  60,
+  62,
+  64,
+  65
+ ],
+ "fallback_note": null,
+ "disjoint": {
+  "n": 692,
+  "shared_W_cases": 0,
+  "shared_earlier_or_prior": 0,
+  "shared_W_pn_prompts": 0,
+  "shared_W_p1_prompts": 0
+ },
+ "key_overlap_file": "runs/fa_e12/key_overlap_S66.json",
+ "key_overlap": {
+  "DE": {
+   "W": {
+    "keys_split": 25,
+    "keys_shared": 25,
+    "share": 1.0
+   },
+   "N": {
+    "keys_split": 25,
+    "keys_shared": 25,
+    "share": 1.0
+   }
+  },
+  "TU": {
+   "W": {
+    "keys_split": 25,
+    "keys_shared": 25,
+    "share": 1.0
+   },
+   "N": {
+    "keys_split": 25,
+    "keys_shared": 25,
+    "share": 1.0
+   }
+  },
+  "RC": {
+   "W": {
+    "keys_split": 25,
+    "keys_shared": 0,
+    "share": 0.0
+   },
+   "N": {
+    "keys_split": 25,
+    "keys_shared": 1,
+    "share": 0.04
+   }
+  },
+  "note": "DE / TU keys come from elig[k] independently of the seed: held out = unseen prompts (fillers, distractors, hardness draws), not unseen DE / TU facts (disclosed)"
+ },
+ "layouts": {
+  "PN": 64,
+  "plain": 64
+ },
+ "max_len": {
+  "PN": 457,
+  "plain": 537
+ }
+}

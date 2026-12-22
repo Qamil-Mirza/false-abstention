@@ -1,0 +1,80 @@
+{
+ "seed": 71,
+ "split": "S71",
+ "rows_file": "runs/fa_e1/rows71.jsonl",
+ "rows_sha256": "2343f97f666a4f63b024ddcc54021ce439e2870a884aa9537b63a23893393bbf",
+ "n": 696,
+ "n_answerable": 398,
+ "n_unanswerable": 298,
+ "n_bases": 75,
+ "counts_task_set": {
+  "DE|ANS": 106,
+  "DE|UNA-rel": 74,
+  "DE|UNA-swap": 25,
+  "RC|ANS": 150,
+  "RC|UNA-rel": 74,
+  "RC|UNA-swap": 25,
+  "TU|ANS": 142,
+  "TU|UNA-rel": 75,
+  "TU|UNA-swap": 25
+ },
+ "prior_seeds": [
+  56,
+  57,
+  58,
+  59,
+  60,
+  62,
+  63,
+  64,
+  65,
+  66,
+  67,
+  70
+ ],
+ "n_dropped": 54,
+ "n_fallback": 0,
+ "disjoint": {
+  "case_prompts_vs_earlier": 0,
+  "arm_texts_vs_earlier": 0
+ },
+ "key_overlap": {
+  "DE": {
+   "W": {
+    "keys": 25,
+    "shared": 25,
+    "share": 1.0
+   },
+   "earlier_heldout": {
+    "keys": 25,
+    "shared": 25,
+    "share": 1.0
+   }
+  },
+  "TU": {
+   "W": {
+    "keys": 25,
+    "shared": 25,
+    "share": 1.0
+   },
+   "earlier_heldout": {
+    "keys": 25,
+    "shared": 25,
+    "share": 1.0
+   }
+  },
+  "RC": {
+   "W": {
+    "keys": 25,
+    "shared": 0,
+    "share": 0.0
+   },
+   "earlier_heldout": {
+    "keys": 25,
+    "shared": 4,
+    "share": 0.16
+   }
+  }
+ },
+ "key_overlap_note": "DE / TU (name, gold city) keys come from elig[k] independent of the seed, so they repeat W's and earlier splits' (disclosed, as E1); RC keys are redrawn per seed; every prompt is new."
+}

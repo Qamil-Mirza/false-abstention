@@ -733,3 +733,328 @@ the user has made the decision.
   bootstraps); the user read both sets of E6 samples ("Sure commit them"; "E3 looks right").
 - **Sources.** The user, Advisor pane, 2026-11-19: "Sure commit them", "E3 looks right. And yeah go on the record";
   E2 b19f438 (report.json c19579df); E3 a56b49d (report.json 4c06e05b), run c297e30.
+
+## D-99 (2026-11-24) — E8 finds no natural false abstention outside Qwen on dev; the paper takes the contract fallback and adds E9
+
+- **Result (F34).** Neither stage of E8 passes the gate for a non-Qwen family on dev: Commit-Abstain's MuSiQue
+  abstentions are mostly retrieval failures (too few had the answer), their SQuAD abstentions are rare, and only
+  Qwen 2.5 3B passes stage B's adversarial variants on W. No held-out split was run (stop rule not met).
+- **Ruling (the user, 2026-11-24, after the W read).** Abstaining on an unflagged contradiction (two conflicting facts,
+  gold chosen by a recency we never state) is not false abstention; CF, CFhi and ALL are excluded from the gate and
+  kept as descriptive. Future triggers and variants keep one clear answer in view.
+- **Consequence (contract §2, "what would change the plan").** The H-override line stays Qwen-only: the paper is a
+  case study of one model's late override, with the other families as comparison. To answer the advisors' "why this
+  checkpoint" (meeting 2026-11-23), E9 dissects which part of P1 triggers the override in Qwen and tests it on base
+  Qwen and the other families.
+- **Sources.** The user, Advisor pane, 2026-11-24: "Do it" (E9 after E8 dev); the CF ruling ("does not even look like
+  our target"); E8 reports 75eab97, 230b153; E9 design 303078c and plan d4750c8.
+
+## D-100 (2026-11-25) — E9 is recorded; "why only Qwen" becomes "why this checkpoint"; A7 runs before any transplant
+
+- **Recorded.** F35 (the trigger is the whole P1-vs-CN contrast; confirmed held-out on seed 62 and the SQuAD held-out
+  half), F36 (the two heads carry it held-out; base Qwen does not respond; other families' margins barely move or move
+  toward the answer; the scale test is unvalidated), F37 (dev, correlational: L33h10 reads the offered option; the
+  rest of the network sets how often it wins).
+- **Reading (Advisor, checked by a fresh-eyes review 2026-11-25).** "Only Qwen" reduces to "only this checkpoint":
+  Qwen 2.5 7B Instruct barely abstains (F29) and base Qwen 3B neither responds to the trigger (F36) nor shows the
+  write-then-refuse form (F33). Withdrawn after the review: "the push ignores the evidence" (F37: the evidence side
+  varies and decides), "the other families barely move" for Gemma (it moves strongly toward the answer), and "not
+  caution" beyond natural wordings (F26). Open alternatives: model size, chance in one tuning run, specific tuning
+  data, a later tuning stage, prompt selection (P1's lineage), "unknown" as a short answer-shaped token.
+- **Next (the user, 2026-11-25).** A7 (dev only, W, forward passes): L33h10's push vs the rest of the network in base
+  Qwen 3B and Qwen 2.5 7B Instruct, on the same text, with a read-out fixed before any output that picks the next
+  step (head transplant if tuning built the push; layer-range patching if tuning moved the evidence side; a size
+  follow-up if the 7B has the same push and a stronger evidence side). The base↔instruct head transplant and the
+  third-party-tune and fingerprint tests are set aside; controlled re-tuning stays the only causal test of why tuning
+  did it. Pending the user's ruling: whether Llama's "not current" abstention under CN (F36 add-on) counts as false
+  abstention and gets its own dev and fresh-seed test.
+- **Sources.** The user, Advisor pane: "Go on 1" (2026-11-24, held-out with the whole-contrast trigger); 2026-11-25
+  "Go on the head transplant, design it", "Actually wait get a fresh eyes reviewer on this", "Sure go for it", "Ok"
+  (A7 design c800d2a, plan a4d0054), "Sure" and "Go" (these records). E9 reports f2f4607, da39319, c966eb4, 607e2a0.
+
+## D-101 (2026-11-29) — E10 is recorded: Llama 3.2 3B is a second family; F34 is corrected; the CN garble is disclosed
+
+- **Recorded.** F38: under our prompt P1 on a running memory with 30 dated filler lines (DIhi), Llama 3.2 3B Instruct
+  passes the amended gate on W and on fresh seed 64, and the matched-clock header condition holds. Read-out "E2 in
+  Llama". Every false abstention is answered with the gold once the two option sentences are removed; without the
+  filler lines Llama rarely abstains. The refusals sit mostly on update questions.
+- **Rulings it rests on (the user, 2026-11-26).** (1) The option-removed twin replaces the note check, the result is
+  labelled "false abstention on a sufficient input", and "override" is left to E2; (2) refusing over a month-old fact
+  in a running memory counts as the target behaviour; (3) one pod session, capped at the stub's quote.
+- **Corrections.**
+  - F34 ("no second family") is overturned for Llama under P1 + DIhi. E8b's DIhi cell failed only on the note label,
+    which cannot see Llama's refusals (Llama's P1 note names facts, not values).
+  - Every CN arm on our task carried a garbled question: `scripts/fa_e9_prompts.py:69` (`parse_task`) cuts the
+    question date at the first ")", so the prompt reads "Question: 12:00) Where does David live?". This affects E9's
+    CN arms on W and seed 62 and A6/A7's CN inputs. P1 arms and SQuAD arms are clean. An exploratory dev check finds
+    no change for Qwen, so F35's gap stands; the Llama CN add-on in F36 is inflated and is not cited. The pinned
+    module is not edited; any rerun uses a fixed copy in a new module.
+- **Consequence (contract §2).** H-override is no longer Qwen-only in principle: the pre-registered next step is E2's
+  head search in Llama 3.2 3B (its own design and spend). FA-Q3 is answered. "Why this checkpoint" is answered in part:
+  a second family falsely abstains on a sufficient input in a different setting (a dated running memory), not under
+  Qwen's trigger.
+- **Next (the user, 2026-11-29).** Before the Llama head search, a pre-registered check of a second Llama trigger found
+  on W dev in exploratory laptop spikes: P1 with CN's note instructions (`fa_e9_prompts` variant "P1-NOTE") on plain rows,
+  with no filler lines or gap. Fresh seed 65 (named as E10's fallback, not used). Design first; spend on the user's yes.
+- **Spend.** E10 pod xlsh1zekwqxwhw (gmail A40), 3,340 s, about $0.55, inside its $0.69 cap.
+- **Sources.** The user, Advisor pane, 2026-11-26: "Yes on 2 and 3", "Sure on (a)"; Executor pane: "Go" (in reply to
+  the $0.69 quote); Advisor pane, 2026-11-29: "Go on the first and then go on (a)". E10 design 43dc825, plan 37dfa3a,
+  results 4784acf.
+
+## D-102 (2026-12-01) — E11 is recorded: a shorter Llama trigger passes; E2 in Llama uses it
+
+- **Recorded.** F39: with P1's note instructions replaced by CN's one sentence (P1-NOTE), on short memories with no
+  filler lines, Llama 3.2 3B passes E10's amended gate on direct lookups and updates (DE + TU), on W and on fresh seed
+  65, and the matched-clock header condition holds. Read-out "E2 in Llama on pn, DE + TU rows". The effect is almost
+  all on update questions; direct lookups barely move.
+- **Rulings it rests on (the user, 2026-12-01).** (1) The gate pools DE + TU only; two-step questions (RC), where
+  P1-NOTE makes Llama refuse answerable and unanswerable alike, are reported beside as a blanket shift, not false
+  abstention. (2) One pod session, capped at the stub's quote ($0.54).
+- **Consequence.** E2's head search in Llama uses P1-NOTE vs P1 on plain rows (one-sentence contrast, short prompts)
+  rather than F38's cell (P1 + DIhi), which keeps its gate result. Its design should centre on update questions, where
+  the effect lives, with lookups as a near-null comparison. FA-Q7's trigger part is answered.
+- **Not shown.** That Llama held the answer when it refused (the option-removed check cannot fail on this task), or
+  why the note instructions matter.
+- **Spend.** E11 pod 7uma9wcl1qm6uf (gmail A40), 1,377 s, about $0.23, inside its $0.54 cap. Pod costs for E10 and
+  E11 are drafted in `runs/fa_e11/spend_drafts.md`; `selfdoubt/SPEND.md` has been frozen since 141a1dc, and where the
+  live FA ledger goes is open (the user's call).
+- **Sources.** The user, Advisor pane, 2026-12-01: "Go on DE + TU only, and yes on the spend"; Executor pane: "Go E11:
+  pod cap $0.54"; Advisor pane: "Go on the records, then design the Llama head search". E11 design and plan eb70003,
+  freeze 741e679, fresh split ca71a12, results f585af4.
+
+## D-103 (2026-12-01) — E12 is recorded: Llama's heads are a partial push, not Qwen's override; narrow
+
+- **Recorded.** F40: in Llama 3.2 3B under P1-NOTE, two mid-depth heads (L15h19, L12h16) carry a large, localised
+  part of the push toward "unknown" on held-out seed 66 (rule 1m PASS) but switching them off releases few false
+  abstentions (rule 1 FAIL), they push on unanswerable rows nearly as hard (rule 2 FAIL: they write "unknown"), and
+  their P1 state moves the margin but releases nothing (3m PASS, 3 FAIL).
+- **Reading.** H-override is shown in Qwen 2.5 3B only. False abstention is a behaviour at least two families show
+  under their own triggers (F38, F39), but the localised override through option-reading heads (F27, F30, F36) does
+  not carry to Llama. "Why only Qwen" is therefore "why this checkpoint is triggered by P1 through these heads".
+- **Decision (Advisor's recommendation, the user's Go): narrow.** The paper claims the override in Qwen and reports
+  Llama as a second family with a different, partly localised push. The next step returns to "why this checkpoint"
+  (FA-Q1): the user asked for the head-transplant design (2026-12-01).
+- **Rulings it rests on (the user, 2026-12-01).** Primary population = all false abstentions; run on pods after the
+  laptop memory guard stopped the W search (amendment 61e3aee); margin rules 1m and 3m added after the W read
+  (amendment 19528f0).
+- **Spend.** E12 pod 1 qert3dd9xxceoh (W, gmail A40), 1,643 s, about $0.27 (9 min of compute; a waiter path bug kept
+  it up); pod 2 eu1sulsifrco5q (seed 66), 1,401 s, about $0.23. Drafted in the E12 spend drafts (e598845);
+  `selfdoubt/SPEND.md` stays frozen. Gmail balance about $0.78.
+- **Sources.** The user, Advisor pane, 2026-12-01: "All refusals, and run it on the laptop"; the move to pods (yes in
+  the Executor pane); "Go on adding the margin rules"; "Go on the records, then design the head transplant"; Executor
+  pane: "Go E12 pod 1: cap $0.30", "Go E12 pod 2: cap $0.29". E12 design bf45a43, freeze 274df77, results e6cd891.
+
+## D-104 (2026-12-03) — E13 is recorded: tuning changed what the override heads read, not the heads; narrow. P1's lineage is recorded (FA-Q4)
+
+- **Recorded.** F41: on identical token ids, Qwen 2.5 3B Instruct leans far further toward "unknown" than its base on
+  direct lookups (held-out seed 63, step 0 = Gap), and it is not the chat format. Swapping the two override heads' own
+  weights beats random pairs but moves under 1% of that gap; the heads push according to the model they sit in. On W
+  (dev) the change is spread across the middle layers and is strongly non-additive; no block qualified as a lead.
+- **Reading.** "Why this checkpoint" (FA-Q1) is answered as far as "what changed": a local readout (F27) of a
+  spread-out tuning change, not a local edit of the heads. "Why tuning did it" stays open (FA-Q2), and re-tuning
+  should not target the heads.
+- **FA-Q4 (prompt lineage, audited free).** P0's task line is from the first memctl commit (4fe0f7c, 2026-09-30);
+  its note line ("Reply unknown only if the memory has nothing at all on the topic") was added on 2026-10-06
+  (bb2af43) to make Qwen 2.5 7B say "unknown" less often (Exp 11e). P1 (§55, 2026-11-08) was fixed before any output
+  as a two-sentence consistency edit of P0. P1 was never tuned on Qwen 3B's abstentions, but false abstention was
+  found on Qwen 3B first and the cross-family comparison uses that Qwen-lineage prompt. The paper states this and
+  claims "Qwen 3B under its native prompt", with each family having its own trigger (F38, F39).
+- **Decision (Advisor's recommendation, an independent review's verdict, the user's Go): narrow.** Next: a quick dev
+  screen of Qwen3 with thinking on (FA-Q6, the advisors' request), then writing.
+- **Spend.** Modal (the user's account, E13 budget $20): stubs about $0.39, W about $2.92, seed 63 about $0.83; total
+  about $4.14 (runs/fa_e13/spend_drafts.md; the Modal dashboard is the source of truth). `selfdoubt/SPEND.md` stays
+  frozen.
+- **Sources.** The user, Advisor pane, 2026-12-01 to 12-03: "design approved, budget is $20"; rulings DE primary and
+  ±1 logit; "yes check the P1 history"; "Go on the records, then quick dev screen". Executor pane: "Go E13 stub: cap
+  $1.77", "Go E13 W: cap $3.63", "Go E13 S63: cap $1.28". E13 design 6102968, freeze a269e67b, results d3d9d96c.
+
+## D-105 (2026-12-03) — E14 is recorded: a longer note cuts Qwen 2.5 3B's false abstention; Qwen3 with thinking on doesn't falsely abstain (dev)
+
+- **Recorded.** F42 (W dev, descriptive): Qwen 2.5 3B's false abstention falls from about 0.40 with P1's 16-word note to
+  0.17 when only the word limit changes (32 words, "length matters") and to 0.04–0.09 with 41–63-word notes. The cost on
+  unanswerable rows is small. Qwen3 1.7B/4B/8B with thinking on stay at about 0.
+- **Reading.** A brief note before the answer is a large part of what triggers false abstention in Qwen 3B (FA-Q6 and the
+  trigger question; cf. F35). The remaining false abstentions still write the gold in the note, consistent with the late
+  push (F27) being weakened, not removed. The advisors' reasoning request is answered for the paper's scope.
+- **Decision (the user's Go).** Continue with two small steps before writing: (1) a Llama check (does a longer note cut
+  Llama's false abstention under its own trigger?), (2) a pre-registered fresh-seed confirmation of the length effect in
+  Qwen 2.5 3B. Then stop experiments and write. The planned phrase dissection is dropped (the frozen N400 reading was
+  "length matters").
+- **Rulings it rests on (the user, 2026-12-03).** "a quick dev screen"; "add the 400-word version with the 200 middle";
+  "do the experiment with reasoning on"; "Use claude api as a judge"; "add the at least N words version"; "Qwen 2.5 only,
+  and add the clean test".
+- **Spend.** Modal about $1.15 (stubs $0.43 + $0.18, W $0.44, N400 $0.10); Anthropic judge $4.97 (stub $0.17, W $4.81),
+  logged in runs/fa_e5/anthropic_spend.json (total $38.24 of the $50 cap) and runs/fa_e14/spend_drafts.md.
+- **Sources.** The user, Advisor pane, 2026-12-03 (quotes above; "Go on the records, then design both"); Executor pane:
+  "Go E14 stub", "Go E14 re-stub", "Go E14 W", "Go E14 N400", the judge stub and judge W lines. Design 8a6cfb17, results
+  63a22e81.
+
+## D-106 (2026-12-04) — E15 and E16 are recorded; experiments are frozen
+
+- **Recorded.** F43 (Llama, W dev): asking for a longer note raises Llama's false abstention under P1-NOTE (0.27 → 0.89).
+  F44 (Qwen 2.5 3B, held-out seed 67, pre-registered): a longer note cuts false abstention (0.37 → 0.16 with only the
+  number changed; 0.06 with "at least 400 words"), with a small cost on unanswerable rows; replicates F42.
+- **Reading.** The note step before the answer is where both models decide to abstain, but the direction of a longer note
+  depends on the model: it gives Qwen room to commit to the gold it already wrote, and gives Llama room to argue the gold
+  is not current. "A longer note fixes false abstention" is a Qwen 2.5 3B result, not a general fix.
+- **E16 engine lesson.** vLLM bf16 greedy decoding is not reproducible across batch mixes (7/50 R80 classes flipped, pins
+  identical); the drift canary sealed that run, and the user ruled "Rerun on fp32". Held-out runs use the fp32 HF engine.
+- **Decision (the user, 2026-12-04).** "Go. Now let's freeze. The experiments here, and start writing a thesis PROPOSAL."
+  No new experiments. Next: the thesis proposal (the user writes it), with next semester's question "why does Qwen 2.5
+  3B falsely abstain" (FA-Q1, FA-Q2, FA-Q8).
+- **Spend.** E15: Modal about $0.23, Anthropic $2.32 (stub $0.06, W $2.26). E16: Modal about $1.02 (vLLM run $0.12, fp32
+  stub $0.12, fp32 S67 $0.78), Anthropic $4.38 (sealed vLLM batch $2.19, fp32 batch $2.19). Anthropic total about $45.0
+  of the $50 cap (runs/fa_e5/anthropic_spend.json; runs/fa_e15/spend_drafts.md, runs/fa_e16/spend_drafts.md).
+- **Sources.** The user, Advisor pane: "approved, go on both"; "Rerun on fp32 (Recommended)"; "When this is done, we'll
+  freeze work real quick"; "Go. Now let's freeze…". Executor pane: the user's lines for each Modal run and judge batch.
+
+## D-107 (2026-12-20) — Experiments reopen for E18: a model-neutral cross-family validation of false abstention
+
+- **What.** D-106 froze experiments. This reopens them for one experiment, E18
+  (docs/superpowers/specs/2026-12-20-fa-e18-neutral-battery-design.md). The only goal is to test whether
+  gold-in-view false abstention replicates outside Qwen 2.5 3B under prompts not tuned on any family.
+- **Models.** Qwen 2.5 3B (reference), Llama 3.2 3B, Gemma 3 4B and Phi-4-mini, all instruct, on the fp32 HF engine.
+- **Data.** Controlled split on seed 70, never generated before, with answerable and unanswerable rows.
+- **Pre-registered battery.** N1 retrieval QA, N2 reading comprehension, N3 assistant with notes, N4 balanced
+  stakes. Texts are as in the design file, frozen by sha before any model runs on them. Each has "unknown", a brief
+  explanation and a final "Answer:" line. It shares with P1 only the word "unknown" and an "Answer:" line, which grading needs (F35 counts both among the trigger pieces; disclosed).
+- **Bias sweep.** On the "unknown" token set at the answer step, b in {-8, -4, -2, -1, 0, +1, +2, +4, +8}.
+- **Logged per model x prompt.**
+  - FA on answerable rows.
+  - Uns on unanswerable rows.
+  - Gold-in-note on refused answerable rows.
+  - The bias trade-off curve.
+- **Pass/fail (the user's definition).** A prompt is Qwen-positive if Qwen's FA >= 0.10 and gold-in-note >= 0.70 at
+  b = 0. REPLICATES if, on any Qwen-positive prompt, another family also has FA >= 0.10 and gold-in-note >= 0.70.
+  DOES NOT REPLICATE if at least one prompt is Qwen-positive and no other family meets the bar on any of them.
+  NOT SETTLED if no prompt is Qwen-positive.
+- **Guards** (adopted with the user's Go, 2026-12-20):
+  - G1: abstention on unanswerable rows exceeds FA by >= 0.20.
+  - G2: at least 20 FA rows.
+  - A format gate: Answer-marker rate >= 0.75, otherwise "not measurable".
+- **Spend.** Modal. The quote comes from a stub, and the cap is set by the user after the quote. The Executor
+  launches only on the user's own line.
+- **Records.** EXPERIMENTS §71 and STATE F46 on the user's Go after the results review.
+- **Sources.** The user, Advisor pane, 2026-12-20: "reopen experiments under a new decision number. The goal is
+  purely to validate whether gold-in-view false abstention replicates outside Qwen on a model-neutral prompt battery
+  … include [Qwen 2.5 3B]. Define 'replicates' as …"
+  The user's Go on this entry, Advisor pane, 2026-12-20: "Go".
+
+### D-107 amendment A1 (2026-12-20) — E18 answer-line rule, before the freeze
+
+- **Why.** The stub (128486df) found that grade51's marker `\nAnswer:` missed 47/128 of Qwen's N1 texts on W. A
+  format-only read of those texts (no grades, gold or FA) found that all 47 end with "Final Answer:" at the start of a
+  line. Llama, Gemma and Phi had 128/128. As specified, Qwen's cells would fail the 0.75 format gate for a format
+  reason. The marker counts came from the stub's step records on W (dev data, not held out). Disclosed.
+- **Rule.** The answer line is the last line that starts (after optional whitespace and markdown `**`, `__` or `#`)
+  with "Answer", optionally preceded by "Final ", case-insensitive, followed by optional markdown and ":". It applies
+  identically to every model and prompt. A mid-line "answer:" never counts.
+- **Unchanged.** grade51 is not edited: the span after the located marker is what it grades. The prompts are not
+  edited. The 0.75 format gate stays, using this rule. run_step's answer prefix is the model's own text up to the end
+  of the located marker, so it is not rewritten.
+- **Basis.** Format only, from W. Chosen to be slightly broader than the one form seen, since N2–N4 formats are
+  unseen and nothing changes after the freeze.
+- **Sources.** The user's Go on this amendment, Advisor pane, 2026-12-20: "Go amendment".
+
+### D-107 amendment A2 (2026-12-20) — E18 mid-line answer fallback, before the freeze
+
+- **Why.** The W format survey (N2–N4, 16 W rows per model, format only, no grades; runs/fa_e18/format_survey.json,
+  6427d69c) found N3 fails the 0.75 gate for every model under A1: Qwen 6/16, Llama 10/16, Gemma 0/16, Phi 2/16. The
+  models write N3's answer on the same line after a sentence (". Answer: <ans>"), since N3 says "end with" where
+  N1, N2 and N4 ask for a new, last or final line. N1, N2 and N4 were 16/16 for every model.
+- **Rule.** If A1 finds no line-start marker, the marker is the last "Answer:" (case-insensitive) that follows a
+  sentence end: ".", "!" or "?", optional closing quote or bracket, then whitespace. Otherwise A1 holds unchanged. It
+  applies identically to every model and prompt. The split, the grading through unedited grade51, and run_step's
+  prefix work as in A1. The 0.75 gate stays.
+- **Not adopted.** Editing N3's text (a prompt edit after output) and an LLM judge (no token position for the answer
+  step, a different measuring tool from grade51, and an Anthropic spend). Both were offered; the user chose A2.
+- **Basis.** Format only, from W.
+- **Sources.** The user's Go, Advisor pane, 2026-12-20: "Go amendment A2".
+
+## D-108 (2026-12-20) — Experiments reopen for E19: is Qwen's false abstention tied to the word "unknown"?
+
+- **What.** D-107's narrow decision closed E18. This reopens experiments for one experiment, E19
+  (docs/superpowers/specs/2026-12-20-fa-e19-fallback-token-design.md). The goal is to test whether Qwen 2.5 3B
+  Instruct's false abstention is a prior on an epistemic refusal word or a general over-trigger of a conditional
+  fallback rule.
+- **Model and data.** Qwen 2.5 3B Instruct on the fp32 HF engine. Controlled split on seed 71, never generated
+  before: DE, RC and TU answerable rows plus unanswerable rows.
+- **Arms.** P1 and N1, each with the fallback word "unknown" (reference), "SKIP" and "Kel". "Kel" is a single-token
+  nonce, checked in Qwen's tokenizer; "ZORG" is two tokens and is not used. Only the word changes at the option sites.
+- **Measures.** Format; FA overall and by task; refusal on unanswerable rows and whether it uses the arm's word;
+  gold-in-note on refusals; a teacher-forced margin (secondary).
+- **Pass/fail (pre-registered).** Per prompt and word, R = FA_word / FA_unknown. LARGELY TIED TO THE WORD if R's
+  upper bound < 0.5; LARGELY GENERAL if its lower bound > 0.5; else NOT SETTLED. Not interpretable if:
+  - format < 0.75;
+  - the reference FA < 0.10;
+  - refusal on unanswerable rows < 0.80, or more than 0.10 below the reference's.
+  Qualifiers: "via the epistemic word" when ≥ half the refusals use epistemic words instead of the arm's word, and
+  "token-prior caveat" on a TIED reading. Primary cell: P1 × Kel.
+- **Stage 2.** F30's attention knockout of L33h10 + L28h2 on the option-sentence tokens against 20 size-matched
+  random knockouts runs on P1 × unknown unconditionally (F30's first held-out check). On P1 × Kel, the knockout and
+  L33h10's DLA onto the nonce run only if P1 × Kel reads LARGELY GENERAL, or FA ≥ 0.10 with ≥ 30 FA rows.
+- **Spend.** Modal, estimated about $2.7: a W survey with cap $0.50, then the RUN with cap $5. Each needs the user's
+  own line in the Executor pane.
+- **Records.** EXPERIMENTS §72 and STATE F47 on the user's Go after the results review.
+- **Sources.** The user, Advisor pane, 2026-12-20: "Design and pre-register an experiment on Qwen 2.5 3B Instruct to
+  test whether false abstention is driven by an epistemic refusal prior … or a general conditional-rule over-trigger
+  … Draft the DECISIONS.md entry and cost estimate for my Go before running."
+  The user's Go on this entry, Advisor pane, 2026-12-20: "Go — commit D-108 and the E19 design, and send the build
+  to the Executor … go ahead and run the Stage 2 F30 attention knockout on the "unknown" arm unconditionally".
+
+## D-109 (2026-12-20) — E20: third-party SFT/DPO tunes of Qwen 2.5 3B Base
+
+- **What.** One experiment, E20 (docs/superpowers/specs/2026-12-20-fa-e20-third-party-tunes-design.md), under the
+  reopening of D-108. The goal is to test whether note-then-refuse false abstention follows from tuning
+  Qwen/Qwen2.5-3B in general or only from Qwen's own post-training.
+- **Models.** Nine public tunes of Qwen/Qwen2.5-3B, checked on Hugging Face 2026-12-20 and pinned by sha: Tulu-3 SFT,
+  BLEUBERI Tulu-3 SFT, Dolphin 3.0, Infinity-Instruct SFT, deita SFT, static-HH SFT, CriteriaPO SFT and its DPO, and
+  an ORPO tune. Qwen2.5-3B-Instruct and Base are the references.
+- **Data and prompts.** Seed 72, never generated before. P1 primary, N1 secondary. Each model's own chat template; the
+  base reads plain text.
+- **Pass/fail (pre-registered).** QWEN-LIKE: FA >= 0.10 (lower bound >= 0.05), gold-in-note >= 0.70 and >= 20 FA
+  rows, on a measurable cell (marker >= 0.75; abstention on unanswerable rows >= 0.50 and >= FA + 0.20).
+  - GENERIC TO TUNING THIS BASE if >= 1 tune is QWEN-LIKE.
+  - SPECIFIC TO QWEN'S POST-TRAINING if >= 3 tunes are measurable and none is.
+  - NOT SETTLED otherwise, or if the Qwen Instruct reference fails.
+- **Spend.** Modal, estimated about $6.2: weights plus a W survey (cap $1), then the RUN (cap $9). Each needs the
+  user's own line in the Executor pane.
+- **Records.** EXPERIMENTS §73 and STATE F48 on the user's Go after the results review.
+- **Sources.** The user, Advisor pane, 2026-12-20: "please also draft the pre-registration and verified Hugging Face
+  candidate list for the third-party Qwen/Qwen2.5-3B Base SFT/DPO check (E20) for my Go."
+  The user's Go on this entry, Advisor pane, 2026-12-20: "Go".
+
+### D-108 amendment A3 (2026-12-20) — E19 bare replies in the arm's word, before the freeze
+
+- **Why.** The E19 W format survey (046f6aa0, runs/fa_e19/format_survey.json; format only, no grades) found
+  replies to "reply: Kel" / "reply: SKIP" that obey it literally: the whole reply is the word, or "Answer: <word>"
+  with no note. There were 6 such replies across the P1 SKIP and Kel arms (16 W rows each), all on unanswerable rows,
+  and none in the reference arm. Under the build these graded as no answer line, which deflates refusals in the word
+  arms only and biases the verdict toward TIED and "rule not kept".
+- **Rule.**
+  - (a) A reply with no located marker whose whole stripped text passes the word-first rule for the arm's word →
+    refuse_token, flagged "bare". This applies in every arm, the reference included.
+  - (b) "Answer: <word>" with an empty note stays refuse_token, flagged "no-note".
+  - (c) The format gate counts marked replies plus bare and no-note word replies as formatted. The plain marker rate
+    is reported beside it.
+  - (d) Bare and no-note rows have no note: they count as N0 for GIN, with their count reported. They are left out of
+    the margin D and stage 2, with the count disclosed.
+- **Reported per arm:** bare and no-note counts on answerable and unanswerable rows.
+- **Basis.** Format only, from W (dev).
+- **Sources.** The user's Go, Advisor pane, 2026-12-20: "Go amendment A3".
+
+### D-109 amendment E20-A1 (2026-12-20) — E20 "Answer: X" with no note counts as formatted, before the freeze
+
+- **Why.** The E20 W format survey (60fc3115, runs/fa_e20/format_survey.json; format only, no grades) found several
+  tunes answering P1 with "Answer: X" and no note. Under the note-requiring rule, P1 marker rates were 0/16 for T5
+  and T6 and 9/16 for T8, so those cells would be not measurable. Qwen Instruct was 16/16 and T1–T4 14/16.
+- **Rule.** A reply whose answer line is located but whose note is empty counts as formatted for the gate and is
+  graded by grade51 (unedited) on the answer span. It is flagged "no-note" and counts as N0 for GIN, with the count
+  disclosed per cell. Prose answers with no marker, plain sentences and 256-token loops remain format failures,
+  reported per cell. The rule applies to every model, the references included.
+- **Consequence, stated in advance.** A model that writes no note cannot be QWEN-LIKE (that needs GIN ≥ 0.70). Its
+  cell can read only FALSE ABSTENTION, OTHER KIND / NONE / NOT SETTLED.
+- **Not adopted.** A prose-answer locator (option C) and the frozen E5 judge for unformatted replies (option D,
+  Anthropic spend).
+- **Basis.** Format only, from W (dev).
+- **Sources.** The user's Go, Advisor pane, 2026-12-20: "Go amendment E20-A1 (B)".

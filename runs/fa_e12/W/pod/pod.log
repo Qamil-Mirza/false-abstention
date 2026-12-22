@@ -1,0 +1,11 @@
+02:30:41 fa_e12 pod 1 (W); mode run; run budget 1526 s; self-stop 1676 s
+02:30:42 self-stop watchdog armed at +1676 s
+NVIDIA A40, 46068 MiB, 595.112.07
+02:31:10 install done at +29 s
+02:32:32 device rc 0 at +111 s
+02:34:21 means rc 0 at +220 s
+02:36:44 find rc 0 at +363 s
+02:37:31 dla rc 0 at +410 s
+02:38:04 rank rc 0 at +443 s
+02:40:01 sanity rc 0 at +559 s
+02:40:01 pod done at +560 s (rc 0): copy back runs/fa_e12/W

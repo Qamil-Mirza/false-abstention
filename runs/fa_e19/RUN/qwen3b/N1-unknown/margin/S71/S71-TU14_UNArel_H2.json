@@ -1,0 +1,1 @@
+{"case_id": "S71-TU14_UNArel_H2", "arm": "N1-unknown", "D": 34.47062349319458, "m_word": 11.175352096557617, "logit_word": 37.35770034790039, "logit_gold": 2.8870768547058105, "gold_city": "Cambridge", "gold_ids": [23641, 25406], "top_id": 9788, "top_in_word": true, "row_s": 0.142}

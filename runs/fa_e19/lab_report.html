@@ -1,0 +1,31 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>E19 fallback word</title><style>body{font:15px/1.5 system-ui,sans-serif;max-width:860px;margin:24px auto;padding:0 16px;color:#1a1a1a;background:#fff}
+h1{font-size:22px}h2{font-size:17px;margin-top:26px}table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px}
+td,th{border:1px solid #ccc;padding:4px 7px;text-align:left}th{background:#f2f2f2}.v{font-weight:600}.note{color:#555;font-size:13px}</style></head><body>
+<h1>E19: is Qwen's false abstention tied to the word "unknown"?</h1>
+<p>Qwen 2.5 3B Instruct, seed 71 (696 new rows), fp32 on Modal L40S. We swapped the word the prompt offers for "no answer"
+("unknown") for "SKIP" or a made-up word "Kel", changing nothing else. R = false-abstention rate with the new word ÷ the rate with "unknown".
+Pre-registered: R's upper bound &lt; 0.5 → tied to the word; lower bound &gt; 0.5 → general rule over-trigger.</p>
+<h2>What we found</h2>
+<table><tr><th>Prompt × word</th><th>False abstention</th><th>R [95% CI]</th><th>Verdict</th></tr>
+<tr><td>P1 × unknown (reference)</td><td>0.41</td><td>—</td><td>—</td></tr>
+<tr><td>P1 × SKIP</td><td>0.15</td><td>0.36 [0.25, 0.48]</td><td class="v">LARGELY TIED TO THE WORD</td></tr>
+<tr><td>P1 × Kel (primary)</td><td>0.26</td><td>0.63 [0.48, 0.80]</td><td class="v">NOT INTERPRETABLE</td></tr>
+<tr><td>N1 × unknown (reference)</td><td>0.55</td><td>—</td><td>—</td></tr>
+<tr><td>N1 × SKIP</td><td>0.27</td><td>0.50 [0.43, 0.56]</td><td class="v">NOT SETTLED</td></tr>
+<tr><td>N1 × Kel</td><td>0.34</td><td>0.62 [0.54, 0.73]</td><td class="v">LARGELY GENERAL</td></tr></table>
+<ul><li>Every refusal used the offered word itself: no row fell back to "unknown" (leak 0 in every arm).</li>
+<li>The primary cell (P1 × Kel) is not interpretable: on unanswerable rows 86 replies wrote a note and then a bare "Kel" line
+with no "Answer:", which the frozen grader counts as no answer, so the "rule kept" check (≥ 0.80) failed (0.65).
+Counting those lines as refusals (post hoc, not the verdict) gives NOT SETTLED, R 0.64 [0.49, 0.81].</li>
+<li>Changing the word lowers false abstention by roughly a third to two thirds, but rarely to near zero: the over-trigger survives a
+meaningless word, and how much depends on the word and the prompt.</li></ul>
+<h2>Mechanism check (stage 2)</h2>
+<ul><li><b>F30's first held-out replication passes.</b> Blocking heads L33h10 and L28h2 from reading the "unknown" option at the
+answer step turns 77% of note-then-refuse false abstentions (142 rows) into the right answer. 20 same-size random blocks release 0%;
+correct answers are not damaged (0%), and true abstentions barely move (3%).</li>
+<li>With "Kel" the same block releases only 3% (random max 1%), and L33h10's push toward the word is small (DLA 0.32 vs 9.8 for "unknown").
+So these heads read "unknown" specifically; the Kel refusals go through some other path.</li></ul>
+<h2>Why it matters</h2><p>Qwen's false abstention is partly a general habit of taking the offered way out and partly tied to the
+epistemic word, and the head circuit found on dev data is word-specific and replicates on held-out data.</p>
+<p class="note">Spec docs/superpowers/specs/2026-12-20-fa-e19-fallback-token-design.md (D-108, amendments R5, A3); freeze 9623724d;
+report runs/fa_e19/report.json (95dbd8a9). Spend $2.20 (survey $0.18 + run $2.02, as read).</p></body></html>

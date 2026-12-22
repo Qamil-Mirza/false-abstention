@@ -7,6 +7,19 @@ Questions the record leaves unresolved. Each one says what would settle it and w
 Anyone may propose an addition, but only the Advisor edits this file. Mark an item **answered**, with
 a pointer to the EXPERIMENTS.md section, instead of deleting it.
 
+## False-abstention explanation paper (from 2026-11-16)
+
+| ID | Question | What would settle it | Cost |
+|---|---|---|---|
+| FA-Q1 | **Answered as far as "what changed" (F41, D-104).** Why this checkpoint: did tuning build L33h10's push, or move what drives it? Tuning changed what the heads read (spread across the middle layers, W dev), not the heads' weights (under 1% of the gap, seed 63) | — | spent (A7, E13) |
+| FA-Q2 | Why did this checkpoint's tuning do it: size, specific data, a later tuning stage, or chance in one run? | (F41: the change sits upstream of the heads; re-tuning should not target them.) Controlled re-tuning (same open recipe on base Qwen 3B, with and without abstention-QA data, 2–3 seeds; Llama 3B base as comparison) | roughly $10–20, needs a quote |
+| FA-Q3 | **Answered (F38, D-101).** Does Llama 3.2 3B falsely abstain on our task, and does "the fact may not be current" count as the target behaviour? Yes under P1 + 30 dated filler lines, held out on seed 64; the user ruled it counts | — | spent (E10) |
+| FA-Q4 | **Answered (D-104).** Was P1 selected on Qwen? Its parent P0 was written for Qwen 2.5 7B (note line added to reduce "unknown", bb2af43); P1 was fixed before any output; never tuned on Qwen 3B's abstentions. The comparison uses a Qwen-lineage prompt on which false abstention was first found: claim "Qwen 3B under its native prompt" | — | free |
+| FA-Q5 | Do the other families lack the mechanism or need a larger push? The 2c scale test is unvalidated (positive control failed, F36) | A positive control on P1 rows, then the scale test again | small pod |
+| FA-Q6 | **Answered (F42, F44 held-out; F43; D-106).** Reasoning on: Qwen3 1.7B/4B/8B with thinking on barely falsely abstain; in Qwen 2.5 3B a longer note cuts false abstention (held-out seed 67: 0.37 → 0.16 / 0.06); in Llama 3.2 3B a longer note raises it (W dev: 0.27 → 0.89) | — | spent (E14–E16) |
+| FA-Q7 | **Answered (F40, D-103).** Do a few heads in Llama 3.2 3B carry its false abstention? Partly: two mid-depth heads carry a localised part of the push but release few false abstentions and push on unanswerable rows too; not Qwen's override | — | spent (E12) |
+| FA-Q8 | Why does a longer note push Qwen 2.5 3B toward the gold but Llama 3.2 3B toward "unknown"? Does the note's length change what the override heads (L33h10, L28h2) read at the answer, and does Llama's longer note supply the "not current" evidence its mid-depth heads (F40) push on? | Mechanism runs on N400/L400 replies (the head DLA and patching tools of E2/E12/E13) | next semester |
+
 ## Self-doubt (thesis, from 2026-11-11)
 
 Copied from [selfdoubt/PROPOSAL.md](../selfdoubt/PROPOSAL.md) ("Questions"), which holds the pre-registered stages

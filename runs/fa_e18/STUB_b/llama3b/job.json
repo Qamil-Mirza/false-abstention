@@ -1,0 +1,16 @@
+{
+ "head": "be998da4fa3f90ab32aeaedf41f83f671fda93ab",
+ "cfg": {
+  "stage": "STUB",
+  "gpu": "L40S",
+  "outrel": "runs/fa_e18/STUB_b",
+  "hard_s": 480,
+  "run_name": "STUB_b",
+  "resume_from": "STUB_a",
+  "model": "llama3b"
+ },
+ "rc": 0,
+ "run_s": 30.4,
+ "pre_s": 31.6,
+ "total_s": 62.1
+}

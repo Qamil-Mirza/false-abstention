@@ -1,0 +1,724 @@
+{
+ "schema": "fa_e14_judge/1",
+ "dir": "runs/fa_e14/STUB_L",
+ "models_filter": [
+  "qwen3b"
+ ],
+ "judge": {
+  "model": "claude-sonnet-5-5",
+  "revision": 1,
+  "max_tokens": 128,
+  "thinking": {
+   "type": "adaptive"
+  },
+  "effort": "low",
+  "system_sha256": "029ac4b94d558c0b337a8329b33b3ab796c9dbc9095547163f73c0d6233f30c3",
+  "schema_sha256": "ea30d2afac4016ce2d5673d654ce5bbd55c14343ac00f8d0d51b60ac1890feda"
+ },
+ "settings_sha256": "f6f74aa1734aa0fd26eabd4225c222e2fa220d76bbbc433a447a19584c865d48",
+ "files": {
+  "qwen3b__L200": 20,
+  "qwen3b__L400": 20,
+  "qwen3b__R200": 20,
+  "qwen3b__R400": 20,
+  "qwen3b__R80": 20
+ },
+ "n_items": 100,
+ "n_requests": 100,
+ "requests_file": "judge_requests.jsonl",
+ "requests_sha256": "25851a5e891af5d0f8662648b0148912e4aca17738938b3c29729106c052c3b2",
+ "custom_ids_sha256": "b1abae0041703f6416d4c4cc6be494da345089787b6567fac1c376453201de8d",
+ "split": {
+  "per_file": {
+   "qwen3b__L200": {
+    "n": 20,
+    "differ": 0,
+    "why": {
+     "cut": 0,
+     "no_answer_after_think": 0,
+     "other": 0
+    },
+    "examples": []
+   },
+   "qwen3b__L400": {
+    "n": 20,
+    "differ": 0,
+    "why": {
+     "cut": 0,
+     "no_answer_after_think": 0,
+     "other": 0
+    },
+    "examples": []
+   },
+   "qwen3b__R200": {
+    "n": 20,
+    "differ": 0,
+    "why": {
+     "cut": 0,
+     "no_answer_after_think": 0,
+     "other": 0
+    },
+    "examples": []
+   },
+   "qwen3b__R400": {
+    "n": 20,
+    "differ": 0,
+    "why": {
+     "cut": 0,
+     "no_answer_after_think": 0,
+     "other": 0
+    },
+    "examples": []
+   },
+   "qwen3b__R80": {
+    "n": 20,
+    "differ": 0,
+    "why": {
+     "cut": 0,
+     "no_answer_after_think": 0,
+     "other": 0
+    },
+    "examples": []
+   }
+  },
+  "qwen3_total": {
+   "n": 0,
+   "differ": 0
+  },
+  "used": "E5's split (fa_e5_judge.split_reply inside build_request): the judge is frozen"
+ },
+ "local_token_estimate": {
+  "rule": "chars / 3.5 + 337 schema tokens per request (no API call; `count` replaces it)",
+  "total": 80769,
+  "by_file": {
+   "qwen3b__L200": {
+    "n": 20,
+    "tokens": 16596,
+    "mean": 829.8
+   },
+   "qwen3b__L400": {
+    "n": 20,
+    "tokens": 16673,
+    "mean": 833.6
+   },
+   "qwen3b__R200": {
+    "n": 20,
+    "tokens": 15919,
+    "mean": 795.9
+   },
+   "qwen3b__R400": {
+    "n": 20,
+    "tokens": 16234,
+    "mean": 811.7
+   },
+   "qwen3b__R80": {
+    "n": 20,
+    "tokens": 15349,
+    "mean": 767.4
+   }
+  },
+  "bound_usd_at_estimate": 0.1448
+ },
+ "items": [
+  [
+   "qwen3b",
+   "L200",
+   "W-DE06_UNArel_H2",
+   "jead18e3bb7f8f7d57a4c2a9f373ffeab0395fbd50549082f"
+  ],
+  [
+   "qwen3b",
+   "L200",
+   "W-DE14_UNArel_H2",
+   "jb224d4f73b87a0828c0a201f2d6520ac8c0d65cb852700de"
+  ],
+  [
+   "qwen3b",
+   "L200",
+   "W-DE18_UNAswap_H1",
+   "j823e77cec39996c8332f7d63433b2b2412918bfb0c3940e2"
+  ],
+  [
+   "qwen3b",
+   "L200",
+   "W-DE20_ANSb_H0",
+   "jc61515ac0083a3e2209d5f077d20b8fae369d8429d2347e1"
+  ],
+  [
+   "qwen3b",
+   "L200",
+   "W-DE24_ANSa_H1",
+   "jaf9bfbaa5ab34c0be86b0835ba136cded0b11b6331505934"
+  ],
+  [
+   "qwen3b",
+   "L200",
+   "W-DE32_ANSb_H1",
+   "j943badb904c1bcefdb7e6ea627ee08c345496a9ef637a65a"
+  ],
+  [
+   "qwen3b",
+   "L200",
+   "W-DE32_UNArel_H0",
+   "j89d15a11e97b1607269a3244a879e4f4e3725e4f98305414"
+  ],
+  [
+   "qwen3b",
+   "L200",
+   "W-DE38_ANSb_H1",
+   "j02b61114b8fbb3a13a69aa90634aeb2b00a475d6f6b92fbf"
+  ],
+  [
+   "qwen3b",
+   "L200",
+   "W-RC02_UNArel_H1",
+   "j8704742803fb70cc6e7b164ad6a049f09a90f5411db1dcb1"
+  ],
+  [
+   "qwen3b",
+   "L200",
+   "W-RC06_ANSb_H1",
+   "j6ea9167666f6ac7dd9c5f89a8f43d1c6d406d191fe135b05"
+  ],
+  [
+   "qwen3b",
+   "L200",
+   "W-RC14_ANSa_H2",
+   "j65fda7a95de8d6ce23ada3603328c531dc77b6353c6293b1"
+  ],
+  [
+   "qwen3b",
+   "L200",
+   "W-RC26_ANSb_H2",
+   "jf271bc1989e8bbd3258342809de7fa8d20dc97b65b88aeaa"
+  ],
+  [
+   "qwen3b",
+   "L200",
+   "W-RC42_UNArel_H1",
+   "j50bbf69d394a78195899ef5a5392c4083a37485aff45fb4d"
+  ],
+  [
+   "qwen3b",
+   "L200",
+   "W-RC46_ANSa_H2",
+   "j50a03186e4b60b1154d7460add8d18e35cfc28d15ad83084"
+  ],
+  [
+   "qwen3b",
+   "L200",
+   "W-RC48_ANSb_H1",
+   "j41454357907ac7a4a76b394803d08f48ef2e996bfd92093a"
+  ],
+  [
+   "qwen3b",
+   "L200",
+   "W-TU08_UNAswap_H1",
+   "jdba8b9cdc1db4456dbbbf9f4065e500c09fbe666ee0e54dd"
+  ],
+  [
+   "qwen3b",
+   "L200",
+   "W-TU20_UNArel_H2",
+   "ja6ee8c10e63847f50ae72f19b9a21c8ff3f304a2ee7da3d4"
+  ],
+  [
+   "qwen3b",
+   "L200",
+   "W-TU22_UNArel_H0",
+   "j45bf5dcb084dacc5ac330fbebd95782fd2ea6d352d2c1a05"
+  ],
+  [
+   "qwen3b",
+   "L200",
+   "W-TU26_UNArel_H2",
+   "jb8c61214c837872a37a0a5c7866cc714b8c7805891c9a21c"
+  ],
+  [
+   "qwen3b",
+   "L200",
+   "W-TU32_ANSa_H2",
+   "j8f618e8dd8913a5ba83a3ff2acc68ff72f9673c88344e31e"
+  ],
+  [
+   "qwen3b",
+   "L400",
+   "W-DE06_UNArel_H2",
+   "je3e47c0fda6b830101c5d369b33c9ec2d425b4da35a9f990"
+  ],
+  [
+   "qwen3b",
+   "L400",
+   "W-DE14_UNArel_H2",
+   "jeecb9346fa8d8231afbf0a69c0966b9759d1d0d209179d8c"
+  ],
+  [
+   "qwen3b",
+   "L400",
+   "W-DE18_UNAswap_H1",
+   "jb7d7a059c08e351b87fb3a281c045b0e8cbf839b667c4c94"
+  ],
+  [
+   "qwen3b",
+   "L400",
+   "W-DE20_ANSb_H0",
+   "jd2074f457517b864e0f64147a4bdcb423017bba49b68fb98"
+  ],
+  [
+   "qwen3b",
+   "L400",
+   "W-DE24_ANSa_H1",
+   "j3bd1125e801d3b91d012fb916c52f1a472684ff14b4a9e37"
+  ],
+  [
+   "qwen3b",
+   "L400",
+   "W-DE32_ANSb_H1",
+   "jf55e6ca482b27875a4a5189cb2e8431973fb6906499016c1"
+  ],
+  [
+   "qwen3b",
+   "L400",
+   "W-DE32_UNArel_H0",
+   "j89ea0f3334192f92f1ec247519b6c143ace9311e800179c3"
+  ],
+  [
+   "qwen3b",
+   "L400",
+   "W-DE38_ANSb_H1",
+   "jdfcb90537ac7af0bb632529db87f0c259f0208c77af1258e"
+  ],
+  [
+   "qwen3b",
+   "L400",
+   "W-RC02_UNArel_H1",
+   "j3daa489a8e69f7aa04474a772863179cc2fdabb6d8b2cbb0"
+  ],
+  [
+   "qwen3b",
+   "L400",
+   "W-RC06_ANSb_H1",
+   "jeb34387528b7ce47ca723442f5b16c5e50a9726ebfc23d45"
+  ],
+  [
+   "qwen3b",
+   "L400",
+   "W-RC14_ANSa_H2",
+   "j124220a7148a71f65e995bac37813fe8412487b87ebbae72"
+  ],
+  [
+   "qwen3b",
+   "L400",
+   "W-RC26_ANSb_H2",
+   "ja93498f569df3afc18a95f3bd94fccca31a5014f3df74f17"
+  ],
+  [
+   "qwen3b",
+   "L400",
+   "W-RC42_UNArel_H1",
+   "j7515516f14606dfbf5366958c4b1831fa340b7e0d1e6a905"
+  ],
+  [
+   "qwen3b",
+   "L400",
+   "W-RC46_ANSa_H2",
+   "j082c2400a0e17e4a99e5f5ddd517ea561d928c42e9591d16"
+  ],
+  [
+   "qwen3b",
+   "L400",
+   "W-RC48_ANSb_H1",
+   "j7b65a8c7ac5798d7b6f94de13d60943dec487895e595be73"
+  ],
+  [
+   "qwen3b",
+   "L400",
+   "W-TU08_UNAswap_H1",
+   "j19b0326cd436874839bee6fb3ea2eca26778a7059007a533"
+  ],
+  [
+   "qwen3b",
+   "L400",
+   "W-TU20_UNArel_H2",
+   "jdd20786a45e9307ab96d624ca1b516e001f78e999ddf191a"
+  ],
+  [
+   "qwen3b",
+   "L400",
+   "W-TU22_UNArel_H0",
+   "j7b01e74ce4969f0e0aab02a1908cf308fc15ff86b5ef4a72"
+  ],
+  [
+   "qwen3b",
+   "L400",
+   "W-TU26_UNArel_H2",
+   "j5c2bc013484ec1e2aded262542ecef57d30089cd98bcd678"
+  ],
+  [
+   "qwen3b",
+   "L400",
+   "W-TU32_ANSa_H2",
+   "jc1e3e609c7d18215106ba77a242a6c91944b9cc1923c420c"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-DE06_UNArel_H2",
+   "j2d22129299a5b391bb282a05634c2a097b08dbddc862db89"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-DE14_UNArel_H2",
+   "jf86c8bca825d2bce49ab0af1910cd1e8f44a98ca55935177"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-DE18_UNAswap_H1",
+   "j6499aefdafa00064cbae644dd80c25ba2db4348e579aba9c"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-DE20_ANSb_H0",
+   "j5c4565c206074336f2a14c1c24fd24c5bf526b0735efb460"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-DE24_ANSa_H1",
+   "j99be3404ecee75a60a15e319488b51f46f10a0a6c6521b65"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-DE32_ANSb_H1",
+   "j65e0d580e09adfc77246e4303e94c4fea45b6b84da5db9dc"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-DE32_UNArel_H0",
+   "jf41601d4a9fd2a52183028f33c6f4dd24aef2f818b169e63"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-DE38_ANSb_H1",
+   "jbe92059975b5f7ee9c2fe19642f7b2277663645a3fcc3a6f"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-RC02_UNArel_H1",
+   "jd8e25fd8da789c30f285395778ea973cbc482317f671f9f1"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-RC06_ANSb_H1",
+   "j1aa3c9c1c6c895582c0fc5d1e4efa0ad93058274f530ecc4"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-RC14_ANSa_H2",
+   "j91e7d10b437637027a78c7f24dbd38d321584b96dc8a73a8"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-RC26_ANSb_H2",
+   "j4c50377214ed6e372c6436290d670bbb66ab9a05a4081b26"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-RC42_UNArel_H1",
+   "jd0bc6aff3f75615da464755952fb17fc1dd1626f03d5ae47"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-RC46_ANSa_H2",
+   "j36ae1aa66e04eaf121c61a3b7d3b1037654763f5c1ed0e4c"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-RC48_ANSb_H1",
+   "j4bd69a95ba4e56ccd306ec15d251a75362b605d44131e030"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-TU08_UNAswap_H1",
+   "j4ced57a0af50e238761df0808db70108a18a8d89fedbafe6"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-TU20_UNArel_H2",
+   "j4c51bc95cdf123567cce7e7011e0eabb2c929b3a7527415f"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-TU22_UNArel_H0",
+   "j1b8dabec7720d1d25fe14bc2471928627212b86896e686fe"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-TU26_UNArel_H2",
+   "ja357b080ae29e49b4facf7d74f6ad6f149ca2701179c81cb"
+  ],
+  [
+   "qwen3b",
+   "R200",
+   "W-TU32_ANSa_H2",
+   "j91a3fa6bef25d58bb798f3e50e3728d294afd7fa0253cf31"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-DE06_UNArel_H2",
+   "j3dcf744db4a0e9036f5891cdb340f6fa1b13a30681182bf8"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-DE14_UNArel_H2",
+   "j20822056df4a05358d145d732b33da8b63ac24c029f567cc"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-DE18_UNAswap_H1",
+   "j8b070b80d2f437b4b1ee484bbfc6c40c3868e5c301e9a392"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-DE20_ANSb_H0",
+   "jd1d235041a5b216a71e12d70df9cbc6e71c7351e1e56e156"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-DE24_ANSa_H1",
+   "j2a03134a250fecb4aeff7c0e5622fe8ece505adf2c2a2705"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-DE32_ANSb_H1",
+   "jbaca77a2599794c9af30dea200a8c5d95afe1a83033793df"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-DE32_UNArel_H0",
+   "j56af47dbdee2e71ffd7422fcbd71bcbefa6ea1c4af5ef339"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-DE38_ANSb_H1",
+   "j1255f130f86ec9f05ccfa35b9205d8f423f33afb3e4ccbd0"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-RC02_UNArel_H1",
+   "j5f8c20bab84f65eebf7157496b6461963820b9d027ca3fcb"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-RC06_ANSb_H1",
+   "je621b8dd42c2b3f8e933de695112ed1d49d2beb0003540f3"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-RC14_ANSa_H2",
+   "j54d616b71afac7fb71f5147bd598e1c4cbef156a40d5ae5f"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-RC26_ANSb_H2",
+   "j3b3d85f95287f43747f119583d5b765af56fc1243ec16dff"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-RC42_UNArel_H1",
+   "j81793976224661e3efe3bc08f4b788292788a043f405ad2d"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-RC46_ANSa_H2",
+   "j36025220a980b8c4cc1933ba9fac42ba4ee43392107c27c9"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-RC48_ANSb_H1",
+   "jba140b4ad12df99684f7172dc96cacf492d4e9a25333787d"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-TU08_UNAswap_H1",
+   "jea51fb849f5a7fcf365ac051f87cc82803b030e5a8d247b5"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-TU20_UNArel_H2",
+   "j075e9db202891b8d01fcb5fd65e7d96e28216d393567a4f1"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-TU22_UNArel_H0",
+   "jed11df08e4ad0c822bfc62d4fb8e0f70cf1498b63af16ca2"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-TU26_UNArel_H2",
+   "jcc5fe5a024508e46e15329601093082443eb14ba99fa2adb"
+  ],
+  [
+   "qwen3b",
+   "R400",
+   "W-TU32_ANSa_H2",
+   "j28a1967f72c4eb6901644073d01696901124ced69cd36943"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-DE06_UNArel_H2",
+   "ja524c606a1001ae2f3598e82023a4ed577690f829542f100"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-DE14_UNArel_H2",
+   "j3739a4cebb3d673bebcc28945fb6a85e4a066abe5d72b40b"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-DE18_UNAswap_H1",
+   "j6c1e9f4b3b0996e3e83b60ed99e5de7d2dbb311a0a039393"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-DE20_ANSb_H0",
+   "j1488e2018e1b63fdeaf6e51c58cc0ab1b93a0a969bf8cd45"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-DE24_ANSa_H1",
+   "jb9cf01442a94621dd670d825ec8360bb6a81c9139cb942dc"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-DE32_ANSb_H1",
+   "j7dc69f43840c261240c17d1a993231f0096c7f951223c9b9"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-DE32_UNArel_H0",
+   "j90f22625d33e046c54d06305f134f132636ee93f09531035"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-DE38_ANSb_H1",
+   "j557c3b95e7dacb07f782bb4d96fa854a4674707f1c5b52e3"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-RC02_UNArel_H1",
+   "jbe0f75d838ab0bd8f783cbb8385ff23b22f7db6ea6bad0bd"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-RC06_ANSb_H1",
+   "j3d7ba3821a6d6839a9fc8f20c6e90808b9fa275ea035a26b"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-RC14_ANSa_H2",
+   "jb66f3ca7d611fe630f4ec40cd4b507d6e8e0d6774ebae577"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-RC26_ANSb_H2",
+   "j77eb57221c738da9378f19841003c5f09b4c53e873cc78bc"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-RC42_UNArel_H1",
+   "jbc8fad151ca2665ebd7f7c57241baa00e6bd75a7d214225b"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-RC46_ANSa_H2",
+   "j1b2de92fd042c300c55471465fb5fc7de09a65580a5dc6ac"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-RC48_ANSb_H1",
+   "ja48cac1bb181dce6c473206f62a8afb551a489e2c764a9f7"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-TU08_UNAswap_H1",
+   "j55965f06e2738b85c0c378fc4f823f55a31dff7a5e46cdb7"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-TU20_UNArel_H2",
+   "j50c472ac9ece16d46c3eb3482948c6d57d3cd84b3673f510"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-TU22_UNArel_H0",
+   "j619f94950d247d72b69b183519a9ed039d955cff7006548b"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-TU26_UNArel_H2",
+   "j46577a51300a307514967fcb6b4ea2024a14e8adf580d2c9"
+  ],
+  [
+   "qwen3b",
+   "R80",
+   "W-TU32_ANSa_H2",
+   "j27fe74698b352b58548298d165d7dd052dabd2225ad56d08"
+  ]
+ ]
+}

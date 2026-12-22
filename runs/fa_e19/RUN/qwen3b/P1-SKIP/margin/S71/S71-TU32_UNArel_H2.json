@@ -1,0 +1,1 @@
+{"case_id": "S71-TU32_UNArel_H2", "arm": "P1-SKIP", "D": 33.018813610076904, "m_word": 9.151033401489258, "logit_word": 34.078678131103516, "logit_gold": 1.0598645210266113, "gold_city": "Manchester", "gold_ids": [19361, 74243], "top_id": 81404, "top_in_word": true, "row_s": 0.153}

@@ -1,0 +1,1 @@
+{"case_id": "N-TU09_ANSa_H0", "gen_ids": [28084, 12163, 304, 57419, 15102, 11, 1221, 7726, 311, 4261, 13, 2303, 16141, 25, 4261], "text": "James lived in Brighton initially, then moved to York.  \nAnswer: York", "stop": "eos", "spec": {"arm": "B1", "dose": -12.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "gold", "city": "York", "span": " York"}

@@ -1,0 +1,4 @@
+[03:46:58 +41s] prompts 15911bfeb6ce ok; weights 49 files ok; cfg {'stage': 'S67', 'gpu': 'L40S', 'hard_s': 400, 'margin_s': 60, 'outrel': 'runs/fa_e16/S67', 'run_id': 'S67-L40S-20261203T194611', 'models': ['qwen3b'], 'prompts_sha256': '15911bfeb6ce42666037ff7f58c7aeaedb1e17acb13b949ed9148e1543cb6001', 'head': '357e800e83aa1e63c2ed1607921b317cad339392'}
+[03:46:59 +42s] start qwen3b
+[03:48:54 +157s] end qwen3b rc 0 in 115s
+[03:48:54 +157s] done

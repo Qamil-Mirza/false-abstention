@@ -1,0 +1,7 @@
+{
+ "n": 60,
+ "agreement": 1.0,
+ "min": 0.9,
+ "keep_judge": true,
+ "disagreements": []
+}

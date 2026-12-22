@@ -1,0 +1,1 @@
+{"case_id": "S71-TU28_UNArel_H2", "arm": "P1-Kel", "D": 32.14177131652832, "m_word": 10.204252243041992, "logit_word": 36.995338439941406, "logit_gold": 4.853567123413086, "gold_city": "Durham", "gold_ids": [53033, 57714], "top_id": 27164, "top_in_word": true, "row_s": 0.154}

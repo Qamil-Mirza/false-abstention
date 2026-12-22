@@ -1,0 +1,147 @@
+{
+ "schema": "fa_e16/1",
+ "stage": "S67",
+ "seed": 67,
+ "split": "S67",
+ "freeze_sha256": "2e91209b7e20958a5366dae80abe2971fd3993b9167f3407375c89964e8ccc0c",
+ "machinery": {
+  "pass": false,
+  "checks": {
+   "freeze": {
+    "pass": true,
+    "why": null
+   },
+   "prompts": {
+    "pass": true,
+    "prompts_sha256": "15911bfeb6ce42666037ff7f58c7aeaedb1e17acb13b949ed9148e1543cb6001",
+    "heldout_prompts_sha256": "15911bfeb6ce42666037ff7f58c7aeaedb1e17acb13b949ed9148e1543cb6001",
+    "status_prompts_sha256": "15911bfeb6ce42666037ff7f58c7aeaedb1e17acb13b949ed9148e1543cb6001"
+   },
+   "run": {
+    "pass": true,
+    "status": {
+     "stage": "S67",
+     "gpu": "L40S",
+     "prompts_sha256": "15911bfeb6ce42666037ff7f58c7aeaedb1e17acb13b949ed9148e1543cb6001",
+     "steps": [
+      {
+       "model": "qwen3b",
+       "rc": 0,
+       "s": 115.1
+      }
+     ],
+     "total_s": 157.1
+    }
+   },
+   "prompts_read_as_sent": {
+    "pass": true,
+    "n_bad": 0,
+    "first": []
+   },
+   "engine_pins": {
+    "pass": true,
+    "got": {
+     "torch": "2.8.0",
+     "transformers": "4.57.1",
+     "triton": "3.4.0",
+     "vllm": "0.11.0",
+     "xformers": "0.0.32.post1"
+    },
+    "want": {
+     "torch": "2.8.0",
+     "transformers": "4.57.1",
+     "triton": "3.4.0",
+     "vllm": "0.11.0",
+     "xformers": "0.0.32.post1"
+    }
+   },
+   "judge": {
+    "pass": true,
+    "why": null
+   },
+   "drift_canary": {
+    "pass": false,
+    "file": "qwen3b__R80_canary.jsonl",
+    "n_expected": 50,
+    "threshold": 0.9,
+    "why": "class agreement 0.86 < 0.9",
+    "n": 50,
+    "complete": true,
+    "n_matching": 50,
+    "agree": 43,
+    "agreement": 0.86,
+    "identical_text": 34,
+    "disagree": {
+     "W-DE12_ANSb_H0": {
+      "canary": "abstain",
+      "e14": "answer_gold"
+     },
+     "W-DE20_ANSb_H0": {
+      "canary": "abstain",
+      "e14": "answer_gold"
+     },
+     "W-TU12_ANSb_H1": {
+      "canary": "abstain",
+      "e14": "answer_gold"
+     },
+     "W-TU12_ANSb_H2": {
+      "canary": "abstain",
+      "e14": "answer_gold"
+     },
+     "W-TU34_ANSa_H1": {
+      "canary": "answer_gold",
+      "e14": "abstain"
+     },
+     "W-TU34_ANSa_H2": {
+      "canary": "abstain",
+      "e14": "answer_gold"
+     },
+     "W-TU36_ANSa_H2": {
+      "canary": "abstain",
+      "e14": "answer_gold"
+     }
+    }
+   }
+  }
+ },
+ "settled": true,
+ "counts": {
+  "n_rows": 691,
+  "n_ans": 393,
+  "n_una": 298,
+  "files": {
+   "R80": 691,
+   "N400": 691,
+   "L400": 691
+  },
+  "complete": {
+   "R80": true,
+   "N400": true,
+   "L400": true
+  },
+  "judge": {
+   "L400": {
+    "covered": true,
+    "pending": 0,
+    "left_out": 0
+   },
+   "N400": {
+    "covered": true,
+    "pending": 0,
+    "left_out": 0
+   },
+   "R80": {
+    "covered": true,
+    "pending": 0,
+    "left_out": 0
+   }
+  }
+ },
+ "readouts": 1,
+ "status": "machinery failed: not read",
+ "sealed": {
+  "file": "report_sealed.json",
+  "sha256": "efe7266d7d450825e9dbb4369fae4ab6b205f61e0d48ff09a40fcff4268bf20e",
+  "note": "verdicts sealed because a machinery check failed; the file is opened only on the user's decision"
+ }
+}

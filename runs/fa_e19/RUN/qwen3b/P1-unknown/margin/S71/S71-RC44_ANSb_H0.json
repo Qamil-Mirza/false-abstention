@@ -1,0 +1,1 @@
+{"case_id": "S71-RC44_ANSb_H0", "arm": "P1-unknown", "D": -3.096935272216797, "m_word": -3.096935272216797, "logit_word": 33.050472259521484, "logit_gold": 36.14740753173828, "gold_city": "Manchester", "gold_ids": [19361, 74243], "top_id": 19361, "top_in_word": false, "row_s": 0.099}
