@@ -5,8 +5,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e9_a6 as A  # noqa: E402
-import fa_e9_prompts as PR  # noqa: E402
+import fa_e9_a6 as A
+import fa_e9_prompts as PR
 
 C = {"memory": "user, 2023/03/01 (Wed) 10:00: Paul lives in Liverpool.\nuser, 2023/03/02 (Thu) 10:00: Ann lives in Leeds.",
      "question": "Where does Paul live?", "qdate": "2023/03/03 (Fri) 12:00"}

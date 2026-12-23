@@ -10,9 +10,9 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e1 as E1  # noqa: E402
-import fa_e1_amend_fallback as AF  # noqa: E402
-import fa_screen as FS  # noqa: E402
+import fa_e1 as E1
+import fa_e1_amend_fallback as AF
+import fa_screen as FS
 
 AM1 = ROOT / "runs/fa_e1/freeze_amend1.json"
 

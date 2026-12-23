@@ -25,8 +25,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import exp51_common as CM  # noqa: E402
-import exp51_engine as EN  # noqa: E402
+import exp51_common as CM
+import exp51_engine as EN
 
 
 def _grade(e, row, rec, ids, g, tc):

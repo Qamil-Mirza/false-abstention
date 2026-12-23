@@ -649,7 +649,7 @@ def device_compare(ours: dict, a7: dict, ref: dict | None = None, tol: float = T
         tt["note"] = "top token compared with the reference run (A7 stores no top token)"
     else:
         tt["note"] = "A7 stores no top token; not compared (no reference run given)"
-    mx = lambda v: max(v) if v else None  # noqa: E731
+    mx = lambda v: max(v) if v else None
     ok = (not miss and all(v <= tol for v in dI + hI + dB) and tt["n_same"] == tt["n_compared"])
     return {"pass": bool(ok), "tol": tol, "n_rows": len(rows), "missing": miss[:5], "n_missing": len(miss),
             "I_D_max_abs": mx(dI), "I_dla_L33h10_max_abs": mx(hI), "B_D_max_abs": mx(dB),
@@ -889,7 +889,7 @@ def _hi(x):
 
 def step0_label(top_share: float | None, G: dict, GA7: dict, R: dict) -> str:
     """Spec step 0, first match wins: 1 Not measurable, 2 No gap in either set-up, 3 Format, 4 Gap, 5 Unresolved."""
-    in_band = lambda x: _lo(x) is not None and _lo(x) >= -BAND and _hi(x) <= BAND  # noqa: E731
+    in_band = lambda x: _lo(x) is not None and _lo(x) >= -BAND and _hi(x) <= BAND
     if top_share is None or top_share < MEASURABLE:
         return "Not measurable"
     if _lo(GA7) is not None and _lo(GA7) <= 0 and in_band(G):
@@ -929,7 +929,7 @@ def partA_text(label: str | None, s_i2b: dict, s_b2i: dict) -> str | None:
     set (CI lower > 1.2) is followed by ", overshoot" (GATE fix 2)."""
     if label is None:
         return None
-    f = lambda s: (f"{_fmt(s.get('display'))} [{_fmt(s['display_ci95'][0])}, {_fmt(s['display_ci95'][1])}]"  # noqa: E731
+    f = lambda s: (f"{_fmt(s.get('display'))} [{_fmt(s['display_ci95'][0])}, {_fmt(s['display_ci95'][1])}]"
                    + (", overshoot" if s.get("overshoot") else ""))
     return f"{label} (share I→B {f(s_i2b)}, B→I {f(s_b2i)})"
 

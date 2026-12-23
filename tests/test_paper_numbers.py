@@ -6,8 +6,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import paper_numbers as P  # noqa: E402
-from check_numbers import matches  # noqa: E402
+import paper_numbers as P
+from check_numbers import matches
 
 
 def test_every_number_resolves_and_matches():

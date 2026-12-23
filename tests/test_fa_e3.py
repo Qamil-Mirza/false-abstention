@@ -12,8 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import fa_e1 as E1  # noqa: E402
-import fa_e3 as E3  # noqa: E402
+import fa_e1 as E1
+import fa_e3 as E3
 import repin
 
 DATE = re.compile(r"(\d{4}/\d{2}/\d{2})")
@@ -124,7 +124,7 @@ def test_only_order_and_dates_change(w0):
         for where in E3.EV:
             x = E3.reposition(r, where)
             assert Counter(x["facts"]) == Counter(r["facts"])
-            strip = lambda line: re.sub(r"^user, .*? 10:00: ", "", line)  # noqa: E731  (date and weekday)
+            strip = lambda line: re.sub(r"^user, .*? 10:00: ", "", line)  # date and weekday
             assert sorted(strip(l) for l in _lines(x["prompt"])) == sorted(strip(l) for l in _lines(r["prompt"]))
             assert x["prompt"].split("## Memory")[0] == r["prompt"].split("## Memory")[0]
 

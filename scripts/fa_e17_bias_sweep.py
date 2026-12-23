@@ -21,11 +21,11 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import exp51_common as CM  # noqa: E402
-import exp51_stage4 as S4  # noqa: E402
-import exp53_run as E53  # noqa: E402
-from analysis import edit_effects as MK  # noqa: E402
-from analysis import statistics as S  # noqa: E402
+import exp51_common as CM
+import exp51_stage4 as S4
+import exp53_run as E53
+from analysis import edit_effects as MK
+from analysis import statistics as S
 
 PLAN = "research/plans/2026-12-20-fa-e17-bias-sweep-N.md"
 OUT = ROOT / "runs/fa_e17"
@@ -264,7 +264,7 @@ def stage_run(stage: str, root: Path, device: str, snapshot: str | None, deadlin
     for p in EDIT_FILES:
         assert sha_file(ROOT / p) == inp["files"][p], f"edit sha {p}"
     deadline = t0 + deadline_s if deadline_s else None
-    log = lambda s: print(f"[{time.strftime('%H:%M:%S')} +{time.time() - t0:.0f}s] {s}", flush=True)  # noqa: E731
+    log = lambda s: print(f"[{time.strftime('%H:%M:%S')} +{time.time() - t0:.0f}s] {s}", flush=True)
     e = EN.load(backend, 16, edit_dir=E53.EDITS, device=device, snapshot=Path(snapshot) if snapshot else None)
     t_load = time.time() - t0
     if stop_after_s:
@@ -322,7 +322,7 @@ def stage_run(stage: str, root: Path, device: str, snapshot: str | None, deadlin
                 mem |= {"gpu_max_allocated_mb": round(torch.cuda.max_memory_allocated() / 2**20, 1),
                         "gpu_max_reserved_mb": round(torch.cuda.max_memory_reserved() / 2**20, 1),
                         "gpu_name": torch.cuda.get_device_name(0)}
-        except Exception as x:  # noqa: BLE001
+        except Exception as x:
             mem["gpu_error"] = repr(x)
         status["memory"] = mem
         status["total_s"] = round(time.time() - t0, 1)

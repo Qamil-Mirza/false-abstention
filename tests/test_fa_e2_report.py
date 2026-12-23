@@ -10,7 +10,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e2_heads as H  # noqa: E402
+import fa_e2_heads as H
 
 B = 400                                                     # small B for speed; the rules do not depend on it
 
@@ -277,7 +277,7 @@ def test_freeze_must_be_committed_and_clean(tmp_path, monkeypatch):
     import subprocess
     repo = tmp_path / "repo"
     repo.mkdir()
-    git = lambda *a: subprocess.run(["git", *a], cwd=repo, check=True, capture_output=True)  # noqa: E731
+    git = lambda *a: subprocess.run(["git", *a], cwd=repo, check=True, capture_output=True)
     git("init", "-q")
     git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "init")
     monkeypatch.setattr(H, "ROOT", repo)

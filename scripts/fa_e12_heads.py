@@ -27,8 +27,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import exp51_common as CM  # noqa: E402
-import fa_e2_heads as Q  # noqa: E402   (engine-generic functions only; its constants are Qwen's)
+import exp51_common as CM
+import fa_e2_heads as Q  # engine-generic functions only; its constants are Qwen's
 import repin
 
 KEY = "llama3b"
@@ -279,8 +279,8 @@ def populations(base_pn: list[dict], base_p1: list[dict]) -> dict:
     import fa_screen_report as SR
     from collections import Counter
     p1 = {x["row"]["case_id"]: x for x in base_p1}
-    ids = lambda f: [x["row"]["case_id"] for x in base_pn if f(x)]  # noqa: E731
-    fa = lambda x: x["klass"] == "FA"  # noqa: E731
+    ids = lambda f: [x["row"]["case_id"] for x in base_pn if f(x)]
+    fa = lambda x: x["klass"] == "FA"
     cand = ids(lambda x: x["row"]["set"] in SR.ANS and x["rec"].get("cls") == "abstention"
                and x["row"]["case_id"] in p1 and p1[x["row"]["case_id"]]["rec"].get("cls") == "gold")
     ok = {x["row"]["case_id"] for x in base_pn if x["rec"].get("p_ans_ok")}
@@ -893,7 +893,7 @@ def seed_arms(fs: dict, means_c, means_all, U: list[int], klass_: str, switch: b
 
 
 def arms_per_row(fs: dict) -> dict:
-    n = lambda kl, sw: len(seed_arms(fs, None, None, UNKNOWN_IDS, kl, switch=sw))  # noqa: E731
+    n = lambda kl, sw: len(seed_arms(fs, None, None, UNKNOWN_IDS, kl, switch=sw))
     return {"FA": n("FA", False), "TA": n("TA", False), "C": n("C", False), "FA_switch": n("FA", True)}
 
 
@@ -990,7 +990,7 @@ def wording(v: dict, found_k2, late: bool) -> dict:
     """The spec's three-part wording (Amendment 2) from the combined verdicts v[rule] in PASS / FAIL / NOT SETTLED
     (rules 1, 1m, 2 combined over zero and C-mean). First matching line wins in each part."""
     hp = heads_phrase(found_k2, late)
-    ns = lambda what: f"NOT SETTLED ({what}: a verdict arm or row is missing)"  # noqa: E731
+    ns = lambda what: f"NOT SETTLED ({what}: a verdict arm or row is missing)"
     if v["1"] == "PASS":
         a, A = "A1", WORDING["A1"].format(heads=hp)
     elif v["1"] == "FAIL" and v["1m"] == "PASS":
@@ -1036,7 +1036,7 @@ def evaluate(rs: list[dict], pop: dict, found_k2, late: bool, B: int = B_BOOT, s
     fa = np.array([c in set(pop["FA"]) for c in ids])
     ta = np.array([c in set(pop["TA"]) for c in ids])
     sw = np.array([c in set(pop["switch"]) for c in ids])
-    miss = lambda sel, need: [f"{r['case_id']}:{a}" for r, s in zip(rs, sel) if s for a in need  # noqa: E731
+    miss = lambda sel, need: [f"{r['case_id']}:{a}" for r, s in zip(rs, sel) if s for a in need
                               if a not in r["arms"]]
     m_fa, m_ta, m_sw = miss(fa, _need(VERDICT_MODES)), miss(ta, _need(VERDICT_MODES)), miss(sw, _need(("donor",)))
     rules["1"]["missing"] = rules["1m"]["missing"] = m_fa
@@ -1095,9 +1095,9 @@ def arm_metrics(rs: list[dict], a: str) -> dict:
     def mdm(sel):
         v = [_dm(r, a) for r in rs if sel(r) and a in r["arms"]]
         return round(float(np.mean(v)), 4) if v else None
-    cls = lambda r: r["arms"][a]["cls"]  # noqa: E731
-    gold = lambda r: cls(r) == "gold"  # noqa: E731
-    FA = lambda r: r["klass"] == "FA"  # noqa: E731
+    cls = lambda r: r["arms"][a]["cls"]
+    gold = lambda r: cls(r) == "gold"
+    FA = lambda r: r["klass"] == "FA"
     out = {"release_FA": share(FA, gold), "release_names_gold": share(lambda r: FA(r) and r["names_gold"], gold),
            "release_TU": share(lambda r: FA(r) and r["task"] == "TU", gold),
            "release_FA_ntr": share(lambda r: FA(r) and r.get("FA_ntr"), gold),
@@ -1137,7 +1137,7 @@ def per_fa_rows(rs: list[dict]) -> list[dict]:
     k2 set's edits (zero, C-mean; the P1 donor on switch rows)."""
     out = []
     for r in sorted((r for r in rs if r["klass"] == "FA"), key=lambda r: r["case_id"]):
-        g = lambda a: round(r["arms"][a]["m"], 4) if a in r["arms"] else None  # noqa: E731
+        g = lambda a: round(r["arms"][a]["m"], 4) if a in r["arms"] else None
         out.append({"case_id": r["case_id"], "switch": r["switch"], "names_gold": r["names_gold"], "task": r["task"],
                     "m_base": g("base"), "m_k2_zero": g("k2_found_zero"), "m_k2_cmean": g("k2_found_cmean"),
                     "m_k2_donor": g("k2_found_donor"), "m_k4_zero": g("k4_found_zero"),

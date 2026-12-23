@@ -8,7 +8,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e10 as X  # noqa: E402
+import fa_e10 as X
 
 
 @pytest.fixture(scope="module")

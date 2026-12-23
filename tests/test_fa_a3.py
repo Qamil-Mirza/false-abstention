@@ -9,8 +9,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import exp55_prompts as P  # noqa: E402
-import fa_a3 as A3  # noqa: E402
+import exp55_prompts as P
+import fa_a3 as A3
 
 
 @pytest.fixture(scope="module")

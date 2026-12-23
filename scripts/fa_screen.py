@@ -36,10 +36,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import exp51_common as CM  # noqa: E402
-import exp55_prompts as P  # noqa: E402
-from analysis import model_families as F  # noqa: E402
-from analysis import grading as GR  # noqa: E402
+import exp51_common as CM
+import exp55_prompts as P
+from analysis import model_families as F
+from analysis import grading as GR
 import repin
 
 SPEC = "research/proposals/2026-11-12-fa-cross-family-screen.md rev 0a (09d2ac1); D-89"
@@ -154,7 +154,7 @@ def chat_ids(tok, key: str, prompt: str) -> list[int]:
 def unknown_set(tok) -> dict:
     """The family's "unknown" first-token set U, from the tokenizer alone: for each of U_STRINGS, its first id encoded
     on its own and its first id as a continuation after "Some note.\\nAnswer:" (§43's probe). Returns ids and pieces."""
-    enc = lambda s: list(tok(s, add_special_tokens=False).input_ids)  # noqa: E731
+    enc = lambda s: list(tok(s, add_special_tokens=False).input_ids)
     base = enc(U_PROBE)
     ids, how = set(), []
     for s in U_STRINGS:
@@ -565,7 +565,6 @@ def main(argv=None):
     assert fp["revision"] == fz["families"][key]["revision"]
     U = fz["families"][key]["unknown_set"]["ids"]
     assert U == unknown_set(e.tok)["ids"], "unknown set differs from the freeze"
-    import exp51_engine as EN  # noqa: F401
     meta.update({"freeze_sha256": fz_sha, "layout": layout, "engine": fp, "load_s": round(e.load_s, 1),
                  "fa_screen_sha256": repin.sha("scripts/fa_screen.py"), "device": a.device, "threads": a.threads})
     meta.setdefault("invocations", []).append(time.strftime("%Y-%m-%dT%H:%M:%S"))

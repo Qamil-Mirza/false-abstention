@@ -13,7 +13,6 @@ labelled "trigger not confirmed on held-out". Writes runs/fa_e9/report_confirm.j
 """
 from __future__ import annotations
 
-import hashlib
 import json
 import sys
 from pathlib import Path
@@ -21,7 +20,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e9_report as R  # noqa: E402
+import fa_e9_report as R
+import repin
 
 NOT_CONFIRMED = "trigger not confirmed on held-out"
 DATASETS = (("task", "S62"), ("squad", "heldout"))
@@ -44,7 +44,7 @@ def check_self() -> None:
     import fa_e9 as E9
     fz = json.loads(E9.freeze_path("heldout").read_text())
     rec = fz.get("confirm_rule_all") or {}
-    if rec.get("code_sha256") != hashlib.sha256(Path(__file__).read_bytes()).hexdigest():
+    if rec.get("code_sha256") != repin.sha(Path(__file__).resolve()):
         raise SystemExit("fa_e9_confirm.py differs from the held-out freeze's confirm_rule_all pin")
     if fz["trigger"] != "ALL":
         raise SystemExit("fa_e9_confirm.py is the ALL-trigger confirmation only")

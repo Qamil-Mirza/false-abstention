@@ -20,8 +20,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from analysis.reply_parsing import REASONING_INSTRUCTIONS  # noqa: E402
-from analysis import answer_tokens as M  # noqa: E402
+from analysis.reply_parsing import REASONING_INSTRUCTIONS
+from analysis import answer_tokens as M
 
 TOKENIZER_ID = "Qwen/Qwen2.5-3B-Instruct"
 OUT = Path("runs/exp45_maps")

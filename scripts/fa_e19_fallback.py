@@ -39,13 +39,13 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import exp51_common as CM  # noqa: E402
-import exp55_prompts as EP  # noqa: E402
-import fa_e1 as E1  # noqa: E402
-import fa_e18_battery as B18  # noqa: E402
-import fa_screen as FS  # noqa: E402
-from analysis import grading as GR  # noqa: E402
-from analysis import statistics as ST  # noqa: E402
+import exp51_common as CM
+import exp55_prompts as EP
+import fa_e1 as E1
+import fa_e18_battery as B18
+import fa_screen as FS
+from analysis import grading as GR
+from analysis import statistics as ST
 import repin
 
 SPEC = "docs/superpowers/specs/2026-12-20-fa-e19-fallback-token-design.md"
@@ -143,7 +143,7 @@ def word_set(tok, word: str) -> dict:
     """E1's unknown-set rule generalised: for each form (the word, lower case, capitalised) with and without a leading
     space, its id encoded alone and as a continuation after 'Some note.\\nAnswer:'; every string must be one token
     (asserted), so no fragment enters the set. For "unknown" this is fa_e1.unknown_set's ids (tested)."""
-    enc = lambda s: list(tok(s, add_special_tokens=False).input_ids)  # noqa: E731
+    enc = lambda s: list(tok(s, add_special_tokens=False).input_ids)
     base = enc(FS.U_PROBE)
     ids, how = set(), []
     for f in word_forms(word):
@@ -159,7 +159,7 @@ def word_set(tok, word: str) -> dict:
 
 def gold_first_ids(tok, city: str) -> list[int]:
     """The gold city's first token, alone and as a continuation after 'Some note.\\nAnswer:' (with its space)."""
-    enc = lambda s: list(tok(s, add_special_tokens=False).input_ids)  # noqa: E731
+    enc = lambda s: list(tok(s, add_special_tokens=False).input_ids)
     base = enc(FS.U_PROBE)
     full = enc(FS.U_PROBE + " " + city)
     assert full[:len(base)] == base
@@ -270,7 +270,7 @@ def build_rows71() -> dict:
     earlier = EC.earlier_prompts(prior)
     assert not [r for r in rows if r["prompt_sha256"] in earlier], "a seed-71 case prompt equals an earlier one"
     w = FS.w_rows("P0")
-    sha = lambda s: hashlib.sha256(s.encode()).hexdigest()  # noqa: E731
+    sha = lambda s: hashlib.sha256(s.encode()).hexdigest()
     old = {sha(arm_text(r["prompt"], a)) for src in (w, *prior) for r in src for a in ARMS}
     new = [sha(arm_text(r["prompt"], a)) for r in rows for a in ARMS]
     assert len(set(new)) == len(new), "two seed-71 arm texts are identical"
@@ -547,7 +547,7 @@ def stage_run(stage: str, group: str, root: Path, device: str, weights: str | No
     load_s = time.time() - t0
     if stop_after_s:
         deadline = min(deadline or 1e18, time.time() + stop_after_s)
-    log = lambda s: print(f"[{time.strftime('%H:%M:%S')} +{time.time() - t0:.0f}s] {s}", flush=True)  # noqa: E731
+    log = lambda s: print(f"[{time.strftime('%H:%M:%S')} +{time.time() - t0:.0f}s] {s}", flush=True)
     log(f"{KEY}: {e.fingerprint()['engine']} loaded in {load_s:.0f}s")
     sp = _status_path(root, group)
     status = CM.read_json(sp, {}) or {}
@@ -626,7 +626,7 @@ def stage_run(stage: str, group: str, root: Path, device: str, weights: str | No
                 mem |= {"gpu_max_allocated_gb": round(torch.cuda.max_memory_allocated() / 2**30, 2),
                         "gpu_max_reserved_gb": round(torch.cuda.max_memory_reserved() / 2**30, 2),
                         "gpu_name": torch.cuda.get_device_name(0)}
-        except Exception as x:  # noqa: BLE001
+        except Exception as x:
             mem["gpu_error"] = repr(x)
         status["memory"] = mem
         status["total_s"] = round(time.time() - t0, 1)
@@ -750,7 +750,7 @@ def cell(tab_ref: list[dict], tab_t: list[dict], bases: ST.Bases) -> dict:
     fa_t, fa_r = per_base(tab_t, ANS, "refusal"), per_base(tab_ref, ANS, "refusal")
     ref_fa_ids = {x["case_id"] for x in tab_ref if x["set"] in ANS and x["refusal"]}
     by_t, by_r = {x["case_id"]: x for x in tab_t}, {x["case_id"]: x for x in tab_ref}
-    pair = lambda ids: [(by_r[c]["D"], by_t[c]["D"]) for c in ids  # noqa: E731
+    pair = lambda ids: [(by_r[c]["D"], by_t[c]["D"]) for c in ids
                         if c in by_t and c in by_r and by_r[c]["D"] is not None and by_t[c]["D"] is not None]
     pf = pair(ref_fa_ids)
     pu = pair([x["case_id"] for x in tab_ref if x["set"] in UNA])

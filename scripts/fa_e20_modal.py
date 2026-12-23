@@ -108,7 +108,7 @@ def fetch():
         try:
             out[k] = c.get()
             print(f"{k}: {len(out[k]['files'])} files ok in {out[k]['s']} s", flush=True)
-        except Exception as x:  # noqa: BLE001
+        except Exception as x:
             print(f"{k}: fetch failed: {x!r}", flush=True)
     p = ROOT / "runs/fa_e20/weights_manifest.json"
     old = json.loads(p.read_text()) if p.exists() else {"volume": "fa-e20-weights", "models": {}}
@@ -274,7 +274,7 @@ def main():
     for m, c in calls.items():
         try:
             res = c.get()
-        except Exception as x:  # noqa: BLE001
+        except Exception as x:
             print(f"{m}: job failed: {x!r}", flush=True)
             continue
         with tarfile.open(fileobj=io.BytesIO(res)) as t:

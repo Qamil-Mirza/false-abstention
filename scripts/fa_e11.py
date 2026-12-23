@@ -17,8 +17,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e10 as X10  # noqa: E402
-import fa_e9_prompts as PR  # noqa: E402
+import fa_e10 as X10
+import fa_e9_prompts as PR
 import repin
 
 KEY = X10.KEY
@@ -156,8 +156,8 @@ def readout(res: dict) -> dict:
 
 # ---------------------------------------------------------------------------------------------- Task 3
 
-import subprocess  # noqa: E402
-import time  # noqa: E402
+import subprocess
+import time
 
 PLAN = ROOT / "research/plans/2026-12-01-fa-e11-llama-note-trigger.md"
 SPEC = ROOT / "docs/superpowers/specs/2026-11-29-fa-e11-llama-note-trigger-design.md"

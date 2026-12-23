@@ -1,28 +1,8 @@
 #!/usr/bin/env python
-"""§51 evaluation runner: B0 on E / S, the arms (B0-B6 and candidates) under the total-effect, controlled-prefix and
-hybrid estimands, the no-op gate, per-pass timing with peak RSS, the workload inventory and the B5 fit on E. Resumable
-per row. H and T are refused unless the F2 freeze is committed (guard; nothing here reads them otherwise).
+"""§51 evaluation runner: generate and grade the no-edit baseline (B0) and each weight-edit arm, resumable per row.
 
-    HF_HUB_OFFLINE=1 .venv/bin/python scripts/exp51_run.py --stage timing
-    HF_HUB_OFFLINE=1 .venv/bin/python scripts/exp51_run.py --stage b0 --split E [--sets ANS]
-    HF_HUB_OFFLINE=1 .venv/bin/python scripts/exp51_run.py --stage noop --split E --n 24
-    HF_HUB_OFFLINE=1 .venv/bin/python scripts/exp51_run.py --stage b5-fit
-    .venv/bin/python scripts/exp51_run.py --stage inventory
+    HF_HUB_OFFLINE=1 .venv/bin/python scripts/exp51_run.py --stage b0 --split E
     HF_HUB_OFFLINE=1 .venv/bin/python scripts/exp51_run.py --stage arm --split S --arm B1 --dose -4 --estimand total
-
-Spec: research/proposals/2026-11-02-exp51-agent-weight-editing.md rev 1a (D-72). Engine: scripts/exp51_engine.py;
-grader analysis/grading.py; edits analysis/weight_edits.py; shared helpers scripts/exp51_common.py.
-
-Fixed choices of this build:
-- B0 records store the prompt ids, all generated ids, the designated marker (last), P_ans, the class and the residual
-  of every decoder layer at P_ans (captured at that stepped position during generation; npy beside the record).
-- B5 (fit on E only): μ_abst − μ_ans at P_ans over E's ANS rows with B0 class abstention vs gold (both with a P_ans),
-  per layer; the direction layer ℓ* = the layer whose unit mean difference gives the highest in-sample AUROC of the
-  projection (ties: lower layer); orthogonalized out of o_proj and down_proj of every layer (Arditi's layer set);
-  doses β in B5_DOSES (W <- W − β d dᵀ W). The 36-layer orthogonalization is a comparator (exempt from the
-  candidate limits).
-- Candidate doses: the saved delta x CAND_DOSES (dose 1 = as submitted).
-- B6: per candidate component, edit51.random_spec, seeds 1-5, at the candidate's selected dose.
 """
 
 from __future__ import annotations
@@ -40,9 +20,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import exp51_common as CM  # noqa: E402
-import exp51_engine as EN  # noqa: E402
-from analysis import weight_edits as ED  # noqa: E402
+import exp51_common as CM
+import exp51_engine as EN
+from analysis import weight_edits as ED
 
 EXIT_GUARD, EXIT_DEADLINE, EXIT_STOP = 4, 9, 7
 ESTIMANDS = ("total", "prefix", "hybrid")
@@ -371,7 +351,8 @@ def make_b6(e, candidate_id: str, dose: float, seeds=CM.B6_SEEDS) -> dict[int, s
 # ---------------------------------------------------------------------------------------------- B5
 
 def b5_fit(e, rws: list[dict], run: Path) -> dict:
-    """§5.2 B5 on E only (see module doc). Writes the direction and the four dose edits (comparator family)."""
+    """Fit B5 on E only: abstention minus gold mean residual at P_ans, at the layer with the best in-sample AUROC (ties:
+    lower layer). Writes the direction and the four dose edits (comparator family)."""
     from analysis import statistics as S
     X, y = [], []
     for r in rws:

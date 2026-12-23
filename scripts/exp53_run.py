@@ -49,12 +49,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import exp51_common as CM  # noqa: E402
-import exp51_engine as EN  # noqa: E402
-import exp51_stage4 as S4  # noqa: E402
-from analysis import weight_edits as ED  # noqa: E402
-from analysis import edit_effects as MK  # noqa: E402
-from analysis import statistics as S  # noqa: E402
+import exp51_common as CM
+import exp51_engine as EN
+import exp51_stage4 as S4
+from analysis import weight_edits as ED
+from analysis import edit_effects as MK
+from analysis import statistics as S
 import repin
 
 OUT = ROOT / "runs/exp53"
@@ -259,7 +259,6 @@ def stage_signfix() -> dict:
 
 
 def stage_calibrate(e) -> dict:
-    import exp51_mech as MC  # noqa: F401
     built = CM.read_json(OUT / "edits_built.json")
     rows = rows_of("dev")
     recs = {r["case_id"]: CM.read_json(S4.b0_path(DEV_ROOT, SPLIT, r["case_id"])) for r in rows}
@@ -273,7 +272,7 @@ def stage_calibrate(e) -> dict:
     X = np.stack([oproj_input(e, recs[r["case_id"]], 35).astype(np.float64) for r in fa])
     rr = np.load(VECS)["randread_unit"]
     gate_t = X @ V
-    rms = lambda g: float(np.sqrt(np.mean(np.square(g))))  # noqa: E731
+    rms = lambda g: float(np.sqrt(np.mean(np.square(g))))
     rms_t = rms(gate_t)
     scales = []
     for i, r in enumerate(rr):
@@ -543,7 +542,7 @@ def stage_pod(e, root: Path, deadline, limit_rows=None, nsplit="held", smoke=Fal
             raise SystemExit("--case-ids: some ids are not N-dev rows")
     if limit_rows:
         rows_n = rows_n[:limit_rows]
-    log = lambda s: print(f"[{time.strftime('%H:%M:%S')}] {s}", flush=True)  # noqa: E731
+    log = lambda s: print(f"[{time.strftime('%H:%M:%S')}] {s}", flush=True)
     t0 = time.time()
     S4.run_b0(e, rows_n, root, SPLIT, tc, deadline)
     log(f"B0 on {len(rows_n)} {nsplit} rows done at +{time.time() - t0:.0f} s")
@@ -652,7 +651,7 @@ def stage_report(root: Path, nsplit: str = "held", smoke: bool = False) -> dict:
     meta_s = {r["case_id"]: r for r in allr}
     b0 = {r["case_id"]: CM.read_json(S4.b0_path(root, SPLIT, r["case_id"])) for r in allr}
     res = {"arms": {}, "sample": smp, "smoke": smoke}
-    bw = lambda d: S.bw_mean(d, list(d)) if d else None  # noqa: E731
+    bw = lambda d: S.bw_mean(d, list(d)) if d else None
 
     def rates_of(gr):
         rows = {c: g for c, g in gr.items() if g is not None and "cls" in g}
@@ -666,7 +665,7 @@ def stage_report(root: Path, nsplit: str = "held", smoke: bool = False) -> dict:
         if any(v is not None for v in gr.values()):
             res["arms"][arm["name"]] = rates_of(gr)
     A = res["arms"]
-    rnd = lambda pre, k: [v[k] for n, v in A.items() if n.startswith(pre) and v[k] is not None]  # noqa: E731
+    rnd = lambda pre, k: [v[k] for n, v in A.items() if n.startswith(pre) and v[k] is not None]
     bar = 1 / (1 + N_DRAWS["A_rand"])
     claims = {"multiplicity": m["multiplicity"], "bar": bar,
               "s_disjoint_note": "every N row is S-disjoint by construction (cases53 excluded E and S keys)"}

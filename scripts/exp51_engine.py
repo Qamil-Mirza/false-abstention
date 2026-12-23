@@ -38,7 +38,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from analysis import weight_edits as ED  # noqa: E402
+from analysis import weight_edits as ED
 
 MODEL_ID = "Qwen/Qwen2.5-3B-Instruct"
 SNAPSHOT = Path.home() / ".cache/huggingface/hub/models--Qwen--Qwen2.5-3B-Instruct/snapshots/aa8e72537993ba99e69dfaafa59ed015b17504d1"

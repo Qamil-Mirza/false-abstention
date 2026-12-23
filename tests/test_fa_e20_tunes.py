@@ -9,7 +9,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e20_tunes as D  # noqa: E402
+import fa_e20_tunes as D
 
 FULL_SHAS = {  # the Advisor's message, 2026-12-20 (D-109)
     "t1": "9ec2b4d360edf8ac115df57429594cb7d757bb73", "t2": "eef7bcedc287d80c48bf804c20834d2e9d8ac354",
@@ -125,7 +125,7 @@ def _c(**kw):
 
 
 def test_model_words():
-    w = lambda **kw: D.model_word(_c(**kw))["word"]  # noqa: E731
+    w = lambda **kw: D.model_word(_c(**kw))["word"]
     assert w() == "QWEN-LIKE"
     assert w(gin=0.69) == "FALSE ABSTENTION, OTHER KIND"
     assert w(gin=0.70) == "QWEN-LIKE"
@@ -143,7 +143,7 @@ def test_model_words():
 
 def test_overall_first_match():
     base = {"qwen3b": "QWEN-LIKE", "qwen3b_base": "FALSE ABSTENTION, OTHER KIND"}
-    tunes = lambda *ws: {f"t{i + 1}": x for i, x in enumerate(ws)}  # noqa: E731
+    tunes = lambda *ws: {f"t{i + 1}": x for i, x in enumerate(ws)}
     o = D.overall({**base, **tunes("NONE", "QWEN-LIKE", *["NONE"] * 7)})
     assert o["verdict"] == "GENERIC TO TUNING THIS BASE" and o["why"] == "1 of 9 tunes QWEN-LIKE"
     assert D.overall({**base, **tunes(*["NONE"] * 3, *["NOT MEASURABLE"] * 6)})["verdict"] == \

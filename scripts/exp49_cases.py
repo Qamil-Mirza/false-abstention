@@ -19,8 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import exp45_cases as C  # noqa: E402
-from analysis import answer_tokens as M  # noqa: E402
+import exp45_cases as C
+from analysis import answer_tokens as M
 
 TOKENIZER_ID = C.TOKENIZER_ID
 OUT = Path("runs/exp49")

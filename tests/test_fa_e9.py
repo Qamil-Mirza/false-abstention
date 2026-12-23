@@ -6,7 +6,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e9 as E9  # noqa: E402
+import fa_e9 as E9
 
 needs_cac = pytest.mark.skipif(not (ROOT / "cache/fa_e8a/squad.json").exists(),
                                reason="needs the Commit-Abstain files (scripts/fa_e8a.py fetch)")

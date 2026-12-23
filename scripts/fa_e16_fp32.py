@@ -46,10 +46,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e14_judge as FJ  # noqa: E402
-import fa_e14_screen as S  # noqa: E402
-import fa_e16_heldout as H  # noqa: E402
-import fa_e5_judge as J  # noqa: E402
+import fa_e14_judge as FJ
+import fa_e14_screen as S
+import fa_e16_heldout as H
+import fa_e5_judge as J
 import repin
 
 # ---------------------------------------------------------------------------------------------- constants
@@ -220,7 +220,7 @@ def stub_items() -> dict:
     """arm -> {case_id: {prompt_ids, n_prompt_tokens}} from E14's committed W prompts (R80 items for the canary)."""
     w = _prompts(str(H.E14_PROMPTS["R80"]))["prompts"][MODEL]
     wn = _prompts(str(H.E14_PROMPTS["N400"]))["prompts"][MODEL]
-    pick = lambda src, ids: {c: {"prompt_ids": src[c]["prompt_ids"], "n_prompt_tokens": src[c]["n_prompt_tokens"]}  # noqa
+    pick = lambda src, ids: {c: {"prompt_ids": src[c]["prompt_ids"], "n_prompt_tokens": src[c]["n_prompt_tokens"]}
                              for c in ids}
     return {CANARY_ARM: pick(w["R80"], canary_ids()), "N400": pick(wn["N400"], timing_ids()),
             "L400": pick(w["L400"], timing_ids())}

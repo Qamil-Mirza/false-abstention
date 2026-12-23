@@ -15,9 +15,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import exp51_common as CM  # noqa: E402
-import fa_e1 as E1  # noqa: E402
-import fa_screen as FS  # noqa: E402
+import exp51_common as CM
+import fa_e1 as E1
+import fa_screen as FS
 
 SUMMARY = E1.OUT / "stage0_summary.json"
 

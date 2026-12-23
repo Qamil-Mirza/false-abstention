@@ -7,8 +7,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import release_check as RC  # noqa: E402
-import repin  # noqa: E402
+import release_check as RC
+import repin
 
 TERMS = ["Ada Lovelace", "alovelace"]
 AT, CLAUDE = "@", "claude" + ".ai"      # built at run time, so this file passes the check itself

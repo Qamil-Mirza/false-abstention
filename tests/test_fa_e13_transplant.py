@@ -21,7 +21,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e13_transplant as T  # noqa: E402
+import fa_e13_transplant as T
 
 TWO = pytest.mark.skipif(not os.environ.get("E13_TWO_MODELS"),
                          reason="needs both real checkpoints resident (E13_TWO_MODELS=1, on Modal)")
@@ -281,7 +281,6 @@ def test_render_uses_instruct_template_only(monkeypatch, wdata, itok):
     assert chat[:len(rec["prompt_ids"])] == list(rec["prompt_ids"])  # the saved generation's own ids
     with pytest.raises(ValueError):
         T.render(r, rec, "base_chat", itok)
-    # base's own template would differ (a different default system line): it is never used
     btok = real_load("qwen3b_base", T.weights_dir("B"))
     from analysis.prompt_gradients import wrap_chat
     assert "You are Qwen, created by Alibaba Cloud" not in wrap_chat(btok, r["prompt"])

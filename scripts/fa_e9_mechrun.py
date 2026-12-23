@@ -25,8 +25,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e9 as E9  # noqa: E402
-import fa_e9_mech as M  # noqa: E402
+import fa_e9 as E9
+import fa_e9_mech as M
 
 ABSTAIN = ("unknown", "i don't know", "i do not know")
 HELD = ("S62", "heldout")

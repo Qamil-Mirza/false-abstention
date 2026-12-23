@@ -6,9 +6,9 @@ import json
 import sys
 
 sys.path[:0] = ["scripts", "."]
-import fa_a3 as A3  # noqa: E402
-import fa_e5_judge as J  # noqa: E402
-import fa_e5_validate as V  # noqa: E402
+import fa_a3 as A3
+import fa_e5_judge as J
+import fa_e5_validate as V
 
 USER_BOUND = 5.97
 

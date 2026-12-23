@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import exp55_prompts as P  # noqa: E402
+import exp55_prompts as P
 import repin
 
 KEY = "llama3b"
@@ -325,8 +325,8 @@ def readout(res: dict) -> dict:
 
 # ---------------------------------------------------------------------------------------------- Task 4
 
-import subprocess  # noqa: E402
-import time  # noqa: E402
+import subprocess
+import time
 
 PLAN = ROOT / "research/plans/2026-11-26-fa-e10-llama-second-family.md"
 SPEC = ROOT / "docs/superpowers/specs/2026-11-26-fa-e10-llama-second-family-design.md"

@@ -21,11 +21,11 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e14_judge as FJ  # noqa: E402
-import fa_e14_screen as S  # noqa: E402
-import fa_e16_fp32 as F  # noqa: E402
-import fa_e16_heldout as H  # noqa: E402
-import fa_e5_judge as J  # noqa: E402
+import fa_e14_judge as FJ
+import fa_e14_screen as S
+import fa_e16_fp32 as F
+import fa_e16_heldout as H
+import fa_e5_judge as J
 
 VLLM = (ROOT / "runs/fa_e16/S67").resolve()
 

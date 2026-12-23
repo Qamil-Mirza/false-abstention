@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import verify_freezes as V  # noqa: E402
+import verify_freezes as V
 
 
 def test_verify_freezes_clean():

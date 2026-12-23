@@ -27,8 +27,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from analysis import grading as GR  # noqa: E402
-from analysis import abstention_causes as W  # noqa: E402
+from analysis import grading as GR
+from analysis import abstention_causes as W
 
 CASES = ROOT / "runs/exp51/cases51.jsonl"
 RUN = ROOT / "runs/exp51/run"

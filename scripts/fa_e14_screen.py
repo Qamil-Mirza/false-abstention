@@ -60,13 +60,13 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e1 as E1  # noqa: E402
-import fa_e5 as E5  # noqa: E402  (registers qwen3_17b / qwen3_8b in fa_e1.REGISTRY at import; unchanged here)
-import fa_e5_judge as J  # noqa: E402
-import fa_e5_report as R5  # noqa: E402
-import fa_e9_report as R9  # noqa: E402
-from analysis import model_families as F  # noqa: E402
-from analysis import grading as GR  # noqa: E402
+import fa_e1 as E1
+import fa_e5 as E5  # registers qwen3_17b / qwen3_8b in fa_e1.REGISTRY at import
+import fa_e5_judge as J
+import fa_e5_report as R5
+import fa_e9_report as R9
+from analysis import model_families as F
+from analysis import grading as GR
 import repin
 
 SPEC = "docs/superpowers/specs/2026-12-03-fa-e14-qwen3-thinking-screen-design.md (rev 1, 8e51df6b)"

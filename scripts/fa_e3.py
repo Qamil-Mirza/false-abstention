@@ -18,9 +18,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import exp51_cases as X  # noqa: E402
-import exp55_prompts as P  # noqa: E402
-from analysis import answer_tokens as M  # noqa: E402
+import exp51_cases as X
+import exp55_prompts as P
+from analysis import answer_tokens as M
 import repin
 
 NOTE_CONF = (" Before answering, check whether any memory lines conflict; reply unknown if they conflict or if the "
@@ -103,12 +103,12 @@ def reposition(case: dict, where: str) -> dict:
 
 # ---------------------------------------------------------------------------------------------- Task 3: runner
 
-import functools  # noqa: E402
-import json  # noqa: E402
-import time  # noqa: E402
+import functools
+import json
+import time
 
-import exp51_common as CM  # noqa: E402
-import fa_e1 as E1  # noqa: E402
+import exp51_common as CM
+import fa_e1 as E1
 
 OUT = ROOT / "runs/fa_e3"
 E1_FREEZE = E1.OUT / "freeze.json"

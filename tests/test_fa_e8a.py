@@ -7,8 +7,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e8a as A  # noqa: E402
-from fa_e8a import ARMS, DATASETS, load, pinned_open_book_template, render, split  # noqa: E402
+import fa_e8a as A
+from fa_e8a import ARMS, DATASETS, load, pinned_open_book_template, render, split
 
 pytestmark = pytest.mark.skipif(not all((A.CACHE / Path(v).name).exists() for v in A.FILES.values()),
                                 reason="needs the Commit-Abstain files (scripts/fa_e8a.py fetch)")

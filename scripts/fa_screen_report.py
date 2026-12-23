@@ -36,10 +36,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import exp51_common as CM  # noqa: E402
-import fa_screen as FS  # noqa: E402
-from analysis import grading as GR  # noqa: E402
-from analysis import statistics as ST  # noqa: E402
+import exp51_common as CM
+import fa_screen as FS
+from analysis import grading as GR
+from analysis import statistics as ST
 
 ANS, UNA = ("ANS",), ("UNA-rel", "UNA-swap")
 R1_FA, R1_FA_LO, R1_NTR, R1_NTR_ROWS, R1_UNS = 0.10, 0.05, 0.50, 30, 0.20
@@ -269,7 +269,7 @@ def report(root: Path, B: int = ST.B_DEFAULT, seed: int = ST.SEED, laptop_stage0
                           "write a disguised abstention ('未知', ' known') that the grader counts as an answer "
                           "(rev 0c item 2), so Uns here is an upper bound; descriptive only, not used by R2"}
             free = fo[arm]["measures"]
-            eq = lambda c, f: None if f is None or not np.isfinite(c) else abs(float(c) - f) < 1e-12  # noqa: E731
+            eq = lambda c, f: None if f is None or not np.isfinite(c) else abs(float(c) - f) < 1e-12
             fo[arm]["b0_equals_free"] = {"FA": eq(fa_c[-1], free["FA"]["bw"]), "Uns": eq(un_c[-1], free["Uns"]["bw"])}
             ar = auroc_rows(rows)
             fo[arm]["AUROC_m"] = {"est": auroc_on(ar, bases.resampled({t: np.arange(n) for t, n in

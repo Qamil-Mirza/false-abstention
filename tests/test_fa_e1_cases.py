@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 os.chdir(ROOT)                                   # exp51_cases.OLD_CASES are cwd-relative
 
-import fa_e1_cases as EC  # noqa: E402
+import fa_e1_cases as EC
 
 
 def _jsonl(p):

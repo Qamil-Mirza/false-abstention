@@ -25,8 +25,8 @@ def test_e1_code_unchanged_by_import():
     assert after == fz["code"]                                   # E1's frozen code shas
 
 
-import fa_e1 as E1  # noqa: E402
-import fa_e5 as E5  # noqa: E402
+import fa_e1 as E1
+import fa_e5 as E5
 
 
 def test_new_keys_inserted_without_overwrite():

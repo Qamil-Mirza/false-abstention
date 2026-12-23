@@ -11,7 +11,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e18_battery as D  # noqa: E402
+import fa_e18_battery as D
 
 PINNED = {"N1": "455a0e3d6be01f3adc8bfe67bab4494dc13d7656b0553ab1ec411aa21cf5b031",
           "N2": "5159c9f492e864208a95af524bc0d42c972597469eb9140fc6636398b1ad2290",
@@ -263,7 +263,7 @@ def test_a1_stop_rule_matches_old_on_old_format():
 @pytest.mark.parametrize("key", D.MODELS)
 def test_a1_p_ans_is_a_byte_prefix_of_the_original(key):
     tok = D.E1.load_tokenizer(key)
-    dec = lambda ids: tok.decode(list(ids), skip_special_tokens=True)  # noqa: E731
+    dec = lambda ids: tok.decode(list(ids), skip_special_tokens=True)
     for t in ("Paul lives in Liverpool.\n\nFinal Answer: Liverpool", "The notes say Leeds.\n**Answer:** Leeds",
               "Context.\nAnswer: unknown"):
         gen = list(tok(t, add_special_tokens=False).input_ids)
@@ -308,7 +308,7 @@ def test_a2_grades_through_grade51():
 @pytest.mark.parametrize("key", D.MODELS)
 def test_a2_p_ans_is_a_byte_prefix_of_the_original(key):
     tok = D.E1.load_tokenizer(key)
-    dec = lambda ids: tok.decode(list(ids), skip_special_tokens=True)  # noqa: E731
+    dec = lambda ids: tok.decode(list(ids), skip_special_tokens=True)
     for t in ("Paul lives in Liverpool. Answer: Liverpool", "It is not stated.) Answer: unknown"):
         gen = list(tok(t, add_special_tokens=False).input_ids)
         full = dec(gen)

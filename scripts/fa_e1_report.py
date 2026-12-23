@@ -36,9 +36,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import exp51_common as CM  # noqa: E402
-import fa_screen_report as SR  # noqa: E402
-from analysis import statistics as ST  # noqa: E402
+import exp51_common as CM
+import fa_screen_report as SR
+from analysis import statistics as ST
 
 AUROC_EQ, AUROC_FAIL, G0_MIN, SHARE_MIN, MIN_SHARES, ALPHA, CI_EQ = 0.03, 0.05, 0.05, 0.5, 2, 0.05, 0.90
 ANS, UNA = SR.ANS, SR.UNA
@@ -381,7 +381,7 @@ def probe_block(root, key, arm, split, rows, seed) -> dict:
 
 
 def base_pair(db, di, dq, bases) -> dict:
-    w = lambda d: np.ones(len(d["curve"].order))  # noqa: E731
+    w = lambda d: np.ones(len(d["curve"].order))
     cb = db["curve"].half_pos(*db["curve"].curves(w(db)))
     ci_ = di["curve"].half_pos(*di["curve"].curves(w(di)))
     full = bases.resampled({t: np.arange(n) for t, n in bases.n_by_task().items()})

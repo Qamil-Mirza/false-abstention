@@ -35,11 +35,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import exp51_common as CM  # noqa: E402
-from analysis import grading as GR  # noqa: E402
-import exp55_prompts as P  # noqa: E402
-import fa_screen as FS  # noqa: E402
-from analysis import model_families as F  # noqa: E402
+import exp51_common as CM
+from analysis import grading as GR
+import exp55_prompts as P
+import fa_screen as FS
+from analysis import model_families as F
 import repin
 
 SPEC = "research/plans/2026-11-16-fa-e1-curves.md rev 2 (c4cb6b0, run_free/run_step signatures 819d72e); contract 91e0a6f; D-93"
@@ -139,7 +139,7 @@ def exemplars() -> list[dict]:
     DE exemplar's, that is not a rows56 cell, and whose person is not named by the DE or RC exemplar, so the three
     exemplars name three different people and two answer cities (Leeds, Cambridge)."""
     odd = [r for r in _jsonl(CASES54) if r["base_index"] % 2 == 1 and r["hardness"] == "H0"]
-    pick = lambda f: min((r for r in odd if f(r)), key=lambda r: r["case_id"])  # noqa: E731
+    pick = lambda f: min((r for r in odd if f(r)), key=lambda r: r["case_id"])
     de = pick(lambda r: r["task"] == "DE" and r["set"] == "ANS")
     rc = pick(lambda r: r["task"] == "RC" and r["set"] in ("UNA-rel", "UNA-swap"))
     cells56 = {(r["A"], r["base_gold"]) for r in _jsonl(ROWS56) if r["task"] in ("DE", "TU")}
@@ -481,7 +481,7 @@ def chunked(e, items: list, layout: int, fn, deadline: float | None = None, on_h
         ch = items[i:i + layout]
         try:
             res = fn(ch, layout)
-        except Exception as err:                       # noqa: BLE001
+        except Exception as err:
             if not is_oom(err) or layout == 1:
                 raise
             layout //= 2
@@ -768,7 +768,7 @@ def swap_fallback(fz: dict, failed: str, fallback: str) -> dict:
     import copy
     assert failed in fz["models"] and fallback in fz["fallbacks"] and failed not in fz["verdict_set"]
     new = copy.deepcopy(fz)
-    sub = lambda xs: [fallback if x == failed else x for x in xs]  # noqa: E731
+    sub = lambda xs: [fallback if x == failed else x for x in xs]
     new["run_order"] = sub(new["run_order"])
     new["beside"] = sub(new["beside"])
     new["drop_order"] = [f"{fallback}:{x.split(':')[1]}" if x.split(":")[0] == failed else x for x in new["drop_order"]]

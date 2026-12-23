@@ -26,8 +26,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import exp51_common as CM  # noqa: E402
-import exp55_prompts as P  # noqa: E402
+import exp51_common as CM
+import exp55_prompts as P
 import repin
 
 OUT = ROOT / "runs/fa_a3"

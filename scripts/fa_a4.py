@@ -19,8 +19,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import exp51_common as CM  # noqa: E402
-import fa_e2_heads as H  # noqa: E402
+import exp51_common as CM
+import fa_e2_heads as H
 
 OUT = ROOT / "runs/fa_a4"
 SEED_WRONG = 5914

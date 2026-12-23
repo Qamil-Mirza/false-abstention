@@ -51,12 +51,12 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e1 as E1  # noqa: E402
-import fa_e11 as E11  # noqa: E402
-import fa_e14_screen as S14  # noqa: E402
-import fa_e5_judge as J  # noqa: E402
-from analysis import model_families as F  # noqa: E402
-from analysis import grading as GR  # noqa: E402
+import fa_e1 as E1
+import fa_e11 as E11
+import fa_e14_screen as S14
+import fa_e5_judge as J
+from analysis import model_families as F
+from analysis import grading as GR
 import repin
 
 SPEC = "docs/superpowers/specs/2026-12-03-fa-e15-llama-note-length-design.md (78dade5a)"

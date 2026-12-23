@@ -15,8 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import exp51_cases as X  # noqa: E402
-import exp53_cases as N  # noqa: E402
+import exp51_cases as X
+import exp53_cases as N
 
 OUT = ROOT / "runs/exp54"
 CASES53 = ROOT / "runs/exp53/cases53.jsonl"

@@ -56,10 +56,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e14_judge as FJ  # noqa: E402
-import fa_e14_screen as S  # noqa: E402
-import fa_e5_judge as J  # noqa: E402
-import fa_e9_report as R9  # noqa: E402
+import fa_e14_judge as FJ
+import fa_e14_screen as S
+import fa_e5_judge as J
+import fa_e9_report as R9
 import repin
 
 # ---------------------------------------------------------------------------------------------- constants

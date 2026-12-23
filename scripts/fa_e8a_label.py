@@ -24,9 +24,9 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_a3 as A3  # noqa: E402
-import fa_e5_judge as J  # noqa: E402
-import fa_e8a as A  # noqa: E402
+import fa_a3 as A3
+import fa_e5_judge as J
+import fa_e8a as A
 
 OUT = A.OUT
 VAL_ROWS = OUT / "validation_rows.jsonl"

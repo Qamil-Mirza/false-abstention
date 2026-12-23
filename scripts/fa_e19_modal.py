@@ -201,7 +201,7 @@ def main():
     for g, c in calls.items():
         try:
             res = c.get()
-        except Exception as x:  # noqa: BLE001
+        except Exception as x:
             print(f"{g}: job failed: {x!r}", flush=True)
             continue
         with tarfile.open(fileobj=io.BytesIO(res)) as t:

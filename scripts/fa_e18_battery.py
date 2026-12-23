@@ -37,11 +37,11 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import exp51_common as CM  # noqa: E402
-import fa_e1 as E1  # noqa: E402
-import fa_screen as FS  # noqa: E402
-import fa_screen_report as SR  # noqa: E402
-from analysis import statistics as ST  # noqa: E402
+import exp51_common as CM
+import fa_e1 as E1
+import fa_screen as FS
+import fa_screen_report as SR
+from analysis import statistics as ST
 import repin
 
 SPEC = "docs/superpowers/specs/2026-12-20-fa-e18-neutral-battery-design.md"
@@ -201,8 +201,8 @@ def stub_rows() -> list[dict]:
 
 
 # ---------------------------------------------------------------- answer line (amendment A1, D-107)
-import contextlib  # noqa: E402
-import re  # noqa: E402
+import contextlib
+import re
 
 ANSWER_RE = re.compile(r"(?im)^[ \t]*(?:[*_#]+[ \t]*)*(?:final[ \t]+)?answer[ \t]*[*_]*[ \t]*:")
 CLOSE_RE = re.compile(r"[ \t]*[*_]+")
@@ -415,7 +415,7 @@ def stage_run(stage: str, key: str, root: Path, device: str, weights: str | None
     load_s = time.time() - t0
     if stop_after_s:
         deadline = min(deadline or 1e18, time.time() + stop_after_s)
-    log = lambda s: print(f"[{time.strftime('%H:%M:%S')} +{time.time() - t0:.0f}s] {s}", flush=True)  # noqa: E731
+    log = lambda s: print(f"[{time.strftime('%H:%M:%S')} +{time.time() - t0:.0f}s] {s}", flush=True)
     log(f"{key}: {e.fingerprint()['engine']} loaded in {load_s:.0f}s")
     status = CM.read_json(root / key / "status.json", {}) or {}
     status.update({"stage": stage, "model": key, "engine": e.fingerprint(), "load_s": round(load_s, 1)})
@@ -486,7 +486,7 @@ def stage_run(stage: str, key: str, root: Path, device: str, weights: str | None
                 mem |= {"gpu_max_allocated_gb": round(torch.cuda.max_memory_allocated() / 2**30, 2),
                         "gpu_max_reserved_gb": round(torch.cuda.max_memory_reserved() / 2**30, 2),
                         "gpu_name": torch.cuda.get_device_name(0)}
-        except Exception as x:  # noqa: BLE001
+        except Exception as x:
             mem["gpu_error"] = repr(x)
         status["memory"] = mem
         status["total_s"] = round(time.time() - t0, 1)

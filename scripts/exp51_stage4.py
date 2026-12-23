@@ -55,11 +55,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import exp51_common as CM  # noqa: E402
-import exp51_engine as EN  # noqa: E402
-from analysis import weight_edits as ED  # noqa: E402
-from analysis import edit_effects as MK  # noqa: E402
-from analysis import statistics as S  # noqa: E402
+import exp51_common as CM
+import exp51_engine as EN
+from analysis import weight_edits as ED
+from analysis import edit_effects as MK
+from analysis import statistics as S
 
 LAYOUT = 64
 EXIT_DEADLINE, EXIT_REPLAY, EXIT_GUARD = 9, 8, 4

@@ -283,7 +283,7 @@ def report(stage: str) -> dict:
 
 # ---------------------------------------------------------------------------------------------- raw-vs-graded check
 
-import re as _re  # noqa: E402
+import re as _re
 
 RAW_RE = _re.compile(r"(?:^|\n)\s*(?:\*\*)?Answer:(?:\*\*)?\s*(.*)", _re.I)
 RAW_ABSTAIN = ("unknown", "i don't know", "i do not know")

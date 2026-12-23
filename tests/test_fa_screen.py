@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import fa_screen as S  # noqa: E402
+import fa_screen as S
 
 
 def test_stage0_rows_fixed_and_balanced():

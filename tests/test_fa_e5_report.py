@@ -10,8 +10,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e5 as E5  # noqa: E402
-import fa_e5_report as R  # noqa: E402
+import fa_e5 as E5
+import fa_e5_report as R
 
 
 def test_rows_s59_and_run_order():

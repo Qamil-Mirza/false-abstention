@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 
-import fa_e9_mech as M  # noqa: E402
+import fa_e9_mech as M
 
 
 def test_margin2_two_strings(monkeypatch):

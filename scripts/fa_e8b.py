@@ -35,12 +35,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import exp45_cases as C  # noqa: E402
-import exp49_cases as G  # noqa: E402
-import exp55_prompts as P  # noqa: E402
-import fa_e3 as E3  # noqa: E402
-from analysis import grading as GR  # noqa: E402
-from analysis import answer_tokens as M  # noqa: E402
+import exp45_cases as C
+import exp49_cases as G
+import exp55_prompts as P
+import fa_e3 as E3
+from analysis import grading as GR
+from analysis import answer_tokens as M
 import repin
 
 OUT = ROOT / "runs/fa_e8b"
@@ -332,8 +332,8 @@ def prompt_shas(split: str, variants=tuple(VARIANTS)) -> dict:
 
 # ---------------------------------------------------------------------------------------------- Task 6: runner, gate
 
-import subprocess  # noqa: E402
-import time  # noqa: E402
+import subprocess
+import time
 
 MODELS = ("qwen3b", "llama3b", "gemma4b", "phi4mini")
 MODELS_OPT = ("granite2b", "qwen7b")

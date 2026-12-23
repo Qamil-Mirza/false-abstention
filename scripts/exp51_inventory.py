@@ -20,7 +20,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import exp51_common as CM  # noqa: E402
+import exp51_common as CM
 
 PASS_MAX = {"paired": 64, "prefix": 256, "read": 512}
 
