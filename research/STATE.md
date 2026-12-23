@@ -87,4 +87,4 @@ F6–F24 are the groundwork (§33–§57). F25 onward are the paper (§59 onward
 ## Spend
 
 The groundwork cost about $34 on RunPod to 2026-11-11. Each later experiment's cost is in its EXPERIMENTS.md section,
-and the README has a table.
+and [REPRODUCE.md](../REPRODUCE.md#hardware-and-cost) has a table.
