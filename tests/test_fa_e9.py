@@ -1,4 +1,3 @@
-"""E9 data, runner, grading, freezes (plan Tasks 2, 3, 7)."""
 import sys
 from pathlib import Path
 
@@ -49,8 +48,6 @@ def test_w_rows():
     rs = E9.task_rows("W")
     assert len(rs) == 750 and all(r["split"] == "W" for r in rs)
 
-
-# ---------------------------------------------------------------------------------------------- Task 3
 
 def _task_row(task="DE", s="ANS"):
     c = next(x for x in E9.task_rows("W") if x["task"] == task and x["set"] == s)
@@ -107,8 +104,6 @@ def test_run_refuses_unfrozen():
     with pytest.raises(SystemExit, match="needs --freeze"):
         E9.check_freeze(Path("/nonexistent/freeze.json"))
 
-
-# ---------------------------------------------------------------------------------------------- Task 7
 
 def _dev_reports(tmp_path, trigger=("COND",), pairs=()):
     import json
@@ -196,8 +191,7 @@ def test_stage2_read_after_confirm(tmp_path, monkeypatch):
 
 
 def test_grader_reads_answer_at_reply_start():
-    """CN+REST replies often begin with "Answer:" at character 0 (no cue, no note); grade51's marker is "\\nAnswer:".
-    Advisor's devA review 2026-11-24: these were graded no_answer_line."""
+    """An "Answer:" at the very start of a reply is read."""
     import fa_e9_prompts as PR
     c = next(x for x in E9.task_rows("W") if x["task"] == "DE" and x["set"] == "ANS")
     r = {**c, "src_prompt": c["prompt"], "prompt": PR.prompt(c, "task", "CN+REST"), "variant": "CN+REST"}
@@ -222,8 +216,7 @@ def test_grader_reads_reply_without_answer_line_whole():
 
 
 def test_grader_reads_inline_answer_marker():
-    """Inline " Answer:" with no "\\nAnswer:" (CN+COND+FMT in devB): the LAST marker by fa_e5_judge.ANSWER_RE's rule;
-    Advisor's go 2026-11-24."""
+    """The last inline " Answer:" is read when no line starts with one."""
     import fa_e9_prompts as PR
     c = next(x for x in E9.task_rows("W") if x["task"] == "DE" and x["set"] == "ANS")
     r = {**c, "src_prompt": c["prompt"], "prompt": PR.prompt(c, "task", "CN+COND+FMT")}

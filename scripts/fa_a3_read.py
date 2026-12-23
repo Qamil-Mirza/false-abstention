@@ -1,9 +1,5 @@
 #!/usr/bin/env python
-"""A3 add-ons asked for at the Advisor's review of the A3 freeze (outside the freeze, descriptive; committed before any
-A3 generation): (1) max_new hits per model x prompt (records whose stop is "max_new" at max_new 256); (2) an E6-style
-sheet of 10 seeded A3 rows for the user's read before anything is recorded, because the frozen E5 judge was validated
-only on city replies: 5 answerable rows the judge labelled abstain and 5 unanswerable rows it labelled answer, P1,
-drawn with seed 5917 from the (model, case id) pairs sorted.
+"""A3 add-ons: replies cut at the token limit, and a seeded 10-row sheet for reading by hand.
 
     PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python scripts/fa_a3_read.py --freeze runs/fa_a3/freeze.json
 """

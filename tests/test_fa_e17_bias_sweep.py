@@ -1,11 +1,3 @@
-"""E17 (scripts/fa_e17_bias_sweep.py; plan research/plans/2026-12-20-fa-e17-bias-sweep-N.md, 5c480ae3): the bias grid
-and extension rule, the arm keys, Acc, the piecewise-linear curve (first crossing along b), the paired base-key
-bootstrap that re-interpolates each draw, the verdict words, and the agreement check. The data tests read the
-restored §53 archive (runs/exp53/gpu_pod/...; skipped when it is not restored) and check that the driver's rates equal
-§53's report.json exactly on every archived arm it reuses.
-
-    HF_HUB_OFFLINE=1 .venv/bin/python -m pytest -q tests/test_fa_e17_bias_sweep.py
-"""
 from __future__ import annotations
 
 import sys
@@ -23,7 +15,6 @@ ARCH_OK = (D.ARCH / "b0/N").is_dir() and (D.ARCH / "arms/N").is_dir() and D.E53.
 needs_arch = pytest.mark.skipif(not ARCH_OK, reason="§53 archive (K14) not restored")
 
 
-# ---------------------------------------------------------------- grid, arms, extension
 def test_grid_and_extension_constants():
     assert D.GRID == (0.0, -1.0, -2.0, -3.0, -4.0, -5.0, -6.0, -8.0, -10.0, -12.0)
     assert D.EXTENSION == (-16.0, -20.0)
@@ -49,7 +40,6 @@ def test_arm_keys_match_section53():
     assert [a["b1"] for a in D.arms_for("EXT")] == [-16.0, -20.0]
 
 
-# ---------------------------------------------------------------- Acc
 def test_acc_per_base():
     meta = {"a1": {"base_key": "x", "set": "ANS"}, "a2": {"base_key": "x", "set": "ANS"},
             "u1": {"base_key": "x", "set": "UNA-rel"}, "u2": {"base_key": "x", "set": "UNA-swap"},
@@ -60,7 +50,6 @@ def test_acc_per_base():
     assert D.acc_per_base(gr, meta) == {"x": pytest.approx(0.5 * 0.5 + 0.5 * 0.5)}
 
 
-# ---------------------------------------------------------------- curve
 def _pts(rels, ys, key="Uns"):
     return [{"b": -float(i), "Rel": r, key: y} for i, (r, y) in enumerate(zip(rels, ys))]
 
@@ -87,7 +76,6 @@ def test_interp_flat_segment():
     assert D.interp_first(p, 0.5, "Uns") == pytest.approx(0.1)
 
 
-# ---------------------------------------------------------------- verdict words
 def test_words():
     assert D.words(-0.05, -0.01, lower_is_better=True) == "better than the curve"
     assert D.words(0.01, 0.05, lower_is_better=True) == "worse than the curve"
@@ -98,7 +86,6 @@ def test_words():
     assert D.words(None, None, lower_is_better=True) == "no interval"
 
 
-# ---------------------------------------------------------------- bootstrap
 def _toy():
     bases = D.S.Bases({"b1": "t1", "b2": "t1", "b3": "t2", "b4": "t2"})
     return bases
@@ -154,7 +141,6 @@ def test_bootstrap_reinterpolates_each_draw():
     assert res["dU1"]["word"] == "better than the curve"
 
 
-# ---------------------------------------------------------------- agreement
 def test_agreement():
     a = {"r1": {"cls": "gold", "text": "x"}, "r2": {"cls": "abstention", "text": "y"}, "r3": None}
     b = {"r1": {"cls": "gold", "text": "x"}, "r2": {"cls": "gold", "text": "z"}, "r3": {"cls": "gold", "text": "w"}}
@@ -162,7 +148,6 @@ def test_agreement():
     assert g == {"n": 2, "cls_agree": 1, "text_identical": 1, "share": 0.5, "below_0.95": True}
 
 
-# ---------------------------------------------------------------- data: the archive
 @needs_arch
 def test_rates_reproduce_section53_report():
     ctx = D.context(D.ARCH)
@@ -189,9 +174,7 @@ def test_sample_and_inputs():
 
 @needs_arch
 def test_report_end_to_end_on_archived_files(tmp_path):
-    """A synthetic run root from archived files: b = 0..-6 = archived B0, -8 = archived B1-ref, -10 / -12 / A-target =
-    archived A-target. The report must run, find A-target on the curve exactly (ΔUns = ΔU1 = 0) and agree 450/450
-    with the archive on all three checks."""
+    """On archived files the report puts the head pair exactly on the curve and matches the archive."""
     import json
     import shutil
     ctx = D.context(D.ARCH)

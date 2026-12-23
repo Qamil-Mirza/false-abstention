@@ -1,11 +1,7 @@
 #!/usr/bin/env python
-"""E9 devA pre-launch stub (plan Task 8 Step 1), laptop CPU: qwen3b on the 20 longest rows of five devA arms (W: P1,
-CN and the longest W variant; SQuAD dev: P1, CN), through fa_e9.run with an in-memory freeze, outputs under
-runs/fa_e9_stub/. Pass 1 stops at a deadline after the first chunk; pass 2 (a new process) resumes; then the occlusion
-read-out on one W FA row if the stub has one. Peak RSS and per-row time recorded. No pod, no Anthropic call.
+"""E9 pre-launch stub on the laptop: the 20 longest rows of five arms in two passes.
 
-    HF_HUB_OFFLINE=1 PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python scripts/fa_e9_stub.py gen --pass 1
-    HF_HUB_OFFLINE=1 PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python scripts/fa_e9_stub.py gen --pass 2
+    HF_HUB_OFFLINE=1 PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python scripts/fa_e9_stub.py gen --pass 1|2
     HF_HUB_OFFLINE=1 PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python scripts/fa_e9_stub.py summary
 """
 from __future__ import annotations

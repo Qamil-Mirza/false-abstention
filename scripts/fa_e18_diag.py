@@ -1,11 +1,9 @@
 #!/usr/bin/env python
-"""E18 descriptive diagnostics after the report (not part of the verdict): among each cell's FA rows (answerable rows
-graded "unknown"), the split of E1's ntr_label into N2 (gold in the note, no denial phrase = GIN), N3 (gold in the
-note with a denial phrase) and N0 (gold not in the note), with the denial phrases that fired on N3 rows. Row counts,
-not base-weighted.
+"""E18: split each cell's false abstentions by whether the note names the gold and denies having it.
+
     .venv/bin/python scripts/fa_e18_diag.py > runs/fa_e18/gin_diagnostics.txt
 """
-import json, sys
+import sys
 from collections import Counter
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]

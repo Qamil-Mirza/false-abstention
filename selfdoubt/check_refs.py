@@ -1,15 +1,6 @@
-"""Check that every reference in a draft resolves to a real record.
+"""Check that every arXiv ID, DOI and OpenReview ID in a draft or BibTeX file resolves, and that titles match.
 
-Finds arXiv IDs, DOIs and OpenReview forum IDs in a Markdown draft, or reads a BibTeX file (where an entry with no
-``eprint``/``doi``/OpenReview ``url`` is itself an error). Each ID is looked up:
-
-- arXiv via export.arxiv.org (also warns when the ID's YYMM does not match the first-version date);
-- DOIs via api.crossref.org;
-- OpenReview via its API, which usually answers automated clients with a challenge. Those are reported as
-  "check by hand", never as passing.
-
-When a BibTeX entry has a title, the fetched title must match it. Only the IDs are sent; the client identifies
-itself generically.
+OpenReview blocks automated clients, so its IDs are reported as "check by hand".
 
     python -m selfdoubt.check_refs DRAFT.md|REFS.bib
 """

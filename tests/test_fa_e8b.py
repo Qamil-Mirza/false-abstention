@@ -1,4 +1,3 @@
-"""E8b adversarial variants of our task (plan Tasks 5-6)."""
 import re
 import sys
 from pathlib import Path
@@ -146,8 +145,6 @@ def test_seed61_disjoint_from_W():
     shas, _, _ = X.old_hashes([ROOT / "runs/fa_e1/rows61.jsonl"])
     assert not shas & {c["prompt_sha256"] for c in w_cases()}
 
-
-# ---------------------------------------------------------------------------------------------- Task 6
 
 def _fz_s61(cells):
     import fa_e1 as E1

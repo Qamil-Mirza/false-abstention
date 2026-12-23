@@ -1,4 +1,3 @@
-"""scripts/release_check.py and scripts/repin.py (plan research/plans/2026-11-20-repo-split-and-fa-release.md, Task 5)."""
 from __future__ import annotations
 
 import sys

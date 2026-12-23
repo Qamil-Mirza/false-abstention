@@ -1,9 +1,3 @@
-"""E1 Task 1: seed-56 cases (scripts/fa_e1_cases.py). Plan research/plans/2026-11-16-fa-e1-curves.md rev 2.
-Needs the restored case files runs/exp49..exp53 (archive K10, K11, K12, K14) and runs/exp54/cases54.jsonl. Prompts only:
-nothing here runs a model.
-
-    HF_HUB_OFFLINE=1 PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python -m pytest tests/test_fa_e1_cases.py -q
-"""
 from __future__ import annotations
 
 import hashlib
@@ -126,9 +120,7 @@ def test_build_heldout_is_the_one_rule(b56, r56):
 
 
 def test_build_heldout_avoids_prior_sets(r56):
-    """A prior held-out set's prompts are dropped by the same rule (rows56 for 57, rows56 + rows57 for 58, ...). Seeds
-    57-59 have no valid draw under the unchanged generator (DE bases 30 / 18 / 30; reported to the Advisor), so the
-    mechanism is checked on seed 56 with a synthetic prior set: five rows56 rows tagged as split S55x."""
+    """Prompts of an earlier held-out set are dropped (seed 56 with a synthetic prior set)."""
     prior = [{**r, "split": "S55x"} for r in r56[:5]]
     kept, dropped = EC.build_heldout(56, [prior])
     assert [r["case_id"] for r in kept] == [r["case_id"] for r in r56[5:]]

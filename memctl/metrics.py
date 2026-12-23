@@ -1,9 +1,4 @@
-"""Local answer scoring for QA benchmarks: token F1 and BLEU-1 (as in the LoCoMo paper).
-
-These need no model. They are stricter and noisier than an LLM judge: a right
-answer phrased differently scores low. Use them to compare controllers under
-the same task model, not as absolute accuracy.
-"""
+"""Answer scoring without a model: normalised match, token F1 and refusal detection."""
 
 from __future__ import annotations
 

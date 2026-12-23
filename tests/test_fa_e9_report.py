@@ -1,4 +1,3 @@
-"""E9 decision rules (plan Task 4; Review Focus 3), on synthetic rows."""
 import sys
 from pathlib import Path
 

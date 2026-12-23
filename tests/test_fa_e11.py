@@ -1,4 +1,3 @@
-"""E11 (research/plans/2026-12-01-fa-e11-llama-note-trigger.md): Llama 3.2 3B, P1-NOTE on plain rows."""
 import hashlib
 import json
 import sys
@@ -18,8 +17,6 @@ def tok():
     import fa_e1 as E1
     return E1.load_tokenizer(X.KEY)
 
-
-# ---------------------------------------------------------------------------------------------- Task 1
 
 def test_p1_is_e10_plain():
     a, b = X.cell_rows("W", "p1"), X10.cell_rows("W", "plain")
@@ -73,8 +70,6 @@ def test_spike_prompts():
     for x in ref:
         assert hashlib.sha256(pn[x["id"]].encode()).hexdigest() == x["prompt_sha256"]
 
-
-# ---------------------------------------------------------------------------------------------- Task 2
 
 def test_spike_ref_composition():
     ref = [json.loads(l) for l in X.SPIKE_REF.read_text().splitlines()]
@@ -143,8 +138,6 @@ def test_readout_order():
         "header: E2 in Llama on F38's cell")
     assert X.readout(_res(gate_f="FAIL"))["label"] == "not confirmed; E2 in Llama on F38's cell; W is dev only"
 
-
-# ---------------------------------------------------------------------------------------------- Task 3
 
 def test_work_orders():
     assert X.work("W") == ["PN", "PNTQ", "plain_twin", "PN_twin", "PNTQ_twin"]

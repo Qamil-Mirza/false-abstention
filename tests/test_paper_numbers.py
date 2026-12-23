@@ -1,4 +1,3 @@
-"""scripts/paper_numbers.py: every README / STATE number resolves from its summary and matches its text."""
 from __future__ import annotations
 
 import sys

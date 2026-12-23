@@ -1,8 +1,6 @@
-"""E9 A6 (research/plans/2026-11-24-fa-e9-a6-heads-across-variants.md): pure parts on synthetic inputs."""
 import sys
 from pathlib import Path
 
-import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]

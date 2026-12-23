@@ -1,10 +1,3 @@
-"""E20 (scripts/fa_e20_tunes.py, scripts/fa_e20_modal.py; spec docs/superpowers/specs/2026-12-20-fa-e20-third-party-
-tunes-design.md rev 0, 913b71a3): the registry with pinned shas, the file lists checked against the Hub, template
-rendering per model (tokenizers only), stop ids, the prompt texts, the verdict words on toy inputs and the seed-72
-split. No model runs and no seed-72 output is read.
-
-    HF_HUB_OFFLINE=1 .venv/bin/python -m pytest -q tests/test_fa_e20_tunes.py
-"""
 from __future__ import annotations
 
 import json
@@ -35,7 +28,6 @@ def toks():
     return {k: D.tokenizer(k) for k in D.MODELS}
 
 
-# ---------------------------------------------------------------- registry and files
 def test_registry_pins():
     assert D.MODELS == ("qwen3b", "qwen3b_base") + tuple(f"t{i}" for i in range(1, 10))
     for k, sha in FULL_SHAS.items():
@@ -78,7 +70,6 @@ def test_local_tokenizer_files_match_hub_blobs():
                 assert hashlib.sha1(b"blob %d\0" % len(b) + b).hexdigest() == meta["blob_id"], (k, f)
 
 
-# ---------------------------------------------------------------- templates and ids
 def test_default_system_texts(toks):
     for k in D.MODELS:
         assert D.template_info(toks[k], k)["default_system_text"] == SYSTEM[k], k
@@ -127,7 +118,6 @@ def test_prompt_texts():
         assert D.prompt_text(r["prompt"], "N1") == D.B18.assemble(r["prompt"], "N1")
 
 
-# ---------------------------------------------------------------- verdict (toy)
 def _c(**kw):
     c = {"marker": 0.9, "una": 0.9, "fa": 0.3, "fa_lo": 0.2, "fa_hi": 0.4, "gin": 0.8, "n_fa": 50}
     c.update(kw)
@@ -188,7 +178,6 @@ def test_modal_hard_caps():
         M.hard_caps(100, "t10:5")
 
 
-# ---------------------------------------------------------------- seed 72
 def test_rows72_built_once_and_disjoint():
     meta = json.loads((D.OUT / "rows72.json").read_text())
     rows = D.rows_s72()
@@ -200,7 +189,6 @@ def test_rows72_built_once_and_disjoint():
     assert not [r for r in rows if r["prompt_sha256"] in earlier]
 
 
-# ---------------------------------------------------------------- amendment E20-A1 (no-note answer lines)
 def _rec(row, text, n_gen=5):
     tc = D.CM.t_cities()
     return {"case_id": row["case_id"], "text": text, "gen_ids": [0] * n_gen, "marker": D.B18.marker_ok_a1(text),

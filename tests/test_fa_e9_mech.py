@@ -1,4 +1,3 @@
-"""E9 mechanism tools (plan Task 6), CPU only, mocks and tokenizers."""
 import math
 import os
 import sys

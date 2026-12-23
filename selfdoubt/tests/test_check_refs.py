@@ -1,4 +1,3 @@
-"""Tests for selfdoubt.check_refs: every reference must resolve to a real record (network faked)."""
 from selfdoubt import check_refs as cr
 
 ARXIV_OK = """<feed><entry><id>http://arxiv.org/abs/2510.11713v4</id>

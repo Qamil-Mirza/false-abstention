@@ -1,10 +1,7 @@
 #!/usr/bin/env python
-"""E9 stage-2 report extras (Advisor 2026-11-24): adds to runs/fa_e9/report_stage2.json, after fa_e9.py report --stage
-stage2 has written it, (a) the freeze-amendments table (all held-out freeze amendments: sha before -> after, the
-commit and its time, what had been run and read at that moment, the effect on the non-Gemma models), (b) the
-confirmation status and label, (c) the 2c random-set labels from the mech wrapper. Report additions only.
+"""E9 stage 2: add the freeze-amendment table, confirmation status and random-set labels to report_stage2.json.
 
-    PYTHONPATH=$PWD:$PWD/scripts python scripts/fa_e9_stage2_extras.py
+    PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python scripts/fa_e9_stage2_extras.py
 """
 from __future__ import annotations
 

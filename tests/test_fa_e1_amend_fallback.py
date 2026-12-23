@@ -1,4 +1,3 @@
-"""The pod-side fallback swap (scripts/fa_e1_amend_fallback.py) on the committed amendment 1, in a temp dir."""
 from __future__ import annotations
 
 import json

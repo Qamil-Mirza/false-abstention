@@ -1,11 +1,5 @@
 #!/usr/bin/env python
-"""Freeze re-pins for the anonymized release tree.
-
-On the `release` branch a few freeze-pinned files carry small anonymization edits (a home path, a name or an email
-replaced by a placeholder). Each edit is a row of REPIN.md: `| path | old_sha | new_sha |`, with the diff below the
-table. A check_freeze on the release tree accepts the new sha wherever the freeze pins the old one. On `main` there is
-no REPIN.md, so nothing changes there.
-"""
+"""Accept the hashes of anonymised files listed in REPIN.md on the release branch; no effect without that file."""
 from __future__ import annotations
 
 import re

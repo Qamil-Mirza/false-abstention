@@ -1,4 +1,3 @@
-"""E9 A5 (research/plans/2026-11-24-fa-e9-a5-heads-without-option.md): pure parts on synthetic inputs."""
 import sys
 from pathlib import Path
 

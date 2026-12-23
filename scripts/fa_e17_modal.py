@@ -1,12 +1,7 @@
 #!/usr/bin/env python
-"""E17 Modal job (plan research/plans/2026-12-20-fa-e17-bias-sweep-N.md; modelled on scripts/fa_e13_modal.py and
-scripts/fa_e16_modal_fp32.py). The container imports this file, so it imports no project module at load time: the
-local entrypoint imports scripts/fa_e17_bias_sweep.py for the input list, and the container runs that driver as a
-subprocess (`run --stage STUB|RUN`). fp32 HF engine (E16's image pins), L40S, weights from fa-e13-weights (/instruct,
-Qwen2.5-3B-Instruct aa8e7253, sha-checked), outputs back to E17_OUTREL and to the volume fa-e17-out.
+"""E17 Modal job. The container imports this file, so it loads no project module at import.
 
-Paid (only on the user's own line in the Executor pane; the Modal timeout is the hard cap):
-    set -a; . scripts/fa_e17_<stage>.env; set +a; .venv/bin/modal run --detach scripts/fa_e17_modal.py::main
+    .venv/bin/modal run --detach scripts/fa_e17_modal.py::main      # paid; needs the stage settings from archive/fa-raw
 """
 from __future__ import annotations
 

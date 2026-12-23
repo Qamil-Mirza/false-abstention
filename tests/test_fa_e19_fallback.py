@@ -1,10 +1,3 @@
-"""E19 (scripts/fa_e19_fallback.py; spec docs/superpowers/specs/2026-12-20-fa-e19-fallback-token-design.md rev 1,
-c4e3e7a8): token checks (Qwen's tokenizer), the one-word diff on every W and seed-71 row, the grader on toy replies,
-the paired ratio, the verdict words and qualifiers on toy inputs, the stage-2 rule and layout, the option span on a
-rendered prompt, and the seed-71 split. No model runs and no seed-71 output is read.
-
-    HF_HUB_OFFLINE=1 .venv/bin/python -m pytest -q tests/test_fa_e19_fallback.py
-"""
 from __future__ import annotations
 
 import json
@@ -34,7 +27,6 @@ def enc(tok, s):
     return list(tok(s, add_special_tokens=False).input_ids)
 
 
-# ---------------------------------------------------------------- token checks
 @pytest.mark.parametrize("w", D.WORDS)
 def test_word_one_token_after_answer_bare_and_quoted(tok, w):
     base = enc(tok, "Answer:")
@@ -68,7 +60,6 @@ def test_kel_not_a_dictionary_word_or_case_name():
     assert " Kel" not in blob and "Kel " not in blob and "SKIP" not in blob
 
 
-# ---------------------------------------------------------------- arm texts
 def test_reference_texts_are_p1_and_e18_n1():
     p1 = {r["case_id"]: r["prompt"] for r in D.E1.rows("W", "P1")}
     for r in D.FS.w_rows("P0")[:50]:
@@ -106,9 +97,6 @@ def test_p1_sites():
                                  " Reply Kel only if the memory does not state the answer.")
     assert D.option_phrases("SKIP") == ("If the memory does not state the answer, reply: SKIP",
                                         "Reply SKIP only if the memory does not state the answer.")
-
-
-# ---------------------------------------------------------------- grader
 
 
 def _row():
@@ -176,7 +164,6 @@ def test_klass():
     assert D.klass(u, {"refusal": False, "cls": "other"}) == "UA"
 
 
-# ---------------------------------------------------------------- measures and verdict (toy)
 def _tab(fa_by_base: dict, una_ref=1.0, D_=0.0):
     out = []
     for b, f in fa_by_base.items():
@@ -262,7 +249,6 @@ def test_kel_trigger():
     assert D.kel_trigger(rows10, ref10, _tab({f"b{i}": i < 9 for i in range(10)}))["triggered"]    # GENERAL, 9 rows
 
 
-# ---------------------------------------------------------------- stage 2
 def test_knock_arms_seed_and_layout():
     import fa_a2 as A2
     arms = D.knock_arms("S71-DE00_ANSa_H1", [5, 6, 7], 100)
@@ -310,7 +296,6 @@ def test_option_span_on_rendered_p1(tok):
         assert tok.decode([gen[i - len(pids)] for i in seg["marker"]]).strip() == "**Answer:**"
 
 
-# ---------------------------------------------------------------- seed 71
 def test_rows71_built_once_and_disjoint():
     meta = json.loads((D.OUT / "rows71.json").read_text())
     rows = D.rows_s71()
@@ -330,7 +315,6 @@ def test_constants_match_spec():
     assert (D.KEL_TRIGGER_FA, D.KEL_TRIGGER_ROWS, D.KO_C_DAMAGE_MAX) == (0.10, 30, 0.05)
 
 
-# ---------------------------------------------------------------- amendment A3 (bare / no-note replies)
 @pytest.mark.parametrize("reply,word,cls,bare,no_note,formatted", [
     ("Kel", "Kel", "refuse_token", True, False, True),
     ("Kel.", "Kel", "refuse_token", True, False, True),

@@ -1,4 +1,3 @@
-"""E9 slot template (plan Task 1; Advisor rulings 2026-11-24: 1d, normalised SQuAD content)."""
 import sys
 from pathlib import Path
 

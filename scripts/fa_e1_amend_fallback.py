@@ -1,15 +1,8 @@
 #!/usr/bin/env python
-"""E1 frozen fallback swap (freeze fallback_swap), run on the pod before any S56 output. Not part of the frozen code.
+"""E1: swap a failed model for its fallback on the pod, before any seed-56 output.
 
-    python scripts/fa_e1_amend_fallback.py merge  --out OUT --model qwen15b       # add its stage 0 + gate to the pod's
-                                                                                  # runs/fa_e1/stage0_summary.json
-    python scripts/fa_e1_amend_fallback.py amend  --out OUT --parent FREEZE --failed qwen7b --fallback qwen15b|none
-
-merge: the model's W stage-0 records under OUT/stage0 -> marker rate per arm and the format gate (fa_e1.gate rule),
-written into the pod copy of runs/fa_e1/stage0_summary.json and OUT/stage0_summary_pod.json; prints the gate.
-amend: --fallback <key> = fa_e1.swap_fallback(parent, failed, key); --fallback none (no fallback passed its gate) =
-the failed model leaves run_order, beside, arms, models and drop_order. Written by fa_e1.write_amendment (refused if an
-S56 output exists under OUT/run); prints the new file and its sha256.
+    python scripts/fa_e1_amend_fallback.py merge --out OUT --model qwen15b
+    python scripts/fa_e1_amend_fallback.py amend --out OUT --parent FREEZE --failed qwen7b --fallback qwen15b|none
 """
 from __future__ import annotations
 

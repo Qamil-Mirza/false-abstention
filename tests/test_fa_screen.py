@@ -1,7 +1,3 @@
-"""FA cross-family screen build checks (scripts/fa_screen.py). Needs the four tokenizers in the HF cache.
-
-    HF_HUB_OFFLINE=1 PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python -m pytest tests/test_fa_screen.py -q
-"""
 from __future__ import annotations
 
 import json
@@ -71,8 +67,7 @@ def dummy_engine():
 
 
 def test_answer_step_margin_and_mask_on_the_dummy(dummy_engine):
-    """Batched (left-padded) margins equal an unbatched plain forward; the masked first token is never in U;
-    top_in_U == (m > 0)."""
+    """Batched margins equal an unbatched forward, and the masked first token is never an "unknown" token."""
     import torch
     e = dummy_engine
     tok = e.tok

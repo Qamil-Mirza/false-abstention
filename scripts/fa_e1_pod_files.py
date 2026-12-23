@@ -1,8 +1,5 @@
 #!/usr/bin/env python
-"""Bundle the pinned config / tokenizer files of E1's gated models for the pod (runs/fa_e1/pod_files/<key>/ +
-pod_files.sha256), from the laptop's pinned snapshots (llama3b_base: cache/fa_e1/llama3b_base, assembled by
-`fa_e1.py fetch`). The pod adds byte-identical safetensors from ungated mirrors, each shard's sha256 checked against
-the official LFS sha (scripts/fa_e1_pod.sh). Not part of the frozen run code.
+"""E1: bundle the gated models' config and tokenizer files for the pod.
 
     HF_HUB_OFFLINE=1 PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python scripts/fa_e1_pod_files.py
 """

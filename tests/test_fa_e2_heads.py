@@ -1,9 +1,3 @@
-"""E2 (Qwen) Task 1: per-head DLA, head interventions at P_ans, random sets, ranking (scripts/fa_e2_heads.py).
-Plan research/plans/2026-11-17-fa-e2-qwen-heads.md rev 2. `model` tests load Qwen 2.5 3B Instruct fp32 (CPU) and use the
-screen's W P1 records (runs/fa_screen/pod/run/qwen3b/P1/b0/W).
-
-    HF_HUB_OFFLINE=1 PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python -m pytest tests/test_fa_e2_heads.py -q
-"""
 from __future__ import annotations
 
 import sys
@@ -21,8 +15,6 @@ import fa_e2_heads as H  # noqa: E402
 
 SCREEN_W = ROOT / "runs/fa_screen/pod/run/qwen3b/P1/b0/W"
 
-
-# ---------------------------------------------------------------------------------------------- no model
 
 def test_random_sets_layer_matched_distinct():
     found = [(32, 2), (33, 10)]
@@ -63,8 +55,6 @@ def test_rank_tiebreak():
     assert r[:5] == [(5, 3), (5, 7), (32, 2), (33, 10), (20, 0)]
     assert len(r) == 576
 
-
-# ---------------------------------------------------------------------------------------------- model
 
 @pytest.fixture(scope="module")
 def eng():
@@ -177,8 +167,6 @@ def test_batched_arms_equal_separate(eng, recs, U):
         assert x["gen_ids"] == y["gen_ids"] and abs(x["m"] - y["m"]) <= 1e-4
 
 
-# ---------------------------------------------------------------------------------------------- Task 2
-
 @pytest.fixture(scope="module")
 def base():
     return H.w_base()
@@ -214,9 +202,6 @@ def test_device_check(eng, base, U):
         cls = "abstention" if out["top_in_U"] else H.CM.grade(x["row"], head + out["text"], tc)["cls"]
         assert cls == x["rec"]["cls"], x["row"]["case_id"]
 
-
-
-# ---------------------------------------------------------------------------------------------- Task 3 (no model)
 
 def test_build57_uses_build_heldout():
     import json
@@ -265,7 +250,6 @@ def test_b1_outside_grid_reported():
     assert H.b1_match(grid, rel, 0.9, {})["status"] == "outside grid"
     nm = H.b1_match(grid, [0, 0.3, 0.2, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4], 0.25, {})
     assert nm["status"] == "matched" and not nm["monotone"] and nm["bracket"] == [0, 1]
-
 
 
 def test_agent_random_pairs_equal_exp53_manifest():

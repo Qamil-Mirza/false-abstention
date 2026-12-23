@@ -1,9 +1,5 @@
 #!/usr/bin/env python
-"""E1 stub memory check (freeze engine.stub_memory_check): for (model, arm), one forward of the frozen layout's batch
-of the longest W chat prompt extended to step length (Lmax + 256 tokens, the prompt's own ids repeated), with the KV
-cache kept, on the GPU; records torch.cuda.max_memory_allocated / reserved. A forward over the full length at once
-holds at least the generation's KV and more activation memory than a decode step, so passing it is conservative.
-Not part of the frozen run code (fa_e1.py is unchanged).
+"""E1: peak GPU memory of one forward pass at the frozen layout's largest batch.
 
     python scripts/fa_e1_memcheck.py --model gemma4b --arm P1 --freeze runs/fa_e1/freeze.json --out <dir> [--weights W]
 """

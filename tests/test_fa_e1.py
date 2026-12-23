@@ -1,9 +1,3 @@
-"""E1 Tasks 2-3: registry, arms, chat paths, stop rule, run paths, probe capture (scripts/fa_e1.py).
-Plan research/plans/2026-11-16-fa-e1-curves.md rev 2. Tokenizer tests need the pinned tokenizer files in the HF cache;
-`model` tests load Qwen 2.5 1.5B Instruct (a registry fallback) in fp32 on the CPU.
-
-    HF_HUB_OFFLINE=1 PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python -m pytest tests/test_fa_e1.py -q
-"""
 from __future__ import annotations
 
 import hashlib
@@ -32,8 +26,6 @@ SHORT = "Below is a memory. If the memory does not contain the answer, reply: un
 def _sha(p):
     return hashlib.sha256((ROOT / p).read_bytes()).hexdigest()
 
-
-# ---------------------------------------------------------------------------------------------- registry, files
 
 def test_screen_files_untouched():
     for p, s in SCREEN_SHAS.items():
@@ -90,8 +82,6 @@ def test_p2_has_no_unknown_sentence():
         assert r["prompt"].count("unknown") == 2
 
 
-# ---------------------------------------------------------------------------------------------- few-shot
-
 def test_fewshot_bases_odd_and_keys_absent_from_rows56():
     ex = E.exemplars()
     assert [x["task"] for x in ex] == ["DE", "RC", "TU"]
@@ -142,8 +132,6 @@ def test_p1fs_stop_at_first_answer():
     # the stop is the FIRST marker's line: the engine's last-marker rule would wait for "York" here
     assert f("x\nAnswer: Leeds\nAnswer:")
 
-
-# ---------------------------------------------------------------------------------------------- chat paths
 
 @pytest.fixture(scope="module")
 def toks():
@@ -234,8 +222,6 @@ def test_gate_failure_marks_not_measurable(tmp_path):
     E.require_gate("m2", p)
 
 
-# ---------------------------------------------------------------------------------------------- run paths (fake engine)
-
 class FakeEngine:
     """Stands in for the HF engine: fixed outputs, real decode of a toy vocabulary."""
     VOC = {1: "Rachel", 2: " lives", 3: " in", 4: " Leeds", 5: ".", 6: "\nAnswer:", 7: " Leeds", 8: "\n", 9: " unknown"}
@@ -298,16 +284,12 @@ def test_p1fs_uses_first_answer_stop(tmp_path, monkeypatch):
     assert seen["rule"] is not E.first_answer_line_done
 
 
-# ---------------------------------------------------------------------------------------------- layout
-
 def test_layout_is_a_fixed_power_of_two():
     for k in E.run_order():
         for a in E.arms_for(k):
             L = E.layout(k, a)
             assert L in (1, 2, 4, 8, 16, 32, 64)
 
-
-# ---------------------------------------------------------------------------------------------- probe capture (Task 3)
 
 @pytest.fixture(scope="module")
 def eng():
@@ -357,8 +339,6 @@ def test_capture_does_not_change_logits(eng):
     assert [dict(m._forward_hooks) for m in e.layers] == hooks0           # capture's hook removed
 
 
-# ---------------------------------------------------------------------------------------------- GATE fixes
-
 def test_e6_pick_fa_first_seeded_cycling():
     g = {"m1": [{"case_id": f"a{i}", "set": "ANS", "cls": "abstention"} for i in range(4)]
          + [{"case_id": "u1", "set": "UNA-rel", "cls": "abstention"}],
@@ -406,7 +386,6 @@ def test_drop_order_verdict_p1_first():
     assert fz["drop_order"][:len(vs)] == [f"{k}:P1" for k in vs]
     assert set(fz["fallbacks"]) == set(E.FALLBACKS)
     assert all("versions" in fz["engine"] and k in fz["engine"]["versions"] for k in ("torch", "numpy", "sklearn"))
-
 
 
 def test_oom_halving_reported_for_persistence(tmp_path):

@@ -1,12 +1,7 @@
 #!/usr/bin/env python
-"""Check that every file pinned by path in a runs/*/freeze.json still has its pinned sha256.
+"""Check that every file named in a runs/*/freeze.json still has its recorded sha256.
 
-A pin is a JSON key that names a file (it contains "/" or ends in .py / .sh / .json / .jsonl) with a 64-hex value.
-Pins that name no path (prompt concatenations, tokenizer ids, judge prompt text) are not files and are not checked.
-A pinned code file (.py / .sh) that is missing is an error; a missing data file is skipped (run data is gitignored
-and ships in tarballs). Pins under a "spec_files" key record which plan / contract text an experiment ran under; no
-check_freeze reads them, and a later approved edit of that document is allowed. They are reported apart
-(provenance_changes), not as failures.
+Missing code is an error; missing run data is skipped. Edited spec files are reported but do not fail.
 
     .venv/bin/python scripts/verify_freezes.py [ROOT]     # exit 1 on any mismatch
 """

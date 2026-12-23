@@ -1,4 +1,3 @@
-"""E9 occlusion read-out (plan Task 5): units never touch the memory or the question."""
 import os
 import sys
 from pathlib import Path

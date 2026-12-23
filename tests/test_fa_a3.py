@@ -1,8 +1,3 @@
-"""A3 (scripts/fa_a3.py): plan research/plans/2026-11-19-fa-a1-a4-analyses.md tests. Needs the SQuAD 2.0 dev file at
-cache/fa_a3/dev-v2.0.json (sha pinned in fa_a3.DEV_SHA).
-
-    PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python -m pytest tests/test_fa_a3.py -q
-"""
 from __future__ import annotations
 
 import json
@@ -93,8 +88,6 @@ def test_span_label_mapping():
     assert A3.ntr(p("abstain", rv=["Denver Broncos"]), ans) and not A3.ntr(p("abstain", rv=["Panthers"]), ans)
     assert not A3.matches_span("1990", ["1"])                                # word boundaries
 
-
-# ---------------------------------------------------------------------------------------------- add-ons (fa_a3_read)
 
 def test_e6_pick_seeded_and_filtered():
     import fa_a3_read as R

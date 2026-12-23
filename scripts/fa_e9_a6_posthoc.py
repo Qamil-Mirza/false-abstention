@@ -1,13 +1,7 @@
 #!/usr/bin/env python
-"""E9 A6 post hoc (Advisor 2026-11-24): from the saved A6 records only, no pod, no new forward pass. Labelled
-"post hoc, descriptive, decides nothing". Adds to runs/fa_e9_a6/pod/report.json (the frozen labels unchanged): a
-header with the row limits, the two caveats next to the labels, and a post_hoc section:
-(1) release on case ids FA under BOTH P1 and P1−X;
-(2) gold vs own-abstain side at P_ans, no intervention: log p(gold), log p(own abstain), the total abstain−gold logit
-    difference (= log p(own) − log p(gold)), L33h10's own-abstain DLA and its share of that difference;
-(3) CN+X: FA vs L33h10's DLA (the head on without FA).
+"""A6 post hoc, descriptive: splits the gold-vs-abstain margin into L33h10 and the rest, from saved records.
 
-    PYTHONPATH=$PWD:$PWD/scripts python scripts/fa_e9_a6_posthoc.py
+    PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python scripts/fa_e9_a6_posthoc.py
 """
 from __future__ import annotations
 
@@ -41,8 +35,7 @@ def both_fa_release(by: dict, v: str) -> dict:
 
 
 def sides(rows: list[dict]) -> dict:
-    """Mean log p(gold), log p(own abstain), D = log p(own) − log p(gold) (the abstain−gold logit difference) and
-    L33h10's own-abstain DLA; its share = mean DLA / mean D (ratio of means; also the median per-row ratio)."""
+    """Mean log p(gold), log p(own abstain), their difference D, and L33h10's share of D."""
     ans = [x for x in rows if x["set"] == "ANS" and x.get("logp_gold") is not None]
     if not ans:
         return {"n": 0}

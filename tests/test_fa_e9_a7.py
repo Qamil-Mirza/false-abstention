@@ -1,4 +1,3 @@
-"""E9 A7 (research/plans/2026-11-25-fa-e9-a7-base-7b-split.md): re-render, probe, read-out."""
 import json
 import sys
 from pathlib import Path
@@ -11,8 +10,6 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
 import fa_e9_a7 as A  # noqa: E402
 
-
-# ---------------------------------------------------------------------------------------------- Task 1
 
 def _stub_rows(v, n=3):
     import fa_e9_a6 as A6
@@ -74,8 +71,6 @@ def test_freeze_roundtrip(tmp_path, monkeypatch):
         A.check_freeze(p)
 
 
-# ---------------------------------------------------------------------------------------------- Task 2
-
 class _E:
     def __init__(self, n_layers, n_heads, hidden, kv=None, vocab=12000, seed=0):
         import torch
@@ -132,8 +127,6 @@ def test_7b_has_no_3b_heads(monkeypatch):
     x = A.probe7(e, "qwen7b", _rec(), ROW, "P1")
     assert "heads" not in x and "rest" not in x and len(x["late"]) == 28
 
-
-# ---------------------------------------------------------------------------------------------- Task 3
 
 def _recs(key, l33, extra=None, n=60, noise=0.05, seed=0, rest=-10.0, D=0.0):
     rng = np.random.default_rng(seed)

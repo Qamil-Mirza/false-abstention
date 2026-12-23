@@ -1,4 +1,3 @@
-"""E9 held-out mechanism loop (Advisor ruling 1, 2026-11-24), CPU, mocks."""
 import json
 import sys
 from pathlib import Path
@@ -113,8 +112,7 @@ def test_block_skips_rows_without_matched_random_pool(monkeypatch, tmp_path):
 
 
 def test_block_summary_conditions(tmp_path, monkeypatch):
-    """Advisor's 2a ruling (a): feasible rows only, labelled H1/H2 only, descriptive below 100 rows, plus a
-    representativeness table (P1 FA / NtR on feasible vs all eligible)."""
+    """Feasible rows only, labelled H1/H2, descriptive below 100 rows, with a representativeness table."""
     rows = [{"case_id": f"c{i}", "base": f"b{i}", "abst": [1, 0] + [1] * 20} for i in range(60)]
     s = MR.block_summary(rows, n_min=100)
     assert s["scope"] == "H1/H2 only (feasible rows)" and s["claim"] == "descriptive (n < 100)" and s["n_rows"] == 60

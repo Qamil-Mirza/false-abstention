@@ -1,6 +1,5 @@
 #!/usr/bin/env python
-"""E9 mechanism-loop laptop stub (dev rows only: W from devA, qwen3b, CPU; no held-out row, no spend). Times each part
-on 1-2 rows; outputs under runs/fa_e9_stub/mech. For the held-out quote.
+"""E9: time the mechanism loop on 1-2 dev rows on the laptop.
 
     HF_HUB_OFFLINE=1 PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python scripts/fa_e9_mechstub.py
 """

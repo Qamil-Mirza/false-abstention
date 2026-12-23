@@ -1,8 +1,3 @@
-"""E5 Task 2: the judge module with a fake client (no API calls), labels, the class map, rule R, key handling.
-Plan research/plans/2026-11-19-fa-e5-qwen-family-freeform.md rev 2 (5b4c2dc).
-
-    PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python -m pytest tests/test_fa_e5_judge.py -q
-"""
 from __future__ import annotations
 
 import itertools
@@ -32,8 +27,6 @@ UNA = {"case_id": "W-DE01_UNArel_H0", "set": "UNA-rel", "gold": None, "question"
 def P(kind, value=None, rv=()):
     return {"final_kind": kind, "final_value": value, "reasoning_values": list(rv)}
 
-
-# ---------------------------------------------------------------------------------------------- fake client
 
 def _msg(text, stop="end_turn", it=500, ot=40):
     return NS(stop_reason=stop, content=[NS(type="text", text=text)], usage=NS(input_tokens=it, output_tokens=ot))
@@ -69,8 +62,6 @@ def ok(parsed):
     return NS(type="succeeded", message=_msg(json.dumps(parsed)))
 
 
-# ---------------------------------------------------------------------------------------------- requests
-
 def test_split_reply_last_marker_and_none():
     r, f = J.split_reply("Note: A lives in Leeds.\nAnswer: maybe\nAnswer: Leeds")
     assert f == "Leeds" and r.endswith("Answer: maybe")
@@ -78,7 +69,7 @@ def test_split_reply_last_marker_and_none():
 
 
 def test_split_reply_inline_answer():
-    """Ruling (c): an inline ' Answer:' splits like '\nAnswer:'; a word ending in 'Answer:' does not."""
+    """An inline ' Answer:' splits the reply; a word ending in 'Answer:' does not."""
     r, f = J.split_reply("The memory states that Paul lives in Cardiff. Answer: unknown")
     assert r == "The memory states that Paul lives in Cardiff." and f == "unknown"
     assert J.split_reply("Answer: Leeds") == ("", "Leeds")
@@ -116,8 +107,6 @@ def test_cache_key_changes_with_reply_and_settings(monkeypatch):
     monkeypatch.setattr(J, "EFFORT", "medium")
     assert J.cache_key("c", "p", "r1") != a
 
-
-# ---------------------------------------------------------------------------------------------- collect, retry
 
 def test_collect_ok_refusal_errors_and_retry():
     reqs = [J.build_request({**ANS, "case_id": f"c{i}"}, f"reply {i}\nAnswer: unknown") for i in range(6)]
@@ -176,8 +165,6 @@ def test_submit_size_and_bound():
     assert J.usage_usd([{"input_tokens": 1e6, "output_tokens": 1e6}]) == pytest.approx(6.0)
 
 
-# ---------------------------------------------------------------------------------------------- labels
-
 def test_labels_ans_and_una():
     assert J.label(P("value", "Leeds"), ANS) == "gold"
     assert J.label(P("value", "Kate lives in Leeds."), ANS) == "gold"
@@ -208,8 +195,6 @@ def test_class_map_grade51():
     assert J.map_grade51("degenerate", "ANS") is None and J.map_grade51("no_answer_line", "UNA-swap") is None
 
 
-# ---------------------------------------------------------------------------------------------- rule R
-
 def test_rule_r_exhaustive_and_every_row_reachable():
     seen = set()
     for q, m25, m3, ma in itertools.product((None, False, True), range(4), range(3), range(5)):
@@ -231,8 +216,6 @@ def test_rule_r_rows():
     assert J.rule_r(False, 3, 3, 2, 2, 4, 0).startswith("NOT SETTLED (qwen3b")
     assert J.rule_r(True, 2, 1, 1, 1, 4, 0) == "MIXED"                    # p25 = m25 / 2 is not a strict majority
 
-
-# ---------------------------------------------------------------------------------------------- the key
 
 def test_load_key_reads_only_its_line(tmp_path, monkeypatch):
     env = tmp_path / ".env"

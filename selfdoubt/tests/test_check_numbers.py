@@ -1,4 +1,3 @@
-"""Tests for selfdoubt.check_numbers: every tagged number in a draft must match its committed source."""
 import json
 import subprocess
 

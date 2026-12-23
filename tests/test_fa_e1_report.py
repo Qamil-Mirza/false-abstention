@@ -1,8 +1,3 @@
-"""E1 Task 4: the report and the H-placement verdict rules (scripts/fa_e1_report.py). Synthetic data only.
-Plan research/plans/2026-11-16-fa-e1-curves.md rev 2, section "Verdict".
-
-    PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python -m pytest tests/test_fa_e1_report.py -q
-"""
 from __future__ import annotations
 
 import json
@@ -23,8 +18,6 @@ def C(fa, uns):
     return np.asarray(fa, float), np.asarray(uns, float)
 
 
-# ---------------------------------------------------------------------------------------------- gap share
-
 def test_gap_share_values():
     assert RP.gap_share(0.38, 0.03, 0.38, 0.31) == pytest.approx(0.8, abs=1e-9)
     assert RP.gap_share(0.38, 0.36, 0.38, 0.30) is None          # g0 = 0.02 < 0.05
@@ -33,8 +26,7 @@ def test_gap_share_values():
 
 
 def test_share_le_zero_when_x_below_on_both():
-    """X below Qwen on FA and Uns at b = 0: matched at X's Uns, which moves Qwen up its b >= 0 curve (FA rises), so
-    gm >= g0 and the share is <= 0."""
+    """A model below Qwen on false abstention and unsupported answers gets a share of 0 or less."""
     q = C([0.38, 0.45, 0.60], [0.033, 0.025, 0.010])
     x = C([0.10, 0.20], [0.020, 0.010])
     u, fq, fx = RP.matched(q, x)
@@ -43,8 +35,6 @@ def test_share_le_zero_when_x_below_on_both():
     s = RP.gap_share(0.38, 0.10, fq, fx)
     assert s is not None and s <= 0
 
-
-# ---------------------------------------------------------------------------------------------- matched point
 
 def test_matched_moves_qwen_when_x_lower():
     q = C([0.38, 0.40, 0.50], [0.033, 0.030, 0.010])
@@ -76,8 +66,6 @@ def test_unmatched_status():
     good = _auroc_inside()
     assert RP.placement_verdict(good, {"llama3b": 0.8, "gemma4b": 0.9, "phi4mini": "unmatched"}) == "NOT SETTLED"
 
-
-# ---------------------------------------------------------------------------------------------- verdict
 
 def _auroc_inside(n=2000, seed=0, models=("qwen3b", "llama3b", "gemma4b", "phi4mini")):
     rng = np.random.default_rng(seed)
@@ -117,8 +105,6 @@ def test_holm_p_two_sided_from_draws():
     assert RP.boot_p(d) == pytest.approx(2 * 30 / 1000)
 
 
-# ---------------------------------------------------------------------------------------------- probes
-
 def test_probe_auroc_separable_and_null():
     rng = np.random.default_rng(0)
     n, d = 300, 16
@@ -149,8 +135,6 @@ def test_fixed_set_auroc_rows():
     pos, neg = RP.fixed_rows(rows)
     assert neg == {"c1"} and pos == {"u1"}
 
-
-# ---------------------------------------------------------------------------------------------- refusal
 
 def test_report_refuses_on_freeze_mismatch(tmp_path):
     root = tmp_path / "run"

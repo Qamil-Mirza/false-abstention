@@ -1,4 +1,3 @@
-"""E9 held-out mech amendment (Advisor ruling (i), 2026-11-24): fewer than 20 layer-matched random pairs -> all of them."""
 import json
 import sys
 from pathlib import Path

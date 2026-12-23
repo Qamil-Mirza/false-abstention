@@ -1,7 +1,3 @@
-"""Stage-1 report checks (scripts/fa_screen_report.py) on synthetic stores and on the laptop rehearsal records only.
-
-    PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python -m pytest tests/test_fa_screen_report.py -q
-"""
 from __future__ import annotations
 
 import sys
@@ -22,9 +18,7 @@ META = {r["case_id"]: r for r in FS.w_rows("P0")}
 
 
 def write_store(root: Path, key: str, arm: str, fa_every: int = 5, m_shift: float = 0.0, skip: int = 0):
-    """ANS rows: every fa_every-th abstains with the gold in its note (N2), the rest answer gold; UNA rows: every 4th
-    answers (wrong), the rest abstain. Step: m = +1 + shift for abstaining rows, -1 + shift otherwise; masked
-    continuation gold (ANS) / wrong (UNA)."""
+    """Write synthetic rows: every fa_every-th answerable row abstains, every 4th unanswerable row answers."""
     for i, (c, r) in enumerate(sorted(META.items())):
         if i < skip:
             continue
@@ -54,7 +48,6 @@ def test_fa_at_uns_rule():
 
 
 def test_curve_ends_and_b0():
-    rows_root = Path("/nonexistent")
     import tempfile
     with tempfile.TemporaryDirectory() as d:
         write_store(Path(d), "qwen3b", "P1")
@@ -73,9 +66,7 @@ def test_curve_ends_and_b0():
 
 
 def test_b0_equals_free_generation_with_u_first_mixed_rows(tmp_path):
-    """Rows whose first answer token is in U (m > 0) but whose free generation then answers ('mixed' / 'wrong'):
-    at b = 0 and every b >= 0 they keep the free grade (rev 0c), so the curve at b = 0 equals free generation exactly;
-    rows with m <= 0 turn 'unknown' once b > -m."""
+    """Rows that start with "unknown" but then answer keep their free grade at every b >= 0."""
     write_store(tmp_path, "qwen3b", "P1")
     for i, (c, r) in enumerate(sorted(META.items())):
         if i % 7 == 0:                                 # U-first, then an answer: free grade mixed (ANS) / wrong (UNA)
