@@ -1,34 +1,71 @@
 # Reproducing the numbers
 
-## 1. False abstention (the workshop paper, §59 onward): rebuilding the summaries
+## 1. The paper (§59 onward)
 
-Every paper number is read from a committed summary by `python scripts/paper_numbers.py <id>` (README table; no model
-call), and `.venv/bin/python scripts/check_numbers.py research/STATE.md` checks all of them. Each summary is rebuilt from its
-per-row outputs by the command below; the per-row outputs are gitignored and ship as checksummed tarballs (hosting
-decided at camera-ready). Every report command first checks its committed freeze (`runs/<exp>/freeze.json`: code,
-data, prompt and layout shas) and refuses to run on changed inputs; `python scripts/verify_freezes.py` checks every
-freeze-pinned file at once.
+**From the committed summaries.** `scripts/paper_numbers.py <id>` prints any paper number, and
+`.venv/bin/python scripts/check_numbers.py research/STATE.md` checks all of them. No raw rows or model needed.
 
-| Summary | Command (from the repo root, `PYTHONPATH=$PWD:$PWD/scripts`) | Per-row outputs it reads |
+**From the raw rows.** Each summary is rebuilt by the command below, run from the repo root with
+`PYTHONPATH=$PWD:$PWD/scripts HF_HUB_OFFLINE=1`. Unpack the named archive first (`archive/README.md`). The report scripts check
+their freeze (code, data and prompt hashes) and refuse to run on changed inputs; `scripts/verify_freezes.py` checks
+every fingerprinted file at once.
+
+| Experiment | Summary | Command | Archive |
+|---|---|---|---|
+| E1 | `results/fa_e1/report.json` | `.venv/bin/python scripts/fa_e1_report.py --freeze runs/fa_e1/freeze_amend2.json --split S56 --root runs/fa_e1/pod_run/run` | `fa_e1` |
+| E2 | `results/fa_e2/report.json` | `.venv/bin/python scripts/fa_e2_heads.py report --freeze runs/fa_e2/freeze.json` | `fa_e2` |
+| E3 | `results/fa_e3/report.json` | `.venv/bin/python scripts/fa_e3_report.py --freeze runs/fa_e3/freeze.json --split S58 --root runs/fa_e3/S58` | `fa_e3` |
+| E5 | `runs/fa_e5/report.json` | `.venv/bin/python scripts/fa_e5_report.py report --freeze runs/fa_e5/freeze.json` | `fa_e5` |
+| E7 | `runs/fa_e7/report.json` | `.venv/bin/python scripts/fa_e7.py report --freeze runs/fa_e7/freeze.json` | `fa_e7` |
+| A1 | `runs/fa_a1/a1.json` | `.venv/bin/python scripts/fa_a1.py` | `fa_e3` |
+| A2 | `runs/fa_a24/pod/a2/a2.json` | `.venv/bin/python scripts/fa_a2.py summary --out runs/fa_a24/pod/a2` | `fa_a24` |
+| A3 | `runs/fa_a3/report.json` | `.venv/bin/python scripts/fa_a3.py report --freeze runs/fa_a3/freeze.json` | `fa_a3` |
+| A4 | `runs/fa_a24/pod/a4/a4.json` | `.venv/bin/python scripts/fa_a4.py summary --out runs/fa_a24/pod/a4` | `fa_a24` |
+| E8a | `runs/fa_e8/report_e8a_dev.json` | `.venv/bin/python scripts/fa_e8_report.py e8a --half dev` | `fa_e8` |
+| E8b | `runs/fa_e8/report_e8b_W.json` | `.venv/bin/python scripts/fa_e8_report.py e8b --half W` | `fa_e8` |
+| E9 dev | `runs/fa_e9/report_devA.json`, `report_devB.json` | `.venv/bin/python scripts/fa_e9.py report --stage devA` (then `devB`) | `fa_e9` |
+| E9 held out | `runs/fa_e9/report_confirm.json` | `.venv/bin/python scripts/fa_e9_confirm.py` | `fa_e9` |
+| E9 stage 2 | `runs/fa_e9/report_stage2.json` | `.venv/bin/python scripts/fa_e9.py report --stage stage2`, then `fa_e9_stage2_extras.py`, then `fa_e9_stage2_addons.py` | `fa_e9` |
+| A5 | `runs/fa_e9_a5/pod/report.json` | `A5_OUT=runs/fa_e9_a5/pod .venv/bin/python scripts/fa_e9_a5.py report` | `fa_e9_a5` |
+| A6 | `runs/fa_e9_a6/pod/report.json` | `A6_OUT=runs/fa_e9_a6/pod .venv/bin/python scripts/fa_e9_a6.py report`, then `fa_e9_a6_posthoc.py` | `fa_e9_a6` |
+| A7 | `runs/fa_e9_a7/pod/report.json` | `A7_OUT=runs/fa_e9_a7/pod .venv/bin/python scripts/fa_e9_a7.py report` | `fa_e9_a7` |
+| E10 | `runs/fa_e10/report.json` | `.venv/bin/python scripts/fa_e10.py report` | `fa_e10` |
+| E11 | `runs/fa_e11/report.json` | `.venv/bin/python scripts/fa_e11.py report` | `fa_e11` |
+| E12 † | `runs/fa_e12/S66/report.json` | `.venv/bin/python scripts/fa_e12_heads.py report --freeze runs/fa_e12/freeze.json` | `fa_e12` |
+| E13 | `runs/fa_e13/S63/report.json`, `W/report.json` | `.venv/bin/python scripts/fa_e13_transplant.py readout --split S63` (then `W`) | `fa_e13` |
+| E14 | `runs/fa_e14/W/report.json` | `.venv/bin/python scripts/fa_e14_screen.py readout --dir runs/fa_e14/W` | `fa_e14` |
+| E15 | `runs/fa_e15/W/report.json` | `.venv/bin/python scripts/fa_e15_screen.py readout --dir runs/fa_e15/W` | `fa_e15` |
+| E16 † | `runs/fa_e16/S67_fp32/report.json` | `.venv/bin/python scripts/fa_e16_fp32.py readout` | `fa_e16` |
+| E17 | `runs/fa_e17/report.json` | `.venv/bin/python scripts/fa_e17_bias_sweep.py report --root runs/fa_e17/RUN` | `fa_e17` |
+| E18 † | `runs/fa_e18/report.json` | `.venv/bin/python scripts/fa_e18_battery.py report --root runs/fa_e18/RUN` | `fa_e18` |
+| E19 † | `runs/fa_e19/report.json` | `.venv/bin/python scripts/fa_e19_fallback.py report --root runs/fa_e19/RUN` | `fa_e19` |
+| E20 † | `runs/fa_e20/report.json` | `.venv/bin/python scripts/fa_e20_tunes.py report --root runs/fa_e20/RUN` | `fa_e20` |
+
+† Written once: the script refuses if its report exists, so move the committed one aside first.
+E1–E3 write to `runs/fa_e<N>/report.json`; `results/` holds the committed copy.
+
+Checked on 2026-12-22: these commands give the committed reports back exactly, except two linear-probe AUROCs in E1
+(`probes/qwen3b`), which are refitted and differ by less than 0.0001.
+
+The judge's answers are committed or in the archives, so none of these calls the paid API. Generating new replies needs
+a GPU, and grading them again needs the paid API. The launch settings are in `archive/fa-raw/removed_code.tar.zst` and at
+commit `01ac6534c`.
+
+**Agent-proposed weight edits (§51, §53; F18, F19).** The code (`scripts/exp51_*`, `scripts/exp53_*`), summaries and
+freezes are on `main`. Their tests and per-row data are at tag `false-abstention-era-final` and in the archives.
+
+**Figures.** `.venv/bin/python scripts/paper_figures.py` writes PNGs to `results/figures/`. It needs matplotlib.
+
+| Figure | Reads | Data |
 |---|---|---|
-| E1 `results/fa_e1/report.json` | `.venv/bin/python scripts/fa_e1_report.py --freeze runs/fa_e1/freeze_amend2.json --split S56 --root runs/fa_e1/pod_run` | `runs/fa_e1/pod_run/` |
-| E2 `results/fa_e2/report.json` | `.venv/bin/python scripts/fa_e2_heads.py report --freeze runs/fa_e2/freeze.json` | `runs/fa_e2/S57/` |
-| E3 `results/fa_e3/report.json` | `.venv/bin/python scripts/fa_e3_report.py --freeze runs/fa_e3/freeze.json --split S58 --root runs/fa_e3/S58` | `runs/fa_e3/S58/` |
-| E5 `runs/fa_e5/report.json` | `.venv/bin/python scripts/fa_e5_report.py report --freeze runs/fa_e5/freeze.json` | `runs/fa_e5/S59/`, `runs/fa_e5/S59_judge.jsonl` |
-| E7 `runs/fa_e7/report.json` | `.venv/bin/python scripts/fa_e7.py report --freeze runs/fa_e7/freeze.json` | `runs/fa_e7/S60/`, `runs/fa_e7/S60_judge.jsonl` |
-| A1 `runs/fa_a1/a1.json` | `.venv/bin/python scripts/fa_a1.py` | `runs/fa_e3/W/` |
-| A2 `runs/fa_a24/pod/a2/a2.json` | `.venv/bin/python scripts/fa_a2.py summary --out runs/fa_a24/pod/a2` | `runs/fa_a24/pod/a2/{knock,dla}/` |
-| A3 `runs/fa_a3/report.json` | `.venv/bin/python scripts/fa_a3.py report --freeze runs/fa_a3/freeze.json` | `runs/fa_a3/gen/`, `runs/fa_a3/judge.jsonl` |
-| A4 `runs/fa_a24/pod/a4/a4.json` | `.venv/bin/python scripts/fa_a4.py summary --out runs/fa_a24/pod/a4` | `runs/fa_a24/pod/a4/rows/` |
+| `fig_models` | `runs/fa_e5/report.json#/models/<model>/P1/{Uns,FA}` | E5, held-out seed 59 |
+| `fig_heads` | `results/fa_e2/report.json#/evaluation/rule1/zero/k2` | E2, held-out seed 57 |
+| `fig_when` | `runs/fa_a1/a1.json#/A1_1/rates/{task,hardness}` | A1, development rows |
+| `fig_base_instruct` | `runs/fa_e7/report.json#/models/{qwen3b,qwen3b_base}/P1/{FA,NtR}` | E7, held-out seed 60 |
+| `fig_caution` (a) | `results/fa_e1/report.json#/models/<model>/P1/curve_b_ge_0` | E1, held-out seed 56 |
+| `fig_caution` (b) | `results/fa_e3/report.json#/models/<model>/<prompt>/measures` | E3, held-out seed 58 |
 
-The judge records (`*_judge.jsonl`, `judge.jsonl`) are committed, so the reports above rerun without calling the
-Anthropic API. Regenerating replies (`run` / `stage0` commands) needs a GPU pod (`scripts/*_plan*.env`,
-`selfdoubt/pod_launch.sh`, both in `archive/fa-raw/removed_code.tar.zst` and at commit `01ac6534c`); rejudging needs the paid API.
-
-The agent-proposed weight edits (§51, §53; F18, F19) are restored from tag `false-abstention-era-final`:
-`memctl/analysis/edit51.py`, `scripts/exp51_*`, `scripts/exp53_*`, and the §51 / §53 summaries and freezes under
-`runs/exp51/` and `runs/exp53/`. Their era tests (`tests/test_exp51.py`, `test_exp53.py`) and per-row data stay at the
-tag and in the archive tarballs (section 2): the tests need that era's sandbox and dry-run files.
+Error bars are bootstrap 95% intervals, except `fig_when` (Wilson 95%).
 
 **Install and test:**
 ```bash
@@ -36,27 +73,18 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]" -c constraints.txt
 .venv/bin/python -m pytest -m "not model"
 ```
 
-## 2. Archived eras
+## 2. The groundwork (§33–§57)
 
-Code and record live at git tags; data lives in `archive/` tarballs. `archive/README.md` lists every tarball.
+Code and record are at tag `false-abstention-era-final`; data is in `archive/` tarballs, listed in `archive/README.md`.
 
 ```bash
-git worktree add --detach .worktrees/fa false-abstention-era-final      # or memctl-era-final
-for f in archive/false-abstention/kept/*.tar.zst; do zstd -dc "$f" | tar -xf - -C .worktrees/fa; done
-for f in archive/false-abstention/bulk/*.tar.zst; do zstd -dc "$f" | tar -xf - -C .worktrees/fa; done  # tests and §51/§53 dry runs read bulk files
-ln -s "$PWD/.venv" .worktrees/fa/.venv          # exp51_harness.py binds ROOT/.venv site-packages into its sandbox
-cd .worktrees/fa && export PYTHONPATH=$PWD:$PWD/external/jacobian-lens  # memctl + jlens from the worktree
+git worktree add --detach .worktrees/fa false-abstention-era-final
+for f in archive/false-abstention/{kept,bulk}/*.tar.zst; do zstd -dc "$f" | tar -xf - -C .worktrees/fa; done
+ln -s "$PWD/.venv" .worktrees/fa/.venv          # the §51 sandbox binds ROOT/.venv
+cd .worktrees/fa && export PYTHONPATH=$PWD:$PWD/external/jacobian-lens
 ```
 
-Memory-controller era (F1–F10): the same pattern with `git worktree add --detach .worktrees/mc memctl-era-final`, then
-`for f in archive/memctl-era/*.tar.zst; do zstd -dc "$f" | tar -xf - -C .worktrees/mc; done` (paths inside are
-repo-relative: `runs/…`, `external/…`). These two tarballs have not been test-restored since they were made on
-2026-11-08; their manifests list paths only, and their sha256 are in `archive/memctl-era/SHA256SUMS`.
-
-**Environment.** Use the laptop `.venv` (Python 3.13.9). Its `pip freeze` is in K21; the pins are in `constraints.txt`
-at the tag, plus scipy 1.18.1 and scikit-learn 1.9.1. The `.venv` has editable installs of `memctl` and `jlens` that
-point at main-checkout paths which no longer exist. `PYTHONPATH` as above takes precedence, so no reinstall is needed.
-Use `pip install -e .` inside the worktree if you prefer.
+**Environment.** Python 3.13.9 with the pins in `constraints.txt` at the tag, plus scipy 1.18.1 and scikit-learn 1.9.1.
 
 **Model snapshots** (HF revisions):
 - Qwen2.5-3B-Instruct aa8e7253;
@@ -67,7 +95,6 @@ Use `pip install -e .` inside the worktree if you prefer.
 
 | Finding | Untar | Command(s) |
 |---|---|---|
-| F1–F10 | `memctl-era/*` at `memctl-era-final`, plus K01 for F2/F6 | see `EXPERIMENTS.md` at that tag |
 | F11 §43 | K05, K01, K02, K03 | `scripts/exp43_lens_report.py --family {llama,gemma,phi} [--confirm]`, `exp43_llama_report.py`, `exp43_lens_profile.py` |
 | F12 §44 | K06, K02 | `scripts/exp44_report.py [--confirm]`, `exp44_swap_report.py` |
 | F13 §45 | K07, K06, K21 | `scripts/exp45_report.py --half all`, `exp45_render.py`; audit sentence: K21 `recompute-from-scratchpads/831d3c8f/audit45*.py` |
@@ -95,7 +122,7 @@ Arguments not marked as verified come from the 2026-11-10 inventory; check each 
 - Logs are in K21 `verification/`.
 
 **Caveats (not fixed; fixing them would mean new code):**
-1. `scripts/exp57_k50_halfsample.py:7` hard-codes `ROOT = Path("/home/qamil-mirza/Code/llm-memctl")`. Edit that line
+1. `scripts/exp57_k50_halfsample.py:7` hard-codes an absolute `ROOT` path. Edit that line
    in the worktree before running it.
 2. `exp51_stage4.py` loads the engine even for the report, and `require_design` matches `gpu/design.json`, so
    `--root gpu_podHT` fails its guard as laid out.

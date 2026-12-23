@@ -43,7 +43,7 @@ def test_export_headline(tables):
 
 
 def test_tables_present(tables):
-    assert {"e1", "e2", "e3", "e5", "e7", "a1", "a2", "a3", "a4", "edit51", "edit53"} <= set(tables)
+    assert set(tables) == set(X.SUMMARIES)
 
 
 def test_pointer_escape():

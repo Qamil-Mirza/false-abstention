@@ -1,99 +1,18 @@
 # Experiments
 
-The record of the honors thesis: every experiment, what it asked, what it found, and where its full text, code and
-data are. Two eras are closed and condensed here (consolidation of 2026-11-11, D-86):
+The record of the false-abstention work: every experiment, what it asked, what it found, and where its code and data are.
 
-- **§1–§32, memory controllers.** Full text: `git show memctl-era-final:EXPERIMENTS.md`. Data: `archive/memctl-era/`.
-- **§33–§57, false abstention.** Full text (3,604 lines, with every command, number and caveat):
-  `git show false-abstention-era-final:EXPERIMENTS.md`. Code, proposals and reviews are at the same tag. Data:
-  `archive/false-abstention/` (see [archive/README.md](archive/README.md)).
+- **§33–§57, the groundwork,** is condensed here. Full text: `git show false-abstention-era-final:EXPERIMENTS.md`. Code,
+  proposals and reviews are at the same tag; data is in `archive/false-abstention/`
+  (see [archive/README.md](archive/README.md)). Where a condensed line disagrees with the full text, the full text wins.
+- **§59 onward, the paper,** is in full.
 
-What the closed eras support, and how strongly, is in [research/STATE.md](research/STATE.md) (F1–F24). The command
-that recomputes each finding is in [REPRODUCE.md](REPRODUCE.md). Where a condensed line here disagrees with the full
-text at a tag, the full text wins and this file should be fixed. Live work (self-doubt) is numbered from §58.
+Findings and their strength are in [research/STATE.md](research/STATE.md); rebuild commands are in
+[REPRODUCE.md](REPRODUCE.md). Sections 1–32 and 58 belong to other projects and are not here.
 
-## 1–32. The memory-controller era (condensed, 2026-09-30 to 2026-10-10)
-
-**What was asked.** Whether a learned memory controller (heuristics, imitation of a hindsight teacher, RL, a
-prompted LLM, a published scorer) helps a language model answer questions over long histories, first on scripted
-tasks and then on LongMemEval and LoCoMo.
-
-**What was found.**
-- On scripted tasks, learned controllers matched but did not beat the best content rule, and an archive-aware regret
-  teacher fixed imitation's archive failure (D1). RL never beat imitation; GRPO was reliable only on the workflow
-  task.
-- On real conversations, the only clear gain was query-aware selection at question time: the §19 head picking 8 of
-  32 BM25 candidates (`fixed8`), +0.045 over the §15 head and well above FIFO. A 31-parameter logistic regression did
-  as well as the learned head (§32). Writing notes, rewriting queries, reader-utility training, OpenJev and LRE did
-  not beat it (§20, §26–§29).
-- The ceiling was the reader. With the controller fixed, a 3B reader still trailed a 7B one (§23 Claim 1 not shown;
-  §24 the same in Llama and Phi-4), and with the evidence in view the 3B often answered "unknown". That became the
-  thesis question (§33 onward).
-
-**Status of each experiment** (the table of the original record, unchanged):
-
-
-|---|---|---|
-| 1 | Do policies differ at equal budget? (first milestone) | **Yes.** PASSED |
-| 1b | Does attribution recover an injected reasoning-failure rate? | **Yes.** PASSED |
-| 1c | Does policy quality matter more as the horizon grows, at a fixed token budget? | Headroom grows. PASSED |
-| 1d | Does policy quality matter more as dependencies get longer? | **Yes.** PASSED |
-| 2 | What is archive + retrieval worth against deletion? | Large gain; retrieval becomes the bottleneck. PASSED |
-| 3 | Do compaction and consolidation help? | Compaction: only if lossless. Consolidation: little. PASSED |
-| 4 | Do learned controllers beat heuristics? | They beat every recency rule and match, but do not beat, the best content rule. PASSED |
-| 4b | …with archive and retrieval? | Imitation of the hindsight expert deletes when it should archive. PASSED |
-| D5 | …and when the archive has a price? | Imitation collapses at any price; cost-sensitive imitation wins at low price, over-archives at high. PARTIAL |
-| D5b | Does a plug-in Bayes rule track the price? | Yes at 0.01 and 0.05 (+0.07 to +0.28); loses 0.06 to delete-all at 0.2 (D5c: not a value-calibration problem). PARTIAL |
-| GRPO | Does GRPO fix PPO, and does an oracle warm start poison RL? | GRPO is reliable on the workflow task, not better on recall; the oracle warm start halves RL's result. PASSED |
-| D2 | Can one controller serve both task structures? | **Yes**: matches each specialist on its task; every fixed rule fails on one. Holds with identical action sets (D2b). PASSED |
-| D1 | Does an archive-aware regret teacher fix 4b? | **Yes**: 0.34 → 0.85 at 2%, above every heuristic at every budget. Clean commit, 3 seeds. PASSED |
-| 5 | Does the ranking hold on a sequential task? | **No, it flips.** PASSED |
-| 5b | Learned controllers on the sequential task | Task-trained imitation reaches 1.0 where the blind oracle does not; the recall-trained policy does not transfer. PASSED |
-| 6 | LoCoMo and LongMemEval: evidence retention under a budget | Pipeline PASSED; QA accuracy not run (now feasible with the `openai` backend on a rented GPU) |
-| 6c | Dense against lexical retrieval on LoCoMo | See §6c. PASSED |
-| 7 | A real language model as task model and as controller | Smoke tests only; the task-model half is superseded by Experiments 8 and 9. PARTIAL |
-| 8 | A real language model (qwen2.5:3b) as the task model | A small, well-chosen memory beats full context; the D1 ranking holds. PASSED (1 seed, 30 episodes) |
-| 9 | …with Qwen2.5-7B as the task model, 100 episodes | Every D-series result holds; oracle-approx beats full context by +0.04–0.06; the remaining gap is archived-but-not-retrieved. PASSED |
-| 10 | Diagnostics; a follow-the-clue search for two-hop questions | GRPO's signal was real but the needed fact was out of reach; the search lifts imitation from 0.851 to 0.917 at 2% (oracle 0.966). PASSED (scripted reader) |
-| 11 | Follow-the-clue with a 7B reader; LoCoMo and LongMemEval QA | The 7B gain holds (0.832 → 0.889 at 2%). On real conversations the learned policies lose to simple rules: they barely retrieve. PASSED (negative on benchmarks) |
-| 12 | Retrieval headroom: how much evidence search reaches (no reader) | Top 16 holds 0.12–0.16 more evidence than top 5; labels and BM25+bge fusion help LoCoMo, not LongMemEval. Gates for the pick-k head and better units passed. |
-| 13 | LongMemEval (all 500, 5 folds) and LoCoMo under the reviewed protocol: retrieval floor, no EVICT, reasoning reader, pre-registered gates | The floor fixes retrieval. Learned controllers keep more evidence at 5% but convert little: one paired win, one loss, none after Holm, none on the frontier. This reader refuses more as prompts grow (peak near 3k tokens). NEGATIVE, with a mechanism |
-| 14 | A token price for kept memory: labels counted in the budget, plug-in Bayes archiving at a pre-set price | No-go at the free gate: the priced rule never beats keep-last-0 + top 5 on evidence at equal memory; needed model AUC 0.62–0.74; a per-token price archives long turns, not lines. NEGATIVE (free) |
-| 15 | A query-aware floor head: which 5 of 16 to retrieve, learned listwise | Free gate: +0.08 all-found evidence at half the tokens. Reader: +0.047 accuracy (0.513 vs 0.466) at 745 vs 1,554 tokens; two of three arms win; Holm-adjusted p 0.058. First learned row beyond the rule frontier; replicates over 3 training seeds on a second host (+0.044, seed SD 0.002). POSITIVE |
-| 16 | Set-valued GRPO on the selection head with the reader's verdict as reward | Gate fails: +0.0125 (−0.005, +0.033) held-out over the imitation start; flat in 4 of 5 folds. Labels already a sufficient target for this head. NEGATIVE (pre-registered) |
-| 18 | Second-family judge check; exploratory LoCoMo reader test | Granite agrees with Qwen on 97% (κ 0.95), similar error rates; ranking and the head's gain hold (+0.040, CI excludes 0). Exploratory: head transfers to LoCoMo, +0.087 (post hoc). CONFIRMS |
-| 19 | Adaptive k (5, 8 or 16 of 32); reader test §19c | Adaptivity stopped at its time box (the ceiling is the finding). Reader: LME `fixed8` 0.545 vs §15 head 0.500 (+0.045, CI +0.011..+0.079) at 1,049 tokens, PASS; LoCoMo `fixed5` +0.023 (CI −0.001..+0.048), no pass. Exploratory: LME `fixed16` −0.057 vs `fixed8` (context rot on a controlled pair); LoCoMo `fixed16` 0.344 at 734 tokens beats FIFO 10% (0.295 at 3,087). $0.36. §19d confirmation (head B, second host): −0.026 (CI −0.066..+0.015), NOT CONFIRMED; the decomposition repeats (P(correct \| in view) −0.088); $0.10 |
-| 20 | Write action: notes beside the top 8 (§20) | Gate FAILED for both note arms (containment vs `fixed8`: +0.028 retrieval-time notes, +0.043 stored session notes, bar +0.05; both CIs above 0); no reader stage. Session notes are the most token-efficient evidence (+0.043 for about 300 tokens vs +0.060 for 1,520 raw). Gate spend about $0.81 (four pods) |
-| 21 | Sequential task, lossy memory (LoCoMo; free, scripted) | Oracle gate PASSES: oracle − best rule +0.177 (CI +0.126..+0.224) on old-evidence questions; cross-fitted learned notes reach +0.038 (AUC 0.74–0.84), leaving +0.139 for §22; unlimited-archive control gap +0.016. $0 |
-| 22 | Credit for the note-writer (simulator, free) | Per-write hindsight credit beats uniform GRPO (MLP +0.015; linear +0.036); time-forward (label-free) ≈ uniform; counterfactual best RL (0.141). No RL variant beats the supervised writer (0.146); from the supervised init (§22b) RL makes it worse (−0.027). §22c (KL to init, update count chosen on an inner split): level with supervised, −0.001 (CI −0.012..+0.011), clause FAILS narrowly; RQ3 closed. $0 |
-| 23 | Reader size ladder (Qwen 3B/7B/14B, Granite 2B/8B) | Claim 2 NON-INFERIOR: fixed8 at 7B minus FIFO at 14B +0.034 (CI −0.013..+0.079), closes 150% of the size gap. Claim 1 NOT SHOWN: fixed8 at 3B minus FIFO at 7B −0.121, closes 56%. Granite secondary not shown. $0.83 |
-| 24 | Reader families (Llama, Gemma 3, Phi-4; two sizes each) | Lift (a) PASSES in all six readers (+0.06 to +0.16). Size step (b): Gemma 3 4B→12B NON-INFERIOR (+0.015, CI −0.028..+0.057; closes 111%); Llama −0.051 and Phi-4 −0.117 NOT SHOWN. "Smaller gains most" holds in Llama only. $1.44 |
-| 25 | StreamMemBench zero-shot transfer of the §19 head (free close) | Closed without a paid run at the user's decision; $0. Evidence in view on 541 evaluation anchors: FIFO 0.93 / 0.91 / 1.00 (initial / revised / follow-up), `fixed8` 0.32 / 0.23 / 0.10: the head does not transfer, because recency wins on this benchmark |
-| 26 | OpenJev (open Jev re-creation) as a controller | Arm B (selector, 8 of the head's 32 candidates): B − FIFO +0.045 (CI +0.004..+0.087), BETTER; B − `fixed8` −0.036 (CI −0.081..+0.009), not shown; B's prompts 2,373 tokens vs 1,049. Arm A (memory manager) cost only: ~94 GPU-s per question (~$15 per 1,000); accuracy not run by decision. $0.64 |
-| 27 | LRE (published query-blind scorer) as a baseline controller | LRE-slot (8 of the head's 32): 0.109, far below FIFO (−0.328) and the head (−0.428), evidence in view 0.03. LRE-native (in place of recency): +0.028 vs FIFO (CI −0.002..+0.057), non-inferior. About $0.23 shared with §28 |
-| 28 | Query rewriting for the head's 32 candidates | Rule time filter (b): NO GO at its free gate. LLM rewrite (a): training gate passed at v3 (v1 malformed, v2 invented ranges); test folds +0.006 overall (CI −0.017..+0.030) and +0.024 on temporal (n = 127, CI −0.016..+0.063), non-inferior, not better. About $0.23 shared with §27 |
-| 29 | A reader-utility training signal for the §19 head | Utility head − `fixed8` −0.013 (CI −0.051..+0.026), blend − `fixed8` −0.002: both UNDETERMINED; both beat FIFO + floor (+0.09, +0.10). The utility head picks longer turns. Closed as a negative (§29b, branch `reader-utility`). About $1.02 ($0.87 partial run + half of the shared pod) |
-| 30 | UtilMem: the §19 head zero-shot on spread-out evidence among look-alike distractors | Closed without a pod run at the user's decision (2026-10-10); the free part (adapter, checks, stub run, price) is the record. $0 |
-| 31 | Test-time training (qTTT) on the 3B reader: claim 1 of §23 without LoRA | Closed without a pod run at the user's decision (2026-10-10): little gain in a third-party re-creation at small scale, and our prompts are far shorter than qTTT's target. Free part is the record. $0 |
-| 32 | The §19 head against standard rerankers of the same 32 candidates | Reader: head − logistic regression (31 parameters) +0.013 (CI −0.017..+0.043), head − zero-shot cross-encoder +0.013 (CI −0.030..+0.053): NON-INFERIOR, not better; only BM25 order is clearly worse (+0.068). `fixed8` is 3 distinct heads, not 5. About $0.15 (half of the shared pod) |
-
-**What the false-abstention work (§33–§57) inherited from this era.**
-- **Protocol (§13, D-05).** LongMemEval-S, all 500 questions in 5 stratified folds; folds 0–1 are development and
-  folds 2–4 confirmation. The reader prompt is frozen at `7b5fc30`: a brief note of at most 80 words, then
-  `Answer: <short phrase>`, with "unknown" as the abstention reply; 256 output tokens, greedy.
-- **Memory view (§19).** The `fixed8` arm: 8 turns chosen by the reader-free §19 head from 32 BM25 candidates. The
-  controller does not depend on the reader, so every reader sees byte-identical prompts.
-- **Readers and caches (§23, §24).** Qwen 2.5 3B/7B/14B and Granite 2B/8B (`runs/exp23_*`,
-  `cache/generations_exp23_*`); Llama 3.2 3B / 3.1 8B, Gemma 3 4B/12B and Phi-4-mini / Phi-4 (`runs/exp24_*`,
-  `cache/generations_exp24_*`; since 2026-11-11 all in tarball K01). `memctl.jacobian_data` rebuilds every prompt
-  from these.
-- **Results the thesis deck still cites (STATE F1, F2).** `fixed8` − FIFO + floor ≈ +0.10 to +0.11 accuracy on
-  LongMemEval (470 answerable questions) at about 1,049 against about 2,960 prompt tokens: §19c +0.113 (+0.072,
-  +0.155), §23 +0.102. The lift has a 95% interval above 0 in 10 of 11 readers (§23–§24; Granite 2B the exception).
-  Sources: §19c `runs/exp19_paid*` and `runs/exp19_paid_report.md` (in `archive/memctl-era/memctl-era-data.tar.zst`); §23/§24
-  `runs/exp23_*`, `runs/exp24_*` and the two verdict files (since 2026-11-11 in `archive/false-abstention/kept/K01`); full text at the tag.
-- **Judge labels.** `runs/exp23_verdicts.json` and `runs/exp24_verdicts.json`: Qwen2.5-7B with LongMemEval's official
-  judge prompts, one judge for every reader; a second-family check (Granite 8B) agreed on 97% (§18).
+**Setup of §33–§44, which use real questions.** LongMemEval-S, 500 questions in 5 folds (folds 0–1 for development, 2–4 for
+confirmation), and LoCoMo. Each reader sees the same 8 retrieved turns. The prompt asks for a note of at most 80 words, then
+`Answer: <short phrase>`, with "unknown" as the way to abstain; 256 output tokens, greedy.
 
 ## 33–57. False abstention: the groundwork (condensed, 2026-10-12 to 2026-11-11)
 
@@ -152,129 +71,6 @@ random component sets of the same shape, and a logit bias at matched effect.
 
 Programme spend to 2026-11-11: about $34.32 on RunPod against a $36 cap (STATE.md, Spend).
 
-## 58 onward. Self-doubt (live)
-
-No § entry yet. The thesis now asks which layers, attention heads and neurons cause self-doubt in reasoning models:
-a model that receives a valid update in the middle of its thinking and still answers the old problem (Wu, Miroyan et
-al., arXiv 2510.11713). Stages 0–2 were run on 2026-11-09 and 2026-11-10 as a separate project. Their
-pre-registration and results sections are in [selfdoubt/PROPOSAL.md](selfdoubt/PROPOSAL.md), their summaries in
-`selfdoubt/results/`, and their spend in [selfdoubt/SPEND.md](selfdoubt/SPEND.md).
-
-New experiments take the next § number, with the self-doubt stage named in the title. The conventions are in
-[REPRODUCE.md](REPRODUCE.md). Every entry is checked against [research/PAPER_CONTRACT.md](research/PAPER_CONTRACT.md)
-and uses this template:
-
-```markdown
-## §NN. <Stage>: <question in one line>
-
-**Before (written before any output exists)**
-- Contract line: <the line of PAPER_CONTRACT.md this fills, e.g. "§3, beats a simple baseline?">
-- Result that would change the plan: <the outcome, and what we would do then>. If none, the experiment is not run.
-- Alternative it rules out: <named explanation> (E2)
-- Pre-registration commit: <sha>. Inputs: <paths and sha256>. Command: <one line>.
-- Cost estimate: <$ and wall-clock, from a timed unit>
-
-**Result**
-- <readings, each beside its baselines: random set, logit bias, prompt fix> (E1, section 6)
-- What it does and does not show. Correlational read-outs are labelled as such.
-- Checks: 10 raw outputs read by the user (E6); intervention verified to change activations if null (E7);
-  fresh review of code, logs and data, pass/fail (E5).
-
-**After**
-- Significance table changed? <yes: which cell, old → new | no>
-- Decision: continue / narrow / stop, and why.
-- Actual cost: <$ and wall-clock> (E9)
-```
-
-## §58. RQ1 (decision window): when is it decided whether the 1.7B uses the update? (GSM8K dev)
-
-Status: **pre-registration frozen 2026-11-12 (the user's "Go"). Built by the Executor; reviewed by the Advisor and an
-independent fresh review (five fixes applied). Nothing run.** Research question RQ1 of
-`research/RESEARCH_QUESTIONS.md` (draft 3, not yet adopted).
-
-**Before (written before any output exists)**
-- **Contract line:** §3, "Is the explanation causal and specific?" (its first condition: whether a decision point
-  exists), and §9's first kill result (no decision point, A4).
-- **Result that would change the plan:**
-  - **Prefix (A2)** → RQ2 moves to what in the prefix decides the outcome, and RQ3 (model swap) is promoted.
-  - **Window (H or A1)** → RQ2 runs in that window.
-  - **Branching (A4)** → no component-level RQ2; the paper moves to the fallback claim, and the user decides whether
-    to continue.
-- **Alternatives it separates:** H/A1 (a window) against A2 (decided by the prefix) against A4 (branching path).
-- **Model and data:** Qwen3-1.7B (revision 70d244cc), thinking mode, U0 (no guidance), cut 0.9, GSM8K **dev only**.
-  - Cut 0.9 was chosen from dev rates (stale 49 / 58 / 62 at cuts 0.3 / 0.5 / 0.9).
-  - Dev counts at cut 0.9: 62 stale, 143 new, 36 other, 9 dropped (the no-update answer equals the new answer).
-- **Inputs:**
-  - dev store `runs/selfdoubt/s0c_pod1/dev/full/Qwen3-1.7B/gen.jsonl` (sha256 2d446a51…0376);
-  - split `selfdoubt/frozen/split.json` (sha256 c9e99ab2…2703, seed 56);
-  - the frozen Stage 0 scorer (`selfdoubt/scoring.py`, `stage0_report.score_model`).
-- **Items:** 30 items whose U0 run at cut 0.9 is stale and 30 whose run is new, drawn at random with seed 56 from the
-  pool left after excluding 2 items (371, 482) whose token ids cannot be recovered exactly (pool: 61 stale, 142 new;
-  item list `selfdoubt/frozen/rq1_items.json`, sha256 45d56592…3f10). Each item's
-  existing U0 continuation is its reference trace; no new reference is generated.
-- **Procedure:**
-  1. **Checkpoints:** t = 0, 16, 32, 64, 128, 256 and 512 tokens after the end of the update, then every 512 tokens,
-     all before the reference's first `</think>` (answer_start), **plus a final checkpoint at t = answer_start**
-     (the whole thinking, just before `</think>`). "last" is that final checkpoint for every item. For t ≥
-     answer_start an item has no thinking left, so it contributes 0 to D(t).
-  2. **Resamples:** at each checkpoint, keep the prompt, the thinking up to the cut, the update and the reference's
-     first t tokens. Sample N = 20 fresh continuations with the Stage 0 settings (temperature 0.6, top-p 0.95,
-     top-k 20, max 16,384 tokens, vLLM).
-  3. **Scoring:** stale / new / other with the frozen scorer, against the item's existing no-update (N-arm) run at
-     cut 0.9, applied to the same text Stage 0 scored: the reference's first t tokens followed by the new
-     continuation. Truncated continuations are excluded from p(t) and counted. p(t) is the stale fraction among scored
-     continuations; new and other fractions are reported too.
-  4. **Control:** on 20 of the 60 items, resampling from the no-update (N-arm) run at t = 0, and at t = 128 where that
-     run reaches it (about 10 items; the N-arm runs end 17–517 tokens after the cut). It measures how often the final
-     answer stays the same under resampling when there is no update, mainly at t = 0.
-  5. **Completeness and provenance:** a verdict is given only if every planned (item, checkpoint, resample) key is
-     present; otherwise the report says NO READING. A resume refuses to mix runs whose item-list sha, N or max_tokens
-     differ. The run records the sha256 of `rq1_window.py`, `engines.py`, `common.py` and `scoring.py`, and the
-     pre-registration commit.
-- **Reading (primary, across items).** Per-item noise makes a per-item ±0.10 rule unusable at N = 20: in simulation,
-  an item whose true stale probability never changes (p = 0.5) passes it only 3% of the time, so almost every item
-  would look "unsettled". The primary reading therefore pools items and subtracts the known sampling noise:
-  - **D(t)** is the mean over items of (p̂(t) − p̂(last))² − v̂(t) − v̂(last), where v̂ = p̂(1 − p̂)/(N − 1). It is an
-    unbiased estimate of the mean squared change in the true stale probability still to come after t.
-  - **R(t) = D(t) / D(0)** is the share of that movement remaining after t.
-  - Intervals come from an item bootstrap (2,000 draws, seed 56, 95%).
-- **Decision rules, applied in order:**
-  1. **Prefix (A2):** √D(0) ≤ 0.10 (the stale probability moves by less than 0.10 on average after the update) and
-     p̂(0) ≤ 0.10 or ≥ 0.90 for at least 60% of items.
-  2. **Flat but undecided (counts as A4):** √D(0) ≤ 0.10 but p̂(0) is not extreme for 60% of items. The stale
-     probability stays mid-range until the answer, so sampling decides it late.
-  3. **Window (H/A1):** otherwise, R(256) ≤ 0.20 (at least 80% of the movement is over by 256 tokens), with the
-     interval's upper end ≤ 0.35, **and** R(256) ≤ 0.20 (point) on the items whose answer_start is beyond 512 tokens.
-     Short items contribute 0 at t = 256 because their thinking is over, so the long-item check keeps short traces
-     from producing a window by themselves. If the long-item point is above 0.20, the result is UNDETERMINED.
-  4. **Branching (A4):** otherwise. If R(256) > 0.20 while the interval's upper end is still ≤ 0.35, or the point is
-     ≤ 0.20 while the interval's upper end is above 0.35, the result is **UNDETERMINED**, and the decision returns
-     to the user.
-  If D(0) cannot be computed, or is ≤ 0, the result is NO READING. The number of bootstrap draws with D(0) ≤ 0 is
-  reported. Item counts at each t are reported, and R(256) is also reported by reference class (stale references
-  are longer: median answer_start 1,474 tokens against 684 for new).
-- **Secondary, per item, descriptive:** t\* is the first checkpoint after which every p̂ stays within ±0.30 of p̂(last).
-  A constant p = 0.5 passes this rule 80% of the time in simulation, p = 0.2 94%. The share of items with t\* ≤ 256 is
-  reported, split by the reference outcome (stale vs new).
-- **What it does not show:** which components decide (RQ2), anything about MATH-500 or the 8B, or any held-out
-  result. Every number here is dev.
-- **Checks:** the user reads 10 random raw continuations (E6). A fresh review of the code, logs and data before spend
-  (E5). The resampling prefix is verified token for token against the reference trace on 5 items before the run.
-- **Pre-registration commit:** 86abbc2.
-- **Command:** `python selfdoubt/rq1_window.py verify`, then the pod script `selfdoubt/rq1_window_pod.sh` (generation
-  with resume), then `python selfdoubt/rq1_window.py report`. Stub plan: `selfdoubt/plans/rq1_stub.env`.
-- **Cost estimate:** generation only. 10,920 continuations in all (main and control, final checkpoints included). The
-  reference traces have 12.56 M tokens left after their checkpoints, a first guide to how much will be generated. To be
-  timed on a stub before any quote. Budget: the gmail RunPod account (about $15 left). Approval needed.
-
-**Result**
-- Not run.
-
-**After**
-- Significance table changed? —
-- Decision: —
-- Actual cost: —
-
 ## §59. False abstention across families: a gated screen (W dev; closed)
 
 Status: **closed 2026-11-16 as pre-registered (D-90); R1 fails for all three families.** Proposal
@@ -282,7 +78,7 @@ Status: **closed 2026-11-16 as pre-registered (D-90); R1 fails for all three fam
 review (E5) and no reading of raw outputs (E6) were done;** the readings below come from the gated report alone.
 
 **Before** (from the proposal, committed before any output: 09d2ac1 through 59dd40c)
-- **Contract line:** none in the self-doubt contract. The screen decides whether the closed false-abstention line is a
+- **Contract line:** none in the contract then in force. The screen decides whether the closed false-abstention line is a
   workshop paper or a thesis chapter only (proposal §2).
 - **Result that would change the plan:** a family passing R1 → a confirmation on the sealed seed 56. No family
   passing → stop; D-86 stands.
@@ -334,7 +130,7 @@ Engine check: the 20 Qwen P0 stage-0 rows are token-identical between the laptop
   results review and no raw-output read (E6) were done (dev only, closed at the gate).
 
 **After**
-- Significance table changed? No (the self-doubt contract's table has no false-abstention cell).
+- Significance table changed? No (the contract then in force had no false-abstention cell).
 - Decision: **stop**, as pre-registered (proposal §6: "R1 fails for all three: stop"); D-90.
 - Actual cost: one Berkeley A40 pod, 2026-11-13 00:14:15–01:43:53 PT, 5,378 s; billed $0.903 (billing record
   $0.90279, read 2026-11-18; SPEND row 12).
@@ -746,6 +542,10 @@ d308209c. Report `runs/fa_e16/S67_fp32/report.json`.
 
 ## §70. E17: logit-bias curve against the two-head ablation on split N (post hoc, descriptive; closed)
 
+**Read with (2026-12-22, D-110).** "On the curve" is the frozen rule's word, not a test of equality: the pair is not shown
+to beat a logit bias. The bias acts only from the answer marker on, the ablation at every position. The reason given below
+for the upper bound of exactly 0 covers 306 of the 501 zero draws; the other 195 fall on the flat stretch from −6 to −8.
+
 Status: **closed 2026-12-20 (STATE F45).** Plan `research/plans/2026-12-20-fa-e17-bias-sweep-N.md` (5c480ae3; Lab
 protocol posted). Build 881b8589, 205c94e4, 359df7cf; stub 65522fb5; run and report 8925021d (2026-12-20 10:24 PT).
 Scripts: `scripts/fa_e17_bias_sweep.py` (driver, curve, bootstrap, verdict), `scripts/fa_e17_modal.py` (Modal job),
@@ -810,6 +610,12 @@ Scripts: `scripts/fa_e17_bias_sweep.py` (driver, curve, bootstrap, verdict), `sc
 
 ## §71. E18: does gold-in-view false abstention replicate outside Qwen on a model-neutral prompt battery? (pre-registered; closed)
 
+**Corrected 2026-12-22 (D-110; marked in place below).** (1) A first-token bias does release Qwen's refusals on N2.
+(2) The denial check misses common phrases, so gold-in-note is overstated. (3) The pattern "was seen under P1, not under these
+four prompts"; P1 was not run on seed 70. (4) "Gold-in-view" here means gold-in-note. (5) The design read NOT SETTLED as "no
+neutral prompt makes Qwen falsely abstain"; Qwen did, so the reading below was written after the result. (6) Some (person,
+gold city) pairs on direct-lookup and update rows also occur in dev set W. The verdict stands.
+
 Status: **closed 2026-12-20 (STATE F46).** Decision D-107, with amendments A1 (36f949b6) and A2 (0c35f5d4) made before
 the freeze. Design `docs/superpowers/specs/2026-12-20-fa-e18-neutral-battery-design.md` (3028ce62; Lab protocol
 c3d51a0a). Build 75c07382, 5ceee6dd (A1), 90995ca3 (A2); stub 128486df; W format survey 6427d69c; freeze 16cc099c
@@ -865,15 +671,19 @@ assembly, answer-line locator, gate, measures, verdict), `scripts/fa_e18_modal.p
   beside "does not provide" or "no information". Qwen N2–N4: most refusals have no gold in the note (N0 128 of 148,
   153 of 230, 145 of 269). Llama N1, N3, N4: gold anywhere in the note 0.55, 0.50, 0.51.
 - **Post hoc (Advisor, not part of the verdict):** if gold-plus-denial (N3) also counted, Qwen N1 would reach 0.74
-  and pass, and Llama's best cell (N1) would be 0.55; the word on that reading would be DOES NOT REPLICATE.
+  and pass, and Llama's best cell (N1) would be 0.55 (raw shares; base-weighted 0.788 and 0.517); the word on that reading would be DOES NOT REPLICATE.
+- **Correction to the label (2026-12-22):** the denial check misses "does not mention", "cannot determine" and similar. Of the
+  rows it counts as gold with no denial, 49 of 57 (N1), 0 of 20 (N2), 32 of 40 (N3) and 79 of 79 (N4) carry one. Clean
+  gold-in-note is therefore at most about 0.14 of Qwen's refusals on any prompt (N2, 20 of 148).
 - **Bias curves (descriptive):**
-  Qwen N1 FA 0.585<!-- src: runs/fa_e18/report.json#/curves/qwen3b|N1/FA/4 --> at b = 0 and 0.572<!-- src: runs/fa_e18/report.json#/curves/qwen3b|N1/FA/0 --> at b = −8 (Uns 0.003<!-- src: runs/fa_e18/report.json#/curves/qwen3b|N1/Uns/4 --> throughout); Llama N1 FA 0.332<!-- src: runs/fa_e18/report.json#/curves/llama3b|N1/FA/4 --> at b = 0 and 0.208<!-- src: runs/fa_e18/report.json#/curves/llama3b|N1/FA/0 --> at b = −8. Qwen's refusals are not released by a first-token bias: the refusal is
-  settled in the note, or written as a quoted "unknown" (R11), before the answer token.
+  Qwen N1 FA 0.585<!-- src: runs/fa_e18/report.json#/curves/qwen3b|N1/FA/4 --> at b = 0 and 0.572<!-- src: runs/fa_e18/report.json#/curves/qwen3b|N1/FA/0 --> at b = −8 (Uns 0.003<!-- src: runs/fa_e18/report.json#/curves/qwen3b|N1/Uns/4 --> throughout); Llama N1 FA 0.332<!-- src: runs/fa_e18/report.json#/curves/llama3b|N1/FA/4 --> at b = 0 and 0.208<!-- src: runs/fa_e18/report.json#/curves/llama3b|N1/FA/0 --> at b = −8. Within b ≥ −8 a first-token bias barely
+  releases Qwen's refusals on N1, N3 and N4. On N2 it does: FA 0.354<!-- src: runs/fa_e18/report.json#/curves/qwen3b|N2/FA/4 --> at b = 0 and 0.117<!-- src: runs/fa_e18/report.json#/curves/qwen3b|N2/FA/0 --> at b = −8. *(Corrected 2026-12-22; the
+  earlier text said no prompt was released.)*
 
 **After**
 - Significance table changed? Yes, for the "outside Qwen" line: under prompts tuned on no family, Gemma and Phi show
   essentially no false abstention, and Llama's refusals are not of the gold-in-view kind. For Qwen, the clean
-  note-then-refuse pattern is a property of P1; under neutral prompts Qwen refuses more often, but its notes either
+  note-then-refuse pattern was seen under P1 and not under these four prompts; there Qwen refuses more often, but its notes either
   omit the gold or name it beside a denial. Caveat for the paper: the neutral prompts ask for a sentence or two, so
   the note has less room to name the gold than P1's note step.
 - Decision: narrow (Advisor's recommendation; the user's Go on this record, 2026-12-20). No further cross-family
@@ -881,6 +691,12 @@ assembly, answer-line locator, gate, measures, verdict), `scripts/fa_e18_modal.p
   $4.257 (stub $0.522, survey $0.266, run $3.469) against the run cap of $7.69 (`runs/fa_e18/spend_drafts.md`).
 
 ## §72. E19: is Qwen's false abstention tied to the word "unknown"? (pre-registered; closed)
+
+**Read with (2026-12-22, D-110).** The 20 random knockouts barely move the margin, so their maximum of 0 shows that arbitrary
+tokens do not matter, not that the option is special among the tokens these heads read. The two heads were blocked together, so
+L28h2 has no credit of its own. SKIP's drop is uneven: FA falls to 0.72 of its "unknown" level on two-step questions and to
+0.21–0.24 on the others. Some direct-lookup and update (person, gold city) pairs also occur in dev set W; the redrawn two-step
+rows release 36 of 46.
 
 Status: **closed 2026-12-21 (STATE F47).** Decision D-108, with amendment A3 (7509903b) made before the freeze. Design
 `docs/superpowers/specs/2026-12-20-fa-e19-fallback-token-design.md` (rev 1, c4e3e7a8). Build ffdebda8, a59a5167 (R5),

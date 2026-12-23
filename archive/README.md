@@ -1,13 +1,13 @@
 # archive/
 
-Packed data that is not on `main`: `fa-raw/` (the paper's raw outputs, 2026-12-22) and the closed work packed on
-2026-11-11. It is gitignored. Only this README and the `SHA256SUMS` files are tracked.
+Packed data that is not on `main`: `fa-raw/` (the paper's raw outputs, 2026-12-22) and `false-abstention/` (the
+groundwork, §33–§57, packed 2026-11-11). It is gitignored. Only this README and the `SHA256SUMS` files are tracked.
 
 ## `fa-raw/`: raw outputs of the false-abstention paper (packed 2026-12-22)
 
 One `<experiment>.tar.zst` per experiment, with a `<experiment>.sha256` list of its files. They hold the raw rows,
 logs and launch records that are no longer on `main`, plus raw outputs that were never committed:
-36 archives, 478,401 files. Every file was read back after packing and its sha256 matched. The sha256 of each
+35 archives, 478,399 files. Every file was read back after packing and its sha256 matched. The sha256 of each
 archive is in [`fa-raw/SHA256SUMS`](fa-raw/SHA256SUMS). The archives themselves are not on git and not hosted yet.
 
 Paths start at the repository root, so unpack there:
@@ -18,9 +18,8 @@ zstd -dc --long=27 archive/fa-raw/fa_e18.tar.zst | tar -xf - --skip-old-files
 ```
 
 - `fa_e8` holds E8, E8a, E8b and the E8 stub. Other stub folders are in their experiment's archive.
-- `removed_code` holds the launch settings, launch tools, old scripts and `selfdoubt/SPEND.md` that left `main`.
-- Everything that left `main` is also in git history at commit `01ac6534c`:
-  `git show 01ac6534c:selfdoubt/SPEND.md`.
+- `removed_code` holds the launch settings, launch tools and old scripts that left `main`.
+- Everything that left `main` is also in git history at commit `01ac6534c`.
 - `runs/fa_e5/anthropic_spend.json` existed in three versions; the other two are stored as `.from-<worktree>` copies.
 
 | Archive | Files | MB |
@@ -59,26 +58,12 @@ zstd -dc --long=27 archive/fa-raw/fa_e18.tar.zst | tar -xf - --skip-old-files
 | `fa_e20` | 15,177 | 1.0 |
 | `fa_screen` | 12,397 | 22.1 |
 | `removed_code` | 104 | 0.2 |
-| `selfdoubt` | 2 | <0.1 |
 | `top` | 1 | <0.1 |
 
-## Code and record: git tags, not folders
+## `false-abstention/`: the groundwork (packed 2026-11-11)
 
-| Era | Tag | Commit | What is at the tag |
-|---|---|---|---|
-| Memory controllers (Experiments 1–32, STATE F1–F10) | `memctl-era-final` | 0c016d4 | memctl-era code, configs, record |
-| False abstention (§33–§57, STATE F11–F24) | `false-abstention-era-final` | ef91067 | `memctl/`, `scripts/`, `tests/`, `docs/`, full `EXPERIMENTS.md`, reviews, proposals, briefings, audits, roles, ~12.2k tracked run files |
-
-The tags exist only on this laptop. The origin repo is public and nothing was pushed. The single-file copy of the
-whole history is the bundle. It is on this laptop only until the user copies it elsewhere; the Mac route was blocked
-on 2026-11-11 (ssh: permission denied).
-- `archive/llm-memctl-all-2026-11-11.bundle` (291 MB; sha256 `8cd070f3e9c60f7115b89da4dd8540ddbfe97f81578d3f8f739ced6d0ace3edd`);
-- restore with `git clone llm-memctl-all-2026-11-11.bundle`.
-
-## Data
-
-**`memctl-era/`** holds the data of Experiments 1–32. Its two tarballs date from 2026-11-08; their manifests list paths
-only. The sha256 of each tarball is in `memctl-era/SHA256SUMS`.
+The code, tests, docs, full `EXPERIMENTS.md` and about 12.2k tracked run files are at tag `false-abstention-era-final`
+(ef91067). The data is here.
 
 **`false-abstention/`** holds every file that was under `runs/`, `cache/`, `data/` and `external/jacobian-lens` on
 2026-11-11. The only exceptions are the deletions listed below. The tarballs come in two tiers:

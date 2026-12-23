@@ -548,30 +548,30 @@
  {
   "id": "F37.2",
   "finding": "F37",
+  "text": "\u22120.17",
+  "file": "runs/fa_e9_a6/pod/report.json",
+  "pointer": "/post_hoc/2_gold_vs_abstain_side/P2/dla_L33h10_own"
+ },
+ {
+  "id": "F37.3",
+  "finding": "F37",
   "text": "\u22120.03",
   "file": "runs/fa_e9_a6/pod/report.json",
   "pointer": "/post_hoc/2_gold_vs_abstain_side/P1-OPT/dla_L33h10_own"
  },
  {
-  "id": "F37.3",
+  "id": "F37.4",
   "finding": "F37",
   "text": "\u221210.1",
   "file": "runs/fa_e9_a6/pod/report.json",
   "pointer": "/post_hoc/2_gold_vs_abstain_side/P1/rest_of_network"
  },
  {
-  "id": "F37.4",
+  "id": "F37.5",
   "finding": "F37",
   "text": "\u221214.3",
   "file": "runs/fa_e9_a6/pod/report.json",
   "pointer": "/post_hoc/2_gold_vs_abstain_side/P1-FMT/rest_of_network"
- },
- {
-  "id": "F37.5",
-  "finding": "F37",
-  "text": "\u221217.1",
-  "file": "runs/fa_e9_a6/pod/report.json",
-  "pointer": "/post_hoc/2_gold_vs_abstain_side/P1-REST/rest_of_network"
  },
  {
   "id": "F37.6",
@@ -1636,6 +1636,20 @@
   "text": "0.572",
   "file": "runs/fa_e18/report.json",
   "pointer": "/curves/qwen3b\\|N1/FA/0"
+ },
+ {
+  "id": "F46.11",
+  "finding": "F46",
+  "text": "0.354",
+  "file": "runs/fa_e18/report.json",
+  "pointer": "/curves/qwen3b\\|N2/FA/4"
+ },
+ {
+  "id": "F46.12",
+  "finding": "F46",
+  "text": "0.117",
+  "file": "runs/fa_e18/report.json",
+  "pointer": "/curves/qwen3b\\|N2/FA/0"
  },
  {
   "id": "F47.1",
