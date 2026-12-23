@@ -1,8 +1,3 @@
-"""E5 Task 1: registry additions, Qwen 3 template, the no-system route, stage 0 rules (scripts/fa_e5.py). Tokenizers only.
-Plan research/plans/2026-11-19-fa-e5-qwen-family-freeform.md rev 2 (5b4c2dc).
-
-    HF_HUB_OFFLINE=1 PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python -m pytest tests/test_fa_e5.py -q
-"""
 from __future__ import annotations
 
 import json
@@ -118,7 +113,6 @@ def test_merge_reports_cut_counts(tmp_path):
     assert s["gate"]["qwen3_8b"] == "not measurable" and s["stage0"]["qwen3_8b"] == {"P1": "FAIL", "P2": "PASS"}
     assert s["stage0_cuts"]["qwen3_8b"] == {"P1": {"cut": 3, "empty": 0, "think_leak": 0},
                                            "P2": {"cut": 1, "empty": 0, "think_leak": 0}}
-
 
 
 def test_stage0_repetition_on_final_span_and_p1_gate(tmp_path):

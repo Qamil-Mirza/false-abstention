@@ -1,16 +1,10 @@
 #!/usr/bin/env python
-"""The false-abstention paper's numbers, one per line, from the source tags in research/STATE.md (F26 onward).
+"""List the paper's numbers from the source tags in research/STATE.md, or print one from its summary.
 
-Each number in STATE.md carries `<!-- src: <summary>#<JSON pointer> -->`. This script lists them with an ID, and
-prints any one number read from its summary (no model call, no per-row outputs needed):
-
-    .venv/bin/python scripts/paper_numbers.py            # the table: id, finding, number, summary#pointer
-    .venv/bin/python scripts/paper_numbers.py F33.2      # prints that number, recomputed from its summary
-    .venv/bin/python scripts/paper_numbers.py --markdown # the README reproduce table
-    .venv/bin/python scripts/paper_numbers.py --write    # refresh results/paper_numbers.json from STATE.md
-
-`python -m selfdoubt.check_numbers research/STATE.md` checks every tag at once. The summaries themselves are rebuilt
-from per-row outputs by each experiment's report script (REPRODUCE.md); those outputs ship as checksummed tarballs.
+    .venv/bin/python scripts/paper_numbers.py              # id, finding, number, summary#pointer
+    .venv/bin/python scripts/paper_numbers.py F33.2        # one number
+    .venv/bin/python scripts/paper_numbers.py --markdown   # the README table
+    .venv/bin/python scripts/paper_numbers.py --write      # refresh results/paper_numbers.json
 """
 from __future__ import annotations
 
@@ -22,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from selfdoubt.check_numbers import TAG_RE, resolve_pointer  # noqa: E402
+from check_numbers import TAG_RE, resolve_pointer  # noqa: E402
 
 STATE = ROOT / "research/STATE.md"
 MANIFEST = ROOT / "results/paper_numbers.json"     # the same list, committed, for trees without research/ (release)

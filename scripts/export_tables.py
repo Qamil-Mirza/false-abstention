@@ -1,14 +1,9 @@
 #!/usr/bin/env python
-"""Export the paper's summary JSONs as flat CSV tables under results/tables/ (one per experiment).
+"""Export the paper's summary JSONs as CSV tables, one per experiment.
 
-Columns: model,prompt,arm,metric,value,ci_lo,ci_hi,n,source. `source` is `<summary path>#<JSON pointer>` to the value,
-so every row can be checked against its summary (tests/test_export_tables.py). Rows come from a walk of each summary:
-- a dict holding an estimate (`bw`, `est`, `rate` or `share`) and a `ci95` pair gives one row (metric = its key);
-- every other numeric leaf gives one row with no interval.
-Path segments that name a model or a prompt fill those columns; the remaining segments, joined by "/", are `arm`.
-Numeric series longer than 50 (curves, bootstrap draws) stay in the JSON. Strings, booleans, and the sections listed in SKIP (row lists for hand reading, notes, hashes) are left out.
+Each row's `source` is `<summary path>#<JSON pointer>`. Series over 50 values, strings and SKIP sections are left out.
 
-    .venv/bin/python scripts/export_tables.py            # writes results/tables/*.csv
+    .venv/bin/python scripts/export_tables.py
 """
 from __future__ import annotations
 

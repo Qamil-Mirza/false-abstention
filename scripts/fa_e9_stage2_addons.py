@@ -1,13 +1,7 @@
 #!/usr/bin/env python
-"""E9 stage-2 review add-ons (Advisor 2026-11-24). Adds to runs/fa_e9/report_stage2.json and changes no verdict:
-- verdict_notes: the scale test is not validated, because the Qwen positive control failed;
-- descriptive (not pre-registered, decides nothing):
-  (a) Llama / Gemma / Phi FA, Uns, NtR, disc under P1 and CN on S62 and SQuAD held-out, paired ΔFA CIs;
-  (b) the Llama α4 scale rows turned into abstentions: NtR (the note holds the gold) and the replies. The pod saved
-      only the abstain indicators, so `texts` re-runs the base and found arms on the laptop CPU (fp32), with
-      the same hooks, on those rows only, and checks the indicators against the pod's.
+"""E9 stage 2: descriptive add-ons to report_stage2.json for the other families; no verdict changes.
 
-    PYTHONPATH=$PWD:$PWD/scripts python scripts/fa_e9_stage2_addons.py [texts --weights DIR]
+    PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python scripts/fa_e9_stage2_addons.py [texts --weights DIR]
 """
 from __future__ import annotations
 

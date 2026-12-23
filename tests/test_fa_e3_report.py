@@ -1,7 +1,3 @@
-"""E3 Task 4: gate, Holm family, paired condition effects, no-caution rule (scripts/fa_e3_report.py). Synthetic data.
-
-    PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python -m pytest tests/test_fa_e3_report.py -q
-"""
 from __future__ import annotations
 
 import json
@@ -93,8 +89,6 @@ def test_report_refuses_on_freeze_mismatch(tmp_path):
     with pytest.raises(SystemExit, match="freeze sha"):
         R.report(fz, "S58", tmp_path / "run")
 
-
-# ---------------------------------------------------------------------------------------------- Task 4 freeze pieces
 
 FZ = {"models": ["qwen3b", "llama3b", "gemma4b"],
       "gate": {"order": ["P1", "Pconf", "Pstrict", "EVfront", "EVback", "EVblock", "P0"],

@@ -1,8 +1,3 @@
-"""E3 Tasks 1-2: prompt variants and evidence repositioning (scripts/fa_e3.py). Prompts only.
-Plan research/plans/2026-11-17-fa-e3-scenarios.md rev 2.
-
-    PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python -m pytest tests/test_fa_e3.py -q
-"""
 from __future__ import annotations
 
 import difflib
@@ -33,8 +28,6 @@ def w0():
     """W cases in the generator's form (P0 sentences), as stored in cases54."""
     return E1.rows("W", "P0")
 
-
-# ---------------------------------------------------------------------------------------------- Task 1
 
 def test_variant_only_changes_note(w1):
     for name, new in E3.VARIANTS.items():
@@ -69,8 +62,6 @@ def test_scored_tasks():
     for c in ("P1", "P0", "P2", "EVblock", "EVfront", "EVback"):
         assert E3.scored_tasks(c) == ("DE", "RC", "TU")
 
-
-# ---------------------------------------------------------------------------------------------- Task 2
 
 def _lines(prompt):
     mem = prompt.split("## Memory\n")[1].split("\n\n## Current input")[0]
@@ -141,8 +132,6 @@ def test_h0_raises(w0):
     with pytest.raises(ValueError):
         E3.reposition(next(x for x in w0 if x["hardness"] == "H0"), "front")
 
-
-# ---------------------------------------------------------------------------------------------- Task 3
 
 def test_e1_freeze_and_code_untouched(tmp_path, monkeypatch):
     """Building E3 rows and layouts (a dry run of the E3 plan) changes neither E1's freeze nor E1's code."""

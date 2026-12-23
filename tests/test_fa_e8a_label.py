@@ -1,4 +1,3 @@
-"""E8a labels, judge routing and the 60-row judge check (plan Task 3; Review Focus 1-3)."""
 import json
 import sys
 from pathlib import Path

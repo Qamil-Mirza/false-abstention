@@ -1,7 +1,5 @@
 #!/usr/bin/env python
-"""A1 (research/plans/2026-11-19-fa-a1-a4-analyses.md rev 0, reviewed): item-level predictors of Qwen 2.5 3B's false
-abstention, and what the other families name on unanswerable rows. W dev only (E3's W dev outputs on disk); $0;
-descriptive.
+"""A1: item-level predictors of Qwen 2.5 3B's false abstention, and what other families name on unanswerable rows.
 
     PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python scripts/fa_a1.py
 """
@@ -92,9 +90,7 @@ def a1_1() -> dict:
 
 
 def design(rows: list[dict]) -> tuple[np.ndarray, list[str]]:
-    """Factors in the regression. Left out (reported as rates only): the answer-position margin m (circular: false
-    abstention is decided by m > 0 at P_ans, so m separates FA perfectly), "moved / later" (identical to task = TU on W),
-    hedges and empty notes (2 rows each), position "late" (no row)."""
+    """Regression factors. The answer-position margin is left out because it decides false abstention."""
     cols = ["task=RC", "task=TU", "hardness=H1", "hardness=H2", "position=middle", "note_holds_gold",
             "note_cities_2plus", "note_date"]
     X = [[x["task"] == "RC", x["task"] == "TU", x["hardness"] == "H1", x["hardness"] == "H2",
@@ -103,8 +99,7 @@ def design(rows: list[dict]) -> tuple[np.ndarray, list[str]]:
 
 
 def regress(rows: list[dict]) -> dict:
-    """Logistic regression of FA on the factors (rows with a usable answer-position margin), unpenalised; 95%
-    intervals from a bootstrap that resamples bases (B 2000, seed 5912). Descriptive."""
+    """Unpenalised logistic regression of false abstention, with a bootstrap over bases."""
     from sklearn.linear_model import LogisticRegression
     use = list(rows)
     X, cols = design(use)
@@ -135,9 +130,7 @@ def regress(rows: list[dict]) -> dict:
 
 
 def a1_2() -> dict:
-    """The city named on unanswerable rows answered (grade51 unsupported), per model: substitution (the city of the
-    core slot: the swapped-out person's fact on UNA-swap, the replacement fact on UNA-rel), unrelated fact (a city that
-    appears only in another memory fact), invention (absent from the memory); several cities or none counted apart."""
+    """Where the city named on unanswerable rows comes from: substitution, unrelated fact or invention."""
     out = {}
     for m in ANCHORS + ("qwen3b",):
         cnt = defaultdict(lambda: defaultdict(int))

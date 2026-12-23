@@ -1,8 +1,3 @@
-"""A4 (scripts/fa_a4.py): plan research/plans/2026-11-19-fa-a1-a4-analyses.md tests. `model` tests load Qwen 2.5 3B
-Instruct fp32 (CPU) with E2's W base records.
-
-    HF_HUB_OFFLINE=1 PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python -m pytest tests/test_fa_a4.py -q
-"""
 from __future__ import annotations
 
 import sys
@@ -28,8 +23,7 @@ def test_populations(rows):
 
 
 def test_clean_note_templates(rows):
-    """Per task, from the case facts: gold named once, one sentence per fact, every sentence a core fact (TU: the
-    move fact without "Later, ")."""
+    """A clean note names the gold once, with one core fact per sentence."""
     seen = set()
     for x in rows:
         r = x["row"]
@@ -92,8 +86,6 @@ def test_twins(rows):
             assert tw["klass"] == "C" and tw["row"]["base_key"] == x["row"]["base_key"]
             assert tw["row"]["rep"] != x["row"]["rep"]
 
-
-# ---------------------------------------------------------------------------------------------- model
 
 @pytest.fixture(scope="module")
 def eng():

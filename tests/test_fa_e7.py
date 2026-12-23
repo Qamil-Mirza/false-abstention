@@ -1,7 +1,3 @@
-"""E7 (scripts/fa_e7.py): plan research/plans/2026-11-20-fa-e7-base-vs-instruct.md. No model weights needed.
-
-    PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python -m pytest tests/test_fa_e7.py -q
-"""
 from __future__ import annotations
 
 import sys
@@ -14,8 +10,6 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
 import fa_e7 as E7  # noqa: E402
 
-
-# ---------------------------------------------------------------------------------------------- stop rule
 
 @pytest.mark.parametrize("text,stop,want,cut,ended", [
     ("Kate lives in Leeds.\nAnswer: Leeds\nNote: more", "max_new", "Kate lives in Leeds.\nAnswer: Leeds", True, True),
@@ -50,8 +44,6 @@ def test_stage0_on_cut_text():
     assert not E7.stage0_e7([good] * 19)["pass"]                                  # needs exactly 20 rows
 
 
-# ---------------------------------------------------------------------------------------------- models, prompts
-
 def test_registry_and_chat_paths():
     import fa_e1 as E1
     assert E1.REGISTRY["qwen7b_base"]["revision"] == "d149729398750b98c0af14eb82c78cfe92750796"
@@ -71,8 +63,6 @@ def test_base_input_is_raw_text_ending_at_note():
     assert tok.decode(ids) == r["prompt"] and r["prompt"].endswith("Note:")
     assert "<|im_start|>" not in tok.decode(ids)
 
-
-# ---------------------------------------------------------------------------------------------- rule B, E6
 
 def _blk(fa, lo, hi, uns=0.2, measurable=True, passes=None):
     p = measurable and fa >= 0.10 and lo >= 0.05 if passes is None else passes

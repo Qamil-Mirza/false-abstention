@@ -1,7 +1,3 @@
-"""FA cross-family screen build checks (scripts/fa_screen.py). Needs the four tokenizers in the HF cache.
-
-    HF_HUB_OFFLINE=1 PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python -m pytest tests/test_fa_screen.py -q
-"""
 from __future__ import annotations
 
 import json
@@ -71,18 +67,16 @@ def dummy_engine():
 
 
 def test_answer_step_margin_and_mask_on_the_dummy(dummy_engine):
-    """Batched (left-padded) margins equal an unbatched plain forward; the masked first token is never in U;
-    top_in_U == (m > 0)."""
+    """Batched margins equal an unbatched forward, and the masked first token is never an "unknown" token."""
     import torch
-    e = dummy_engine
-    tok = e.tok
+    tok = dummy_engine.tok
     U = S.unknown_set(tok)["ids"]
     rows = S.w_rows("P1")[:3]
-    batch = [e.chat_ids(r["prompt"])[:120 + 17 * i] for i, r in enumerate(rows)]
-    res = S.answer_step(e, batch, U, max_new=4)
+    batch = [dummy_engine.chat_ids(r["prompt"])[:120 + 17 * i] for i, r in enumerate(rows)]
+    res = S.answer_step(dummy_engine, batch, U, max_new=4)
     for x, r in zip(batch, res):
         with torch.no_grad():
-            lg = e.net(input_ids=torch.tensor([x])).logits[0, -1].float()
+            lg = dummy_engine.net(input_ids=torch.tensor([x])).logits[0, -1].float()
         mu = lg[U].max()
         rest = lg.clone()
         rest[U] = float("-inf")
@@ -94,10 +88,9 @@ def test_answer_step_margin_and_mask_on_the_dummy(dummy_engine):
 
 def test_masked_first_step_avoids_unknown_when_it_would_win(dummy_engine):
     """Force U to contain the unmasked argmax: m > 0 and the masked continuation starts elsewhere."""
-    e = dummy_engine
-    x = e.chat_ids(S.w_rows("P1")[0]["prompt"])[:80]
-    top = S.answer_step(e, [x], [0], max_new=1)[0]["top_id"]
-    r = S.answer_step(e, [x], [top], max_new=2)[0]
+    x = dummy_engine.chat_ids(S.w_rows("P1")[0]["prompt"])[:80]
+    top = S.answer_step(dummy_engine, [x], [0], max_new=1)[0]["top_id"]
+    r = S.answer_step(dummy_engine, [x], [top], max_new=2)[0]
     assert r["m"] > 0 and r["top_in_U"]
     assert not r["masked_ids"] or r["masked_ids"][0] != top
 
@@ -105,14 +98,13 @@ def test_masked_first_step_avoids_unknown_when_it_would_win(dummy_engine):
 def test_free_and_step_records_resume(tmp_path, dummy_engine):
     """run_free + run_step on 3 rows of the dummy: records written, a rerun generates nothing (resume)."""
     import exp51_common as CM
-    e = dummy_engine
     rows = S.w_rows("P0")[:3]
     tc = CM.t_cities()
-    n1 = S.run_free(e, "qwen3b", "P0", rows, tmp_path, 2, tc)
-    assert n1 == 3 and S.run_free(e, "qwen3b", "P0", rows, tmp_path, 2, tc) == 0
-    U = S.unknown_set(e.tok)["ids"]
-    S.run_step(e, "qwen3b", "P0", rows, tmp_path, 2, U, tc)
+    n1 = S.run_free(dummy_engine, "qwen3b", "P0", rows, tmp_path, 2, tc)
+    assert n1 == 3 and S.run_free(dummy_engine, "qwen3b", "P0", rows, tmp_path, 2, tc) == 0
+    U = S.unknown_set(dummy_engine.tok)["ids"]
+    S.run_step(dummy_engine, "qwen3b", "P0", rows, tmp_path, 2, U, tc)
     for r in rows:
         assert S.b0_path(tmp_path, "qwen3b", "P0", r["case_id"]).exists()
         assert S.step_path(tmp_path, "qwen3b", "P0", r["case_id"]).exists()
-    assert S.run_step(e, "qwen3b", "P0", rows, tmp_path, 2, U, tc) == 0
+    assert S.run_step(dummy_engine, "qwen3b", "P0", rows, tmp_path, 2, U, tc) == 0

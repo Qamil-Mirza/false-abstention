@@ -1,5 +1,9 @@
-"""Tests for selfdoubt.check_refs: every reference must resolve to a real record (network faked)."""
-from selfdoubt import check_refs as cr
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+import check_refs as cr  # noqa: E402
 
 ARXIV_OK = """<feed><entry><id>http://arxiv.org/abs/2510.11713v4</id>
 <published>2025-10-13T17:00:00Z</published><title>Are Large Reasoning

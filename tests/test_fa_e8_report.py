@@ -1,4 +1,3 @@
-"""E8 shared gate, stop rule and report (plan Task 4; Review Focus 4)."""
 import sys
 from pathlib import Path
 

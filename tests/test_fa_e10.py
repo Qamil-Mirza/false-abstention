@@ -1,4 +1,3 @@
-"""E10 (research/plans/2026-11-26-fa-e10-llama-second-family.md): Llama 3.2 3B second-family gate."""
 import json
 import sys
 from datetime import datetime
@@ -22,8 +21,6 @@ def _ids(tok, p):
     import fa_e1 as E1
     return E1.chat_ids(tok, X.KEY, p, "P1")
 
-
-# ---------------------------------------------------------------------------------------------- Task 1
 
 def test_plain_matches_e9(tok):
     rows = X.cell_rows("W", "plain")
@@ -103,8 +100,6 @@ def test_tqengine_routes_by_arm(tok):
     assert e.marker == "inner" and e.fingerprint()["clock"] == "question date"
 
 
-# ---------------------------------------------------------------------------------------------- Task 2
-
 def _src(cell):
     return {r["case_id"]: json.loads((X.SRC[cell] / f"{r['case_id']}.json").read_text()) for r in X.cell_rows("W", cell)}
 
@@ -147,8 +142,6 @@ def test_qwen_label_check():
     r = X.qwen_label_check()
     assert (r["refusals"], r["note_label"], r["twin_gold"]) == (32, 30, 30), r
 
-
-# ---------------------------------------------------------------------------------------------- Task 3
 
 def test_w_both_measures():
     rows = X.cell_rows("W", "both")
@@ -224,8 +217,6 @@ def test_readout_rules():
         "not confirmed; an update-only claim needs its own design and fresh seed")
     assert X.readout({"W": ok, "fresh": other})["label"] == "not confirmed; the contract fallback stands; W is dev only"
 
-
-# ---------------------------------------------------------------------------------------------- Task 4
 
 def test_work_orders():
     assert X.work("W") == ["DIhiTQ", "plain_twin", "DIhi_twin", "DIhiTQ_twin"]

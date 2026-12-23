@@ -1,17 +1,9 @@
 #!/usr/bin/env python
-"""E15 judge path: E5's FROZEN Claude judge on all three arms (spec "Grading"; plan
-research/plans/2026-12-03-fa-e15-llama-note-length.md). fa_e14_judge's requests / count / submit pattern on E15's rows
-and arms; the shared pieces (unique_requests, local_tokens, record_state, settled, _append, e5_measured, file names) are
-imported from fa_e14_judge unedited. Everything judge-side is fa_e5_judge's, unedited.
+"""E15: grade all three arms with E5's frozen Claude judge.
 
-Requests. One per (arm, case_id) of every DIR/llama3b__<arm>.jsonl: fa_e5_judge.build_request(row, text) with the W
-row's question and the ARM's own user prompt (fa_e15_screen.build; it enters only the custom_id). A reply with no
-Answer: line goes to the judge too (fa_e5_judge.split_reply: REASONING empty, FINAL = the whole reply). Identical
-(case, prompt, reply) triples share one custom_id.
-
-    .venv/bin/python scripts/fa_e15_judge.py requests --dir runs/fa_e15/W           # local, no API
-    .venv/bin/python scripts/fa_e15_judge.py count --dir runs/fa_e15/W              # count_tokens (free); key needed
-    .venv/bin/python scripts/fa_e15_judge.py submit --dir runs/fa_e15/W --cap USD   # SPEND: the user's own line first
+    .venv/bin/python scripts/fa_e15_judge.py requests --dir runs/fa_e15/W           # local
+    .venv/bin/python scripts/fa_e15_judge.py count --dir runs/fa_e15/W              # free; needs the API key
+    .venv/bin/python scripts/fa_e15_judge.py submit --dir runs/fa_e15/W --cap USD   # paid
 """
 from __future__ import annotations
 
@@ -137,8 +129,7 @@ def count_quote(client, d) -> dict:
 
 
 def submit_all(client, d, cap: float, poll_s: int = 30) -> dict:
-    """fa_e14_judge.submit_all's flow (sub-batches of MAX_BATCH, one retry, bounded against the cap left, E5's spend
-    file), batches named e15_<dir>_NN; resumable."""
+    """Submit in sub-batches with one retry, within the cap left; resumable."""
     import fa_e5_validate as V
     d = Path(d)
     if cap is None or cap <= 0:

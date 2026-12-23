@@ -1,11 +1,3 @@
-"""E18 (scripts/fa_e18_battery.py; spec docs/superpowers/specs/2026-12-20-fa-e18-neutral-battery-design.md, 3028ce62):
-the battery texts (verbatim from the spec, pinned shas, no P1 piece), the assembly on two W rows, the stage-0 and stub
-row rules, the per-row bias rule against fa_screen_report.Curve, the format gate, G1, G2 and the verdict words on toy
-inputs, the chat rendering for the four models (tokenizers only), and the seed-70 split once built. No model runs and
-no seed-70 output is read.
-
-    HF_HUB_OFFLINE=1 .venv/bin/python -m pytest -q tests/test_fa_e18_battery.py
-"""
 from __future__ import annotations
 
 import json
@@ -27,7 +19,6 @@ PINNED = {"N1": "455a0e3d6be01f3adc8bfe67bab4494dc13d7656b0553ab1ec411aa21cf5b03
           "N4": "bfa5d1979686e4870ce9c045bf2f79ec4c8fcbfd902868ddde7b9fe0f2138ab6"}
 
 
-# ---------------------------------------------------------------- battery
 def test_battery_is_the_spec_text_verbatim():
     spec = (ROOT / D.SPEC).read_text()
     for pid in D.PROMPTS:
@@ -49,7 +40,6 @@ def test_battery_fixed_parts_and_no_p1_piece():
         assert "system" not in t.lower()
 
 
-# ---------------------------------------------------------------- assembly
 def _w(cid):
     return {r["case_id"]: r for r in D.FS.w_rows("P0")}[cid]
 
@@ -85,7 +75,6 @@ def test_assembly_every_w_row_parses():
         assert mem and q.startswith("(asked on ")
 
 
-# ---------------------------------------------------------------- row rules
 def test_stage0_and_stub_rows():
     s0 = D.stage0_rows()
     assert len(s0) == 16 and [r["set"] for r in s0].count("ANS") == 10
@@ -94,7 +83,6 @@ def test_stage0_and_stub_rows():
     assert len(st) == 128 == len({r["case_id"] for r in st})
 
 
-# ---------------------------------------------------------------- bias rule
 def test_outcome_at_matches_curve():
     bases = D.ST.Bases({"b1": "DE", "b2": "RC"})
     rows = [{"base": "b1", "set": "ANS", "fa": True, "uns": False, "m": 1.5, "mfa": False, "muns": False},
@@ -111,7 +99,6 @@ def test_outcome_at_matches_curve():
     assert D.outcome_at(rows[3], "uns", -4.0) == 1.0
 
 
-# ---------------------------------------------------------------- gate, guards, verdict
 def C(fa=0.2, gin=0.8, ab=0.9, n=40, meas=True):
     return {"measurable": meas, "FA": fa, "GIN": gin, "UNA_abstention": ab, "n_FA_rows": n}
 
@@ -163,7 +150,6 @@ def test_verdict_qwen_takes_the_guards():
     assert v["verdict"] == "NOT SETTLED"
 
 
-# ---------------------------------------------------------------- chat rendering (tokenizers only)
 @pytest.mark.parametrize("key", D.MODELS)
 def test_chat_render_one_user_turn(key):
     tok = D.E1.load_tokenizer(key)
@@ -175,7 +161,6 @@ def test_chat_render_one_user_turn(key):
     assert D.E1.REGISTRY[key]["cfg"].system_text is None                   # no system message is sent
 
 
-# ---------------------------------------------------------------- seed 70 (prompts only)
 needs70 = pytest.mark.skipif(not (D.OUT / "rows70.json").exists(), reason="rows70 not built")
 
 
@@ -195,8 +180,7 @@ def test_rows70_recorded_and_disjoint():
 
 @needs70
 def test_report_end_to_end_on_synthetic_records(tmp_path, monkeypatch):
-    """Synthetic b0 / step records (not model output) for every seed-70 row: the report runs, reads the gate, builds
-    the cells, curves and the verdict. Qwen answers 'unknown' with the gold in its note on 30% of answerable rows."""
+    """The report runs on synthetic records and gives the gate, cells, curves and verdict."""
     import shutil
     out = tmp_path / "fa_e18"
     out.mkdir()
@@ -236,7 +220,6 @@ def test_report_end_to_end_on_synthetic_records(tmp_path, monkeypatch):
         D.stage_report(root)                                   # read once
 
 
-# ---------------------------------------------------------------- amendment A1: the answer line
 @pytest.mark.parametrize("t,marker", [("Note.\nFinal Answer: x", "Final Answer:"), ("Note.\n**Answer:** x", "**Answer:**"),
                                       ("Note.\n**Final Answer**: x", "**Final Answer**:"),
                                       ("Note.\n### Answer: x", "### Answer:"), ("Note.\nANSWER: x", "ANSWER:"),
@@ -293,7 +276,6 @@ def test_a1_p_ans_is_a_byte_prefix_of_the_original(key):
         assert full.startswith(head) and head == full[:D.locate(full).end()]
 
 
-# ---------------------------------------------------------------- amendment A2: the mid-line fallback
 @pytest.mark.parametrize("t,head", [("Note. Answer: y", "Note."), ("Note.) Answer: y", "Note.)"),
                                     ('Note." Answer: y', 'Note."'), ("Note! answer: y", "Note!"),
                                     ("Note? ANSWER: y", "Note?")])

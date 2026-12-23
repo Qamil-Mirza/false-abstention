@@ -1,14 +1,8 @@
 #!/usr/bin/env python
-"""E10 pre-launch stub (research/plans/2026-11-26-fa-e10-llama-second-family.md, Task 4 Step 7), on the laptop and
-pod-like: run with HF_HUB_OFFLINE=1, an empty HF cache and a weights dir laid out as the pod builds it (bundled
-runs/fa_e1/pod_files + sha-checked shards), so a gated-repo lookup fails here as it would on the pod. Llama only.
-8 rows of every arm on W and the fresh split (the 8 longest prompts per cell; twin arms: the twins of those 8, for
-timing only) through fa_e10.run under the committed freeze and fresh.json, outputs under runs/fa_e10_stub. Pass 1
-stops at a deadline after the first chunk; pass 2, a new process, resumes. Records peak RSS and seconds per row by arm.
+"""E10 pre-launch stub on the laptop: 8 rows per arm in two passes, recording peak memory and time per row.
 
-    env -u FA_ALLOW_DOWNLOAD HF_HUB_OFFLINE=1 HF_HUB_CACHE=<empty> PYTHONPATH=$PWD:$PWD/scripts \
-        .venv/bin/python scripts/fa_e10_stub.py gen --pass 1 --weights <pod-like dir>
-    ... gen --pass 2 --weights <pod-like dir>;   ... summary
+    HF_HUB_OFFLINE=1 HF_HUB_CACHE=<empty> .venv/bin/python scripts/fa_e10_stub.py gen --pass 1 --weights <dir>
+    ... gen --pass 2 --weights <dir>;   ... summary
 """
 from __future__ import annotations
 
@@ -62,7 +56,6 @@ def gen(pas: int, weights: str | None, device: str, threads: int) -> dict:
 
 
 def summary() -> dict:
-    import fa_e1 as E1
     _patch()
     fr = X.fresh_split(committed=True)
     res = {}

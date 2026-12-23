@@ -1,12 +1,6 @@
-"""E2 seed-57 rules, report pieces and freeze checks (scripts/fa_e2_heads.py), synthetic data, no model load.
-Plan research/plans/2026-11-17-fa-e2-qwen-heads.md rev 2 (87a09ae), decision rules; Advisor GATE fixes 2026-11-17.
-
-    PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python -m pytest tests/test_fa_e2_report.py -q
-"""
 from __future__ import annotations
 
 import json
-import shutil
 import sys
 from pathlib import Path
 
@@ -25,8 +19,6 @@ def counts(n_bases=40, per=3, seed=0):
     bases = [f"b{i}" for i in range(n_bases) for _ in range(per)]
     return bases, H.boot_counts(bases, B, seed)
 
-
-# ---------------------------------------------------------------------------------------------- rule 1
 
 def test_rule1_strict_gt_max():
     bases, C = counts()
@@ -70,8 +62,6 @@ def test_rule1_population_mask():
     X[1::2, 0] = 1                                             # releases only outside the population
     assert H.rule1(X, pop, C)["found"] == 0.0
 
-
-# ---------------------------------------------------------------------------------------------- rule 2
 
 def _rule2_data(dfa_found, dta_found, n_bases=40, per=4, seed=2):
     bases, C = counts(n_bases, per, seed)
@@ -119,8 +109,6 @@ def test_rule2_uniform_push_is_B1_reference():
     r = H.rule2(DM, fa, ta, C)
     assert abs(r["S"]) < 0.1 and r["R"] == pytest.approx(1.0, abs=0.15) and r["verdict"] == "FAIL"
 
-
-# ---------------------------------------------------------------------------------------------- evaluate, wording
 
 def _rows(rel_found=0.7, rel_rand=0.05, cmean_rel_found=0.6, dm_scale=1.0, n_bases=30, seed=3, drop_arm=None):
     rng = np.random.default_rng(seed)
@@ -199,8 +187,6 @@ def test_total_block_incomplete():
     assert t["agent_pair"]["status"] == "incomplete" and t["agent_pair"]["missing"] == 2
 
 
-# ---------------------------------------------------------------------------------------------- B1
-
 def test_b1_block_first_crossing_from_base():
     rows = []
     for i in range(20):
@@ -213,8 +199,6 @@ def test_b1_block_first_crossing_from_base():
     assert blk["grid"][0] == 0 and blk["curve"]["base"]["release_primary"] == 0.0
     assert blk["target"] == 0.4 and blk["status"] == "matched" and blk["b"] == pytest.approx(8.0)
 
-
-# ---------------------------------------------------------------------------------------------- seed-57 arms, loader
 
 def test_seed57_arms_names_and_meanall_random():
     ranking = json.loads(H.RANKING.read_text())
@@ -237,8 +221,6 @@ def test_rows_s57_loader():
     import fa_e1 as E1
     assert rs[0]["prompt"] == E1.arm_prompt(H.rows57()[0]["prompt"], "P1")
 
-
-# ---------------------------------------------------------------------------------------------- freeze checks
 
 @pytest.fixture
 def fz(tmp_path, monkeypatch):

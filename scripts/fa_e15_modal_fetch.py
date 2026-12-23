@@ -1,15 +1,7 @@
 #!/usr/bin/env python
-"""E15: Llama 3.2 3B Instruct weights onto E14's Modal volume (fa-e14-weights at /w/llama3b), so the E14 GPU job
-(scripts/fa_e14_modal.py::main, unedited) runs E15's prompts file with E14_MODELS=llama3b.
+"""E15: put Llama 3.2 3B Instruct's checked weights on E14's Modal volume, keeping the other models' entries.
 
-Why a separate fetch: fa_e14_modal.fetch reads model ids from runs/fa_e14/prompts_STUB.json, downloads from the repo
-named there (meta-llama is gated; no HF token is passed) and rewrites /w/MANIFEST.json with the fetched models only.
-This one follows E11's pod weights(): the bundled official config / tokenizer files (runs/fa_e1/pod_files/llama3b,
-checked against runs/fa_e1/pod_files.sha256 locally) plus the ungated mirror's two shards, each checked against the
-official LFS sha256 (fa_e15_screen.WEIGHTS_SOURCE); it then MERGES llama3b's files into /w/MANIFEST.json, keeping every
-other model's entries (fa_e15_screen.merge_manifest). CPU only.
-
-    .venv/bin/modal run scripts/fa_e15_modal_fetch.py      # on the user's line (CPU minutes; storage on the volume)
+    .venv/bin/modal run scripts/fa_e15_modal_fetch.py      # paid (CPU minutes)
 """
 from __future__ import annotations
 

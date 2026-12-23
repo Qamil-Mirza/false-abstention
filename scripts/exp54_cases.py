@@ -1,12 +1,7 @@
 #!/usr/bin/env python
-"""§54: the W split (seed 55) with the §51 F2 generator, through scripts/exp53_cases.build. Data only (tokenizer
-read offline for the §51 checks).
+"""§54: build the W split (seed 55) with the §51 generator.
 
-    HF_HUB_OFFLINE=1 .venv/bin/python scripts/exp54_cases.py          # -> runs/exp54/cases54.jsonl + counts
-
-Spec: research/proposals/2026-11-07-exp54-native-switch.md rev 0 and the stage-0 freeze runs/exp54/freeze.json
-(66fcafe). Same build as N (§53): 50 bases per task, 13 rows per base, E and S keys excluded; in addition no W prompt
-equals any N prompt. Seed 56 (sealed, stage 5) is never generated here.
+    HF_HUB_OFFLINE=1 .venv/bin/python scripts/exp54_cases.py
 """
 from __future__ import annotations
 

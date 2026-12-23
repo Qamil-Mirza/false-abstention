@@ -1,6 +1,6 @@
 # Working on this thesis
 
-The live project is the false-abstention workshop paper (ICLR 2027 workshop; record from EXPERIMENTS.md §59, findings F26–F33). Self-doubt moved to its own repository (`~/Code/self-doubt`) on 2026-11-20; `selfdoubt/` here holds only shared tooling (pod launcher, number and reference checkers) and the frozen spend log.
+The live project is the false-abstention workshop paper (ICLR 2027 workshop; record from EXPERIMENTS.md §59, findings F26–F33). Self-doubt moved to its own repository (`~/Code/self-doubt`) on 2026-11-20; the number and reference checkers are `scripts/check_numbers.py` and `scripts/check_refs.py`.
 
 **Before proposing or building any experiment**, read the paper contract (`research/proposals/2026-11-16-fa-explanation-contract.md`) and state:
 1. which line of the contract it fills;
@@ -15,8 +15,8 @@ stop. The user decides.
   and size, sham positions, same-answer donors, the no-intervention baseline; the FA contract's E2 uses 20
   size-matched random sets). A logit bias and the prompt fix are bars only for a proposed fix, not for an explanation.
   Lens, probe and attention read-outs are correlational.
-- Numbers in drafts or STATE.md carry source tags and pass `python -m selfdoubt.check_numbers`; references pass
-  `python -m selfdoubt.check_refs`.
+- Numbers in drafts or STATE.md carry source tags and pass `.venv/bin/python scripts/check_numbers.py`; references pass
+  `.venv/bin/python scripts/check_refs.py`.
 - Reviews read code, logs and data, and answer pass/fail; no scores, no revising toward a reviewer's score.
 - Three failed fixes of the same error: stop and ask.
 

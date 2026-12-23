@@ -1,17 +1,9 @@
 """Check that every tagged number in a draft matches the committed result file it cites.
 
-Tag a number by putting an HTML comment right after it (invisible when the Markdown is rendered):
+A tag follows its number: `−11.17<!-- src: results/report.json#/tables/m_base -->`. The part after `#` is a JSON
+pointer. Numbers match at the precision shown, and `%` compares with 100 times the value. Untagged numbers are warnings.
 
-    the answer margin was −11.17<!-- src: selfdoubt/results/stage2_heldout_report.json#/tables/ans|128/stale/m_base -->
-
-The part after ``#`` is a JSON Pointer (RFC 6901): ``/``-separated keys, list indices as integers, ``~1`` for ``/``
-and ``~0`` for ``~``. A number followed by ``%`` is compared with 100 × the file value. The comparison uses the
-precision shown in the text (``-11.2`` matches ``-11.1703``; ``-11.18`` does not).
-
-Each source must be tracked by git and unchanged since its last commit, so the number traces to a commit hash.
-Numbers with a decimal point or a ``%`` that carry no tag are listed as warnings (errors with ``--strict``).
-
-    python -m selfdoubt.check_numbers DRAFT.md [--repo ROOT] [--strict]
+    .venv/bin/python scripts/check_numbers.py DRAFT.md [--repo ROOT] [--strict]
 """
 from __future__ import annotations
 

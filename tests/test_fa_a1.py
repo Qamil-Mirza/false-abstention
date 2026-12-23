@@ -1,4 +1,3 @@
-"""A1: note features and positions on hand-built rows (scripts/fa_a1.py)."""
 from __future__ import annotations
 
 import sys

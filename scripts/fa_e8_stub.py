@@ -1,14 +1,9 @@
 #!/usr/bin/env python
-"""E8 pre-launch stub (research/plans/2026-11-23-fa-elsewhere-search.md, Task 7 Step 1), on the laptop: one model on
-the 20 longest E8a SQuAD dev prompts x all three arms and the 20 longest E8b W prompts of one variant (DIhi, the
-longest), through the real runners (fa_e8a.run, fa_e8b.run) with in-memory freezes (not written; real freezes come
-after review) and outputs under runs/fa_e8_stub/. Pass 1 stops at a deadline after the first chunk; pass 2, a new
-process, resumes. Records peak RSS and per-row latency. No pod, no Anthropic call (the token count is `quote`).
+"""E8 pre-launch stub on the laptop: the longest prompts in two passes, recording peak memory and time per row.
 
-    HF_HUB_OFFLINE=1 PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python scripts/fa_e8_stub.py gen --pass 1 --model qwen3b
-    HF_HUB_OFFLINE=1 PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python scripts/fa_e8_stub.py gen --pass 2 --model qwen3b
+    HF_HUB_OFFLINE=1 PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python scripts/fa_e8_stub.py gen --pass 1|2 --model qwen3b
     PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python scripts/fa_e8_stub.py summary
-    PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python scripts/fa_e8_stub.py quote        (free: messages.count_tokens)
+    PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python scripts/fa_e8_stub.py quote        # free token count; needs the API key
 """
 from __future__ import annotations
 

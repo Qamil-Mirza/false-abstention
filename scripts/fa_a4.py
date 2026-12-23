@@ -1,16 +1,8 @@
 #!/usr/bin/env python
-"""A4 (research/plans/2026-11-19-fa-a1-a4-analyses.md rev 0 + bdff6d0, reviewed): the clean-note swap. On W qwen3b P1
-FA rows (E2's W base: 171, primary 158 note-then-refuse) and C rows: teacher-force the prompt, then a note, then
-"Answer:", and read the answer step as E2 (the P_ans margin m and a greedy continuation of <= 16 tokens, graded by
-grade51). Arms: own note (the model's own ids), clean note (the case's core facts, gold named), clean wrong note
-(same template, another memory city) and, on FA rows, reverse paste (the note of the C twin: same base, other rep).
-W only; no seed-56-59 row is read. $0 (laptop) or on the A2 pod.
+"""A4: replace Qwen's note with a clean, wrong or reversed one and read the answer step.
 
     HF_HUB_OFFLINE=1 PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python scripts/fa_a4.py run [--limit N]
     HF_HUB_OFFLINE=1 PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python scripts/fa_a4.py summary
-
-Evidence: causal for the note slot (teacher-forced intervention against the own-note baseline, with the wrong-note
-control); descriptive otherwise.
 """
 from __future__ import annotations
 
@@ -36,11 +28,8 @@ MARK = "\nAnswer:"
 MOVE_RE = re.compile(r"^(?:Later, )?(.+?) moved to (.+?)\.$")
 
 
-# ---------------------------------------------------------------------------------------------- notes
-
 def clean_sentences(row: dict) -> list[str]:
-    """The core facts that carry the answer, one sentence each: DE the fact naming the gold; RC the supervisor fact
-    and the supervisor's city fact; TU "<name> moved to <gold>." (from "Later, <name> moved to <gold>.")."""
+    """The core facts that carry the answer, one sentence each."""
     core = [row["facts"][i] for i in row["core_fact_indices"]]
     gold = row["gold"]
     if row["task"] == "DE":
@@ -65,8 +54,7 @@ def clean_note(row: dict) -> str:
 
 
 def wrong_city(row: dict) -> tuple[str, str]:
-    """Another city from the memory (seeded per row); rows whose memory names no other city take one from the case's
-    city pool that is not in the prompt (flagged)."""
+    """Another city from the memory, or from the city pool (flagged) when the memory names no other."""
     rng = np.random.default_rng([SEED_WRONG, int(hashlib.sha256(row["case_id"].encode()).hexdigest()[:8], 16)])
     mem = sorted(c for c in row["cities_in_prompt"] if c != row["gold"])
     if mem:
@@ -120,11 +108,8 @@ def arms_for(e, x: dict, by_base: dict) -> list[dict]:
     return arms
 
 
-# ---------------------------------------------------------------------------------------------- runner
-
 def run_row(e, x: dict, arms: list[dict], U: list[int], tc) -> dict:
-    """One prefill of the prompt; per arm the KV is copied, extended over suffix[:-1], and the answer step run by E2's
-    run_arms (m at P_ans, greedy <= 16 tokens, prefix stop)."""
+    """One prefill of the prompt, then the answer step for every note arm."""
     torch = e.torch
     pids = list(x["rec"]["prompt_ids"])
     with torch.no_grad():
@@ -147,8 +132,7 @@ def run_row(e, x: dict, arms: list[dict], U: list[int], tc) -> dict:
 
 
 def rerun_wrong(e, limit: int | None = None) -> int:
-    """Fix of the pool fallback (city_pool is the pool's name, not a list): rerun only the wrong arm on rows whose
-    record has wrong_source "pool" (seed 5914 unchanged); the old arm is kept as wrong_invalid."""
+    """Rerun the wrong-note arm on rows that hit the old pool-name bug; the old arm is kept as wrong_invalid."""
     import fa_e1 as E1
     U = E1.unknown_set(e.tok)["ids"]
     tc = CM.t_cities()
@@ -196,8 +180,6 @@ def stage_run(e, limit: int | None = None, rows: list[dict] | None = None) -> in
         n += 1
     return n
 
-
-# ---------------------------------------------------------------------------------------------- summary
 
 def summary(recs: list[dict]) -> dict:
     import fa_a1

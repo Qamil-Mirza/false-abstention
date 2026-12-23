@@ -1,10 +1,14 @@
-"""Tests for selfdoubt.check_numbers: every tagged number in a draft must match its committed source."""
 import json
 import subprocess
 
 import pytest
 
-from selfdoubt import check_numbers as cn
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+import check_numbers as cn  # noqa: E402
 
 
 @pytest.fixture

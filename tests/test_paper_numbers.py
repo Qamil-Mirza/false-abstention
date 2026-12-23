@@ -1,4 +1,3 @@
-"""scripts/paper_numbers.py: every README / STATE number resolves from its summary and matches its text."""
 from __future__ import annotations
 
 import sys
@@ -8,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
 import paper_numbers as P  # noqa: E402
-from selfdoubt.check_numbers import matches  # noqa: E402
+from check_numbers import matches  # noqa: E402
 
 
 def test_every_number_resolves_and_matches():

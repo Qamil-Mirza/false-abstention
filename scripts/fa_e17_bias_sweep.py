@@ -1,41 +1,17 @@
 #!/usr/bin/env python
-"""E17: the logit-bias Pareto curve against the L32h2 + L33h10 zeroing on §53's split N (seed 54). Plan:
-research/plans/2026-12-20-fa-e17-bias-sweep-N.md (frozen 5c480ae3; post hoc and descriptive on N).
+"""E17: logit-bias curve against zeroing L32h2 + L33h10 on split N (plan 2026-12-20-fa-e17-bias-sweep-N.md).
 
-Generation, grading and the rates are §53's code, unchanged (scripts/exp53_run.py at false-abstention-era-final):
-B1 arms = `{"arm": "B1", "dose": b, "variant": "online", "b1_ids": CM.b1_token_set(tok), "tag": "ref"}` via
-`exp53_run.run_edit_arm` (shortcut (c): the archived A40 B0 prefix through the first marker + the biased
-continuation; a row without a marker equals B0); A-target = edit c64ea090781450cf at dose 1.0 (the whole answer
-regenerated). Rows: §53's sample (FA, C, UNA; 150 each; sample.json, seed 5300) with the archived B0 records as labels
-and prefixes. Rates as §53's `rates_of` (base-weighted Rel, Uns, Dam, Deg, U1) plus Acc.
-
-    .venv/bin/python scripts/fa_e17_bias_sweep.py inputs            # local: runs/fa_e17/inputs.json (sha list)
-    python scripts/fa_e17_bias_sweep.py run --stage STUB|RUN --root R --device cuda --snapshot S [--deadline-s D]
-                                                                     # container (the Modal job below calls it)
-    .venv/bin/python scripts/fa_e17_bias_sweep.py report --root runs/fa_e17/RUN   # local: report.json, curve.png
-    .venv/bin/python scripts/fa_e17_bias_sweep.py bundle            # dry run of the Modal bundle (no compute)
-Paid (only on the user's own line in the Executor pane; the Modal timeout is the hard cap; the Modal job is in
-scripts/fa_e17_modal.py, which imports no project module at load, so the container can import it):
-    set -a; . scripts/fa_e17_<stage>.env; set +a; .venv/bin/modal run --detach scripts/fa_e17_modal.py::main
-
-Run order inside a RUN job: A-target, then b = 0, -1, ..., -12; then the extension rule (fixed in the plan): if no
-grid point has Rel >= 0.751, b = -16 and -20. Every arm is resumable per row (§53's store); a deadline stops between
-batches (exit 9). STUB: A-target only (the full 450 rows), to measure the per-row time, peak memory and the resume on a
-new container (stub a stops early on --stop-after-s; stub b resumes from stub a's rows).
-
-Verdict (plan): curve Uns(Rel), U1(Rel) through the bias points, piecewise linear along b (= ordered by Rel when Rel
-is monotone in |b|; otherwise the first crossing along b, reported); Rel* = the rerun A-target's Rel; ΔUns, ΔU1 with
-10,000 paired bootstrap resamples of base keys (stratified by task, §51's stats51 draws; one resample for every arm),
-re-interpolating at each draw's own Rel*; percentile 95%; better / on / worse.
+    .venv/bin/python scripts/fa_e17_bias_sweep.py inputs                          # list the input hashes
+    python scripts/fa_e17_bias_sweep.py run --stage STUB|RUN --root R --device cuda --snapshot S   # in the container
+    .venv/bin/python scripts/fa_e17_bias_sweep.py report --root runs/fa_e17/RUN   # report.json, curve.png
+    .venv/bin/python scripts/fa_e17_bias_sweep.py bundle                          # dry run of the Modal bundle
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
-import os
 import shutil
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -48,7 +24,6 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 import exp51_common as CM  # noqa: E402
 import exp51_stage4 as S4  # noqa: E402
 import exp53_run as E53  # noqa: E402
-from memctl.analysis import grade51 as GR  # noqa: E402
 from memctl.analysis import mech51 as MK  # noqa: E402
 from memctl.analysis import stats51 as S  # noqa: E402
 
@@ -73,7 +48,6 @@ def sha_file(p: Path) -> str:
     return sha256(Path(p).read_bytes())
 
 
-# ---------------------------------------------------------------- arms
 def b1_arm(b: float) -> dict:
     return {"name": f"B1{b:+g}", "b1": float(b), "pops": list(POPS)}
 
@@ -109,7 +83,6 @@ def E53_MANIFEST_ARMS() -> list[dict]:
     return CM.read_json(E53.MANIFEST)["arms"]
 
 
-# ---------------------------------------------------------------- rows, labels, rates
 def context(root: Path, label_root: Path = ARCH) -> dict:
     """The sample rows, their meta and the archived B0 labels (labels always from §53's B0 records)."""
     smp = CM.read_json(Path(label_root) / "sample.json")
@@ -126,8 +99,7 @@ def context(root: Path, label_root: Path = ARCH) -> dict:
 
 
 def acc_per_base(graded: dict, meta: dict) -> dict:
-    """Per base: 0.5 x share correct over its ANS rows (gold) + 0.5 x share correct over its UNA rows (abstention);
-    U1's weights (grade51.base_mixture): a base needs both kinds; CF rows excluded."""
+    """Accuracy per base: half answerable, half unanswerable; bases missing either kind are dropped."""
     by: dict = {}
     for c, r in graded.items():
         if r is None or "cls" not in r:
@@ -159,7 +131,6 @@ def rates_of(graded: dict, ctx: dict) -> dict:
     return {"n": pb["n"], **{k: bw(pb[k]) for k in ("Rel", "Uns", "Dam", "Deg", "U1", "Acc")}}
 
 
-# ---------------------------------------------------------------- curve
 def is_monotone(points: list[dict]) -> bool:
     r = [p["Rel"] for p in points]
     return all(b >= a for a, b in zip(r, r[1:]))
@@ -192,7 +163,6 @@ def words(lo, hi, lower_is_better: bool) -> str:
     return "better than the curve" if above else "worse than the curve" if below else "on the curve"
 
 
-# ---------------------------------------------------------------- bootstrap (paired over base keys)
 def boot_index(bases: S.Bases, B: int, seed: int) -> dict:
     """stats51.boot_draws' resamples as matrices (same generator, same order): task -> (B, n_task) indices."""
     rng = np.random.default_rng(seed)
@@ -218,8 +188,7 @@ def boot_means(per_base: dict, bases: S.Bases, mats: dict) -> np.ndarray:
 
 
 def matched(curve_pb: dict, target_pb: dict, bases: S.Bases, B: int = B_BOOT, seed: int = SEED) -> dict:
-    """curve_pb: b -> {Rel, Uns, U1: per-base dicts}; target_pb: the same for the rerun A-target. Point estimate on
-    the identity resample; B paired draws, each re-interpolated at its own Rel*."""
+    """ΔUns and ΔU1 at the head pair's release, with a paired bootstrap over bases."""
     bs = sorted(curve_pb, key=lambda b: -b)                   # 0, -1, ..., most negative
 
     def evaluate(mats):
@@ -251,7 +220,6 @@ def matched(curve_pb: dict, target_pb: dict, bases: S.Bases, B: int = B_BOOT, se
     return res
 
 
-# ---------------------------------------------------------------- agreement
 def agreement(rerun: dict, archived: dict) -> dict:
     keys = [c for c in rerun if rerun[c] is not None and archived.get(c) is not None
             and "cls" in rerun[c] and "cls" in archived[c]]
@@ -262,7 +230,6 @@ def agreement(rerun: dict, archived: dict) -> dict:
             "below_0.95": bool(share is None or share < AGREE_MIN)}
 
 
-# ---------------------------------------------------------------- inputs (local)
 def input_paths(ctx: dict | None = None) -> list[str]:
     ctx = ctx or context(ARCH)
     b0 = [str(S4.b0_path(ARCH, SPLIT, c).relative_to(ROOT)) for c in sorted(ctx["meta"])]
@@ -279,7 +246,6 @@ def stage_inputs() -> dict:
     return m
 
 
-# ---------------------------------------------------------------- run (container)
 def stage_run(stage: str, root: Path, device: str, snapshot: str | None, deadline_s: float | None,
               stop_after_s: float | None, backend: str = "hf", limit_rows: int | None = None) -> int:
     """backend / limit_rows are for the laptop smoke only (dummy36: the B1 arms on the first rows; no edit arm)."""
@@ -364,7 +330,6 @@ def stage_run(stage: str, root: Path, device: str, snapshot: str | None, deadlin
     return rc
 
 
-# ---------------------------------------------------------------- report (local)
 def stage_report(root: Path) -> dict:
     root = Path(root).resolve()
     ctx = context(ARCH)
@@ -462,7 +427,6 @@ def plot(res: dict, path: Path) -> None:
     fig.savefig(path, dpi=140)
 
 
-# ================================================================ CLI
 def cli(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("cmd", choices=("inputs", "run", "report", "bundle"))

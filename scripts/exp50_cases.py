@@ -1,28 +1,7 @@
 #!/usr/bin/env python
-"""§50: the case list for "why false abstention" (newly generated from the §49 generator at seed 50). Data only; the
-Qwen2.5 tokenizer is read (offline) for the pool-token and single-token checks; no model is loaded.
+"""§50: build the "why false abstention" case list from the §49 generator with seed 50.
 
-    HF_HUB_OFFLINE=1 .venv/bin/python scripts/exp50_cases.py [--bases-per-split 48|24]   # -> runs/exp50/cases50.jsonl
-
-Spec: research/proposals/2026-11-02-exp50-why-false-abstention.md rev 1 §3 (+ rev 1a); D-70. The §49 base draw, gold
-balance, nuisance fact, distractor scheme and F1 / F2 renderers are reused unchanged (scripts/exp49_cases.py,
-scripts/exp45_cases.py), with seed 50.
-
-Sets per split (48 bases per task; 24 under the rev 1a scale-down, the first two gold blocks, still balanced):
-- ANS rep a (H0 / H1 / H2): the §49 ANS-F2 prompt.
-- ANS rep b (H0 / H1 / H2): rep a with every timestamp, the question's included, shifted by +7 days (weekday labels
-  unchanged; order and relative dates kept). Nothing else differs.
-- UNA-rel (H0 / H1 / H2): the §49 relation-replaced twin at every hardness. Fixed choice of this build: the
-  replacement lines are about the base's one pool name that no distractor uses (N), with a city and (TU) a job no
-  other line of that base uses, so they never repeat a distractor line at H2 (§49's distractors 4-5 would).
-- UNA-swap (H1): rep a's H1 prompt, byte-identical memory, with the question about D, the first H1 distractor person
-  (prompt order) whose only line in the prompt is a "works as" line: DE "Where does {D} live?", RC "In which city does
-  {D}'s supervisor work?", TU "Where does {D} live now?". No such D -> no row (counted).
-- ANS-F1 (H1): the first 24 bases per task x split (the first two gold blocks); 12 under the scale-down.
-Splits: even base index dev (dev-fit: index mod 4 == 0, dev-check: index mod 4 == 2), odd held. Exact prompt duplicates
-of any §49 row (runs/exp49/cases49.jsonl) are dropped before the split; core-tuple overlap is reported, not removed.
-Every row also carries its S prompt (memory block + the frozen yes/no question), its polarity prompt and its K_v
-template (§4.1-4.2).
+    HF_HUB_OFFLINE=1 .venv/bin/python scripts/exp50_cases.py [--bases-per-split 48|24]
 """
 
 from __future__ import annotations

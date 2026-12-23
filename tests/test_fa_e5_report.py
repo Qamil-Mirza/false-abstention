@@ -1,4 +1,3 @@
-"""E5 Tasks 4-7: seed-59 loader, run order, freeze checks, measurability, passes, rule R inputs, E6 (synthetic)."""
 from __future__ import annotations
 
 import json

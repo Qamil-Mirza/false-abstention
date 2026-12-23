@@ -3,7 +3,7 @@
 ## 1. False abstention (the workshop paper, §59 onward): rebuilding the summaries
 
 Every paper number is read from a committed summary by `python scripts/paper_numbers.py <id>` (README table; no model
-call), and `python -m selfdoubt.check_numbers research/STATE.md` checks all of them. Each summary is rebuilt from its
+call), and `.venv/bin/python scripts/check_numbers.py research/STATE.md` checks all of them. Each summary is rebuilt from its
 per-row outputs by the command below; the per-row outputs are gitignored and ship as checksummed tarballs (hosting
 decided at camera-ready). Every report command first checks its committed freeze (`runs/<exp>/freeze.json`: code,
 data, prompt and layout shas) and refuses to run on changed inputs; `python scripts/verify_freezes.py` checks every

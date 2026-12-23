@@ -1,32 +1,8 @@
 #!/usr/bin/env python
-"""§45: instantiate the fixed case list (templates x pools x seed) and the §44 rev 8 stage 3 rows. Data only: the
-Qwen2.5 tokenizer is read (offline) for the pinned ids; no model is loaded.
+"""§45: build the controlled case list and the stage 3 rows. Fixed choices are recorded in cases_counts.json.
 
-    HF_HUB_OFFLINE=1 .venv/bin/python scripts/exp45_cases.py --seed 45            # -> runs/exp45_maps/cases.jsonl + cases_counts.json
-    HF_HUB_OFFLINE=1 .venv/bin/python scripts/exp45_cases.py --rows44             # -> runs/exp45_maps/rows44.jsonl (stage 3)
-
-Spec: research/proposals/2026-10-30-exp45-jlens-maps.md §3 (rev 0, 78d5ad1). Three task types x 12 base cases x four
-variants (v0 base, v1 substitution, v2 question change, v3 order change) x two formats (F1 plain chat, F2 the §23
-memory-note wrapper) x three hardness levels (H0 bare, H1 + 3 distractor facts, H2 + 10) = 864 prompts. Base cases
-with an even index are the dev half, odd the held half.
-
-Fixed choices (rev 0 leaves them open; each is recorded in cases_counts.json "design"):
-- Per task type, A, C1, J are permutations of the pools over the 12 base cases; B = the next name in that
-  permutation, B' the one after, C2 the next city: so every (task, variant) has 12 distinct golds across base cases.
-- Distractor facts (H1, H2) are about pool people other than A, B, B' (9 names: the 10th fact reuses the first
-  name with another relation), with cities other than C1, C2 (drawn without replacement) and jobs other than J. Three
-  relations, 4 / 3 / 3 of the 10: "{X} lives in {Y}.", "{X} works as a {J}.", "{X} works in {Y}.". H1 is the first 3
-  of the H2 list (H1 is a subset of H2). Each distractor gets a gap (0..n_core) by a uniform draw scaled to the
-  variant's number of core facts; core facts keep their order; the same draws serve every variant and format of a
-  base case, so variants differ only in their manipulation.
-- DE v3 places the second fact before A's fact for base cases 0, 1, 4, 5, 8, 9 and after it for 2, 3, 6, 7, 10, 11
-  (dev and held each get both placements).
-- Competitors: the core-fact entities of the gold's kind other than the gold (TU: the other city; RC v2: A; DE:
-  none). RC's intermediate is B (B' in v1) except in v2, where B is the gold.
-- F1: the facts one per line, a blank line, the question. F2: the §23 instruction and Chain-of-Note text verbatim,
-  "## Memory", one "user, <date> (<day>) 10:00: <fact>" line per fact (one day apart from 2023/03/01), "## Current
-  input", "Question: (asked on <next day> (<day>) 12:00) <question>", "Note:".
-- The months pool is defined (the proposal lists it) but no template uses it.
+    HF_HUB_OFFLINE=1 .venv/bin/python scripts/exp45_cases.py --seed 45      # cases.jsonl, cases_counts.json
+    HF_HUB_OFFLINE=1 .venv/bin/python scripts/exp45_cases.py --rows44       # rows44.jsonl
 """
 
 from __future__ import annotations
@@ -154,8 +130,7 @@ def core_variant(task: str, b: dict, variant: str) -> dict:
 
 
 def place_distractors(core: list[str], distractors: list[dict], gap_u: list[float], n: int) -> tuple[list[str], list[int]]:
-    """The fact list of one hardness: core facts in order, the first n distractors in their gaps (draw order kept).
-    Returns (facts, indices of the core facts in it)."""
+    """(facts, core indices): the core facts in order with the first n distractors in their gaps."""
     gaps = [[] for _ in range(len(core) + 1)]
     for d, u in zip(distractors[:n], gap_u[:n]):
         gaps[min(int(u * (len(core) + 1)), len(core))].append(distractor_sentence(d))
@@ -210,9 +185,7 @@ def build_cases(tokenizer, seed: int = SEED) -> list[dict]:
 
 
 def check_cases(rows: list[dict], tokenizer) -> dict:
-    """The review checks of §3: counts, distinct golds per (task, variant) across base cases, every competitor and
-    the intermediate distinct from the gold, distinct pinned first content tokens (within a case and across all pool
-    items), no distractor touching a core entity, dev / held parity. Returns {check: problems list}."""
+    """Check counts, distinct golds and tokens, distractors and split parity; returns {check: problems}."""
     problems = {k: [] for k in ("counts", "duplicate_gold", "competitor_is_gold", "pinned", "pool_tokens",
                                 "distractor_overlap", "parity", "prompt_duplicate")}
     if len(rows) != 864:
@@ -281,12 +254,8 @@ def write_cases(rows: list[dict], out: Path, problems: dict, seed: int) -> dict:
     return summary
 
 
-# ---------------------------------------------------------------------------------------------- stage 3 rows
-
 def build_rows44(eligible_path: Path = Path("runs/exp44_swapgate/rev8/eligible_qwen3b.jsonl")) -> list[dict]:
-    """The 70 rev 8 rows x (clean, swap): prompt text re-derived with the gate's own functions and checked against the
-    eligible file's shas, the evidence line's char span, the question span, gold / substitute and their read ids, the
-    §23 label and the cached §23 output (clean only). Reads the §23 traces (no model, no tokenizer)."""
+    """The 70 stage 3 rows, clean and swapped, checked against the eligible file's hashes."""
     import exp44_swap as S
     import exp44_swap_gate as G
 

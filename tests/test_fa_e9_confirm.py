@@ -1,4 +1,3 @@
-"""E9 confirmation under trigger ALL (spec §5; Advisor 2026-11-24; fourth held-out freeze amendment), synthetic rows."""
 import sys
 from pathlib import Path
 

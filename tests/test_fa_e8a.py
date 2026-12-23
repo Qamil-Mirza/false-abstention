@@ -1,4 +1,3 @@
-"""E8a (research/plans/2026-11-23-fa-elsewhere-search.md, Tasks 1-2): Commit-Abstain data, split, prompts, freeze."""
 import json
 import sys
 from pathlib import Path
@@ -61,8 +60,6 @@ def test_render_arms():
     with pytest.raises(KeyError):
         render(r, "P1")
 
-
-# ---------------------------------------------------------------------------------------------- Task 2
 
 def _fz(stage, cells=None):
     import fa_e1 as E1

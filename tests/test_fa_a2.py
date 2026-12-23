@@ -1,9 +1,3 @@
-"""A2 (scripts/fa_a2.py): plan research/plans/2026-11-19-fa-a1-a4-analyses.md tests. `model` tests load Qwen 2.5 3B
-Instruct fp32 (CPU) with E2's W base records; the Gemma and Phi DLA identities run on tiny random-weight models of
-the same classes (the sandwich norm and the (1 + w) gain are what differ).
-
-    HF_HUB_OFFLINE=1 PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python -m pytest tests/test_fa_a2.py -q
-"""
 from __future__ import annotations
 
 import sys
@@ -17,8 +11,6 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
 import fa_a2 as A2  # noqa: E402
 
-
-# ---------------------------------------------------------------------------------------------- no model
 
 def test_p1_is_p2_plus_option_phrases():
     import fa_e1 as E1
@@ -54,8 +46,6 @@ def test_knock_arms_layout():
         assert {h for _, h, _ in items} == {dict(A2.FOUND)[l]}
         assert len(items) == 21                                               # ko_option + 20 random, not base / B1
 
-
-# ---------------------------------------------------------------------------------------------- tiny models
 
 def _tiny(kind: str):
     import torch
@@ -97,8 +87,6 @@ def test_gemma_sandwich_detected():
     net2, layers2 = _tiny("phi")
     assert A2.sandwich(layers2[0]) is None
 
-
-# ---------------------------------------------------------------------------------------------- Qwen (model)
 
 @pytest.fixture(scope="module")
 def eng():
@@ -159,9 +147,7 @@ def test_option_span_absent_on_p2(eng):
 
 @pytest.mark.model
 def test_knockout_only_two_heads_at_pans(eng, base, U):
-    """Each head's knockout changes, at P_ans, only that head's o_proj input columns in its layer (the other heads of
-    the layer and every earlier layer equal), nothing at earlier positions, and gives the option keys weight 0 (the
-    rest renormalised). Both together leave every layer below 28 unchanged."""
+    """A head's knockout changes only that head, at the answer position."""
     import torch
     x = base[0]
     rec = x["rec"]

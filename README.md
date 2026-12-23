@@ -9,7 +9,7 @@ slice (SQuAD 2.0).
 
 ## Findings in brief
 
-Numbers are tagged to the summary they come from; `python -m selfdoubt.check_numbers README.md` checks them all.
+Numbers are tagged to the summary they come from; `.venv/bin/python scripts/check_numbers.py README.md` checks them all.
 
 - **It is Qwen-specific.** On held-out cases Qwen 2.5 3B falsely abstains on 0.417 <!-- src: runs/fa_e5/report.json#/models/qwen3b/P1/FA/bw -->
   of answerable questions with the "unknown" option offered; Qwen 2.5 7B, Qwen 3 1.7B and 8B, and the other families
@@ -35,7 +35,7 @@ The full record is `research/STATE.md` (findings F26â€“F33 for this paper; F11â€
 ## Install
 
     python3 -m venv .venv && .venv/bin/pip install -e '.[dev]' -c constraints.txt
-    .venv/bin/python -m pytest tests selfdoubt/tests -m "not model"
+    .venv/bin/python -m pytest tests -m "not model"
 
 Tests marked `model` load Qwen 2.5 3B Instruct in fp32 on the CPU (about 12 GB of RAM).
 

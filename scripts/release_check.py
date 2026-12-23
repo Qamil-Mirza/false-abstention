@@ -1,12 +1,9 @@
 #!/usr/bin/env python
-"""Anonymity check for the release tree: names and handles, emails, claude.ai links and absolute home paths.
+"""Find names, emails, claude.ai links and home paths in the release tree.
 
-Scans every text file under ROOT (JSON, .env, logs and notebooks included; .git skipped) and reports each hit as
-(path, line, kind), kind in {term, email, session_link, home_path}. Binary files are not scanned; skipped_binaries
-lists them for a hand check. The terms (the author's names and handles, one per line) come from the gitignored file
-`.release_terms` and are never written into the repository.
+The names come from the gitignored `.release_terms`. Binary files are listed, not scanned.
 
-    .venv/bin/python scripts/release_check.py [ROOT]     # exit 1 on any finding; prints skipped binaries
+    .venv/bin/python scripts/release_check.py [ROOT]     # exit 1 on any finding
 """
 from __future__ import annotations
 

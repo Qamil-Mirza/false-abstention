@@ -1,34 +1,7 @@
 #!/usr/bin/env python
-"""§49: the legible-abstentions case list (independent bases, labels balanced, matched twins in one split). Data only:
-the Qwen2.5 tokenizer is read (offline) for the pool-token check; no model is loaded.
+"""§49: build the legible-abstentions case list. Fixed choices are recorded in cases49_counts.json.
 
-    HF_HUB_OFFLINE=1 .venv/bin/python scripts/exp49_cases.py          # -> runs/exp49/cases49.jsonl + cases49_counts.json
-
-Spec: research/proposals/2026-11-01-exp49-legible-abstentions.md §2 (rev 0a); D-63. Templates, pools, distractor
-scheme and the F1 / F2 renderers are §45's (scripts/exp45_cases.py), imported unchanged. City-answer questions only:
-DE v0 "Where does {A} live?", RC v0 "In which city does {A}'s supervisor work?", TU v0 "Where does {A} live now?"
-(competitor: the old city).
-
-Fixed choices (each recorded in cases49_counts.json "design"):
-- Per task, 96 bases: even index dev, odd held (48 each). Within each task x split the gold city list is four seeded
-  permutations of the 12 cities concatenated (4 bases per gold city; the first 24 bases hold every city twice), and
-  the counterfactual (CF) city list is four permutations each deranged against its gold block (cf != gold; TU also
-  cf != old). Everything else of a base (A, B, TU's old city, the UNA job and pet, the 10 distractor facts and their
-  gap draws) is drawn by random.Random("49-{task}-{index}"), independent of the label.
-- No two bases of a task share their core (DE: A and the gold; RC: A, B, gold; TU: A, old, gold): A, B and the old
-  city are redrawn from the base's own stream until the core is new, so no H0 prompt repeats within or across splits.
-- Distractors follow §45: 9 pool names other than A, B (the 10th fact reuses name 0 with another relation), cities
-  other than every core city of the base and its twins, jobs other than the UNA job; H1 = the first 3, H2 = all 10.
-- Sets per split: ANS-F2 (H0 / H1 / H2, 432 rows), CF-F2 (H1, gold -> the CF city, 144), UNA-F2 (H1, 144), ANS-F1
-  (H1, the first 24 bases per task, 72). Twins share the base's distractors and gap draws.
-- Rev 0b B1 (overrides rev 0a's UNA wording): every prompt carries one nuisance fact about the queried entity after
-  the city fact(s): DE "{A} works as {a J}.", RC "{B} works as {a J}.", TU "{A} has {a pet}." (one more line than
-  §45's templates, stated). UNA = the ANS prompt with the query's city fact(s) replaced, in place, by the same number
-  of ordinary distractor lines about other people (the base's distractors 4 and 5, which H1 never uses). Same line
-  count, same hardness slots; the only difference is whether the queried relation exists.
-- R4 (proposal §3, build review fix 1): `prompt_r4` = the F2 prompt with both "unknown" sentences removed: " If the
-  memory does not contain the answer, reply: unknown" (§23 instruction) and " Reply unknown only if the memory has
-  nothing at all on the topic." (Chain-of-Note text); checked: no "unknown" (any case) remains in any prompt_r4.
+    HF_HUB_OFFLINE=1 .venv/bin/python scripts/exp49_cases.py
 """
 
 from __future__ import annotations
@@ -56,10 +29,9 @@ TASKS = ("DE", "RC", "TU")
 N_BASE = 96                      # per task: 48 dev (even) + 48 held (odd)
 N_F1 = 24                        # per task x split: the first 24 bases (every gold city twice)
 PETS = ("cat", "dog", "rabbit", "parrot")
-SETS = ("ANS", "CF", "UNA")
 SIZES = {("ANS", "F2"): 432, ("CF", "F2"): 144, ("UNA", "F2"): 144, ("ANS", "F1"): 72}   # rows per split
 R4_SENTENCE = " If the memory does not contain the answer, reply: unknown"
-R4_SENTENCE_NOTE = " Reply unknown only if the memory has nothing at all on the topic."   # build review fix 1
+R4_SENTENCE_NOTE = " Reply unknown only if the memory has nothing at all on the topic."
 QUESTIONS = {"DE": "Where does {A} live?", "RC": "In which city does {A}'s supervisor work?",
              "TU": "Where does {A} live now?"}
 
@@ -89,8 +61,7 @@ def core_key(task: str, A: str, B: str, gold: str, old: str | None) -> tuple:
 
 
 def draw_base(task: str, index: int, gold: str, cf: str, seed: int = SEED, used: set | None = None) -> dict:
-    """`used`: core keys of earlier bases of this task (both splits); A, B (and TU's old city) are redrawn from the
-    same stream until the key is new, so no two bases share an H0 prompt (and no prompt is in both splits)."""
+    """One base's names, cities and distractors, redrawn until its core differs from every key in `used`."""
     rng = random.Random(f"{seed}-{task}-{index}")
     while True:
         A, B = rng.sample(C.NAMES, 2)
@@ -131,9 +102,7 @@ def nuisance(task: str, b: dict) -> str:
 
 
 def core(task: str, b: dict, kind: str) -> dict:
-    """Core facts, gold, competitors and entities of one set (ANS / CF / UNA). Rev 0b B1: the query's city fact(s)
-    are followed by the nuisance fact; UNA replaces the city fact(s) with the same number of ordinary distractor
-    lines about other people, the base's distractors 4 and 5 (never in its H1 list; H1 = the first 3)."""
+    """Core facts, gold, competitors and entities of one set (ANS, CF or UNA)."""
     A, B = b["A"], b["B"]
     city = b["cf"] if kind == "CF" else b["gold"]
     if task == "DE":
@@ -156,7 +125,7 @@ def core(task: str, b: dict, kind: str) -> dict:
 
 
 def r4_prompt(prompt: str) -> str:
-    """Both "unknown" sentences removed (the §23 instruction's and the Chain-of-Note line, build review fix 1)."""
+    """Both "unknown" sentences removed (the §23 instruction's and the Chain-of-Note line)."""
     for sent in (R4_SENTENCE, R4_SENTENCE_NOTE):
         if prompt.count(sent) != 1:
             raise ValueError(f"{sent!r} is not in the F2 prompt exactly once")
@@ -202,15 +171,12 @@ def build_cases(seed: int = SEED) -> list[dict]:
     return rows
 
 
-# ---------------------------------------------------------------------------------------------- checks
-
 def queried_entity(r: dict) -> str:
     return r["B"] if r["task"] == "RC" else r["A"]
 
 
 def check_cases(rows: list[dict], tokenizer=None) -> dict:
-    """Counts per split, label balance, split integrity, UNA without a queried-relation city, gold present once in
-    its own fact only, no distractor touching a core entity, distinct prompts, pool tokens (with the tokenizer)."""
+    """Check counts, label balance, split integrity, gold placement, distractors and distinct prompts."""
     pr = {k: [] for k in ("counts", "balance", "split_integrity", "una_city", "gold_placement", "distractor_overlap",
                           "prompt_duplicate", "pool_tokens")}
     for split in ("dev", "held"):

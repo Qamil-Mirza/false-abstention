@@ -1,6 +1,6 @@
 #!/usr/bin/env python
-"""E17 descriptive bootstrap diagnostics (not part of the verdict): why draws fail (Rel* above or below the curve), the
-share of valid draws with dUns <, =, > 0, and how many bases differ in Uns between A-target and b = -8 / -10.
+"""E17: why bootstrap draws fail, and the sign of ΔUns across valid draws.
+
     .venv/bin/python scripts/fa_e17_diag.py > runs/fa_e17/bootstrap_diagnostics.txt
 """
 import sys, json, numpy as np

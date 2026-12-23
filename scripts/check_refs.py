@@ -1,17 +1,8 @@
-"""Check that every reference in a draft resolves to a real record.
+"""Check that every arXiv ID, DOI and OpenReview ID in a draft or BibTeX file resolves, and that titles match.
 
-Finds arXiv IDs, DOIs and OpenReview forum IDs in a Markdown draft, or reads a BibTeX file (where an entry with no
-``eprint``/``doi``/OpenReview ``url`` is itself an error). Each ID is looked up:
+OpenReview blocks automated clients, so its IDs are reported as "check by hand".
 
-- arXiv via export.arxiv.org (also warns when the ID's YYMM does not match the first-version date);
-- DOIs via api.crossref.org;
-- OpenReview via its API, which usually answers automated clients with a challenge. Those are reported as
-  "check by hand", never as passing.
-
-When a BibTeX entry has a title, the fetched title must match it. Only the IDs are sent; the client identifies
-itself generically.
-
-    python -m selfdoubt.check_refs DRAFT.md|REFS.bib
+    .venv/bin/python scripts/check_refs.py DRAFT.md|REFS.bib
 """
 from __future__ import annotations
 
@@ -26,7 +17,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-USER_AGENT = "selfdoubt-check-refs/0.1"
+USER_AGENT = "check-refs/0.1"
 ARXIV_RE = re.compile(r"(?:arxiv\.org/(?:abs|pdf|html)/|arXiv:\s*|arXiv\s+)(\d{4}\.\d{4,5})(?:v\d+)?", re.I)
 DOI_RE = re.compile(r"\b(10\.\d{4,9}/[^\s\])>\"'},]+)")
 OPENREVIEW_RE = re.compile(r"openreview\.net/(?:forum|pdf)\?id=([\w-]+)")
