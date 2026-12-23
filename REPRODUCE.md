@@ -54,7 +54,7 @@ commit `01ac6534c`.
 **Agent-proposed weight edits (§51, §53; F18, F19).** The code (`scripts/exp51_*`, `scripts/exp53_*`), summaries and
 freezes are on `main`. Their tests and per-row data are at tag `false-abstention-era-final` and in the archives.
 
-**Figures.** `.venv/bin/python scripts/paper_figures.py` writes `results/figures/`. It needs matplotlib.
+**Figures.** `.venv/bin/python scripts/paper_figures.py` writes PNGs to `results/figures/`. It needs matplotlib.
 
 | Figure | Reads | Data |
 |---|---|---|

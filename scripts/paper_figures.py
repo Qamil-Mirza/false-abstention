@@ -12,20 +12,20 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parents[1]
 
 BLUE, ORANGE, AQUA, YELLOW, MAGENTA = "#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4"
 GREY, INK, INK2 = "#9a9893", "#0b0b0b", "#52514e"
-TEXTW = 5.5  # ICLR text width, inches
+TEXTW = 5.5  # inches
 
 plt.rcParams.update({
     "font.family": "serif", "font.serif": ["Times New Roman", "Times", "Nimbus Roman", "DejaVu Serif"],
     "font.size": 8, "axes.labelsize": 8, "xtick.labelsize": 7, "ytick.labelsize": 7, "legend.fontsize": 7,
     "axes.edgecolor": INK2, "axes.labelcolor": INK, "xtick.color": INK2, "ytick.color": INK2,
     "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "grid.color": "#e6e5e1",
-    "grid.linewidth": 0.5, "axes.axisbelow": True, "lines.linewidth": 2, "pdf.fonttype": 42,
+    "grid.linewidth": 0.5, "axes.axisbelow": True, "lines.linewidth": 2,
     "legend.frameon": False,
 })
 
@@ -180,8 +180,8 @@ def main(out: Path = ROOT / "results/figures") -> list[Path]:
     out.mkdir(parents=True, exist_ok=True)
     written = []
     for draw in FIGURES:
-        fig, p = draw(), out / f"{draw.__name__}.pdf"
-        fig.savefig(p, bbox_inches="tight", metadata={"CreationDate": None})      # no date, so reruns are identical
+        fig, p = draw(), out / f"{draw.__name__}.png"
+        fig.savefig(p, dpi=300, bbox_inches="tight")
         plt.close(fig)
         written.append(p)
     return written

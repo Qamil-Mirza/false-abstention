@@ -105,7 +105,7 @@ None of these commands calls a model or needs the raw rows:
     .venv/bin/python scripts/paper_numbers.py           # every number: id, finding, value, source file
     .venv/bin/python scripts/paper_numbers.py F27.1     # one number, read from its summary
     .venv/bin/python scripts/export_tables.py           # results/tables/*.csv, one or more per experiment
-    .venv/bin/python scripts/paper_figures.py           # results/figures/*.pdf
+    .venv/bin/python scripts/paper_figures.py           # results/figures/*.png
     .venv/bin/python scripts/verify_freezes.py          # every fingerprinted file still matches its freeze
 
 `REPRODUCE.md` has the command that rebuilds each summary from its raw rows, and what each figure reads.
