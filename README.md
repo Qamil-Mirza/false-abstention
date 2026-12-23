@@ -1,4 +1,4 @@
-# Why does Qwen 2.5 3B say "unknown" when the answer is in view?
+# Tracing False Abstention in Language Models
 
 **Author(s):** Qamil Mirza
 
