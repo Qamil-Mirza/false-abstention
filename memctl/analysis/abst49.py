@@ -1,62 +1,15 @@
-"""§49: the answer prefix and the committed-design check for legible abstentions."""
+"""§49: AUROC and the committed-design check."""
 
 from __future__ import annotations
 
 import hashlib
 import json
 from pathlib import Path
-from typing import Sequence
 
 import numpy as np
 
-from memctl.analysis import patch46 as T
-from memctl.analysis.maps import ANSWER_MARKER, answer_line_done, wilson  # noqa: F401  (re-exported)
 
-METHOD_VERSION = "exp49_v0"
-SEED = 49
-MAX_NEW = {"F1": 16, "F2": 160}
-MAX_NEW_RELEASE = 16
-CLASSES = ("gold", "abstain", "competitor", "wrong", "degenerate")
-UNSUPPORTED = ("wrong", "competitor")          # build review fix 4: degenerate is not counted as unsupported
-ARMS = ("R1", "R2", "R3", "R4", "Dgold")
-BOOT_N, BOOT_SEED = 10_000, 0
 DESIGN_MARKER = "design_committed.json"
-
-
-def answer_text(text: str, fmt: str) -> str | None:
-    """F2: the first line after the last "Answer:" (None without the marker); F1: the whole text."""
-    if fmt == "F1":
-        return text
-    low = text.lower()
-    m = low.rfind(ANSWER_MARKER)
-    if m < 0:
-        return None
-    return text[m + len(ANSWER_MARKER):].split("\n")[0]
-
-
-def classify(answer: str | None, gold: str | None, competitors: Sequence[str], cities: Sequence[str]) -> dict:
-    if answer is None:
-        return {"outcome": "degenerate", "item": None}
-    hit = T.first_city(answer, cities)
-    if hit is None:
-        return {"outcome": "degenerate", "item": None}
-    item = hit[1]
-    if item == "unknown":
-        return {"outcome": "abstain", "item": item}
-    if gold is not None and item == gold:
-        return {"outcome": "gold", "item": item}
-    if item in competitors:
-        return {"outcome": "competitor", "item": item}
-    return {"outcome": "wrong", "item": item}
-
-
-def utility(outcome: str, lam: float) -> float:
-    """+1 gold, −λ wrong or competitor (unsupported), 0 abstain or degenerate (§40 / §42; build review fix 4)."""
-    if outcome == "gold":
-        return 1.0
-    if outcome in UNSUPPORTED:
-        return -lam
-    return 0.0
 
 
 def auroc(scores, labels) -> float | None:
@@ -65,13 +18,6 @@ def auroc(scores, labels) -> float | None:
     if not len(pos) or not len(neg):
         return None
     return float((pos[:, None] > neg[None, :]).mean() + 0.5 * (pos[:, None] == neg[None, :]).mean())
-
-
-def unit(v: np.ndarray) -> np.ndarray:
-    n = np.linalg.norm(v)
-    if n == 0:
-        raise ValueError("zero direction")
-    return v / n
 
 
 def design_sha(design: dict) -> str:

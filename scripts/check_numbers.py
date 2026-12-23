@@ -3,7 +3,7 @@
 A tag follows its number: `−11.17<!-- src: results/report.json#/tables/m_base -->`. The part after `#` is a JSON
 pointer. Numbers match at the precision shown, and `%` compares with 100 times the value. Untagged numbers are warnings.
 
-    python -m selfdoubt.check_numbers DRAFT.md [--repo ROOT] [--strict]
+    .venv/bin/python scripts/check_numbers.py DRAFT.md [--repo ROOT] [--strict]
 """
 from __future__ import annotations
 

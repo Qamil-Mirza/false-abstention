@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from selfdoubt.check_numbers import TAG_RE, resolve_pointer  # noqa: E402
+from check_numbers import TAG_RE, resolve_pointer  # noqa: E402
 
 STATE = ROOT / "research/STATE.md"
 MANIFEST = ROOT / "results/paper_numbers.json"     # the same list, committed, for trees without research/ (release)

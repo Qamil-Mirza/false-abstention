@@ -310,33 +310,31 @@ def _recs(e, n=2):
 
 @pytest.mark.model
 def test_capture_matches_hidden_states(eng):
-    e = eng
-    recs = _recs(e)
-    layer = E.mid_layer(e.cfg)
+    recs = _recs(eng)
+    layer = E.mid_layer(eng.cfg)
     for pos in ("P_pre", "P_ans"):
-        got = E.capture(e, recs, layer, pos)
-        assert got.shape == (len(recs), e.hidden)
+        got = E.capture(eng, recs, layer, pos)
+        assert got.shape == (len(recs), eng.hidden)
         for i, r in enumerate(recs):
             ids = E.capture_ids(r, pos)
-            with e.torch.no_grad():
-                out = e.net(input_ids=e.torch.tensor([ids]), output_hidden_states=True)
+            with eng.torch.no_grad():
+                out = eng.net(input_ids=eng.torch.tensor([ids]), output_hidden_states=True)
             ref = out.hidden_states[layer + 1][0, -1].float().numpy()
             assert np.abs(got[i] - ref).max() <= 1e-5 * max(1.0, float(np.abs(ref).max())), (pos, i)
 
 
 @pytest.mark.model
 def test_capture_does_not_change_logits(eng):
-    e = eng
-    r = _recs(e, 1)[0]
+    r = _recs(eng, 1)[0]
     ids = E.capture_ids(r, "P_ans")
-    hooks0 = [dict(m._forward_hooks) for m in e.layers]          # transformers may keep its own capture hooks
-    with e.torch.no_grad():
-        a = e.net(input_ids=e.torch.tensor([ids])).logits[0, -1].clone()
-    E.capture(e, [r], E.mid_layer(e.cfg), "P_ans")
-    with e.torch.no_grad():
-        b = e.net(input_ids=e.torch.tensor([ids])).logits[0, -1]
-    assert e.torch.equal(a, b)
-    assert [dict(m._forward_hooks) for m in e.layers] == hooks0           # capture's hook removed
+    hooks0 = [dict(m._forward_hooks) for m in eng.layers]          # transformers may keep its own capture hooks
+    with eng.torch.no_grad():
+        a = eng.net(input_ids=eng.torch.tensor([ids])).logits[0, -1].clone()
+    E.capture(eng, [r], E.mid_layer(eng.cfg), "P_ans")
+    with eng.torch.no_grad():
+        b = eng.net(input_ids=eng.torch.tensor([ids])).logits[0, -1]
+    assert eng.torch.equal(a, b)
+    assert [dict(m._forward_hooks) for m in eng.layers] == hooks0           # capture's hook removed
 
 
 def test_e6_pick_fa_first_seeded_cycling():

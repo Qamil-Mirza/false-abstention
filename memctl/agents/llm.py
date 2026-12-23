@@ -12,10 +12,3 @@ REASONING_INSTRUCTIONS = (
 )
 
 
-def final_answer(output: str) -> str | None:
-    """The text after the last 'Answer:' marker, or None when there is no marker."""
-    marker = output.lower().rfind("answer:")
-    if marker < 0:
-        return None
-    rest = output[marker + len("answer:"):].strip()
-    return rest.splitlines()[0].strip() if rest else ""

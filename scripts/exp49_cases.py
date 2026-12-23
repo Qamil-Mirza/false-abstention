@@ -29,10 +29,9 @@ TASKS = ("DE", "RC", "TU")
 N_BASE = 96                      # per task: 48 dev (even) + 48 held (odd)
 N_F1 = 24                        # per task x split: the first 24 bases (every gold city twice)
 PETS = ("cat", "dog", "rabbit", "parrot")
-SETS = ("ANS", "CF", "UNA")
 SIZES = {("ANS", "F2"): 432, ("CF", "F2"): 144, ("UNA", "F2"): 144, ("ANS", "F1"): 72}   # rows per split
 R4_SENTENCE = " If the memory does not contain the answer, reply: unknown"
-R4_SENTENCE_NOTE = " Reply unknown only if the memory has nothing at all on the topic."   # build review fix 1
+R4_SENTENCE_NOTE = " Reply unknown only if the memory has nothing at all on the topic."
 QUESTIONS = {"DE": "Where does {A} live?", "RC": "In which city does {A}'s supervisor work?",
              "TU": "Where does {A} live now?"}
 
@@ -126,7 +125,7 @@ def core(task: str, b: dict, kind: str) -> dict:
 
 
 def r4_prompt(prompt: str) -> str:
-    """Both "unknown" sentences removed (the §23 instruction's and the Chain-of-Note line, build review fix 1)."""
+    """Both "unknown" sentences removed (the §23 instruction's and the Chain-of-Note line)."""
     for sent in (R4_SENTENCE, R4_SENTENCE_NOTE):
         if prompt.count(sent) != 1:
             raise ValueError(f"{sent!r} is not in the F2 prompt exactly once")

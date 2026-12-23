@@ -2,7 +2,7 @@
 
 OpenReview blocks automated clients, so its IDs are reported as "check by hand".
 
-    python -m selfdoubt.check_refs DRAFT.md|REFS.bib
+    .venv/bin/python scripts/check_refs.py DRAFT.md|REFS.bib
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-USER_AGENT = "selfdoubt-check-refs/0.1"
+USER_AGENT = "check-refs/0.1"
 ARXIV_RE = re.compile(r"(?:arxiv\.org/(?:abs|pdf|html)/|arXiv:\s*|arXiv\s+)(\d{4}\.\d{4,5})(?:v\d+)?", re.I)
 DOI_RE = re.compile(r"\b(10\.\d{4,9}/[^\s\])>\"'},]+)")
 OPENREVIEW_RE = re.compile(r"openreview\.net/(?:forum|pdf)\?id=([\w-]+)")

@@ -1,22 +1,16 @@
-"""§45: pinned tokens and answer outcomes for the controlled tasks."""
+"""§45: pinned tokens and rank correlation for the controlled tasks."""
 
 from __future__ import annotations
 
 import hashlib
-import math
 from typing import Sequence
 
 import numpy as np
 
-from memctl.agents.llm import final_answer
 from memctl.analysis.jacobian import _ids
-from memctl.metrics import contains_answer, is_refusal, score_answer, token_f1
 
 DETERMINERS = ("the", "a", "an")
 FORMS = ("sp", "bare")
-K = 10
-MAX_NEW = 16                 # F1 (rev 1 ruling 2)
-ANSWER_MARKER = "answer:"
 
 
 def strip_determiner(text: str) -> str:
@@ -76,46 +70,6 @@ def pin_tokens(tokenizer, entities: Sequence[tuple[str, str]], unknown: bool = T
     return list(by_id.values())
 
 
-def answer_text(output: str) -> tuple[str, bool]:
-    """(the graded text, whether an `Answer:` marker was present)."""
-    parsed = final_answer(output or "")
-    return (output or "", False) if parsed is None else (parsed, True)
-
-
-def _hit(answer: str, target: str) -> bool:
-    return bool(target) and (contains_answer(answer, target) or token_f1(answer, target) >= 0.5)
-
-
-def classify(output: str, gold: str, competitors: Sequence[str] = ()) -> dict:
-    """The §23 normalised match on one output: {"outcome", "ambiguous", "answer", "answer_marker", "hits"}."""
-    answer, marked = answer_text(output)
-    gold_hit = bool(score_answer(answer, gold)["correct"]) if answer.strip() else False
-    comp_hits = [c for c in competitors if c != gold and _hit(answer, c)]
-    refusal = is_refusal(answer)
-    if gold_hit and not comp_hits and not refusal:
-        outcome = "gold"
-    elif comp_hits and not gold_hit and not refusal:
-        outcome = "competitor"
-    elif refusal and not gold_hit and not comp_hits:
-        outcome = "abstain"
-    else:
-        outcome = "other"
-    ambiguous = (gold_hit and bool(comp_hits)) or (refusal and (gold_hit or bool(comp_hits)))
-    return {"outcome": outcome, "ambiguous": bool(ambiguous), "answer": answer, "answer_marker": marked,
-            "hits": {"gold": gold_hit, "competitors": comp_hits, "refusal": refusal}}
-
-
-def wilson(successes: int, n: int, z: float = 1.959963984540054) -> tuple[float | None, float | None, float | None]:
-    """(share, lower, upper) Wilson score interval; (None, None, None) for n = 0."""
-    if n <= 0:
-        return None, None, None
-    p = successes / n
-    denom = 1 + z * z / n
-    centre = (p + z * z / (2 * n)) / denom
-    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denom
-    return p, max(0.0, centre - half), min(1.0, centre + half)
-
-
 def _average_ranks(x: np.ndarray) -> np.ndarray:
     order = np.argsort(x, kind="mergesort")
     ranks = np.empty(len(x), dtype=float)
@@ -143,14 +97,3 @@ def spearman(a: np.ndarray, b: np.ndarray) -> float | None:
 
 def sha256_text(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
-
-
-def answer_line_done(text: str) -> bool:
-    """True once the text holds an "Answer:" marker followed by a non-empty answer and the end of that line."""
-    marker = text.lower().rfind(ANSWER_MARKER)
-    if marker < 0:
-        return False
-    lines = text[marker + len(ANSWER_MARKER):].split("\n")
-    return any(line.strip() for line in lines[:-1])          # a non-empty answer line that has been terminated
-
-
