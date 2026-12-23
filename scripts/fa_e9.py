@@ -13,6 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+import repin
 
 OUT = ROOT / "runs/fa_e9"
 ROWS62 = ROOT / "runs/fa_e1/rows62.jsonl"
@@ -116,7 +117,7 @@ def grade_task(row: dict, text: str) -> dict:
     cls: answer_gold / abstain / answer_other; ntr: an abstaining answerable row whose note names the gold (the
     screen's N2 label); uns: an unanswerable row with a committed answer (grade51.UNSUPPORTED)."""
     import fa_screen as FS
-    from memctl.analysis import grade51 as GR
+    from analysis import grading as GR
     # a reply whose only Answer line opens the text (CN+REST: no cue, no note) has no "\nAnswer:"; one newline in front
     # lets grade51 find it (Advisor's devA review, 2026-11-24). Replies with a later "\nAnswer:" grade as before.
     text = "\n" + text.lstrip() if text.lstrip().startswith("Answer:") else text
@@ -175,7 +176,7 @@ def sha_file(p) -> str:
 
 
 def code_shas() -> dict:
-    return {f: sha_file(ROOT / f) for f in CODE}
+    return repin.shas(CODE)
 
 
 def tag_of(dataset: str, split: str) -> str:

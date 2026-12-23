@@ -50,6 +50,7 @@ import fa_e14_judge as FJ  # noqa: E402
 import fa_e14_screen as S  # noqa: E402
 import fa_e16_heldout as H  # noqa: E402
 import fa_e5_judge as J  # noqa: E402
+import repin
 
 # ---------------------------------------------------------------------------------------------- constants
 
@@ -557,7 +558,7 @@ def modal_pins(path: Path = RUNNER) -> dict:
     return {"python": re.search(r'debian_slim\(python_version="([^"]+)"\)', src).group(1), "torch": tm.group(1),
             "torch_index": tm.group(2), "pip": pip, "weights_volume": re.search(r'from_name\("(fa-e13-weights)"',
                                                                                  src).group(1),
-            "default_gpu": re.search(r'gpu="([^"]+)"', src).group(1), "runner_sha256": sha_file(path)}
+            "default_gpu": re.search(r'gpu="([^"]+)"', src).group(1), "runner_sha256": repin.sha(path)}
 
 
 def _env_values(p) -> dict:
@@ -585,7 +586,7 @@ def make_freeze2() -> dict:
         "rev1_freeze": {"path": _rel(H.FREEZE), "sha256": sha_file(H.FREEZE)},
         "heldout": {"path": _rel(H.HELDOUT), "sha256": sha_file(H.HELDOUT)},
         "prompts": {"path": _rel(H.PROMPTS), "sha256": sha_file(H.PROMPTS)},
-        "code": {f: sha_file(ROOT / f) for f in CODE_FILES},
+        "code": repin.shas(CODE_FILES),
         "generation": gen_settings(), "max_new": MAX_NEW, "layout": LAYOUT, "engine_name": ENGINE_NAME,
         "modal_image": modal_pins(), "weights_manifest": {"path": _rel(WEIGHTS_MANIFEST),
                                                            "sha256": sha_file(WEIGHTS_MANIFEST)},
@@ -606,8 +607,8 @@ def freeze2_diff(fz: dict, scope: str = "full") -> list[str]:
     """scope 'job' (inside the Modal bundle): code, settings, pins, prompts, heldout, rev-1 freeze, rules; 'full' adds
     the stub files and the exclusion list."""
     bad = []
-    for f in CODE_FILES:
-        if fz["code"].get(f) != (sha_file(ROOT / f) if (ROOT / f).exists() else None):
+    for f, h in repin.shas(CODE_FILES).items():
+        if fz["code"].get(f) != h:
             bad.append(f"code {f}")
     for k, p in (("spec", H.SPEC), ("plan", H.PLAN), ("rev1_freeze", H.FREEZE), ("heldout", H.HELDOUT),
                  ("prompts", H.PROMPTS)):

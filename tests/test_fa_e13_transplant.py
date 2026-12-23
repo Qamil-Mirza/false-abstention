@@ -283,7 +283,7 @@ def test_render_uses_instruct_template_only(monkeypatch, wdata, itok):
         T.render(r, rec, "base_chat", itok)
     # base's own template would differ (a different default system line): it is never used
     btok = real_load("qwen3b_base", T.weights_dir("B"))
-    from memctl.analysis.jacobian import wrap_chat
+    from analysis.prompt_gradients import wrap_chat
     assert "You are Qwen, created by Alibaba Cloud" not in wrap_chat(btok, r["prompt"])
     assert wdata["tokenizer"]["instruct_sha256"] == T.sha_file(Path(itok.name_or_path) / "tokenizer.json")
 

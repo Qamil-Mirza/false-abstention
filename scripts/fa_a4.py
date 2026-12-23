@@ -59,7 +59,7 @@ def wrong_city(row: dict) -> tuple[str, str]:
     mem = sorted(c for c in row["cities_in_prompt"] if c != row["gold"])
     if mem:
         return mem[int(rng.integers(len(mem)))], "memory"
-    from memctl.analysis import grade51 as GR
+    from analysis import grading as GR
     assert row["city_pool"] == "main", row["city_pool"]               # the pool's name; its cities are MAIN_CITIES
     pool = sorted(c for c in GR.MAIN_CITIES if c not in row["cities_in_prompt"] and c != row["gold"])
     return pool[int(rng.integers(len(pool)))], "pool"

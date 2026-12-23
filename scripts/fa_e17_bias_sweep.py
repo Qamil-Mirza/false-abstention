@@ -24,8 +24,8 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 import exp51_common as CM  # noqa: E402
 import exp51_stage4 as S4  # noqa: E402
 import exp53_run as E53  # noqa: E402
-from memctl.analysis import mech51 as MK  # noqa: E402
-from memctl.analysis import stats51 as S  # noqa: E402
+from analysis import edit_effects as MK  # noqa: E402
+from analysis import statistics as S  # noqa: E402
 
 PLAN = "research/plans/2026-12-20-fa-e17-bias-sweep-N.md"
 OUT = ROOT / "runs/fa_e17"

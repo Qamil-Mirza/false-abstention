@@ -44,8 +44,9 @@ import exp55_prompts as EP  # noqa: E402
 import fa_e1 as E1  # noqa: E402
 import fa_e18_battery as B18  # noqa: E402
 import fa_screen as FS  # noqa: E402
-from memctl.analysis import grade51 as GR  # noqa: E402
-from memctl.analysis import stats51 as ST  # noqa: E402
+from analysis import grading as GR  # noqa: E402
+from analysis import statistics as ST  # noqa: E402
+import repin
 
 SPEC = "docs/superpowers/specs/2026-12-20-fa-e19-fallback-token-design.md"
 OUT = ROOT / "runs/fa_e19"
@@ -540,7 +541,7 @@ def stage_run(stage: str, group: str, root: Path, device: str, weights: str | No
         assert fz["texts"] == text_shas(), "arm texts differ from the freeze"
         assert B18.sha_file(rows71_path()) == fz["rows71_sha256"], "rows71.jsonl differs from the freeze"
         for f, h in fz["code_sha256"].items():
-            assert B18.sha_file(ROOT / f) == h, f"code differs from the freeze: {f}"
+            assert repin.sha(f) == h, f"code differs from the freeze: {f}"
     deadline = t0 + deadline_s if deadline_s else None
     e = engine(device, Path(weights) if weights else None)
     load_s = time.time() - t0
@@ -882,8 +883,8 @@ def stage_report(root: Path) -> dict:
 # ---------------------------------------------------------------- freeze (local)
 CODE = ("scripts/fa_e19_fallback.py", "scripts/fa_e19_modal.py", "scripts/fa_e18_battery.py", "scripts/fa_e1.py",
         "scripts/fa_screen.py", "scripts/fa_a2.py", "scripts/fa_e2_heads.py", "scripts/exp51_engine.py",
-        "scripts/exp51_common.py", "scripts/exp55_prompts.py", "memctl/analysis/grade51.py",
-        "memctl/analysis/families.py", "memctl/analysis/stats51.py", "memctl/analysis/jacobian.py")
+        "scripts/exp51_common.py", "scripts/exp55_prompts.py", "analysis/grading.py",
+        "analysis/model_families.py", "analysis/statistics.py", "analysis/prompt_gradients.py")
 
 
 def constants() -> dict:
@@ -924,7 +925,7 @@ def stage_freeze() -> dict:
     tok = E1.load_tokenizer(KEY)
     fz = {"spec": SPEC, "spec_sha256": B18.sha_file(ROOT / SPEC), "texts": text_shas(),
           "rows71_sha256": B18.sha_file(rows71_path()), "rows71_meta_sha256": B18.sha_file(OUT / "rows71.json"),
-          "constants": constants(), "code_sha256": {f: B18.sha_file(ROOT / f) for f in CODE},
+          "constants": constants(), "code_sha256": repin.shas(CODE),
           "word_sets": {w: word_set(tok, w) for w in WORDS},
           "registry": {"model_id": E1.REGISTRY[KEY]["cfg"].model_id, "revision": E1.REGISTRY[KEY]["revision"]},
           "run_env": {"file": "scripts/fa_e19_run.env", "sha256": B18.sha_file(ROOT / "scripts/fa_e19_run.env"),

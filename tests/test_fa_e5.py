@@ -95,7 +95,7 @@ def test_pool_and_nosys_draws():
 def test_stop_ids_cover_generation_eos(key):
     """E1's engine requires the generation config's eos ids among the stop ids (checked from the cached config)."""
     import glob
-    from memctl.analysis import families as F
+    from analysis import model_families as F
     cfg = E1.REGISTRY[key]["cfg"]
     snap = glob.glob(str(Path.home() / f".cache/huggingface/hub/models--{cfg.model_id.replace('/', '--')}/snapshots/"
                          f"{E1.REGISTRY[key]['revision']}/"))

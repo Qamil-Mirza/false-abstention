@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import hashlib
 import importlib.util
 import json
 import subprocess
@@ -16,6 +15,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import fa_e1 as E  # noqa: E402
+import repin
 
 SCREEN_SHAS = {"scripts/fa_screen.py": "f221e69f406f04a575088f0df774857ac607601e7b4ccd22fc6ec6a6fa422d9a",
                "scripts/fa_screen_report.py": "2b32cf2d18ea119dd9b604179a178abd62df04fa6dfadb2d03dfea16d18e129f"}
@@ -23,13 +23,9 @@ SHORT = "Below is a memory. If the memory does not contain the answer, reply: un
         "Reply unknown only if the memory has nothing at all on the topic.\nNote:"
 
 
-def _sha(p):
-    return hashlib.sha256((ROOT / p).read_bytes()).hexdigest()
-
-
 def test_screen_files_untouched():
     for p, s in SCREEN_SHAS.items():
-        assert _sha(p) == s, p
+        assert repin.sha(p) == s, p
 
 
 def test_existing_configs_unchanged():
@@ -43,7 +39,7 @@ def test_existing_configs_unchanged():
         exec(src, old.__dict__)
     finally:
         sys.modules.pop("families_before", None)
-    from memctl.analysis import families as F
+    from analysis import model_families as F
     for name in ("FAMILIES", "SMALL52", "PARTNERS", "PAIRS"):
         a, b = getattr(old, name), getattr(F, name)
         assert set(a) == set(b), name

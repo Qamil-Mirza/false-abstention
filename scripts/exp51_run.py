@@ -11,7 +11,7 @@ per row. H and T are refused unless the F2 freeze is committed (guard; nothing h
     HF_HUB_OFFLINE=1 .venv/bin/python scripts/exp51_run.py --stage arm --split S --arm B1 --dose -4 --estimand total
 
 Spec: research/proposals/2026-11-02-exp51-agent-weight-editing.md rev 1a (D-72). Engine: scripts/exp51_engine.py;
-grader memctl/analysis/grade51.py; edits memctl/analysis/edit51.py; shared helpers scripts/exp51_common.py.
+grader analysis/grading.py; edits analysis/weight_edits.py; shared helpers scripts/exp51_common.py.
 
 Fixed choices of this build:
 - B0 records store the prompt ids, all generated ids, the designated marker (last), P_ans, the class and the residual
@@ -42,7 +42,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import exp51_common as CM  # noqa: E402
 import exp51_engine as EN  # noqa: E402
-from memctl.analysis import edit51 as ED  # noqa: E402
+from analysis import weight_edits as ED  # noqa: E402
 
 EXIT_GUARD, EXIT_DEADLINE, EXIT_STOP = 4, 9, 7
 ESTIMANDS = ("total", "prefix", "hybrid")
@@ -310,8 +310,8 @@ def e_replay(e, run: Path, subs_dir: Path, tc, deadline=None) -> int:
 def e_entry(run: Path, subs_dir: Path, B: int = 10_000) -> dict:
     """§8.4.2: R entry (total effect, U − B0 lower bound > 0, >= 20 FA bases in DE or RC) and M entry (the declared
     signed endpoint, controlled prefix, |effect| >= 0.05 with its bound beyond 0, >= 20 bases) computed on E."""
-    from memctl.analysis import mech51 as MK
-    from memctl.analysis import stats51 as S
+    from analysis import edit_effects as MK
+    from analysis import statistics as S
     rws = CM.rows("E")
     meta = {r["case_id"]: r for r in rws}
     labels = {c: (CM.b0("E", c, run) or {}).get("populations", []) for c in meta}
@@ -372,7 +372,7 @@ def make_b6(e, candidate_id: str, dose: float, seeds=CM.B6_SEEDS) -> dict[int, s
 
 def b5_fit(e, rws: list[dict], run: Path) -> dict:
     """§5.2 B5 on E only (see module doc). Writes the direction and the four dose edits (comparator family)."""
-    from memctl.analysis import stats51 as S
+    from analysis import statistics as S
     X, y = [], []
     for r in rws:
         if r["set"] != "ANS":
@@ -472,7 +472,7 @@ def timing(e, rws: list[dict], run: Path, tc: list[str], n: int = 3) -> dict:
 
 def require_f2(run: Path) -> dict:
     """Sealed splits need the F2 freeze: manifest_f2.json + its marker, verified against git (§49's guard)."""
-    from memctl.analysis import abst49 as A
+    from analysis import design_check as A
     d = Path(run) / "design.json"
     if not d.exists():
         raise PermissionError("no F2 design: H / T are sealed")

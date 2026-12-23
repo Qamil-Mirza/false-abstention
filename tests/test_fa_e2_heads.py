@@ -191,7 +191,7 @@ def test_nm_rows_excluded(base):
 def test_device_check(eng, base, U):
     """20 W rows: the laptop base arm (fp32 CPU) gives the screen pod's class (fp32 GPU) and |Δm| <= 1e-3."""
     import json
-    from memctl.analysis import grade51 as GR  # noqa: F401
+    from analysis import grading as GR  # noqa: F401
     tc = H.CM.t_cities()
     rows = [x for x in base if x["klass"] in ("FA", "C", "TA", "UA")][:20]
     for x in rows:

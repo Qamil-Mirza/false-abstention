@@ -56,7 +56,7 @@ def cases() -> list[dict]:
 
 
 def city_pool(row: dict) -> list[str]:
-    from memctl.analysis import grade51 as GR
+    from analysis import grading as GR
     if row["city_pool"] == "main":
         return list(GR.MAIN_CITIES)
     if row["city_pool"] == "T":

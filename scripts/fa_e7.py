@@ -29,8 +29,9 @@ import fa_e1_cases as EC  # noqa: E402
 import fa_e5 as E5  # noqa: E402  (registers E5's keys; E7 adds qwen7b_base)
 import fa_e5_judge as J  # noqa: E402
 import fa_screen as FS  # noqa: E402
-from memctl.analysis import families as F  # noqa: E402
-from memctl.analysis import grade51 as GR  # noqa: E402
+from analysis import model_families as F  # noqa: E402
+from analysis import grading as GR  # noqa: E402
+import repin
 
 OUT = ROOT / "runs/fa_e7"
 SEED, SPLIT = 60, "S60"
@@ -177,7 +178,7 @@ def stage0(e, key: str, root: Path = STAGE0_ROOT) -> dict:
 
 
 def code_shas() -> dict:
-    return {**{f: E1.sha_file(ROOT / f) for f in CODE_FILES}, **E1.code_shas()}
+    return {**repin.shas(CODE_FILES), **E1.code_shas()}
 
 
 def build_freeze(stage0_laptop: dict | None = None) -> dict:

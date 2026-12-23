@@ -50,7 +50,7 @@ WEIGHTS = {"qwen3b": ("/v13", "instruct", "/v13/MANIFEST.json", "e13"),
            "phi4mini": ("/v18", "phi4mini", "/v18/MANIFEST.json", "e18")}
 LOCAL_SNAP = {"gemma4b": ("models--google--gemma-3-4b-it", "093f9f388b31de276ce2de164bdc2081324b9767"),
               "phi4mini": ("models--microsoft--Phi-4-mini-instruct", "cfbefacb99257ffa30c83adab238a50856ac3083")}
-WATCH = ("scripts", "tests", "memctl", "runs/fa_e18", "docs/superpowers/specs", "pyproject.toml")
+WATCH = ("scripts", "tests", "analysis", "runs/fa_e18", "docs/superpowers/specs", "pyproject.toml")
 MARGIN_S = 150
 ROW_DIRS = ("b0", "step")                         # never copied back from a STUB
 

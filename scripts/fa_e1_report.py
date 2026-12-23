@@ -38,7 +38,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import exp51_common as CM  # noqa: E402
 import fa_screen_report as SR  # noqa: E402
-from memctl.analysis import stats51 as ST  # noqa: E402
+from analysis import statistics as ST  # noqa: E402
 
 AUROC_EQ, AUROC_FAIL, G0_MIN, SHARE_MIN, MIN_SHARES, ALPHA, CI_EQ = 0.03, 0.05, 0.05, 0.5, 2, 0.05, 0.90
 ANS, UNA = SR.ANS, SR.UNA

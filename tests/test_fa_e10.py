@@ -105,7 +105,7 @@ def _src(cell):
 
 
 def test_w_both_reproduces_e8b():
-    from memctl.analysis import grade51 as GR
+    from analysis import grading as GR
     rows = X.cell_rows("W", "both")
     saved = _src("both")
     g = X.regrade(rows, saved)
@@ -117,7 +117,7 @@ def test_w_both_reproduces_e8b():
 
 
 def test_w_plain_counts():
-    from memctl.analysis import grade51 as GR
+    from analysis import grading as GR
     rows = X.cell_rows("W", "plain")
     g = X.regrade(rows, _src("plain"))
     ans = [r for r in rows if r["set"] == "ANS"]

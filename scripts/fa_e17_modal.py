@@ -27,7 +27,7 @@ def sha256(b: bytes) -> str:
 
 PIP = ["transformers==5.17.0", "accelerate==1.16.0", "numpy==2.1.2", "safetensors==0.8.0", "tokenizers==0.23.3",
        "scipy==1.18.1", "Jinja2==3.1.6", "huggingface_hub==1.33.0", "pytest==8.4.2"]
-WATCH = ("scripts", "tests", "memctl", "runs/fa_e17/inputs.json", "runs/exp53/manifest.json", "research/plans",
+WATCH = ("scripts", "tests", "analysis", "runs/fa_e17/inputs.json", "runs/exp53/manifest.json", "research/plans",
          "pyproject.toml")
 WEIGHTS_PREFIX = "/instruct/"
 MARGIN_S = 150                                             # the driver stops new batches this long before the cap

@@ -40,7 +40,7 @@ IMAGE = (modal.Image.debian_slim(python_version="3.12")
          .pip_install(*PIP))
 SNAP = {"instruct": ("Qwen--Qwen2.5-3B-Instruct", "aa8e72537993ba99e69dfaafa59ed015b17504d1"),
         "base": ("Qwen--Qwen2.5-3B", "3aab1f1954e9cc14eb9509a215f9e5ca08227a9b")}
-WATCH = ("scripts", "tests", "memctl", "runs/fa_e13", "runs/fa_e2", "runs/fa_e9_a7", "docs/superpowers/specs",
+WATCH = ("scripts", "tests", "analysis", "runs/fa_e13", "runs/fa_e2", "runs/fa_e9_a7", "docs/superpowers/specs",
          "research/plans")
 TESTS = "tests/test_fa_e13_transplant.py"
 

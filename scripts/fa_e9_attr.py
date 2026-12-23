@@ -49,10 +49,10 @@ def piece_spans(prompt: str, c: dict) -> list[tuple[int, int, str]]:
 def chat_text(tok, key: str, prompt: str) -> str:
     """The text E1 encodes for (model, prompt) on the non-P1fs arms (fa_e1.chat_ids's paths)."""
     import fa_e1 as E1
-    from memctl.analysis import families as F
+    from analysis import model_families as F
     path = E1.chat_path(key, "P1")
     if path == "qwen_wrap":
-        from memctl.analysis.jacobian import wrap_chat
+        from analysis.prompt_gradients import wrap_chat
         return wrap_chat(tok, prompt)
     if path == "template":
         return F.chat_text(tok, E1.REGISTRY[key]["cfg"], prompt)

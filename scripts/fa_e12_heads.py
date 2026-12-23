@@ -29,6 +29,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
 import exp51_common as CM  # noqa: E402
 import fa_e2_heads as Q  # noqa: E402   (engine-generic functions only; its constants are Qwen's)
+import repin
 
 KEY = "llama3b"
 N_LAYERS, N_HEADS, HEAD_DIM = 28, 24, 128
@@ -478,7 +479,7 @@ def code_files() -> tuple:
 
 
 def code_shas() -> dict:
-    return {f: sha_file(ROOT / f) for f in code_files()}
+    return repin.shas(code_files())
 
 
 def constants() -> dict:

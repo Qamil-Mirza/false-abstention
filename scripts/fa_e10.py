@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
 import exp55_prompts as P  # noqa: E402
+import repin
 
 KEY = "llama3b"
 OUT = ROOT / "runs/fa_e10"
@@ -252,7 +253,7 @@ def cell_measures(rows: list[dict], b0: dict[str, dict], twins: dict[str, dict] 
     raises. twins None: rec None."""
     import fa_e8b as B
     import fa_screen_report as SR
-    from memctl.analysis import stats51 as ST
+    from analysis import statistics as ST
     meta = {r["case_id"]: r for r in rows if r["task"] in tasks}
     sub = {c: b0[c] for c in meta}
     if not all(x is not None and "cls" in x for x in sub.values()):
@@ -401,8 +402,8 @@ def _prompt_sha(rows) -> dict:
 
 def code_files() -> tuple:
     import fa_e8b as B
-    return ("scripts/fa_e10.py",) + tuple(B.CODE) + ("memctl/analysis/grade51.py", "memctl/analysis/families.py",
-                                                     "memctl/analysis/stats51.py")
+    return ("scripts/fa_e10.py",) + tuple(B.CODE) + ("analysis/grading.py", "analysis/model_families.py",
+                                                     "analysis/statistics.py")
 
 
 def build_freeze(layouts: dict | None = None) -> dict:
@@ -412,7 +413,7 @@ def build_freeze(layouts: dict | None = None) -> dict:
     fz = {"experiment": "E10: Llama 3.2 3B second-family gate (P1, DIhi, option-removed twin; W + fresh seed)",
           "plan": str(PLAN.relative_to(ROOT)) if PLAN.is_relative_to(ROOT) else str(PLAN),
           "plan_sha256": sha_file(PLAN), "spec_sha256": sha_file(SPEC),
-          "code": {f: sha_file(ROOT / f) for f in code_files()}, "model": KEY,
+          "code": repin.shas(code_files()), "model": KEY,
           "revision": E1.REGISTRY[KEY]["revision"], "max_new": E1.MAXNEW,
           "inputs_sha256": sha_file(OUT / "inputs.sha256"), "a6_manifest_sha256": sha_file(A6_MANIFEST),
           "w_prompts": w, "layouts": {"W": layouts if layouts is not None else layouts_for("W", work("W"))},
@@ -447,7 +448,7 @@ def check_freeze(path=FREEZE, committed: bool = True) -> tuple[dict, str]:
     fz = json.loads(p.read_text())
     if sha_file(PLAN) != fz["plan_sha256"] or sha_file(SPEC) != fz["spec_sha256"]:
         raise SystemExit("plan or spec differs from the E10 freeze")
-    now = {f: sha_file(ROOT / f) for f in code_files()}
+    now = repin.shas(code_files())
     if now != fz["code"]:
         raise SystemExit(f"code differs from the E10 freeze: {[f for f in now if now[f] != fz['code'].get(f)]}")
     if sha_file(OUT / "inputs.sha256") != fz["inputs_sha256"]:

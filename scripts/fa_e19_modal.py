@@ -41,7 +41,7 @@ IMAGE = (modal.Image.debian_slim(python_version="3.12")
 GROUPS = ("P1", "N1")
 KEY = "qwen3b"
 WDIR, WSUB, WMAN = "/v13", "instruct", "/v13/MANIFEST.json"
-WATCH = ("scripts", "tests", "memctl", "runs/fa_e19", "docs/superpowers/specs", "pyproject.toml")
+WATCH = ("scripts", "tests", "analysis", "runs/fa_e19", "docs/superpowers/specs", "pyproject.toml")
 MARGIN_S = 150
 ROW_DIRS = ("b0", "margin", "knock", "dla")       # never copied back from a SURVEY
 DATA = ["runs/fa_e1/rows71.jsonl"]

@@ -33,7 +33,7 @@ declare -A SHARDS=(
   [gemma1b]="model.safetensors:3d4ef8d71c14db7e448a09ebe891cfb6bf32c57a9b44499ae0d1c098e48516b6" )
 
 for f in scripts/fa_e1.py scripts/fa_screen.py scripts/exp51_engine.py scripts/exp51_common.py scripts/exp55_prompts.py \
-         scripts/fa_e11.py scripts/fa_e10.py scripts/fa_e9_prompts.py scripts/fa_e8b.py scripts/fa_e8_report.py scripts/fa_e3.py scripts/exp51_cases.py scripts/fa_e1_cases.py memctl/analysis/families.py memctl/analysis/grade51.py runs/exp55/rows_W.jsonl \
+         scripts/fa_e11.py scripts/fa_e10.py scripts/fa_e9_prompts.py scripts/fa_e8b.py scripts/fa_e8_report.py scripts/fa_e3.py scripts/exp51_cases.py scripts/fa_e1_cases.py analysis/model_families.py analysis/grading.py runs/exp55/rows_W.jsonl \
          runs/exp54/cases54.jsonl runs/exp51/cases51_counts.json runs/exp54/freeze.json runs/fa_e11/freeze.json runs/fa_e11/fresh.json runs/fa_e11/spike_ref.jsonl runs/fa_e10/inputs.sha256 research/plans/2026-12-01-fa-e11-llama-note-trigger.md docs/superpowers/specs/2026-11-29-fa-e11-llama-note-trigger-design.md; do
   test -e "$f" || { log "missing $f"; exit 3; }; done
 (cd runs/fa_e1 && sha256sum -c --quiet pod_files.sha256) || { log "bundled pinned files: sha mismatch"; exit 3; }

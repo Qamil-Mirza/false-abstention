@@ -79,7 +79,7 @@ def test_spike_ref_composition():
 
 
 def test_w_p1_counts():
-    from memctl.analysis import grade51 as GR
+    from analysis import grading as GR
     rows = X.cell_rows("W", "p1")
     b0 = X10.w_saved("plain")
     ans = [r for r in rows if r["set"] == "ANS"]

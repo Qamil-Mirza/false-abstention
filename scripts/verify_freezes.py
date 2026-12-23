@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import repin  # noqa: E402  (REPIN.md re-pins on the release tree; none on main)
+import repin
 
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 CODE = (".py", ".sh")
@@ -52,12 +52,11 @@ def verify_freezes(root: Path) -> list[str]:
     for fz_p in sorted(root.glob("runs/*/freeze.json")):
         fz = json.loads(fz_p.read_text())
         for rel, sha in pins(fz):
-            p = root / rel
-            if not p.exists():
+            got = repin.sha(rel, root)
+            if got is None:
                 if rel.endswith(CODE):
                     msgs.append(f"{fz_p.relative_to(root)}: {rel} is missing")
                 continue
-            got = sha_file(p)
             if got not in repin.allowed_shas(sha, root / "REPIN.md"):
                 msgs.append(f"{fz_p.relative_to(root)}: {rel} sha256 {got[:12]} != pinned {sha[:12]}")
     return msgs

@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
 import exp55_prompts as P55  # noqa: E402
+import repin
 
 KEY, ARMS = "qwen3b", ("P1", "P2")
 HEADS = ((28, 2), (33, 10))
@@ -37,7 +38,7 @@ B_BOOT, SEED_BOOT = 2000, 6901
 CODE = ("scripts/fa_e9_a5.py", "scripts/fa_e9.py", "scripts/fa_e9_report.py", "scripts/fa_e9_prompts.py",
         "scripts/fa_e2_heads.py", "scripts/fa_e1.py", "scripts/fa_e1_cases.py", "scripts/exp55_prompts.py",
         "scripts/exp51_engine.py", "scripts/exp51_common.py", "scripts/fa_screen.py", "scripts/fa_e5_judge.py",
-        "scripts/fa_e3.py", "memctl/analysis/grade51.py")
+        "scripts/fa_e3.py", "analysis/grading.py")
 REGIONS = ("option", "template_answer", "gold_memory", "gold_note", "other_city_memory", "reply_marker",
            "instruction", "memory", "note", "question", "sink")       # priority order (plan, region list)
 MARK = "Answer:"
@@ -198,7 +199,7 @@ def make_freeze() -> dict:
         assert prompt_for(r["prompt"], "P2") == r["prompt_b3"], r["case_id"]
     return {"experiment": "E9 A5: found heads without the option (dev W only)",
             "plan": str(PLAN.relative_to(ROOT)), "plan_sha256": sha_file(PLAN),
-            "code": {f: sha_file(ROOT / f) for f in CODE}, "model": KEY, "revision": E1.REGISTRY[KEY]["revision"],
+            "code": repin.shas(CODE), "model": KEY, "revision": E1.REGISTRY[KEY]["revision"],
             "arms": list(ARMS), "n_rows": len(rows), "rows_sha256": hashlib.sha256(
                 "\n".join(r["prompt_sha256"] for r in rows).encode()).hexdigest(),
             "heads": [list(h) for h in HEADS], "sets": e2_sets(), "unknown_id": UNK_ID,
@@ -209,9 +210,9 @@ def make_freeze() -> dict:
 
 def check_freeze(path: Path = FREEZE) -> dict:
     fz = json.loads(Path(path).read_text())
-    now = {f: sha_file(ROOT / f) for f in CODE}
+    now = repin.shas(CODE)
     if now != fz["code"]:
-        raise SystemExit(f"code differs from the A5 freeze: {[f for f in CODE if now[f] != fz['code'].get(f)]}")
+        raise SystemExit(f"code differs from the A5 freeze: {[f for f in now if now[f] != fz['code'].get(f)]}")
     if sha_file(PLAN) != fz["plan_sha256"]:
         raise SystemExit("plan differs from the A5 freeze")
     return fz

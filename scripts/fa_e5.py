@@ -4,7 +4,7 @@
 the judge-validation pool (stub pod).
 
 E5 wraps E1 and never edits it: the new models' configs are built here and inserted into fa_e1.REGISTRY at import
-(fa_e1.engine / chat_ids read that dict); memctl/analysis/families.py and E1's entries (qwen15b, qwen7b) are not
+(fa_e1.engine / chat_ids read that dict); analysis/model_families.py and E1's entries (qwen15b, qwen7b) are not
 changed. fa_e1.code_shas() is the same before and after importing this module (test).
 
     PYTHONPATH=$PWD:$PWD/scripts .venv/bin/python scripts/fa_e5.py stub --model qwen3_8b --device cuda --out OUT
@@ -23,8 +23,9 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 import exp51_common as CM  # noqa: E402
 import fa_e1 as E1  # noqa: E402
 import fa_screen as FS  # noqa: E402
-from memctl.analysis import families as F  # noqa: E402
-from memctl.analysis import grade51 as GR  # noqa: E402
+from analysis import model_families as F  # noqa: E402
+from analysis import grading as GR  # noqa: E402
+import repin
 
 OUT = ROOT / "runs/fa_e5"
 
@@ -250,7 +251,7 @@ def layouts_file() -> dict:
 
 
 def code_shas_e5() -> dict:
-    return {**{f: E1.sha_file(ROOT / f) for f in CODE_FILES}, **E1.code_shas()}
+    return {**repin.shas(CODE_FILES), **E1.code_shas()}
 
 
 def check_freeze_e5(fz_path, key: str | None = None, root: Path | None = None, arms=None, record: bool = True,

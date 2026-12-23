@@ -55,8 +55,9 @@ import fa_e1 as E1  # noqa: E402
 import fa_e11 as E11  # noqa: E402
 import fa_e14_screen as S14  # noqa: E402
 import fa_e5_judge as J  # noqa: E402
-from memctl.analysis import families as F  # noqa: E402
-from memctl.analysis import grade51 as GR  # noqa: E402
+from analysis import model_families as F  # noqa: E402
+from analysis import grading as GR  # noqa: E402
+import repin
 
 SPEC = "docs/superpowers/specs/2026-12-03-fa-e15-llama-note-length-design.md (78dade5a)"
 PLAN = "research/plans/2026-12-03-fa-e15-llama-note-length.md (69fe0cca)"
@@ -244,7 +245,7 @@ def build_prompts(stub: bool = False) -> dict:
             "stub": {"seed": STUB_SEED, "n_ans": STUB_N_ANS, "n_una": STUB_N_UNA, "ans_tasks": list(PRIMARY_TASKS)}
             if stub else None,
             "case_ids": [r["case_id"] for r in rows], "rows_sha256": rows_sha,
-            "code_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), "jsonl_schema": JSONL_SCHEMA,
+            "code_sha256": repin.sha("scripts/fa_e15_screen.py"), "jsonl_schema": JSONL_SCHEMA,
             "models": {KEY: {"model_id": MODEL_ID, "revision": REVISION, "arms": list(ARMS),
                              "stop_token_ids": stop_ids(),
                              "max_prompt_tokens": max(x["n_prompt_tokens"] for a in ARMS for x in pk[a].values()),
@@ -293,7 +294,7 @@ def grade(row: dict, reply: str, finish_reason: str | None = None) -> dict:
 def _bw(rows: list[dict], flag: str, B: int = B_BOOT, seed: int = SEED_BOOT) -> dict:
     """Base-weighted mean of flag over rows (each base weight 1) with E11's task-stratified base bootstrap."""
     import fa_screen_report as SR
-    from memctl.analysis import stats51 as ST
+    from analysis import statistics as ST
     by: dict = {}
     for r in rows:
         by.setdefault(r["base"], []).append(float(bool(r[flag])))
@@ -309,7 +310,7 @@ def _bw(rows: list[dict], flag: str, B: int = B_BOOT, seed: int = SEED_BOOT) -> 
 def _disc(rows: list[dict], B: int = B_BOOT, seed: int = SEED_BOOT) -> dict:
     """UNA abstain - FA per base (bases with both), base-weighted, same bootstrap."""
     import fa_screen_report as SR
-    from memctl.analysis import stats51 as ST
+    from analysis import statistics as ST
     a, u = {}, {}
     for r in rows:
         (a if r["set"] == "ANS" else u).setdefault(r["base"], []).append(
@@ -386,7 +387,7 @@ def paired_deltas(graded: dict, ref: str = "PN", others=("PN-L200", "PN-L400"), 
     """FA(arm) - FA(ref) paired by row on the DE + TU answerable ids graded in every present arm; per base the mean
     of the row differences, base-weighted, E11's stratified base bootstrap (one draw set for both deltas)."""
     import fa_screen_report as SR
-    from memctl.analysis import stats51 as ST
+    from analysis import statistics as ST
     present = [a for a in (ref,) + tuple(others) if graded.get(a)]
     if ref not in present:
         return {"n": 0, "B": B, "seed": seed, **{a: None for a in others}}

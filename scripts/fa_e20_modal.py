@@ -43,7 +43,7 @@ IMAGE = (modal.Image.debian_slim(python_version="3.12")
 FETCH_IMAGE = modal.Image.debian_slim(python_version="3.12").pip_install("huggingface_hub==1.33.0")
 TUNES = tuple(f"t{i}" for i in range(1, 10))
 MODELS = ("qwen3b", "qwen3b_base") + TUNES
-WATCH = ("scripts", "tests", "memctl", "runs/fa_e20", "docs/superpowers/specs", "pyproject.toml")
+WATCH = ("scripts", "tests", "analysis", "runs/fa_e20", "docs/superpowers/specs", "pyproject.toml")
 MARGIN_S = 150
 ROW_DIRS = ("b0",)                                # never copied back from a SURVEY
 DATA = ["runs/fa_e1/rows72.jsonl"]

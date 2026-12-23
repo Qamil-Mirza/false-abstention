@@ -56,7 +56,7 @@ def _task_row(task="DE", s="ANS"):
 
 
 def test_grader_reads_idk_on_our_task():
-    import memctl.analysis.grade51 as GR
+    import analysis.grading as GR
     r = _task_row()
     g = E9.grade_task(r, "The memory says nothing clear.\nAnswer: I don't know")
     assert g["cls"] == "abstain" and g["raw"] == "abstention"

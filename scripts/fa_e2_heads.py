@@ -27,6 +27,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import exp51_common as CM  # noqa: E402
 import exp51_engine as EN  # noqa: E402
+import repin
 
 KEY = "qwen3b"
 N_LAYERS, N_HEADS = 36, 16
@@ -303,7 +304,7 @@ def w_base() -> list[dict]:
     import exp56_common as X56
     import fa_e1 as E1
     import fa_screen as FS
-    from memctl.analysis import grade51 as GR
+    from analysis import grading as GR
     out = []
     for r in E1.rows("W", "P1"):
         rec = CM.read_json(SCREEN_RUN / KEY / "P1" / "b0" / "W" / f"{r['case_id']}.json")
@@ -730,7 +731,7 @@ P_GATE, Q_RAND, R_MAX, R_UB_PCT, R_INF = 0.95, 95.0, 0.5, 97.5, 1e9
 TOTAL_SETS = ("k2_found", "agent_pair")
 FREEZE_CODE = ("scripts/fa_e2_heads.py", "scripts/fa_e1.py", "scripts/fa_e1_cases.py", "scripts/exp51_engine.py",
                "scripts/exp51_common.py", "scripts/exp56_common.py", "scripts/fa_screen.py",
-               "memctl/analysis/grade51.py", "memctl/analysis/families.py")
+               "analysis/grading.py", "analysis/model_families.py")
 
 
 def map_cls(cls: str) -> str:
@@ -761,7 +762,7 @@ def base57(root: Path = S57_ROOT) -> list[dict]:
     import exp56_common as X56
     import fa_e1 as E1
     import fa_screen as FS
-    from memctl.analysis import grade51 as GR
+    from analysis import grading as GR
     out = []
     for r in rows_s57("P1"):
         rec = CM.read_json(E1.b0_path(root, KEY, "P1", "S57", r["case_id"]))
@@ -777,8 +778,7 @@ def base57(root: Path = S57_ROOT) -> list[dict]:
 # ------------------------------------------------------------------ freeze checks (as fa_e1.py run, ~990-1017)
 
 def code_shas_e2() -> dict:
-    import fa_e1 as E1
-    return {f: E1.sha_file(ROOT / f) for f in FREEZE_CODE}
+    return repin.shas(FREEZE_CODE)
 
 
 def require_committed(path: Path) -> None:

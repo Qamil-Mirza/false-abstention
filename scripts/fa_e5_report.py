@@ -23,8 +23,8 @@ import fa_e1 as E1  # noqa: E402
 import fa_e5 as E5  # noqa: E402
 import fa_e5_judge as J  # noqa: E402
 import fa_screen_report as SR  # noqa: E402
-from memctl.analysis import grade51 as GR  # noqa: E402
-from memctl.analysis import stats51 as ST  # noqa: E402
+from analysis import grading as GR  # noqa: E402
+from analysis import statistics as ST  # noqa: E402
 
 B, SEED, SEED_E6 = 10_000, 5901, 5909
 FA_MIN, FA_LO_MIN, OTHER_MAX, LEFT_MAX, DISC_MIN = 0.10, 0.05, 0.30, 0.02, 0.30

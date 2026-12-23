@@ -76,7 +76,7 @@ def _n_build(seed: int, split: str, n: int, fallback: bool, info: dict) -> list[
     reuse, a missing swap entity and repeats of this split's own rows); its repeats are then dropped by
     build_heldout. With fallback False it equals exp53_cases.build (tested on seed 56)."""
     import random
-    from memctl.analysis import maps as M
+    from analysis import answer_tokens as M
     C = N.C
     old_sha, _, old_info = X.old_hashes()
     old_sha = set(old_sha) | {r["prompt_sha256"] for r in _jsonl(CASES53)}

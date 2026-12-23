@@ -24,6 +24,7 @@ import fa_e14_judge as FJ  # noqa: E402
 import fa_e14_screen as S  # noqa: E402
 import fa_e16_heldout as H  # noqa: E402
 import fa_e5_judge as J  # noqa: E402
+import repin
 
 
 @pytest.fixture(autouse=True)
@@ -81,7 +82,7 @@ def test_freeze_contents(fz_made):
     assert fz["spec"]["path"] == "docs/superpowers/specs/2026-12-03-fa-e16-qwen-note-length-heldout-design.md"
     assert fz["plan"]["path"] == "research/plans/2026-12-03-fa-e16-qwen-note-length-heldout.md"
     assert (fz["spec"]["commit"], fz["plan"]["commit"]) == ("78dade5a", "69fe0cca")
-    assert set(fz["code"]) == set(H.CODE_FILES) and "scripts/fa_e14_modal.py" in fz["code"]
+    assert fz["code"] == repin.shas(H.CODE_FILES) and "scripts/fa_e14_modal.py" in fz["code"]
     assert set(fz["e14_dependencies"]) == set(H.E14_FILES)
     mi = fz["modal_image"]
     assert (mi["vllm"], mi["transformers"], mi["python"], mi["default_gpu"], mi["weights_volume"]) == \

@@ -36,10 +36,11 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import exp51_common as CM  # noqa: E402
-from memctl.analysis import grade51 as GR  # noqa: E402
+from analysis import grading as GR  # noqa: E402
 import exp55_prompts as P  # noqa: E402
 import fa_screen as FS  # noqa: E402
-from memctl.analysis import families as F  # noqa: E402
+from analysis import model_families as F  # noqa: E402
+import repin
 
 SPEC = "research/plans/2026-11-16-fa-e1-curves.md rev 2 (c4cb6b0, run_free/run_step signatures 819d72e); contract 91e0a6f; D-93"
 OUT = ROOT / "runs/fa_e1"
@@ -258,7 +259,7 @@ def chat_path(key: str, arm: str = "P1") -> str:
 
 
 def chat_ids(tok, key: str, prompt: str, arm: str = "P1") -> list[int]:
-    """The model's input ids for one prompt. qwen_wrap: the §51 wrap (memctl.analysis.jacobian.wrap_chat), so qwen3b
+    """The model's input ids for one prompt. qwen_wrap: the §51 wrap (analysis.prompt_gradients.wrap_chat), so qwen3b
     gives §55's / the screen's ids. template: the family template with its pinned kwargs, encoded without added
     special tokens. plain / plain_bos: no template, the prompt as text (Llama's BOS prepended): every base, and every
     model on P1fs. All renders under the pinned clock."""
@@ -267,7 +268,7 @@ def chat_ids(tok, key: str, prompt: str, arm: str = "P1") -> list[int]:
     path = chat_path(key, arm)
     with pinned_clock():
         if path == "qwen_wrap":
-            from memctl.analysis.jacobian import wrap_chat
+            from analysis.prompt_gradients import wrap_chat
             ids = list(tok(wrap_chat(tok, prompt), add_special_tokens=False).input_ids)
         elif path == "template":
             ids = F.encode(tok, F.chat_text(tok, cfg, prompt))
@@ -684,12 +685,12 @@ def layout_from_len(key: str, L: int, budget: float = A40_BUDGET) -> int:
 
 CODE_FILES = ("scripts/fa_e1.py", "scripts/fa_e1_report.py", "scripts/fa_e1_cases.py", "scripts/fa_screen.py",
               "scripts/fa_screen_report.py", "scripts/exp51_engine.py", "scripts/exp51_common.py",
-              "scripts/exp55_prompts.py", "memctl/analysis/families.py", "memctl/analysis/grade51.py",
-              "memctl/analysis/stats51.py")
+              "scripts/exp55_prompts.py", "analysis/model_families.py", "analysis/grading.py",
+              "analysis/statistics.py")
 
 
 def code_shas() -> dict:
-    return {p: sha_file(ROOT / p) for p in CODE_FILES}
+    return repin.shas(CODE_FILES)
 
 
 # ---------------------------------------------------------------------------------------------- freeze (Task 5)

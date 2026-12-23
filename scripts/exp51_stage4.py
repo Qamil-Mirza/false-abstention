@@ -57,9 +57,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import exp51_common as CM  # noqa: E402
 import exp51_engine as EN  # noqa: E402
-from memctl.analysis import edit51 as ED  # noqa: E402
-from memctl.analysis import mech51 as MK  # noqa: E402
-from memctl.analysis import stats51 as S  # noqa: E402
+from analysis import weight_edits as ED  # noqa: E402
+from analysis import edit_effects as MK  # noqa: E402
+from analysis import statistics as S  # noqa: E402
 
 LAYOUT = 64
 EXIT_DEADLINE, EXIT_REPLAY, EXIT_GUARD = 9, 8, 4
@@ -557,7 +557,7 @@ def replay(e, root, subs, laptop_run: Path, tc, n=200) -> dict:
 # ---------------------------------------------------------------------------------------------- confirmatory (H)
 
 def frozen(root) -> dict:
-    from memctl.analysis import abst49 as A
+    from analysis import design_check as A
     return A.require_design(Path(root))              # git-verified design.json = the committed F2
 
 

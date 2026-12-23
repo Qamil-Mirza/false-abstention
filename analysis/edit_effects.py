@@ -15,8 +15,8 @@ from typing import Sequence
 
 import numpy as np
 
-from memctl.analysis import grade51 as GR
-from memctl.analysis import stats51 as S
+from analysis import grading as GR
+from analysis import statistics as S
 
 POPS = ("FA", "FA-ab", "C", "W", "UNA", "CF", "ALL")
 NI_MARGIN, CEIL, MIN_BASES, DEG_M_CAP = 0.05, 0.95, 20, 0.10

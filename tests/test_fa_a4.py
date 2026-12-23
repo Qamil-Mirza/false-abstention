@@ -61,7 +61,7 @@ def test_wrong_note(rows):
 
 def test_wrong_city_is_a_city(rows):
     """Every wrong note names a real city (memory or the case's named pool), at least 3 letters, never gold."""
-    from memctl.analysis import grade51 as GR
+    from analysis import grading as GR
     srcs = set()
     for x in rows:
         r = x["row"]

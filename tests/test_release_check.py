@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import sys
 from pathlib import Path
 
@@ -68,12 +69,17 @@ def test_repin_maps(tmp_path):
     assert repin.allowed_shas("c" * 64, tmp_path / "missing.md") == {"c" * 64}
 
 
-def test_repin_code_shas_equal(tmp_path):
-    (tmp_path / "REPIN.md").write_text("| path | old_sha | new_sha |\n|---|---|---|\n"
-                                       "| scripts/x.py | " + "a" * 64 + " | " + "b" * 64 + " |\n")
-    assert repin.shas_match({"scripts/x.py": "b" * 64}, {"scripts/x.py": "a" * 64}, tmp_path / "REPIN.md")
-    assert not repin.shas_match({"scripts/x.py": "c" * 64}, {"scripts/x.py": "a" * 64}, tmp_path / "REPIN.md")
-    assert not repin.shas_match({"scripts/y.py": "a" * 64}, {"scripts/x.py": "a" * 64}, tmp_path / "REPIN.md")
+def test_repin_finds_a_renamed_file(tmp_path):
+    def sha(text):
+        return hashlib.sha256(text.encode()).hexdigest()
+
+    root = _tree(tmp_path, {"new/x.py": "now\n", "plain.py": "same\n"})
+    (tmp_path / "REPIN.md").write_text(f"| old/x.py | new/x.py | {sha('then')} | {sha('now' + chr(10))} |\n")
+    frozen = {"old/x.py": sha("then"), "plain.py": sha("same\n")}
+    assert repin.shas(["new/x.py", "plain.py"], root) == frozen
+    assert repin.sha("old/x.py", root) == sha("then") and repin.sha("missing.py", root) is None
+    (tmp_path / "new/x.py").write_text("edited since\n")
+    assert repin.sha("old/x.py", root) == sha("edited since\n")
 
 
 def test_multibyte_at_8k_boundary_is_text(tmp_path):

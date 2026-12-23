@@ -25,7 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-from memctl.analysis import grade51 as GR  # noqa: E402
+from analysis import grading as GR  # noqa: E402
 
 MODEL = "claude-sonnet-5-5"
 # Revision 1 (the plan's one allowed revision after Gate B missed its FA bar; the user's yes via the Advisor,

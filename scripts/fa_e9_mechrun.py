@@ -42,7 +42,7 @@ def check_split(fz: dict, split: str) -> None:
 
 
 def note_holds_gold(dataset: str, row: dict, text: str) -> bool:
-    from memctl.analysis import grade51 as GR
+    from analysis import grading as GR
     i = text.rfind(GR.MARKER)
     note = text[:i] if i >= 0 else ""
     if dataset == "task":

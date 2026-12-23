@@ -60,6 +60,7 @@ import fa_e14_judge as FJ  # noqa: E402
 import fa_e14_screen as S  # noqa: E402
 import fa_e5_judge as J  # noqa: E402
 import fa_e9_report as R9  # noqa: E402
+import repin
 
 # ---------------------------------------------------------------------------------------------- constants
 
@@ -106,8 +107,8 @@ CODE_FILES = ("scripts/fa_e16_heldout.py", "tests/test_fa_e16_heldout.py", "scri
               "scripts/fa_e5_judge.py", "scripts/fa_e5_validate.py", "scripts/fa_e5_report.py", "scripts/fa_e5.py",
               "scripts/fa_e1.py", "scripts/fa_e1_cases.py", "scripts/fa_e3.py", "scripts/fa_e9.py",
               "scripts/fa_e9_prompts.py", "scripts/fa_e9_report.py", "scripts/fa_screen.py", "scripts/exp53_cases.py",
-              "scripts/exp51_common.py", "memctl/analysis/grade51.py", "memctl/analysis/jacobian.py",
-              "memctl/analysis/families.py", "tests/conftest.py", "pyproject.toml")
+              "scripts/exp51_common.py", "analysis/grading.py", "analysis/prompt_gradients.py",
+              "analysis/model_families.py", "tests/conftest.py", "pyproject.toml")
 E14_FILES = ("runs/fa_e14/W/qwen3b__R80.jsonl", "runs/fa_e14/prompts_W.json", "runs/fa_e14/prompts_W_N400.json",
              "runs/fa_e14/weights_manifest.json",
              "runs/fa_e14/W/env.txt", "runs/fa_e14/W/status.json", "runs/fa_e14/W/timing__qwen3b.json",
@@ -363,7 +364,7 @@ def modal_pins(path: Path = MODAL_RUNNER) -> dict:
             "fetch_hub": re.search(r'pip_install\("(huggingface_hub\[hf_xet\]==[^"]+)"\)', src).group(1),
             "default_gpu": re.search(r'gpu="([^"]+)"', src).group(1),
             "weights_volume": re.search(r'Volume\.from_name\("([^"]+)"', src).group(1),
-            "runner_sha256": sha_file(path)}
+            "runner_sha256": repin.sha(path)}
 
 
 def env_pins(path: Path) -> dict:
@@ -445,7 +446,7 @@ def quote(n_rows: int, hard_s: float | None = None) -> dict:
 # ---------------------------------------------------------------------------------------------- the freeze
 
 def e14_deps() -> dict:
-    return {f: sha_file(ROOT / f) for f in E14_FILES}
+    return repin.shas(E14_FILES)
 
 
 def make_freeze() -> dict:
@@ -458,7 +459,7 @@ def make_freeze() -> dict:
         "schema": SCHEMA,
         "spec": {"path": _rel(SPEC), "sha256": sha_file(SPEC), "commit": SPEC_COMMIT},
         "plan": {"path": _rel(PLAN), "sha256": sha_file(PLAN), "commit": PLAN_COMMIT},
-        "code": {f: sha_file(ROOT / f) for f in CODE_FILES},
+        "code": repin.shas(CODE_FILES),
         "e14_dependencies": e14_deps(),
         "model": model_block(),
         "arms": arms_block(),
@@ -493,11 +494,11 @@ def require_committed(path, root: Path = ROOT) -> None:
 def freeze_diff(fz: dict, full: bool = False) -> list[str]:
     """Names of the frozen parts that differ from the current state (empty = the freeze binds it)."""
     bad = []
-    for f in CODE_FILES:
-        if fz["code"].get(f) != (sha_file(ROOT / f) if (ROOT / f).exists() else None):
+    for f, h in repin.shas(CODE_FILES).items():
+        if fz["code"].get(f) != h:
             bad.append(f"code {f}")
-    for f in E14_FILES:
-        if fz["e14_dependencies"].get(f) != (sha_file(ROOT / f) if (ROOT / f).exists() else None):
+    for f, h in repin.shas(E14_FILES).items():
+        if fz["e14_dependencies"].get(f) != h:
             bad.append(f"e14 {f}")
     for k, p in (("spec", SPEC), ("plan", PLAN)):
         if fz[k]["sha256"] != sha_file(p):
@@ -582,7 +583,7 @@ def build_prompts(rows: list[dict], meta: dict) -> dict:
     split. case_ids lists the split's rows only."""
     out = {"schema": S.PROMPTS_SCHEMA, "stage": STAGE, "experiment": "E16", "spec": _rel(SPEC), "plan": _rel(PLAN),
            "stub": None, "case_ids": [r["case_id"] for r in rows], "rows_sha256": rows_sha(rows),
-           "code_sha256": sha_file(Path(__file__)), "jsonl_schema": S.JSONL_SCHEMA, **meta,
+           "code_sha256": repin.sha("scripts/fa_e16_heldout.py"), "jsonl_schema": S.JSONL_SCHEMA, **meta,
            "models": {}, "prompts": {MODEL: {}}}
     pk = out["prompts"][MODEL]
     pk[CANARY_ARM] = canary_items()

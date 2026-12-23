@@ -20,7 +20,7 @@ import exp51_common as CM  # noqa: E402
 import fa_e1 as E1  # noqa: E402
 import fa_e5_judge as J  # noqa: E402
 import fa_screen as FS  # noqa: E402
-from memctl.analysis import grade51 as GR  # noqa: E402
+from analysis import grading as GR  # noqa: E402
 
 E3W = ROOT / "runs/fa_e3/W"
 OUT = ROOT / "runs/fa_a1"

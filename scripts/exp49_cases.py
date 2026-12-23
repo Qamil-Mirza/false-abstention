@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import exp45_cases as C  # noqa: E402
-from memctl.analysis import maps as M  # noqa: E402
+from analysis import answer_tokens as M  # noqa: E402
 
 TOKENIZER_ID = C.TOKENIZER_ID
 OUT = Path("runs/exp49")

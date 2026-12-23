@@ -21,8 +21,8 @@ from typing import Sequence
 
 import numpy as np
 
-from memctl.analysis.abst49 import auroc  # noqa: F401  (re-exported)
-from memctl.analysis.maps import spearman  # noqa: F401
+from analysis.design_check import auroc  # noqa: F401  (re-exported)
+from analysis.answer_tokens import spearman  # noqa: F401
 
 METHOD_VERSION = "exp50_v0"
 NEGATORS = ("not", "no longer", "never", "moved from")

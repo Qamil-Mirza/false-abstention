@@ -37,7 +37,7 @@ def test_e12_pod2_settings_name_the_committed_files():
     assert env["FREEZE_SHA"] == _sha(ROOT / "runs/fa_e12/freeze.json")
     assert env["SPLIT_SHA"] == _sha(ROOT / "runs/fa_e12/heldout.json")
     bundle = env["BUNDLE_EXTRA"].strip('"').split()
-    for need in ("scripts", "memctl", "runs/fa_e12/freeze.json", "runs/fa_e12/heldout.json", "runs/fa_e1/rows66.jsonl",
+    for need in ("scripts", "analysis", "runs/fa_e12/freeze.json", "runs/fa_e12/heldout.json", "runs/fa_e1/rows66.jsonl",
                  "tests/test_fa_e12_heads.py", "tests/conftest.py", "pyproject.toml"):
         assert need in bundle, need
     sh = ROOT / "scripts/fa_e12_pod2.sh"

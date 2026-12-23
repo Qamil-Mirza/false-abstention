@@ -26,6 +26,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
 import fa_e9_a5 as A5  # noqa: E402
 import fa_e9_a6 as A6  # noqa: E402
+import repin
 
 MODELS = ("qwen3b", "qwen3b_base", "qwen7b")
 THREEB = ("qwen3b", "qwen3b_base")
@@ -43,7 +44,7 @@ BUILT_MAX, PREDATE_MIN, RELOC_FRAC = 0.25, 0.75, 0.75             # spec read-ou
 CODE = ("scripts/fa_e9_a7.py", "scripts/fa_e9_a6.py", "scripts/fa_e9_a5.py", "scripts/fa_e9.py",
         "scripts/fa_e9_prompts.py", "scripts/fa_e9_report.py", "scripts/fa_e2_heads.py", "scripts/fa_e1.py",
         "scripts/exp55_prompts.py", "scripts/exp51_engine.py", "scripts/exp51_common.py", "scripts/fa_screen.py",
-        "scripts/fa_e3.py", "memctl/analysis/grade51.py", "memctl/analysis/jacobian.py", "memctl/analysis/families.py")
+        "scripts/fa_e3.py", "analysis/grading.py", "analysis/prompt_gradients.py", "analysis/model_families.py")
 
 
 # ---------------------------------------------------------------------------------------------- Task 1
@@ -82,7 +83,7 @@ def make_freeze() -> dict:
     return {"experiment": "E9 A7: head push vs evidence side, base Qwen-3B and Qwen-7B-Instruct (dev W only)",
             "plan": str(PLAN.relative_to(ROOT)) if PLAN.is_relative_to(ROOT) else str(PLAN),
             "plan_sha256": sha_file(PLAN), "spec_sha256": sha_file(SPEC),
-            "code": {f: sha_file(ROOT / f) for f in CODE},
+            "code": repin.shas(CODE),
             "revisions": {k: E1.REGISTRY[k]["revision"] for k in MODELS}, "models": list(MODELS),
             "variants": list(VARIANTS), "sample_sha256": sha_file(SAMPLE), "inputs_manifest_sha256": sha_file(MANIFEST),
             "sets": A5.e2_sets(), "tokens": {"unknown": UNK, "I": I_ID},
@@ -95,9 +96,9 @@ def check_freeze(path: Path = FREEZE) -> dict:
     fz = json.loads(Path(path).read_text())
     if sha_file(PLAN) != fz["plan_sha256"] or sha_file(SPEC) != fz["spec_sha256"]:
         raise SystemExit("plan or spec differs from the A7 freeze")
-    now = {f: sha_file(ROOT / f) for f in CODE}
+    now = repin.shas(CODE)
     if now != fz["code"]:
-        raise SystemExit(f"code differs from the A7 freeze: {[f for f in CODE if now[f] != fz['code'].get(f)]}")
+        raise SystemExit(f"code differs from the A7 freeze: {[f for f in now if now[f] != fz['code'].get(f)]}")
     if sha_file(SAMPLE) != fz["sample_sha256"] or sha_file(MANIFEST) != fz["inputs_manifest_sha256"]:
         raise SystemExit("A6 sample or inputs manifest differs from the A7 freeze")
     check_inputs()

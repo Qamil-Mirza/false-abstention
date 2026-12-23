@@ -20,7 +20,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import exp51_cases as X  # noqa: E402
 import exp55_prompts as P  # noqa: E402
-from memctl.analysis import maps as M  # noqa: E402
+from analysis import answer_tokens as M  # noqa: E402
+import repin
 
 NOTE_CONF = (" Before answering, check whether any memory lines conflict; reply unknown if they conflict or if the "
              "memory does not state the answer.")
@@ -221,7 +222,7 @@ CODE_FILES = ("scripts/fa_e3.py", "scripts/fa_e3_report.py", "scripts/exp55_prom
 
 def code_shas_e3() -> dict:
     """E3's own code plus E1's frozen code (unchanged by E3)."""
-    return {**{f: E1.sha_file(ROOT / f) for f in CODE_FILES}, **E1.code_shas()}
+    return {**repin.shas(CODE_FILES), **E1.code_shas()}
 
 
 def prompt_shas(split: str = "S58", conds: tuple[str, ...] = CONDITIONS) -> dict:
@@ -458,7 +459,7 @@ def main(argv=None):
     assert U["status"] == "ok", U
     tc = CM.t_cities()
     meta.update({"engine": e.fingerprint(), "device": a.device, "code": {
-        "scripts/fa_e3.py": E1.sha_file(Path(__file__)), **E1.code_shas()}})
+        "scripts/fa_e3.py": repin.sha("scripts/fa_e3.py"), **E1.code_shas()}})
     meta.setdefault("invocations", []).append(time.strftime("%Y-%m-%dT%H:%M:%S"))
     CM.write_json(meta_p, meta)
     for arm in arms:

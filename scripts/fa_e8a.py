@@ -24,6 +24,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+import repin
 
 REPO = "vnht/commit-abstain-circuit"
 COMMIT = "d32aebf1049faf7da91c60cbe370c4c4d1fc93bf"
@@ -213,7 +214,7 @@ def freeze_path(stage: str) -> Path:
 
 
 def code_shas() -> dict:
-    return {f: sha_file(ROOT / f) for f in CODE}
+    return repin.shas(CODE)
 
 
 def with_twins(cells) -> list[list[str]]:

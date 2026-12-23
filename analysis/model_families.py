@@ -226,7 +226,7 @@ def check_bos(tokenizer, cfg: FamilyConfig, ids: list[int]) -> None:
 def check_refusal_ids(encode_fn, cfg: FamilyConfig) -> tuple[int, ...]:
     """Re-derive the refusal ids with steering.continuation_first_id after REFUSAL_PROBE and assert they equal the
     config (so a tokenizer revision cannot change them silently). `encode_fn(text) -> ids` without special tokens."""
-    from memctl.analysis.steering import continuation_first_id
+    from analysis.reply_parsing import continuation_first_id
 
     class _E:
         encode = staticmethod(encode_fn)

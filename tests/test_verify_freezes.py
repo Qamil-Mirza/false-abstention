@@ -30,6 +30,7 @@ def test_verify_freezes_detects_edit(tmp_path):
     shutil.copy(ROOT / fz_rel, tmp_path / fz_rel)
     if (ROOT / "REPIN.md").exists():                       # the release tree's re-pins
         shutil.copy(ROOT / "REPIN.md", tmp_path / "REPIN.md")
+    shutil.copytree(ROOT / "analysis", tmp_path / "analysis")
     for p in pinned:
         (tmp_path / p).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / p, tmp_path / p)

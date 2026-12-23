@@ -30,7 +30,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import exp45_cases as C  # noqa: E402
 import exp49_cases as G  # noqa: E402
 import exp51_cases as X  # noqa: E402
-from memctl.analysis import maps as M  # noqa: E402
+from analysis import answer_tokens as M  # noqa: E402
 
 OUT = ROOT / "runs/exp53"
 CASES51 = ROOT / "runs/exp51/cases51.jsonl"
