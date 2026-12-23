@@ -1058,3 +1058,14 @@ the user has made the decision.
   Anthropic spend).
 - **Basis.** Format only, from W (dev).
 - **Sources.** The user's Go, Advisor pane, 2026-12-20: "Go amendment E20-A1 (B)".
+
+## D-110 (2026-12-22) — Records corrected after the audit of E17, E18, E19 and F37; other projects' records removed
+
+- **Audit.** Two independent reviewers recomputed the results from the raw rows. Every headline number reproduces and every
+  pre-registered verdict stands. No model was rerun.
+- **Corrected.** F35, F37, F45, F46 and F47 in STATE, and §70–§72 in EXPERIMENTS. Each change is dated where it was made.
+- **Correction to D-101.** "P1 arms and SQuAD arms are clean" is wrong for one arm: P1-REST has the same garbled question as
+  the CN arms (`scripts/fa_e9_prompts.py:69`). It is the evidence that "the rest of the instructions" is one of F35's five
+  needed pieces, so that piece is not cited as clean. The other four pieces, and the main gap on SQuAD, are unaffected.
+- **Removed.** STATE F1–F5 and F7–F10, EXPERIMENTS §1–§32 and §58, and the matching open questions. They belong to other
+  projects and are kept there or at the tag `memctl-era-final`. Older rows of this log are left as written.
