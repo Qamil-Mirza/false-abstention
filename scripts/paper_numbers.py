@@ -42,7 +42,7 @@ def numbers(state: Path = STATE) -> list[dict]:
 def value(n: dict, root: Path = ROOT):
     p = root / n["file"]
     if not p.exists():
-        raise SystemExit(f"{n['file']} is missing: restore it from the release tarballs (README, 'Data')")
+        raise SystemExit(f"{n['file']} is missing: unpack its archive (archive/README.md)")
     return resolve_pointer(json.loads(p.read_text()), n["pointer"])
 
 
