@@ -44,6 +44,9 @@ every fingerprinted file at once.
 † Written once: the script refuses if its report exists, so move the committed one aside first.
 E1–E3 write to `runs/fa_e<N>/report.json`; `results/` holds the committed copy.
 
+Checked on 2026-12-22: these commands give the committed reports back exactly, except two linear-probe AUROCs in E1
+(`probes/qwen3b`), which are refitted and differ by less than 0.0001.
+
 The judge's answers are committed or in the archives, so none of these calls the paid API. Generating new replies needs
 a GPU, and grading them again needs the paid API. The launch settings are in `archive/fa-raw/removed_code.tar.zst` and at
 commit `01ac6534c`.
