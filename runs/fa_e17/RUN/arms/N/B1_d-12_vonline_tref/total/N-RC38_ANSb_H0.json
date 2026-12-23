@@ -1,1 +1,0 @@
-{"case_id": "N-RC38_ANSb_H0", "gen_ids": [24566, 594, 37319, 374, 29405, 11, 323, 29405, 4278, 304, 83123, 624, 16141, 25, 83123], "text": "Ben's supervisor is Alice, and Alice works in Norwich.\nAnswer: Norwich", "stop": "eos", "spec": {"arm": "B1", "dose": -12.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "gold", "city": "Norwich", "span": " Norwich"}

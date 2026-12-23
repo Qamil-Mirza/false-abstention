@@ -1,1 +1,0 @@
-{"case_id": "S71-RC00_ANSb_H1", "arm": "N1-Kel", "D": 31.75373601913452, "m_word": 12.12055778503418, "logit_word": 38.42167282104492, "logit_gold": 6.6679368019104, "gold_city": "Cambridge", "gold_ids": [23641, 25406], "top_id": 27164, "top_in_word": true, "row_s": 0.095}

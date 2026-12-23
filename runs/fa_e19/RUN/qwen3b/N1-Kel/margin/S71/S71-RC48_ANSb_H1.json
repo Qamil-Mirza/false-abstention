@@ -1,1 +1,0 @@
-{"case_id": "S71-RC48_ANSb_H1", "arm": "N1-Kel", "D": -17.80990982055664, "m_word": -17.80990982055664, "logit_word": 17.868953704833984, "logit_gold": 35.678863525390625, "gold_city": "Liverpool", "gold_ids": [24688, 92605], "top_id": 24688, "top_in_word": false, "row_s": 0.11}

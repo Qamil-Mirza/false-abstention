@@ -1,1 +1,0 @@
-{"case_id": "S71-TU08_ANSb_H1", "arm": "N1-Kel", "D": -8.315454483032227, "m_word": -15.394657135009766, "logit_word": 17.378158569335938, "logit_gold": 25.693613052368164, "gold_city": "Chester", "gold_ids": [26843, 52412], "top_id": 17599, "top_in_word": false, "row_s": 0.096}

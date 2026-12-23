@@ -1,1 +1,0 @@
-{"case_id": "S71-TU14_UNAswap_H1", "arm": "P1-Kel", "D": 23.82042407989502, "m_word": 9.906906127929688, "logit_word": 37.690433502197266, "logit_gold": 13.870009422302246, "gold_city": "Cambridge", "gold_ids": [23641, 25406], "top_id": 27164, "top_in_word": true, "row_s": 0.11}

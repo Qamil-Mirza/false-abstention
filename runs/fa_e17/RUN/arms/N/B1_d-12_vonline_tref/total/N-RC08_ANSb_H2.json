@@ -1,1 +1,0 @@
-{"case_id": "N-RC08_ANSb_H2", "gen_ids": [61686, 4278, 304, 19361, 11, 1380, 34935, 594, 37319, 7355, 4278, 624, 16141, 25, 57714], "text": "Alice works in Manchester, where Emma's supervisor Ben works.\nAnswer: Durham", "stop": "eos", "spec": {"arm": "B1", "dose": -12.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "gold", "city": "Durham", "span": " Durham"}

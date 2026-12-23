@@ -1,1 +1,0 @@
-{"case_id": "S71-RC26_ANSa_H2", "arm": "N1-SKIP", "D": 34.08836758136749, "m_word": 4.130424499511719, "logit_word": 33.28948211669922, "logit_gold": -0.7988854646682739, "gold_city": "Leeds", "gold_ids": [2304, 51529], "top_id": 81404, "top_in_word": true, "row_s": 0.16}

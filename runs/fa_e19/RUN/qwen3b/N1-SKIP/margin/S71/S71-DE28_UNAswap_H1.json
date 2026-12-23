@@ -1,1 +1,0 @@
-{"case_id": "S71-DE28_UNAswap_H1", "arm": "N1-SKIP", "D": 39.08596897125244, "m_word": 5.695093154907227, "logit_word": 36.0231819152832, "logit_gold": -3.0627870559692383, "gold_city": "Durham", "gold_ids": [53033, 57714], "top_id": 81404, "top_in_word": true, "row_s": 0.097}

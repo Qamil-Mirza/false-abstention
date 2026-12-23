@@ -1,1 +1,0 @@
-{"case_id": "N-DE22_ANSa_H2", "gen_ids": [79369, 6305, 304, 24688, 624, 16141, 25, 29201, 6305, 304, 24688, 13], "text": "Kate lives in Liverpool.\nAnswer: Kate lives in Liverpool.", "stop": "eos", "spec": {"arm": "B1", "dose": -8.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "gold", "city": "Liverpool", "span": " Kate lives in Liverpool."}

@@ -1,1 +1,0 @@
-{"case_id": "S71-DE00_ANSa_H1", "arm": "N1-SKIP", "D": 32.27572774887085, "m_word": 4.982269287109375, "logit_word": 35.498863220214844, "logit_gold": 3.223135471343994, "gold_city": "Liverpool", "gold_ids": [24688, 92605], "top_id": 81404, "top_in_word": true, "row_s": 0.138}

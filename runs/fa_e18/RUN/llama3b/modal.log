@@ -1,3 +1,0 @@
-[03:58:31 +10s] bundle head 16cc099cf16405a89e0e8331151a98a9b9048069 data 1 ok; llama3b weights 9 files ok at /v14/llama3b; cfg {'stage': 'RUN', 'gpu': 'L40S', 'outrel': 'runs/fa_e18/RUN', 'hard_s': 2700, 'run_name': 'RUN', 'freeze_sha256': 'b4809b5f5aaad1ca209a5e60e50fd85ce1fc8da41dd3e6367388040fa3ef51de', 'model': 'llama3b'}
-[03:58:31 +11s] start: scripts/fa_e18_battery.py run --stage RUN --model llama3b --root /work/runs/fa_e18/RUN --device cuda --weights /v14/llama3b --deadline-s 2539 --freeze-sha b4809b5f5aaad1ca209a5e60e50fd85ce1fc8da41dd3e6367388040fa3ef51de
-[04:15:45 +1044s] end rc 0 in 1033s

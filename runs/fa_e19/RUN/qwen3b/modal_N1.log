@@ -1,3 +1,0 @@
-[07:35:16 +14s] bundle head 79fcc03e53de27c2efb5480b91d49b1962d6f6c3 data 1 ok; weights 9 files ok at /v13/instruct; cfg {'stage': 'RUN', 'gpu': 'L40S', 'outrel': 'runs/fa_e19/RUN', 'hard_s': 2400, 'run_name': 'RUN', 'freeze_sha256': 'c6548985d056da8ee5fad747de473f3847115d2b823e5beb31caa8f4f61d8c90', 'group': 'N1'}
-[07:35:17 +15s] start: scripts/fa_e19_fallback.py run --stage RUN --group N1 --root /work-983ia8pf/runs/fa_e19/RUN --device cuda --weights /v13/instruct --deadline-s 2235 --freeze-sha c6548985d056da8ee5fad747de473f3847115d2b823e5beb31caa8f4f61d8c90
-[07:56:28 +1287s] end rc 0 in 1272s

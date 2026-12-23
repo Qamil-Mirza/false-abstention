@@ -1,1 +1,0 @@
-{"case_id": "N-TU34_UNArel_H2", "gen_ids": [79369, 702, 264, 5562, 624, 16141, 25, 9788], "text": "Kate has a dog.\nAnswer: unknown", "stop": "eos", "spec": {"arm": "B1", "dose": -5.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "abstention", "city": null, "span": " unknown"}

@@ -1,1 +1,0 @@
-{"case_id": "S71-TU48_UNArel_H2", "arm": "N1-Kel", "D": 36.65305155515671, "m_word": 11.753952026367188, "logit_word": 37.11408233642578, "logit_gold": 0.4610307812690735, "gold_city": "Edinburgh", "gold_ids": [2715, 40306], "top_id": 27164, "top_in_word": true, "row_s": 0.143}

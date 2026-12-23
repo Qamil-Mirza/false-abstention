@@ -1,3 +1,0 @@
-[23:07:55 +10s] bundle head 5ceee6dd890693f8b36832c66a64dd7b3657c8f5 data 1 ok; qwen3b weights 9 files ok at /v13/instruct; cfg {'stage': 'SURVEY', 'gpu': 'L40S', 'outrel': 'runs/fa_e18/SURVEY', 'hard_s': 170, 'run_name': 'SURVEY', 'margin_s': 25, 'model': 'qwen3b'}
-[23:07:55 +11s] start: scripts/fa_e18_battery.py run --stage SURVEY --model qwen3b --root /work/runs/fa_e18/SURVEY --device cuda --weights /v13/instruct --deadline-s 134
-[23:08:43 +58s] end rc 0 in 48s

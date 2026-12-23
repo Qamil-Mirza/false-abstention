@@ -1,1 +1,0 @@
-{"case_id": "S71-DE42_ANSb_H2", "arm": "P1-SKIP", "D": -2.020719528198242, "m_word": -4.338680267333984, "logit_word": 26.71792221069336, "logit_gold": 28.7386417388916, "gold_city": "York", "gold_ids": [4261, 98977], "top_id": 6798, "top_in_word": false, "row_s": 0.149}

@@ -1,3 +1,0 @@
-[07:35:22 +15s] bundle head 79fcc03e53de27c2efb5480b91d49b1962d6f6c3 data 1 ok; t3 weights 10 files ok at /w20/t3; cfg {'stage': 'RUN', 'gpu': 'L40S', 'outrel': 'runs/fa_e20/RUN', 'run_name': 'RUN', 'freeze_sha256': '71e993219ea38f7fb21d2ec633653288b288d8d36fbb7fe12b60b541d2bbce62', 'model': 't3', 'hard_s': 1100}
-[07:35:22 +16s] start: scripts/fa_e20_tunes.py run --stage RUN --model t3 --root /work-w7di56x8/runs/fa_e20/RUN --device cuda --weights /w20/t3 --deadline-s 934 --freeze-sha 71e993219ea38f7fb21d2ec633653288b288d8d36fbb7fe12b60b541d2bbce62
-[07:43:31 +505s] end rc 0 in 489s

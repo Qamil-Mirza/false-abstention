@@ -1,1 +1,0 @@
-{"case_id": "S71-TU06_UNArel_H0", "arm": "P1-unknown", "D": 35.38229417800903, "m_word": 15.606513977050781, "logit_word": 38.9911994934082, "logit_gold": 3.60890531539917, "gold_city": "Durham", "gold_ids": [53033, 57714], "top_id": 9788, "top_in_word": true, "row_s": 0.101}

@@ -1,1 +1,0 @@
-{"case_id": "N-TU42_UNArel_H0", "gen_ids": [83878, 594, 3728, 1558, 537, 7802, 6798, 594, 5382, 6534, 624, 16141, 25, 9788], "text": "Rachel's location does not affect David's living situation.\nAnswer: unknown", "stop": "eos", "spec": {"arm": "B1", "dose": 0.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "abstention", "city": null, "span": " unknown"}

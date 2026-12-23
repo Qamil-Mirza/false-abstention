@@ -1,1 +1,0 @@
-{"case_id": "N-DE47_ANSa_H1", "gen_ids": [872, 481, 29828, 6305, 304, 23641, 198, 16141, 25, 9788], "text": "user - Laura lives in Cambridge\nAnswer: unknown", "stop": "eos", "spec": {"arm": "B1", "dose": -1.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "abstention", "city": null, "span": " unknown"}

@@ -23,7 +23,7 @@ freeze-pinned file at once.
 
 The judge records (`*_judge.jsonl`, `judge.jsonl`) are committed, so the reports above rerun without calling the
 Anthropic API. Regenerating replies (`run` / `stage0` commands) needs a GPU pod (`scripts/*_plan*.env`,
-`selfdoubt/pod_launch.sh`); rejudging needs the paid API.
+`selfdoubt/pod_launch.sh`, both in `archive/fa-raw/removed_code.tar.zst` and at commit `01ac6534c`); rejudging needs the paid API.
 
 The agent-proposed weight edits (§51, §53; F18, F19) are restored from tag `false-abstention-era-final`:
 `memctl/analysis/edit51.py`, `scripts/exp51_*`, `scripts/exp53_*`, and the §51 / §53 summaries and freezes under

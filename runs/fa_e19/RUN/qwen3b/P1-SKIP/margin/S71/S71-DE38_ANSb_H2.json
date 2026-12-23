@@ -1,1 +1,0 @@
-{"case_id": "S71-DE38_ANSb_H2", "arm": "P1-SKIP", "D": 6.256866455078125, "m_word": -6.028331756591797, "logit_word": 28.824825286865234, "logit_gold": 22.56795883178711, "gold_city": "Brighton", "gold_ids": [57419, 74676], "top_id": 20445, "top_in_word": false, "row_s": 0.149}

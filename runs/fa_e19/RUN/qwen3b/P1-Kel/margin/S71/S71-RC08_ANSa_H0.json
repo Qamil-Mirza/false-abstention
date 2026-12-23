@@ -1,1 +1,0 @@
-{"case_id": "S71-RC08_ANSa_H0", "arm": "P1-Kel", "D": -4.249210357666016, "m_word": -4.249210357666016, "logit_word": 33.46303939819336, "logit_gold": 37.712249755859375, "gold_city": "Manchester", "gold_ids": [19361, 74243], "top_id": 19361, "top_in_word": false, "row_s": 0.098}

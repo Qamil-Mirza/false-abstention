@@ -1,3 +1,0 @@
-[06:54:26 +27s] bundle head a06f590e501cd914f1550a6ba482f05a60db1938 data 1 ok; t2 weights 12 files ok at /w20/t2; cfg {'stage': 'SURVEY', 'gpu': 'L40S', 'outrel': 'runs/fa_e20/SURVEY', 'run_name': 'SURVEY', 'margin_s': 20, 'model': 't2', 'hard_s': 140}
-[06:54:27 +28s] start: scripts/fa_e20_tunes.py run --stage SURVEY --model t2 --root /work/runs/fa_e20/SURVEY --device cuda --weights /w20/t2 --deadline-s 92
-[06:55:15 +75s] end rc 0 in 48s

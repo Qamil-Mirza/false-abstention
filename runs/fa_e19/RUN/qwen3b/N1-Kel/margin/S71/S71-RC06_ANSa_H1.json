@@ -1,1 +1,0 @@
-{"case_id": "S71-RC06_ANSa_H1", "arm": "N1-Kel", "D": -23.794309616088867, "m_word": -23.794309616088867, "logit_word": 15.374963760375977, "logit_gold": 39.169273376464844, "gold_city": "Cardiff", "gold_ids": [5770, 60592], "top_id": 60592, "top_in_word": false, "row_s": 0.107}

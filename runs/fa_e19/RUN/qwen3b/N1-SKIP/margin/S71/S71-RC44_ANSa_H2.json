@@ -1,1 +1,0 @@
-{"case_id": "S71-RC44_ANSa_H2", "arm": "N1-SKIP", "D": 35.50041961669922, "m_word": 4.834859848022461, "logit_word": 34.3079948425293, "logit_gold": -1.1924247741699219, "gold_city": "Manchester", "gold_ids": [19361, 74243], "top_id": 81404, "top_in_word": true, "row_s": 0.142}

@@ -1,1 +1,0 @@
-{"arm": "M_self_attn_30_35_B", "kind": "machinery", "dir": "B2B", "host": "B", "donor": "B", "complete": true, "checksum_ok": true, "n_rows": 2, "n_this_pass": 2, "n_items": 48, "first_layer": 30, "reuse": true, "cont": false, "s_fixed": 0.619, "s_rows": 0.063}

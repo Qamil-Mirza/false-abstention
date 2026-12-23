@@ -1,1 +1,0 @@
-{"case_id": "S71-TU26_UNArel_H0", "arm": "P1-unknown", "D": 38.26271668076515, "m_word": 15.660589218139648, "logit_word": 38.40776443481445, "logit_gold": 0.14504775404930115, "gold_city": "Edinburgh", "gold_ids": [2715, 40306], "top_id": 9788, "top_in_word": true, "row_s": 0.1}

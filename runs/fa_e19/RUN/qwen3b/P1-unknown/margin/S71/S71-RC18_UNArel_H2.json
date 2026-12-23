@@ -1,1 +1,0 @@
-{"case_id": "S71-RC18_UNArel_H2", "arm": "P1-unknown", "D": 19.884556770324707, "m_word": 1.4111042022705078, "logit_word": 32.393890380859375, "logit_gold": 12.509333610534668, "gold_city": "Brighton", "gold_ids": [57419, 74676], "top_id": 9788, "top_in_word": true, "row_s": 0.166}

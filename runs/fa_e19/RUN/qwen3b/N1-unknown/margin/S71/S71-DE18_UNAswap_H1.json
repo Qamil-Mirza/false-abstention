@@ -1,1 +1,0 @@
-{"case_id": "S71-DE18_UNAswap_H1", "arm": "N1-unknown", "D": 38.38748478889465, "m_word": 14.737165451049805, "logit_word": 39.711360931396484, "logit_gold": 1.323876142501831, "gold_city": "Derby", "gold_ids": [22171, 45773], "top_id": 9788, "top_in_word": true, "row_s": 0.085}

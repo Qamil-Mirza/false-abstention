@@ -1,1 +1,0 @@
-{"case_id": "S71-RC26_UNAswap_H1", "arm": "P1-unknown", "D": 8.247390747070312, "m_word": 8.247390747070312, "logit_word": 35.854915618896484, "logit_gold": 27.607524871826172, "gold_city": "Leeds", "gold_ids": [2304, 51529], "top_id": 9788, "top_in_word": true, "row_s": 0.126}

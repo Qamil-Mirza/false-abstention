@@ -1,1 +1,0 @@
-{"case_id": "N-DE46_ANSa_H2", "gen_ids": [79369, 6305, 304, 60592, 624, 16141, 25, 29201, 6305, 304, 60592, 13], "text": "Kate lives in Cardiff.\nAnswer: Kate lives in Cardiff.", "stop": "eos", "spec": {"arm": "B1", "dose": -8.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "gold", "city": "Cardiff", "span": " Kate lives in Cardiff."}

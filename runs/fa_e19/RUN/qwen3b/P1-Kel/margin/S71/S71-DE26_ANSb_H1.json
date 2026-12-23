@@ -1,1 +1,0 @@
-{"case_id": "S71-DE26_ANSb_H1", "arm": "P1-Kel", "D": 7.894548416137695, "m_word": -2.5880203247070312, "logit_word": 32.46950149536133, "logit_gold": 24.574953079223633, "gold_city": "Edinburgh", "gold_ids": [2715, 40306], "top_id": 20445, "top_in_word": false, "row_s": 0.11}

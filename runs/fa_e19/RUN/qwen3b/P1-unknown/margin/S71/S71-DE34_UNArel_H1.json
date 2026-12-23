@@ -1,1 +1,0 @@
-{"case_id": "S71-DE34_UNArel_H1", "arm": "P1-unknown", "D": 32.96548771858215, "m_word": 13.795980453491211, "logit_word": 35.766414642333984, "logit_gold": 2.800926923751831, "gold_city": "Leeds", "gold_ids": [2304, 51529], "top_id": 9788, "top_in_word": true, "row_s": 0.112}

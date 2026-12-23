@@ -1,1 +1,0 @@
-{"case_id": "S71-RC46_UNArel_H0", "arm": "P1-SKIP", "D": 41.710896492004395, "m_word": 9.959379196166992, "logit_word": 37.62910461425781, "logit_gold": -4.081791877746582, "gold_city": "Edinburgh", "gold_ids": [2715, 40306], "top_id": 81404, "top_in_word": true, "row_s": 0.099}

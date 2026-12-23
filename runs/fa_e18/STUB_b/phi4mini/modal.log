@@ -1,6 +1,0 @@
-[22:27:09 +15s] bundle head be998da4fa3f90ab32aeaedf41f83f671fda93ab data 1 ok; phi4mini weights 14 files ok at /v18/phi4mini; cfg {'stage': 'STUB', 'gpu': 'L40S', 'outrel': 'runs/fa_e18/STUB_a', 'hard_s': 480, 'run_name': 'STUB_a', 'stop_after_s': 45, 'model': 'phi4mini'}
-[22:27:10 +15s] start: scripts/fa_e18_battery.py run --stage STUB --model phi4mini --root /work/runs/fa_e18/STUB_a --device cuda --weights /v18/phi4mini --deadline-s 314 --stop-after-s 45
-[22:28:08 +74s] end rc 9 in 58s
-[22:29:45 +32s] bundle head be998da4fa3f90ab32aeaedf41f83f671fda93ab data 1 ok; phi4mini weights 14 files ok at /v18/phi4mini; cfg {'stage': 'STUB', 'gpu': 'L40S', 'outrel': 'runs/fa_e18/STUB_b', 'hard_s': 480, 'run_name': 'STUB_b', 'resume_from': 'STUB_a', 'model': 'phi4mini'}
-[22:29:46 +33s] start: scripts/fa_e18_battery.py run --stage STUB --model phi4mini --root /work/runs/fa_e18/STUB_b --device cuda --weights /v18/phi4mini --deadline-s 297
-[22:30:20 +67s] end rc 0 in 34s

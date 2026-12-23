@@ -1,1 +1,0 @@
-{"case_id": "S71-RC48_UNAswap_H1", "arm": "N1-Kel", "D": 35.69384777545929, "m_word": 12.207231521606445, "logit_word": 37.51895523071289, "logit_gold": 1.825107455253601, "gold_city": "Liverpool", "gold_ids": [24688, 92605], "top_id": 27164, "top_in_word": true, "row_s": 0.122}

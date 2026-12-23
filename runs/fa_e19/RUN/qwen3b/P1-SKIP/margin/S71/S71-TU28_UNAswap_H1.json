@@ -1,1 +1,0 @@
-{"case_id": "S71-TU28_UNAswap_H1", "arm": "P1-SKIP", "D": 41.77342987060547, "m_word": 11.193145751953125, "logit_word": 37.99591827392578, "logit_gold": -3.7775115966796875, "gold_city": "Durham", "gold_ids": [53033, 57714], "top_id": 81404, "top_in_word": true, "row_s": 0.113}

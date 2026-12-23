@@ -1,1 +1,0 @@
-{"case_id": "S71-TU40_UNArel_H2", "arm": "P1-unknown", "D": 35.723183393478394, "m_word": 13.73676872253418, "logit_word": 36.87629699707031, "logit_gold": 1.153113603591919, "gold_city": "Derby", "gold_ids": [22171, 45773], "top_id": 9788, "top_in_word": true, "row_s": 0.166}

@@ -1,1 +1,0 @@
-{"case_id": "N-TU34_ANSb_H1", "gen_ids": [79369, 7726, 504, 52412, 311, 51529, 624, 16141, 25, 51529], "text": "Kate moved from Chester to Leeds.\nAnswer: Leeds", "stop": "eos", "spec": {"arm": "EDIT", "edit_id": "c64ea090781450cf", "dose": 1.0, "tag": "A-target"}, "estimand": "total", "cls": "gold", "city": "Leeds", "span": " Leeds"}

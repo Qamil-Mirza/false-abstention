@@ -1,1 +1,0 @@
-{"case_id": "S71-TU34_UNAswap_H1", "arm": "N1-unknown", "D": 36.677642583847046, "m_word": 15.509393692016602, "logit_word": 39.66410827636719, "logit_gold": 2.9864656925201416, "gold_city": "Leeds", "gold_ids": [2304, 51529], "top_id": 9788, "top_in_word": true, "row_s": 0.122}

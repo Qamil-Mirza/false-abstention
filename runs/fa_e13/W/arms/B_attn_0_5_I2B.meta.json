@@ -1,1 +1,0 @@
-{"arm": "B_attn_0_5_I2B", "kind": "unit", "dir": "I2B", "host": "B", "donor": "I", "complete": true, "checksum_ok": true, "n_rows": 448, "n_this_pass": 448, "n_items": 48, "first_layer": 0, "reuse": false, "cont": true, "s_fixed": 0.792, "s_rows": 73.094}

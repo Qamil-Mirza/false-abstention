@@ -1,1 +1,0 @@
-{"case_id": "S71-DE32_ANSa_H2", "arm": "P1-SKIP", "D": 10.612665176391602, "m_word": -8.019773483276367, "logit_word": 28.059297561645508, "logit_gold": 17.446632385253906, "gold_city": "Manchester", "gold_ids": [19361, 74243], "top_id": 17599, "top_in_word": false, "row_s": 0.15}

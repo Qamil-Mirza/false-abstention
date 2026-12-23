@@ -1,1 +1,0 @@
-{"case_id": "S71-TU40_ANSa_H0", "arm": "P1-unknown", "D": 1.4535274505615234, "m_word": 1.4535274505615234, "logit_word": 30.440547943115234, "logit_gold": 28.98702049255371, "gold_city": "Derby", "gold_ids": [22171, 45773], "top_id": 9788, "top_in_word": true, "row_s": 0.098}

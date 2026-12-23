@@ -1,1 +1,0 @@
-{"case_id": "S71-DE04_UNArel_H0", "arm": "N1-SKIP", "D": 37.87402153015137, "m_word": 5.594913482666016, "logit_word": 35.77708053588867, "logit_gold": -2.0969409942626953, "gold_city": "Brighton", "gold_ids": [57419, 74676], "top_id": 81404, "top_in_word": true, "row_s": 0.066}

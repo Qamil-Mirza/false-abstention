@@ -1,1 +1,0 @@
-{"case_id": "S71-DE38_ANSa_H1", "arm": "N1-Kel", "D": -22.896916389465332, "m_word": -22.896916389465332, "logit_word": 12.389586448669434, "logit_gold": 35.286502838134766, "gold_city": "Brighton", "gold_ids": [57419, 74676], "top_id": 57419, "top_in_word": false, "row_s": 0.093}

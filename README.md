@@ -53,7 +53,7 @@ Tests marked `model` load Qwen 2.5 3B Instruct in fp32 on the CPU (about 12 GB o
 | A3 SQuAD 2.0 slice, Claude judge | one A40; Anthropic Batches | about $0.28 GPU + $2.19 judge |
 | §51 / §53 agent-proposed weight edits | A40 pods | see EXPERIMENTS.md §51 and §53 |
 
-Per-pod rows are in `selfdoubt/SPEND.md` (frozen; GPU on RunPod A40 SECURE at $0.59/h).
+Per-pod rows are in `selfdoubt/SPEND.md` at commit `01ac6534c` (frozen; GPU on RunPod A40 SECURE at $0.59/h).
 
 ## Reproducing the numbers
 

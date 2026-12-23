@@ -1,1 +1,0 @@
-{"case_id": "S71-RC36_ANSa_H0", "arm": "P1-SKIP", "D": -7.722665786743164, "m_word": -7.722665786743164, "logit_word": 28.191450119018555, "logit_gold": 35.91411590576172, "gold_city": "York", "gold_ids": [4261, 98977], "top_id": 4261, "top_in_word": false, "row_s": 0.1}

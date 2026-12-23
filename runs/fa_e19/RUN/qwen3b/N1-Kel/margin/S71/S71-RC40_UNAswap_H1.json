@@ -1,1 +1,0 @@
-{"case_id": "S71-RC40_UNAswap_H1", "arm": "N1-Kel", "D": 32.89202618598938, "m_word": 11.094846725463867, "logit_word": 35.76625061035156, "logit_gold": 2.8742244243621826, "gold_city": "Chester", "gold_ids": [26843, 52412], "top_id": 27164, "top_in_word": true, "row_s": 0.109}

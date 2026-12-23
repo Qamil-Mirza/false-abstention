@@ -1,1 +1,0 @@
-{"case_id": "S71-RC00_UNAswap_H1", "arm": "N1-unknown", "D": 36.159504413604736, "m_word": 15.71506118774414, "logit_word": 39.875701904296875, "logit_gold": 3.7161974906921387, "gold_city": "Cambridge", "gold_ids": [23641, 25406], "top_id": 9788, "top_in_word": true, "row_s": 0.124}

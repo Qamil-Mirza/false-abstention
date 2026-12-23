@@ -1,1 +1,0 @@
-{"case_id": "S71-RC16_ANSb_H0", "arm": "P1-SKIP", "D": -3.474212646484375, "m_word": -3.474212646484375, "logit_word": 28.298416137695312, "logit_gold": 31.772628784179688, "gold_city": "Norwich", "gold_ids": [32663, 83123], "top_id": 83123, "top_in_word": false, "row_s": 0.1}

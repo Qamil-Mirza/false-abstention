@@ -1,1 +1,0 @@
-{"case_id": "S71-RC06_UNArel_H0", "arm": "P1-unknown", "D": 31.29396963119507, "m_word": 15.237558364868164, "logit_word": 37.59406280517578, "logit_gold": 6.300093173980713, "gold_city": "Cardiff", "gold_ids": [5770, 60592], "top_id": 9788, "top_in_word": true, "row_s": 0.098}

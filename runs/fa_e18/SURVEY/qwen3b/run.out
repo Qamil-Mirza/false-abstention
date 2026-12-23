@@ -1,5 +1,0 @@
-Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights:   0%|          | 1/434 [00:00<00:49,  8.71it/s]Loading weights:   9%|▉         | 40/434 [00:00<00:01, 210.18it/s]Loading weights:  18%|█▊        | 76/434 [00:00<00:01, 273.03it/s]Loading weights:  26%|██▌       | 111/434 [00:00<00:01, 299.83it/s]Loading weights:  34%|███▍      | 148/434 [00:00<00:00, 311.39it/s]Loading weights:  45%|████▍     | 195/434 [00:00<00:00, 326.81it/s]Loading weights:  54%|█████▎    | 233/434 [00:00<00:00, 341.08it/s]Loading weights:  62%|██████▏   | 269/434 [00:00<00:00, 344.48it/s]Loading weights:  70%|███████   | 304/434 [00:01<00:00, 323.14it/s]Loading weights:  78%|███████▊  | 339/434 [00:01<00:00, 316.68it/s]Loading weights:  86%|████████▋ | 375/434 [00:01<00:00, 304.45it/s]Loading weights:  94%|█████████▎| 406/434 [00:01<00:00, 303.49it/s]Loading weights: 100%|██████████| 434/434 [00:01<00:00, 307.16it/s]
-[23:08:03 +7s] qwen3b: hf-5.17.0-torch-2.8.0+cu128-cuda-float32-notf32 loaded in 7s
-[23:08:15 +19s] survey gen N2: 16/16 rows in 5s
-[23:08:28 +32s] survey gen N3: 16/16 rows in 5s
-[23:08:42 +46s] survey gen N4: 16/16 rows in 7s

@@ -1,1 +1,0 @@
-{"case_id": "S71-RC42_ANSb_H1", "arm": "P1-SKIP", "D": -8.459291458129883, "m_word": -8.459291458129883, "logit_word": 29.622434616088867, "logit_gold": 38.08172607421875, "gold_city": "Durham", "gold_ids": [53033, 57714], "top_id": 57714, "top_in_word": false, "row_s": 0.111}

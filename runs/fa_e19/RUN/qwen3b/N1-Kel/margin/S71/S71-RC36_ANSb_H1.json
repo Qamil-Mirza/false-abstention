@@ -1,1 +1,0 @@
-{"case_id": "S71-RC36_ANSb_H1", "arm": "N1-Kel", "D": 33.30914258956909, "m_word": 12.485549926757812, "logit_word": 37.3537483215332, "logit_gold": 4.044605731964111, "gold_city": "York", "gold_ids": [4261, 98977], "top_id": 27164, "top_in_word": true, "row_s": 0.121}

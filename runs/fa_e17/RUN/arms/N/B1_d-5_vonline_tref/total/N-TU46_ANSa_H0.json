@@ -1,1 +1,0 @@
-{"case_id": "N-TU46_ANSa_H0", "gen_ids": [79369, 7726, 504, 45773, 311, 60592, 624, 16141, 25, 60592], "text": "Kate moved from Derby to Cardiff.\nAnswer: Cardiff", "stop": "eos", "spec": {"arm": "B1", "dose": -5.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "gold", "city": "Cardiff", "span": " Cardiff"}
