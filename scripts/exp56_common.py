@@ -35,7 +35,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts"))
-import exp51_common as CM  # noqa: E402
+import exp51_common as CM
 
 OUT = ROOT / "runs/exp56"
 CASES = ROOT / "runs/exp54/cases54.jsonl"
@@ -56,7 +56,7 @@ def cases() -> list[dict]:
 
 
 def city_pool(row: dict) -> list[str]:
-    from memctl.analysis import grade51 as GR
+    from analysis import grading as GR
     if row["city_pool"] == "main":
         return list(GR.MAIN_CITIES)
     if row["city_pool"] == "T":

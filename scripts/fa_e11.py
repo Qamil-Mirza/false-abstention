@@ -17,8 +17,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e10 as X10  # noqa: E402
-import fa_e9_prompts as PR  # noqa: E402
+import fa_e10 as X10
+import fa_e9_prompts as PR
+import repin
 
 KEY = X10.KEY
 OUT = ROOT / "runs/fa_e11"
@@ -109,8 +110,8 @@ def contrast(rows, b0_pn, b0_p1) -> dict:
     task too."""
     import fa_e8b as B
     import fa_screen_report as SR
-    from memctl.analysis import grade51 as GR
-    from memctl.analysis import stats51 as ST
+    from analysis import grading as GR
+    from analysis import statistics as ST
     flags = {"FA": (SR.ANS, lambda c: c == "abstention"), "Uns": (SR.UNA, lambda c: c in GR.UNSUPPORTED)}
 
     def one(rs):
@@ -155,8 +156,8 @@ def readout(res: dict) -> dict:
 
 # ---------------------------------------------------------------------------------------------- Task 3
 
-import subprocess  # noqa: E402
-import time  # noqa: E402
+import subprocess
+import time
 
 PLAN = ROOT / "research/plans/2026-12-01-fa-e11-llama-note-trigger.md"
 SPEC = ROOT / "docs/superpowers/specs/2026-11-29-fa-e11-llama-note-trigger-design.md"
@@ -236,7 +237,7 @@ def build_freeze(layouts: dict | None = None) -> dict:
     fz = {"experiment": "E11: Llama 3.2 3B, P1 with CN's note instructions on plain rows (gate on DE + TU)",
           "plan": str(PLAN.relative_to(ROOT)) if PLAN.is_relative_to(ROOT) else str(PLAN),
           "plan_sha256": sha_file(PLAN), "spec_sha256": sha_file(SPEC),
-          "code": {f: sha_file(ROOT / f) for f in code_files()}, "model": KEY,
+          "code": repin.shas(code_files()), "model": KEY,
           "revision": E1.REGISTRY[KEY]["revision"], "max_new": E1.MAXNEW,
           "spike_ref_sha256": sha_file(SPIKE_REF), "e10_inputs_sha256": sha_file(X10.OUT / "inputs.sha256"),
           "w_prompts": w, "layouts": {"W": layouts if layouts is not None else layouts_for("W", work("W"))},
@@ -273,7 +274,7 @@ def check_freeze(path=FREEZE, committed: bool = True) -> tuple[dict, str]:
     fz = json.loads(p.read_text())
     if sha_file(PLAN) != fz["plan_sha256"] or sha_file(SPEC) != fz["spec_sha256"]:
         raise SystemExit("plan or spec differs from the E11 freeze")
-    now = {f: sha_file(ROOT / f) for f in code_files()}
+    now = repin.shas(code_files())
     if now != fz["code"]:
         raise SystemExit(f"code differs from the E11 freeze: {[f for f in now if now[f] != fz['code'].get(f)]}")
     if sha_file(SPIKE_REF) != fz["spike_ref_sha256"] or sha_file(X10.OUT / "inputs.sha256") != fz["e10_inputs_sha256"]:
@@ -439,7 +440,7 @@ def report() -> dict:
         out["fresh"] = split_result(fr["split"])
     w = X10.w_saved("plain")
     rows = cell_rows("W", "p1")
-    from memctl.analysis import grade51 as GR
+    from analysis import grading as GR
     out["machinery"] = {
         "1_W_p1": {"ans_abstention": [sum(w[r["case_id"]]["cls"] == "abstention" for r in rows if r["set"] == "ANS"),
                                       sum(r["set"] == "ANS" for r in rows)],

@@ -32,9 +32,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import exp51_cases as X  # noqa: E402
-import exp53_cases as N  # noqa: E402
-import exp54_cases as E54  # noqa: E402
+import exp51_cases as X
+import exp53_cases as N
+import exp54_cases as E54
 
 OUT = ROOT / "runs/fa_e1"
 CASES51 = ROOT / "runs/exp51/cases51.jsonl"
@@ -76,7 +76,7 @@ def _n_build(seed: int, split: str, n: int, fallback: bool, info: dict) -> list[
     reuse, a missing swap entity and repeats of this split's own rows); its repeats are then dropped by
     build_heldout. With fallback False it equals exp53_cases.build (tested on seed 56)."""
     import random
-    from memctl.analysis import maps as M
+    from analysis import answer_tokens as M
     C = N.C
     old_sha, _, old_info = X.old_hashes()
     old_sha = set(old_sha) | {r["prompt_sha256"] for r in _jsonl(CASES53)}

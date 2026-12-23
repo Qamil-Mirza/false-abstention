@@ -14,8 +14,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import exp51_common as CM  # noqa: E402
-import fa_a3 as A3  # noqa: E402
+import exp51_common as CM
+import fa_a3 as A3
 
 SEED_E6, N_EACH = 5917, 5
 

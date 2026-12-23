@@ -34,15 +34,16 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import exp51_common as CM  # noqa: E402
-import exp55_prompts as EP  # noqa: E402
-import fa_e1 as E1  # noqa: E402
-import fa_e18_battery as B18  # noqa: E402
-import fa_screen as FS  # noqa: E402
-import fa_screen_report as SR  # noqa: E402
-from memctl.analysis import families as F  # noqa: E402
-from memctl.analysis import grade51 as GR  # noqa: E402
-from memctl.analysis import stats51 as ST  # noqa: E402
+import exp51_common as CM
+import exp55_prompts as EP
+import fa_e1 as E1
+import fa_e18_battery as B18
+import fa_screen as FS
+import fa_screen_report as SR
+from analysis import model_families as F
+from analysis import grading as GR
+from analysis import statistics as ST
+import repin
 
 SPEC = "docs/superpowers/specs/2026-12-20-fa-e20-third-party-tunes-design.md"
 OUT = ROOT / "runs/fa_e20"
@@ -195,7 +196,7 @@ def build_rows72() -> dict:
     earlier = EC.earlier_prompts(prior)
     assert not [r for r in rows if r["prompt_sha256"] in earlier], "a seed-72 case prompt equals an earlier one"
     w = FS.w_rows("P0")
-    sha = lambda s: hashlib.sha256(s.encode()).hexdigest()  # noqa: E731
+    sha = lambda s: hashlib.sha256(s.encode()).hexdigest()
     old = {sha(prompt_text(r["prompt"], p)) for src in (w, *prior) for r in src for p in PROMPTS}
     new = [sha(prompt_text(r["prompt"], p)) for r in rows for p in PROMPTS]
     assert len(set(new)) == len(new) and not set(new) & old, "a seed-72 prompt text repeats"
@@ -254,13 +255,13 @@ def stage_run(stage: str, key: str, root: Path, device: str, weights: str | None
         assert B18.sha_file(OUT / "freeze.json") == cfg_freeze_sha, "freeze.json differs from the launch's"
         assert B18.sha_file(rows72_path()) == fz["rows72_sha256"], "rows72.jsonl differs from the freeze"
         for f, h in fz["code_sha256"].items():
-            assert B18.sha_file(ROOT / f) == h, f"code differs from the freeze: {f}"
+            assert repin.sha(f) == h, f"code differs from the freeze: {f}"
     deadline = t0 + deadline_s if deadline_s else None
     e = engine(key, device, Path(weights) if weights else None)
     load_s = time.time() - t0
     if stop_after_s:
         deadline = min(deadline or 1e18, time.time() + stop_after_s)
-    log = lambda s: print(f"[{time.strftime('%H:%M:%S')} +{time.time() - t0:.0f}s] {s}", flush=True)  # noqa: E731
+    log = lambda s: print(f"[{time.strftime('%H:%M:%S')} +{time.time() - t0:.0f}s] {s}", flush=True)
     log(f"{key}: {e.fingerprint()['engine']} loaded in {load_s:.0f}s")
     sp = root / key / "status.json"
     status = CM.read_json(sp, {}) or {}
@@ -294,7 +295,7 @@ def stage_run(stage: str, key: str, root: Path, device: str, weights: str | None
                 mem |= {"gpu_max_allocated_gb": round(torch.cuda.max_memory_allocated() / 2**30, 2),
                         "gpu_max_reserved_gb": round(torch.cuda.max_memory_reserved() / 2**30, 2),
                         "gpu_name": torch.cuda.get_device_name(0)}
-        except Exception as x:  # noqa: BLE001
+        except Exception as x:
             mem["gpu_error"] = repr(x)
         status["memory"] = mem
         status["total_s"] = round(time.time() - t0, 1)
@@ -320,7 +321,7 @@ def survey_format(rows: list[dict], root: Path, key: str) -> dict:
 
 
 # ---------------------------------------------------------------- format (amendment E20-A1)
-import re  # noqa: E402
+import re
 
 PROSE_RE = re.compile(r"(?i)\banswer\b[^\n]{0,120}?\bis\b")
 
@@ -473,8 +474,8 @@ def stage_report(root: Path) -> dict:
 # ---------------------------------------------------------------- freeze (local)
 CODE = ("scripts/fa_e20_tunes.py", "scripts/fa_e20_modal.py", "scripts/fa_e18_battery.py", "scripts/fa_e1.py",
         "scripts/fa_screen.py", "scripts/fa_screen_report.py", "scripts/exp51_engine.py", "scripts/exp51_common.py",
-        "scripts/exp55_prompts.py", "memctl/analysis/grade51.py", "memctl/analysis/families.py",
-        "memctl/analysis/stats51.py", "memctl/analysis/jacobian.py")
+        "scripts/exp55_prompts.py", "analysis/grading.py", "analysis/model_families.py",
+        "analysis/statistics.py", "analysis/prompt_gradients.py")
 
 
 def constants() -> dict:
@@ -512,7 +513,7 @@ def stage_freeze() -> dict:
         raise SystemExit("rows72 first")
     fz = {"spec": SPEC, "spec_sha256": B18.sha_file(ROOT / SPEC), "n1_sha256": B18.battery_shas()["N1"],
           "rows72_sha256": B18.sha_file(rows72_path()), "rows72_meta_sha256": B18.sha_file(OUT / "rows72.json"),
-          "constants": constants(), "code_sha256": {f: B18.sha_file(ROOT / f) for f in CODE},
+          "constants": constants(), "code_sha256": repin.shas(CODE),
           "templates": templates(),
           "registry": {k: {"model_id": E1.REGISTRY[k]["cfg"].model_id, "revision": E1.REGISTRY[k]["revision"]}
                        for k in MODELS},

@@ -25,8 +25,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import exp51_common as CM  # noqa: E402
-import exp51_engine as EN  # noqa: E402
+import exp51_common as CM
+import exp51_engine as EN
+import repin
 
 KEY = "qwen3b"
 N_LAYERS, N_HEADS = 36, 16
@@ -303,7 +304,7 @@ def w_base() -> list[dict]:
     import exp56_common as X56
     import fa_e1 as E1
     import fa_screen as FS
-    from memctl.analysis import grade51 as GR
+    from analysis import grading as GR
     out = []
     for r in E1.rows("W", "P1"):
         rec = CM.read_json(SCREEN_RUN / KEY / "P1" / "b0" / "W" / f"{r['case_id']}.json")
@@ -665,7 +666,7 @@ def sanity_summary(sub: str = "sanity") -> dict:
         def dm(sel):
             v = [r["arms"][a]["m"] - r["arms"]["base"]["m"] for r in rows if sel(r)]
             return round(float(np.mean(v)), 3) if v else None
-        fa_p = lambda r: r["klass"] == "FA" and r["ntr"]  # noqa: E731
+        fa_p = lambda r: r["klass"] == "FA" and r["ntr"]
         out["arms"][a] = {
             "FA_release_primary": share(fa_p, lambda r: r["arms"][a]["cls"] == "gold"),
             "FA_release_all": share(lambda r: r["klass"] == "FA", lambda r: r["arms"][a]["cls"] == "gold"),
@@ -730,7 +731,7 @@ P_GATE, Q_RAND, R_MAX, R_UB_PCT, R_INF = 0.95, 95.0, 0.5, 97.5, 1e9
 TOTAL_SETS = ("k2_found", "agent_pair")
 FREEZE_CODE = ("scripts/fa_e2_heads.py", "scripts/fa_e1.py", "scripts/fa_e1_cases.py", "scripts/exp51_engine.py",
                "scripts/exp51_common.py", "scripts/exp56_common.py", "scripts/fa_screen.py",
-               "memctl/analysis/grade51.py", "memctl/analysis/families.py")
+               "analysis/grading.py", "analysis/model_families.py")
 
 
 def map_cls(cls: str) -> str:
@@ -761,7 +762,7 @@ def base57(root: Path = S57_ROOT) -> list[dict]:
     import exp56_common as X56
     import fa_e1 as E1
     import fa_screen as FS
-    from memctl.analysis import grade51 as GR
+    from analysis import grading as GR
     out = []
     for r in rows_s57("P1"):
         rec = CM.read_json(E1.b0_path(root, KEY, "P1", "S57", r["case_id"]))
@@ -777,8 +778,7 @@ def base57(root: Path = S57_ROOT) -> list[dict]:
 # ------------------------------------------------------------------ freeze checks (as fa_e1.py run, ~990-1017)
 
 def code_shas_e2() -> dict:
-    import fa_e1 as E1
-    return {f: E1.sha_file(ROOT / f) for f in FREEZE_CODE}
+    return repin.shas(FREEZE_CODE)
 
 
 def require_committed(path: Path) -> None:
@@ -828,7 +828,7 @@ def check_freeze(fz_path, tok=None, root: Path = S57_ROOT, record: bool = True,
     if E1.sha_file(E1.OUT / "rows57.jsonl") != fz["data"]["S57"]["sha256"]:
         raise SystemExit("rows57.jsonl differs from the freeze")
     fs = found_sets(json.loads(RANKING.read_text()))
-    as_l = lambda sets: [[list(h) for h in s] for s in sets]  # noqa: E731
+    as_l = lambda sets: [[list(h) for h in s] for s in sets]
     if {k: [list(h) for h in v] for k, v in fs.items()} != {k: fz["found"][k] for k in ("k2", "k4")}:
         raise SystemExit("found sets differ from the freeze")
     if {k: as_l(random_sets(v, 20, SEED_SETS)) for k, v in fs.items()} != fz["random_sets"]["sets"]:
@@ -1022,8 +1022,8 @@ def evaluate(rows: list[dict], found_k2, late_k2: bool, expected: list[str], B: 
     prim = np.array([r["klass"] == "FA" and r["ntr"] for r in rows])
     fa_all = np.array([r["klass"] == "FA" for r in rows])
     ta = np.array([r["klass"] == "TA" for r in rows])
-    rel = lambda r, a: float(r["arms"].get(a, {}).get("cls") == "gold")  # noqa: E731
-    dm = lambda r, a: r["arms"][a]["m"] - r["arms"]["base"]["m"] if a in r["arms"] else np.nan  # noqa: E731
+    rel = lambda r, a: float(r["arms"].get(a, {}).get("cls") == "gold")
+    dm = lambda r, a: r["arms"][a]["m"] - r["arms"]["base"]["m"] if a in r["arms"] else np.nan
     r1, r2 = {}, {}
     for mode in VERDICT_MODES + ("meanall",):
         r1[mode] = {k: rule1(_matrix(rows, k, mode, rel), prim, C) for k in ("k2", "k4")}
@@ -1046,8 +1046,8 @@ def arm_metrics(rows: list[dict], a: str) -> dict:
     def share(sel, f):
         v = [f(r) for r in rows if sel(r) and a in r["arms"]]
         return round(sum(v) / len(v), 4) if v else None
-    prim = lambda r: r["klass"] == "FA" and r["ntr"]  # noqa: E731
-    cls = lambda r: r["arms"][a]["cls"]  # noqa: E731
+    prim = lambda r: r["klass"] == "FA" and r["ntr"]
+    cls = lambda r: r["arms"][a]["cls"]
     out = {"release_primary": share(prim, lambda r: cls(r) == "gold"),
            "release_all_FA": share(lambda r: r["klass"] == "FA", lambda r: cls(r) == "gold"),
            "release_primary_RC": share(lambda r: prim(r) and r["task"] == "RC", lambda r: cls(r) == "gold"),
@@ -1085,7 +1085,7 @@ def total_block(recs: dict[str, list[dict]], expected: list[str]) -> dict:
     for name, rs in recs.items():
         miss = sorted(set(expected) - {r["case_id"] for r in rs})
         prim = [r for r in rs if r["klass"] == "FA" and r["ntr"]]
-        sh = lambda xs, f: round(sum(map(f, xs)) / len(xs), 4) if xs else None  # noqa: E731
+        sh = lambda xs, f: round(sum(map(f, xs)) / len(xs), 4) if xs else None
         out[name] = {"status": "incomplete" if miss else "complete", "missing": len(miss),
                      "release_primary": sh(prim, lambda r: r["cls"] == "gold"),
                      "TA_release": sh([r for r in rs if r["klass"] == "TA"], lambda r: r["cls"] != "abstention"),

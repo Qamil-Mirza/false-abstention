@@ -54,7 +54,7 @@ commit `01ac6534c`.
 **Agent-proposed weight edits (§51, §53; F18, F19).** The code (`scripts/exp51_*`, `scripts/exp53_*`), summaries and
 freezes are on `main`. Their tests and per-row data are at tag `false-abstention-era-final` and in the archives.
 
-**Figures.** `.venv/bin/python scripts/paper_figures.py` writes PNGs to `results/figures/`. It needs matplotlib.
+**Figures.** `.venv/bin/python scripts/paper_figures.py` writes PNGs to `results/figures/`. It needs `matplotlib==3.11.2`.
 
 | Figure | Reads | Data |
 |---|---|---|
@@ -72,6 +72,47 @@ Error bars are bootstrap 95% intervals, except `fig_when` (Wilson 95%).
 python3 -m venv .venv && .venv/bin/pip install -e ".[dev]" -c constraints.txt
 .venv/bin/python -m pytest -m "not model"
 ```
+
+Tests marked `model` load Qwen 2.5 3B Instruct in fp32 on the CPU (about 12 GB of RAM). Tests that need raw rows skip
+with a message naming the archive to unpack.
+
+### Hardware and cost
+
+| Experiment | Where | Approximate cost |
+|---|---|---|
+| E1 free-form screen across families (seed 56) | one A40 | about $4.83 |
+| E2 head search and ablation (seed 57) | laptop CPU, fp32 | $0 |
+| E3 prompt scenarios (seed 58) | one A40, two sessions | about $7.65 |
+| E5 Qwen family and anchors (seed 59), Claude judge | one A40; Anthropic Batches | about $1.58 GPU + $16.22 judge |
+| E7 base vs instruct (seed 60), Claude judge | one A40; Anthropic Batches | about $0.66 GPU + $5.64 judge |
+| A1 item-level predictors | laptop | $0 |
+| A2 head DLA, attention and knockout; A4 clean-note swap | one A40 | about $0.27 |
+| A3 SQuAD 2.0 slice, Claude judge | one A40; Anthropic Batches | about $0.28 GPU + $2.19 judge |
+| E8 search outside Qwen (dev), Claude judge | A40 pods; Anthropic Batches | not itemised |
+| E9 prompt dissection (seed 62) and A5–A7 | A40 pods; Anthropic Batches | about $2.35 for the held-out and A5–A7 pods; dev pods and judge not itemised |
+| E10 Llama with filler lines (seed 64) | one A40 | about $0.55 |
+| E11 Llama with a shorter note instruction (seed 65) | one A40 | about $0.23 |
+| E12 Llama head search (seed 66) | one A40, two sessions | about $0.50 |
+| E13 base ↔ instruct weight swap (seed 63) | Modal L40S | about $4.14 |
+| E14 note length and reasoning models (dev), Claude judge | Modal L40S; Anthropic Batches | about $1.15 GPU + $4.97 judge |
+| E15 Llama note length (dev), Claude judge | Modal L40S; Anthropic Batches | about $0.23 GPU + $2.32 judge |
+| E16 Qwen note length (seed 67), Claude judge | Modal L40S; Anthropic Batches | about $1.02 GPU + $4.38 judge |
+| E17 logit-bias curve (seed 54) | Modal L40S | $0.70 |
+| E18 neutral prompts, four families (seed 70) | Modal L40S | $4.26 |
+| E19 option-word swap (seed 71) | Modal L40S | $2.20 |
+| E20 nine other tunes (seed 72) | Modal L40S | $5.12 |
+| §51 / §53 agent-proposed weight edits | A40 pods | see EXPERIMENTS.md §51 and §53 |
+
+A40 pods were rented from RunPod at $0.59/h. Per-run costs for E7 and E11–E18 are in `runs/fa_*/spend_drafts.md`.
+
+### The judge
+
+Free-form replies (E5, E7–E9, E14–E16, A3) are labelled by Claude Sonnet 5.5 (`claude-sonnet-5-5`) through the Message Batches
+API with structured output: `scripts/fa_e5_judge.py` holds the prompt (`SYSTEM`), the schema and the frozen
+settings (adaptive thinking, effort low, max_tokens 128). The judge sees only the question and the reply, never the
+gold, the set or the model; labels are mapped in code. It was validated against hand labels on W dev rows (gates A–C,
+`runs/fa_e5/`); each held-out read has a 10-row hand-read sheet (`runs/fa_e5/e6_s59.md`, `runs/fa_a3/e6_a3.md`,
+`runs/fa_e7/e6_e7.md`). **Rerunning the judge calls the paid Anthropic API.**
 
 ## 2. The groundwork (§33–§57)
 

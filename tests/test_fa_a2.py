@@ -9,7 +9,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_a2 as A2  # noqa: E402
+import fa_a2 as A2
 
 
 def test_p1_is_p2_plus_option_phrases():

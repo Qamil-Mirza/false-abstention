@@ -57,11 +57,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import exp45_cases as C  # noqa: E402
-import exp49_cases as G  # noqa: E402
-import exp50_cases as F  # noqa: E402
-from memctl.agents.llm import REASONING_INSTRUCTIONS  # noqa: E402
-from memctl.analysis import maps as M  # noqa: E402
+import exp45_cases as C
+import exp49_cases as G
+import exp50_cases as F
+from analysis.reply_parsing import REASONING_INSTRUCTIONS
+from analysis import answer_tokens as M
 
 OUT = Path("runs/exp51")
 TASKS = ("DE", "RC", "TU")

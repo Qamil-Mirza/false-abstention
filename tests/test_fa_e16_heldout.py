@@ -20,10 +20,11 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e14_judge as FJ  # noqa: E402
-import fa_e14_screen as S  # noqa: E402
-import fa_e16_heldout as H  # noqa: E402
-import fa_e5_judge as J  # noqa: E402
+import fa_e14_judge as FJ
+import fa_e14_screen as S
+import fa_e16_heldout as H
+import fa_e5_judge as J
+import repin
 
 
 @pytest.fixture(autouse=True)
@@ -81,7 +82,7 @@ def test_freeze_contents(fz_made):
     assert fz["spec"]["path"] == "docs/superpowers/specs/2026-12-03-fa-e16-qwen-note-length-heldout-design.md"
     assert fz["plan"]["path"] == "research/plans/2026-12-03-fa-e16-qwen-note-length-heldout.md"
     assert (fz["spec"]["commit"], fz["plan"]["commit"]) == ("78dade5a", "69fe0cca")
-    assert set(fz["code"]) == set(H.CODE_FILES) and "scripts/fa_e14_modal.py" in fz["code"]
+    assert fz["code"] == repin.shas(H.CODE_FILES) and "scripts/fa_e14_modal.py" in fz["code"]
     assert set(fz["e14_dependencies"]) == set(H.E14_FILES)
     mi = fz["modal_image"]
     assert (mi["vllm"], mi["transformers"], mi["python"], mi["default_gpu"], mi["weights_volume"]) == \
@@ -297,7 +298,7 @@ def test_build67_stops_and_refuses(mocked_build, monkeypatch):
 
 def test_cut_rule_branches():
     m_ok, m_bad = {"measurable": True}, {"measurable": False}
-    d = lambda e, lo, hi: {"est": e, "ci95": [lo, hi]}               # noqa: E731
+    d = lambda e, lo, hi: {"est": e, "ci95": [lo, hi]}
     assert H.label_contrast(d(-0.20, -0.30, -0.10), m_ok, m_ok) == H.LABEL_PASS
     assert H.label_contrast(d(-0.10, -0.20, -0.01), m_ok, m_ok) == H.LABEL_PASS      # boundary
     assert H.label_contrast(d(-0.3 + 0.2, -0.2, -0.01), m_ok, m_ok) == H.LABEL_PASS   # float boundary (-0.0999...)
@@ -420,7 +421,7 @@ def test_rules_e16(tmp_path):
     assert p["arm"] == "N400" and p["label"] == H.LABEL_PASS and p["dFA"]["ci95"][1] < 0
     assert rep["paired"]["judge"]["n"] == 59                          # the left-out row dropped from every arm's pair
     ids = [r["case_id"] for r in rows if r["set"] == "ANS"][1:]
-    ab = lambda a: sum(plan[a][i] == "abstain" for i in ids)          # noqa: E731
+    ab = lambda a: sum(plan[a][i] == "abstain" for i in ids)
     assert ab("R80") - ab("N400") > 20
     assert abs(p["dFA"]["est"] - (ab("N400") - ab("R80")) / 59) < 1e-9
     assert s["label"] == H.LABEL_FAIL and abs(s["dFA"]["est"]) < 1e-12
@@ -536,7 +537,7 @@ def test_judge_requests_equal_e14(tmp_path):
     rd = _write_run(tmp_path, rows, plan, judge=False, canary=None)    # fa_e14_judge.raw_files knows no canary arm
     ours = H.items(H.raw_files(tmp_path, rd), rd)
     theirs = FJ.items(FJ.raw_files(tmp_path))
-    key = lambda it: (it["arm"], it["case_id"])                      # noqa: E731
+    key = lambda it: (it["arm"], it["case_id"])
     assert sorted((key(i), i["custom_id"], json.dumps(i["request"], sort_keys=True)) for i in ours) == \
         sorted((key(i), i["custom_id"], json.dumps(i["request"], sort_keys=True)) for i in theirs)
     man = H.build_requests(tmp_path, rd)

@@ -22,10 +22,10 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e5_judge as J  # noqa: E402
-import fa_e5_validate as V  # noqa: E402
-import fa_e15_judge as FJ  # noqa: E402
-import fa_e15_screen as S  # noqa: E402
+import fa_e5_judge as J
+import fa_e5_validate as V
+import fa_e15_judge as FJ
+import fa_e15_screen as S
 
 E11_PN = ROOT / "runs/fa_e11/gen/W/llama3b/PN/b0/W"
 

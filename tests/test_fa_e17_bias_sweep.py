@@ -9,7 +9,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e17_bias_sweep as D  # noqa: E402
+import fa_e17_bias_sweep as D
 
 ARCH_OK = (D.ARCH / "b0/N").is_dir() and (D.ARCH / "arms/N").is_dir() and D.E53.CASES.exists()
 needs_arch = pytest.mark.skipif(not ARCH_OK, reason="§53 archive (K14) not restored")
@@ -185,8 +185,8 @@ def test_report_end_to_end_on_archived_files(tmp_path):
             dst = D.S4.out_path(tmp_path, "N", D.arm_spec(arm), "total", r["case_id"])
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(src_of(r["case_id"]), dst)
-    b0 = lambda c: D.S4.b0_path(D.ARCH, "N", c)  # noqa: E731
-    arch = lambda name: (lambda c: D.S4.out_path(D.ARCH, "N", D.arm_spec(man[name]), "total", c))  # noqa: E731
+    b0 = lambda c: D.S4.b0_path(D.ARCH, "N", c)
+    arch = lambda name: (lambda c: D.S4.out_path(D.ARCH, "N", D.arm_spec(man[name]), "total", c))
     for b in D.GRID:
         put(D.b1_arm(b), b0 if b > -8 else arch("B1-ref") if b == -8 else arch("A-target"))
     put(D.A_TARGET, arch("A-target"))

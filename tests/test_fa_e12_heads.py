@@ -21,7 +21,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e12_heads as H  # noqa: E402
+import fa_e12_heads as H
 
 PN_W = ROOT / "runs/fa_e11/gen/W/llama3b/PN/b0/W"
 HEADS_A = [(23, 5), (26, 10)]                      # arbitrary late heads of two layers (tests only)
@@ -886,7 +886,7 @@ def test_pod2_files():
     assert env["POD_SCRIPT"] == "scripts/fa_e12_pod2.sh" and env["KEY_VAR"] == "RUNPOD_API_KEY_2"
     assert env["FREEZE_SHA"] == "PENDING" and env["SPLIT_SHA"] == "PENDING"
     bundle = env["BUNDLE_EXTRA"].strip('"').split()
-    for need in ("scripts", "memctl", "runs/fa_e12/freeze.json", "runs/fa_e12/heldout.json", "runs/fa_e12/timing.json",
+    for need in ("scripts", "analysis", "runs/fa_e12/freeze.json", "runs/fa_e12/heldout.json", "runs/fa_e12/timing.json",
                  "runs/fa_e12/W", "runs/fa_e11/gen/W/llama3b/PN", "runs/fa_e10/inputs", "runs/fa_e10/inputs.sha256",
                  "runs/fa_e1/rows66.jsonl", "runs/fa_e1/rows66.sha256.json", "runs/fa_e1/pod_files",
                  "runs/fa_e1/pod_files.sha256", "runs/exp55/rows_W.jsonl", "runs/exp54/cases54.jsonl",

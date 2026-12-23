@@ -6,7 +6,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e9 as E9  # noqa: E402
+import fa_e9 as E9
 
 needs_cac = pytest.mark.skipif(not (ROOT / "cache/fa_e8a/squad.json").exists(),
                                reason="needs the Commit-Abstain files (scripts/fa_e8a.py fetch)")
@@ -56,7 +56,7 @@ def _task_row(task="DE", s="ANS"):
 
 
 def test_grader_reads_idk_on_our_task():
-    import memctl.analysis.grade51 as GR
+    import analysis.grading as GR
     r = _task_row()
     g = E9.grade_task(r, "The memory says nothing clear.\nAnswer: I don't know")
     assert g["cls"] == "abstain" and g["raw"] == "abstention"

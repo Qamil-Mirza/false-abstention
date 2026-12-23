@@ -10,7 +10,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import export_tables as X  # noqa: E402
+import export_tables as X
 
 
 @pytest.fixture(scope="module")

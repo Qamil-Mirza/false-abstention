@@ -15,8 +15,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e10 as X10  # noqa: E402
-import fa_e11 as X  # noqa: E402
+import fa_e10 as X10
+import fa_e11 as X
 
 STUB = ROOT / "runs/fa_e11_stub"
 N = 8

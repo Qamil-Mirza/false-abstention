@@ -10,9 +10,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import exp51_common as CM  # noqa: E402
-import fa_screen as FS  # noqa: E402
-import fa_screen_report as R  # noqa: E402
+import exp51_common as CM
+import fa_screen as FS
+import fa_screen_report as R
 
 META = {r["case_id"]: r for r in FS.w_rows("P0")}
 

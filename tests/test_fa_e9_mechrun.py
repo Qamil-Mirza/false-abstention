@@ -8,8 +8,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e9 as E9  # noqa: E402
-import fa_e9_mechrun as MR  # noqa: E402
+import fa_e9 as E9
+import fa_e9_mechrun as MR
 
 
 def _recs(n=6):

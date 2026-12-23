@@ -60,13 +60,14 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e1 as E1  # noqa: E402
-import fa_e5 as E5  # noqa: E402  (registers qwen3_17b / qwen3_8b in fa_e1.REGISTRY at import; unchanged here)
-import fa_e5_judge as J  # noqa: E402
-import fa_e5_report as R5  # noqa: E402
-import fa_e9_report as R9  # noqa: E402
-from memctl.analysis import families as F  # noqa: E402
-from memctl.analysis import grade51 as GR  # noqa: E402
+import fa_e1 as E1
+import fa_e5 as E5  # registers qwen3_17b / qwen3_8b in fa_e1.REGISTRY at import
+import fa_e5_judge as J
+import fa_e5_report as R5
+import fa_e9_report as R9
+from analysis import model_families as F
+from analysis import grading as GR
+import repin
 
 SPEC = "docs/superpowers/specs/2026-12-03-fa-e14-qwen3-thinking-screen-design.md (rev 1, 8e51df6b)"
 PLAN = "research/plans/2026-12-03-fa-e14-reasoning-screen.md (0e5ce565)"
@@ -200,7 +201,7 @@ def render(model_key: str, prompt: str) -> str:
     with E1.pinned_clock():
         if model_key == QWEN25:
             assert E1.chat_path(QWEN25, "P1") == "qwen_wrap"
-            from memctl.analysis.jacobian import wrap_chat
+            from analysis.prompt_gradients import wrap_chat
             return wrap_chat(tok, prompt)
         if model_key in QWEN3_CFG:
             return F.chat_text(tok, QWEN3_CFG[model_key], prompt)
@@ -261,7 +262,7 @@ def build_prompts(stub: bool = False) -> dict:
     out = {"schema": PROMPTS_SCHEMA, "stage": "STUB" if stub else "W", "spec": SPEC, "plan": PLAN,
            "stub": {"seed": STUB_SEED, "n_ans": STUB_N_ANS, "n_una": STUB_N_UNA} if stub else None,
            "case_ids": [r["case_id"] for r in rows], "rows_sha256": rows_sha,
-           "code_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), "jsonl_schema": JSONL_SCHEMA,
+           "code_sha256": repin.sha("scripts/fa_e14_screen.py"), "jsonl_schema": JSONL_SCHEMA,
            "models": {}, "prompts": {}}
     for k in MODELS:
         pk = out["prompts"].setdefault(k, {})

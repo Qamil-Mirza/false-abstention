@@ -27,8 +27,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import fa_screen_report as SR  # noqa: E402
-from memctl.analysis import stats51 as ST  # noqa: E402
+import fa_screen_report as SR
+from analysis import statistics as ST
 
 SEED, B_DEFAULT, ALPHA = 5803, 10_000, 0.05
 CONTRASTS = (("P0", "P1"), ("P2", "P1"), ("Pconf", "P1"), ("Pstrict", "P1"), ("EVfront", "EVblock"),

@@ -23,11 +23,11 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import exp51_common as CM  # noqa: E402
-import fa_e1 as E1  # noqa: E402
-import fa_e5 as E5  # noqa: E402
-import fa_e5_judge as J  # noqa: E402
-from memctl.analysis import grade51 as GR  # noqa: E402
+import exp51_common as CM
+import fa_e1 as E1
+import fa_e5 as E5
+import fa_e5_judge as J
+from analysis import grading as GR
 
 E3W = ROOT / "runs/fa_e3/W"
 STUB = ROOT / "runs/fa_e5/stub"
@@ -119,7 +119,7 @@ def size(client, sample: int = 120) -> dict:
     try:
         with_fmt = client.messages.count_tokens(model=p["model"], system=p["system"], messages=p["messages"],
                                                 output_config=p["output_config"], thinking=p["thinking"]).input_tokens
-    except Exception as e:                                    # noqa: BLE001 (record, do not fail the sizing)
+    except Exception as e:  # record, do not fail the sizing
         with_fmt = f"not accepted: {type(e).__name__}"
     res["count_tokens_output_config_check"] = {"plain": plain, "with_output_config_and_thinking": with_fmt}
     ma = res["gate_a"]["mean_input_tokens"]

@@ -7,9 +7,9 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e8a as A  # noqa: E402
-import fa_e8a_label as LB  # noqa: E402
-from fa_e8a_label import (agreement, answer_text, final_label, needs_judge, note_ntr, phrase_abstain,  # noqa: E402
+import fa_e8a as A
+import fa_e8a_label as LB
+from fa_e8a_label import (agreement, answer_text, final_label, needs_judge, note_ntr, phrase_abstain,
                           recoverable, span_gold, validation_sample)
 
 pytestmark = pytest.mark.skipif(not (A.CACHE / "parsing.py").exists(),

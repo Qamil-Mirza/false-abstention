@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 
-import fa_e9_attr as AT  # noqa: E402
+import fa_e9_attr as AT
 
 
 def test_occlusion_skips_memory_and_question():

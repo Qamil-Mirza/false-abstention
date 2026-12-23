@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import fa_e3_report as R  # noqa: E402
+import fa_e3_report as R
 
 
 def test_gate_needs_same_condition():

@@ -22,7 +22,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e12_heads as H  # noqa: E402
+import fa_e12_heads as H
 
 OUT = H.OUT_W / "sanity"
 N_SAMPLE, SEED_SAMPLE, N_RND = 60, 1204, 5
@@ -89,9 +89,9 @@ def run(device: str = "cpu") -> int:
 def summary() -> dict:
     xs = [json.loads(l) for l in (OUT / "rows.jsonl").read_text().splitlines()]
     S = sets()
-    by = lambda cls: [x for x in xs if x["class"] == cls]  # noqa: E731
+    by = lambda cls: [x for x in xs if x["class"] == cls]
     fa, ta, c, sw = by("FA"), by("TA"), by("C"), [x for x in xs if x["switch"]]
-    rate = lambda rs, f: (sum(f(x) for x in rs) / len(rs)) if rs else None  # noqa: E731
+    rate = lambda rs, f: (sum(f(x) for x in rs) / len(rs)) if rs else None
     base_ok = {"FA": rate(fa, lambda x: x["outcome"]["base"] == "abstention"),
                "TA": rate(ta, lambda x: x["outcome"]["base"] == "abstention"),
                "C": rate(c, lambda x: x["outcome"]["base"] == "gold")}

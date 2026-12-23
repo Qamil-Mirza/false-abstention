@@ -6,7 +6,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e9_a5 as A  # noqa: E402
+import fa_e9_a5 as A
 
 P0 = ("Below is your memory. Answer with a short phrase. If the memory does not contain the answer, reply: unknown\n"
       "First write a note. Reply unknown only if the memory has nothing at all on the topic. End with one line of the "

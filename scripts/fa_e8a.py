@@ -24,6 +24,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+import repin
 
 REPO = "vnht/commit-abstain-circuit"
 COMMIT = "d32aebf1049faf7da91c60cbe370c4c4d1fc93bf"
@@ -79,7 +80,7 @@ def fetch() -> dict:
         dst = CACHE / Path(rel).name
         if not dst.exists():
             url = f"https://raw.githubusercontent.com/{REPO}/{COMMIT}/{rel}"
-            with urllib.request.urlopen(url, timeout=60) as r:       # noqa: S310 (fixed https URL)
+            with urllib.request.urlopen(url, timeout=60) as r:
                 data = r.read()
             dst.write_bytes(data)
         shas[k] = sha_file(dst)
@@ -213,7 +214,7 @@ def freeze_path(stage: str) -> Path:
 
 
 def code_shas() -> dict:
-    return {f: sha_file(ROOT / f) for f in CODE}
+    return repin.shas(CODE)
 
 
 def with_twins(cells) -> list[list[str]]:

@@ -7,7 +7,7 @@ from typing import Sequence
 
 import numpy as np
 
-from memctl.analysis.jacobian import _ids
+from analysis.prompt_gradients import _ids
 
 DETERMINERS = ("the", "a", "an")
 FORMS = ("sp", "bare")

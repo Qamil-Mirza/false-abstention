@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import fa_e2_heads as H  # noqa: E402
+import fa_e2_heads as H
 
 SCREEN_W = ROOT / "runs/fa_screen/pod/run/qwen3b/P1/b0/W"
 
@@ -191,7 +191,6 @@ def test_nm_rows_excluded(base):
 def test_device_check(eng, base, U):
     """20 W rows: the laptop base arm (fp32 CPU) gives the screen pod's class (fp32 GPU) and |Δm| <= 1e-3."""
     import json
-    from memctl.analysis import grade51 as GR  # noqa: F401
     tc = H.CM.t_cities()
     rows = [x for x in base if x["klass"] in ("FA", "C", "TA", "UA")][:20]
     for x in rows:

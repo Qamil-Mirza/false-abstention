@@ -18,13 +18,13 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import exp51_common as CM  # noqa: E402
-import fa_e1 as E1  # noqa: E402
-import fa_e5 as E5  # noqa: E402
-import fa_e5_judge as J  # noqa: E402
-import fa_screen_report as SR  # noqa: E402
-from memctl.analysis import grade51 as GR  # noqa: E402
-from memctl.analysis import stats51 as ST  # noqa: E402
+import exp51_common as CM
+import fa_e1 as E1
+import fa_e5 as E5
+import fa_e5_judge as J
+import fa_screen_report as SR
+from analysis import grading as GR
+from analysis import statistics as ST
 
 B, SEED, SEED_E6 = 10_000, 5901, 5909
 FA_MIN, FA_LO_MIN, OTHER_MAX, LEFT_MAX, DISC_MIN = 0.10, 0.05, 0.30, 0.02, 0.30

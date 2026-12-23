@@ -23,8 +23,9 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e9_a5 as A5  # noqa: E402
-import fa_e9_prompts as PR  # noqa: E402
+import fa_e9_a5 as A5
+import fa_e9_prompts as PR
+import repin
 
 KEY = "qwen3b"
 HEADS = A5.HEADS
@@ -42,7 +43,7 @@ A5_GEN = ROOT / "runs/fa_e9_a5/pod/gen/qwen3b/P2/b0/W"
 CODE = ("scripts/fa_e9_a6.py", "scripts/fa_e9_a5.py", "scripts/fa_e9.py", "scripts/fa_e9_prompts.py",
         "scripts/fa_e9_report.py", "scripts/fa_e9_mechrun.py", "scripts/fa_e2_heads.py", "scripts/fa_e1.py",
         "scripts/exp55_prompts.py", "scripts/exp51_engine.py", "scripts/exp51_common.py", "scripts/fa_screen.py",
-        "scripts/fa_e5_judge.py", "scripts/fa_e3.py", "memctl/analysis/grade51.py")
+        "scripts/fa_e5_judge.py", "scripts/fa_e3.py", "analysis/grading.py")
 REGIONS = ("option", "cond", "template_answer", "gold_memory", "gold_note", "other_city_memory", "reply_marker",
            "instruction", "memory", "note", "question", "sink")    # priority order (plan)
 MARK = "Answer:"
@@ -222,7 +223,7 @@ def make_freeze() -> dict:
     assert {k: s[k] for k in ("ANS", "UNA")} == sampled(), "sample.json differs from the seeded sample"
     return {"experiment": "E9 A6: found heads across prompt variants (dev W only)",
             "plan": str(PLAN.relative_to(ROOT)), "plan_sha256": sha_file(PLAN),
-            "code": {f: sha_file(ROOT / f) for f in CODE}, "model": KEY, "revision": E1.REGISTRY[KEY]["revision"],
+            "code": repin.shas(CODE), "model": KEY, "revision": E1.REGISTRY[KEY]["revision"],
             "variants": list(VARIANTS), "key_variants": list(KEY_VARIANTS), "sample": s,
             "inputs_sha256": sha_file(INPUTS.parent / "inputs.sha256"), "heads": [list(h) for h in HEADS],
             "sets": A5.e2_sets(), "tokens": {"unknown": UNK, "I": I_ID},
@@ -232,9 +233,9 @@ def make_freeze() -> dict:
 
 def check_freeze(path: Path = FREEZE) -> dict:
     fz = json.loads(Path(path).read_text())
-    now = {f: sha_file(ROOT / f) for f in CODE}
+    now = repin.shas(CODE)
     if now != fz["code"]:
-        raise SystemExit(f"code differs from the A6 freeze: {[f for f in CODE if now[f] != fz['code'].get(f)]}")
+        raise SystemExit(f"code differs from the A6 freeze: {[f for f in now if now[f] != fz['code'].get(f)]}")
     if sha_file(PLAN) != fz["plan_sha256"]:
         raise SystemExit("plan differs from the A6 freeze")
     if sha_file(INPUTS.parent / "inputs.sha256") != fz["inputs_sha256"]:

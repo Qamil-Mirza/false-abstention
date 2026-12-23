@@ -38,7 +38,7 @@ PIP = ["transformers==5.17.0", "accelerate==1.16.0", "numpy==2.1.2", "safetensor
 IMAGE = (modal.Image.debian_slim(python_version="3.12")
          .pip_install("torch==2.8.0", index_url="https://download.pytorch.org/whl/cu128")
          .pip_install(*PIP))
-WATCH = ("scripts", "tests", "memctl", "runs/fa_e16", "runs/fa_e14", "docs/superpowers/specs", "research/plans",
+WATCH = ("scripts", "tests", "analysis", "runs/fa_e16", "runs/fa_e14", "docs/superpowers/specs", "research/plans",
          "pyproject.toml")
 EXCLUDE = ("runs/fa_e16/S67/",)                  # the vLLM S67 outputs and report_sealed.json: never in the bundle
 FREEZE2 = "runs/fa_e16/freeze_rev2.json"

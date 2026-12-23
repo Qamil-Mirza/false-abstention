@@ -9,8 +9,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e19_fallback as D  # noqa: E402
-from memctl.analysis import stats51 as ST  # noqa: E402
+import fa_e19_fallback as D
+from analysis import statistics as ST
 
 
 @pytest.fixture(scope="module")

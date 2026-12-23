@@ -41,8 +41,8 @@ FZ=runs/fa_e12/freeze.json; HO=runs/fa_e12/heldout.json
 for f in scripts/fa_e1.py scripts/fa_e1_cases.py scripts/fa_screen.py scripts/fa_screen_report.py scripts/exp51_engine.py \
          scripts/exp51_common.py scripts/exp56_common.py scripts/exp55_prompts.py scripts/exp51_cases.py \
          scripts/fa_e12_heads.py scripts/fa_e12_sanity.py scripts/fa_e2_heads.py scripts/fa_e11.py scripts/fa_e10.py \
-         scripts/fa_e9_prompts.py scripts/fa_e8b.py scripts/fa_e8_report.py scripts/fa_e3.py memctl/analysis/families.py \
-         memctl/analysis/grade51.py memctl/analysis/stats51.py "$FZ" "$HO" runs/fa_e12/timing.json \
+         scripts/fa_e9_prompts.py scripts/fa_e8b.py scripts/fa_e8_report.py scripts/fa_e3.py analysis/model_families.py \
+         analysis/grading.py analysis/statistics.py "$FZ" "$HO" runs/fa_e12/timing.json \
          runs/fa_e12/W/ranking.json runs/fa_e12/W/head_means.npz runs/fa_e12/W/head_means_C.npz \
          runs/fa_e12/W/device_check.json runs/fa_e12/W/pn_records.sha256 runs/fa_e12/W/sanity_summary.json \
          runs/exp55/rows_W.jsonl runs/exp54/cases54.jsonl runs/exp51/cases51_counts.json runs/exp54/freeze.json \

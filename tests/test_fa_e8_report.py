@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-from fa_e8_report import gate_e8a, measures_e8a, stop_rule  # noqa: E402
+from fa_e8_report import gate_e8a, measures_e8a, stop_rule
 
 
 def _rows(model, ds, arm, n_ans, n_fa, n_had, n_una, n_una_abst, had_field="recoverable", other_field=None):

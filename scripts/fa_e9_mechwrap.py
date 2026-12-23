@@ -12,7 +12,6 @@ nothing.
 """
 from __future__ import annotations
 
-import hashlib
 import itertools
 import json
 import sys
@@ -21,8 +20,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e2_heads as H  # noqa: E402
-import fa_e9_mech as M  # noqa: E402
+import fa_e2_heads as H
+import fa_e9_mech as M
+import repin
 
 _ORIG = M.random_pairs
 _ORIG_HD = H.head_dim
@@ -96,7 +96,7 @@ def label_summaries(out_root: Path) -> dict:
 
 def check_self(fz: dict) -> None:
     rec = (fz.get("mech") or {}).get("random_pairs_lt20") or {}
-    got = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    got = repin.sha(Path(__file__).resolve())
     if rec.get("wrapper_sha256") != got:
         raise SystemExit("fa_e9_mechwrap.py differs from the held-out freeze's mech.random_pairs_lt20 pin")
 

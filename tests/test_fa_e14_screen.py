@@ -19,7 +19,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e14_screen as S  # noqa: E402
+import fa_e14_screen as S
 
 
 @pytest.fixture(scope="module")

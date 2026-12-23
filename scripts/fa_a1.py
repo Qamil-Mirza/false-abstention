@@ -16,11 +16,11 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import exp51_common as CM  # noqa: E402
-import fa_e1 as E1  # noqa: E402
-import fa_e5_judge as J  # noqa: E402
-import fa_screen as FS  # noqa: E402
-from memctl.analysis import grade51 as GR  # noqa: E402
+import exp51_common as CM
+import fa_e1 as E1
+import fa_e5_judge as J
+import fa_screen as FS
+from analysis import grading as GR
 
 E3W = ROOT / "runs/fa_e3/W"
 OUT = ROOT / "runs/fa_a1"

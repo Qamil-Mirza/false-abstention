@@ -8,9 +8,9 @@ from collections import Counter
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
-import fa_e18_battery as D  # noqa: E402
-import fa_screen as FS  # noqa: E402
-from fa_screen_report import note_of  # noqa: E402
+import fa_e18_battery as D
+import fa_screen as FS
+from fa_screen_report import note_of
 
 rows = {r["case_id"]: r for r in D.rows_s70()}
 root = ROOT / "runs/fa_e18/RUN"

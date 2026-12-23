@@ -26,8 +26,9 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import exp51_common as CM  # noqa: E402
-import exp55_prompts as P  # noqa: E402
+import exp51_common as CM
+import exp55_prompts as P
+import repin
 
 OUT = ROOT / "runs/fa_a3"
 DEV = ROOT / "cache/fa_a3/dev-v2.0.json"            # https://rajpurkar.github.io/SQuAD-explorer/dataset/dev-v2.0.json
@@ -186,7 +187,7 @@ def ntr(parsed: dict, row: dict) -> bool:
 # ---------------------------------------------------------------------------------------------- freeze
 
 def code_shas() -> dict:
-    return {f: sha_file(ROOT / f) for f in CODE}
+    return repin.shas(CODE)
 
 
 def build_freeze() -> dict:

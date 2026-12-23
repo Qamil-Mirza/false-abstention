@@ -38,7 +38,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from memctl.analysis import edit51 as ED  # noqa: E402
+from analysis import weight_edits as ED
 
 MODEL_ID = "Qwen/Qwen2.5-3B-Instruct"
 SNAPSHOT = Path.home() / ".cache/huggingface/hub/models--Qwen--Qwen2.5-3B-Instruct/snapshots/aa8e72537993ba99e69dfaafa59ed015b17504d1"
@@ -122,7 +122,7 @@ class Engine51:
 
     # -------------------------------------------------------------- text
     def chat_ids(self, prompt: str) -> list[int]:
-        from memctl.analysis.jacobian import wrap_chat
+        from analysis.prompt_gradients import wrap_chat
         return list(self.tok(wrap_chat(self.tok, prompt), add_special_tokens=False).input_ids)
 
     def encode(self, text: str) -> list[int]:

@@ -37,11 +37,12 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import exp51_common as CM  # noqa: E402
-import fa_e1 as E1  # noqa: E402
-import fa_screen as FS  # noqa: E402
-import fa_screen_report as SR  # noqa: E402
-from memctl.analysis import stats51 as ST  # noqa: E402
+import exp51_common as CM
+import fa_e1 as E1
+import fa_screen as FS
+import fa_screen_report as SR
+from analysis import statistics as ST
+import repin
 
 SPEC = "docs/superpowers/specs/2026-12-20-fa-e18-neutral-battery-design.md"
 OUT = ROOT / "runs/fa_e18"
@@ -200,8 +201,8 @@ def stub_rows() -> list[dict]:
 
 
 # ---------------------------------------------------------------- answer line (amendment A1, D-107)
-import contextlib  # noqa: E402
-import re  # noqa: E402
+import contextlib
+import re
 
 ANSWER_RE = re.compile(r"(?im)^[ \t]*(?:[*_#]+[ \t]*)*(?:final[ \t]+)?answer[ \t]*[*_]*[ \t]*:")
 CLOSE_RE = re.compile(r"[ \t]*[*_]+")
@@ -408,13 +409,13 @@ def stage_run(stage: str, key: str, root: Path, device: str, weights: str | None
         assert fz["battery_sha256"] == battery_shas(), "battery texts differ from the freeze"
         assert sha_file(rows70_path()) == fz["rows70_sha256"], "rows70.jsonl differs from the freeze"
         for f, h in fz["code_sha256"].items():
-            assert sha_file(ROOT / f) == h, f"code differs from the freeze: {f}"
+            assert repin.sha(f) == h, f"code differs from the freeze: {f}"
     deadline = t0 + deadline_s if deadline_s else None
     e = engine(key, device, Path(weights) if weights else None)
     load_s = time.time() - t0
     if stop_after_s:
         deadline = min(deadline or 1e18, time.time() + stop_after_s)
-    log = lambda s: print(f"[{time.strftime('%H:%M:%S')} +{time.time() - t0:.0f}s] {s}", flush=True)  # noqa: E731
+    log = lambda s: print(f"[{time.strftime('%H:%M:%S')} +{time.time() - t0:.0f}s] {s}", flush=True)
     log(f"{key}: {e.fingerprint()['engine']} loaded in {load_s:.0f}s")
     status = CM.read_json(root / key / "status.json", {}) or {}
     status.update({"stage": stage, "model": key, "engine": e.fingerprint(), "load_s": round(load_s, 1)})
@@ -485,7 +486,7 @@ def stage_run(stage: str, key: str, root: Path, device: str, weights: str | None
                 mem |= {"gpu_max_allocated_gb": round(torch.cuda.max_memory_allocated() / 2**30, 2),
                         "gpu_max_reserved_gb": round(torch.cuda.max_memory_reserved() / 2**30, 2),
                         "gpu_name": torch.cuda.get_device_name(0)}
-        except Exception as x:  # noqa: BLE001
+        except Exception as x:
             mem["gpu_error"] = repr(x)
         status["memory"] = mem
         status["total_s"] = round(time.time() - t0, 1)
@@ -628,8 +629,8 @@ def E1_load(root: Path, key: str, p: str, meta: dict) -> dict:
 # ---------------------------------------------------------------- inputs / freeze (local)
 CODE = ("scripts/fa_e18_battery.py", "scripts/fa_e18_modal.py", "scripts/fa_e1.py", "scripts/fa_screen.py",
         "scripts/fa_screen_report.py", "scripts/exp51_engine.py", "scripts/exp51_common.py",
-        "scripts/exp55_prompts.py", "memctl/analysis/grade51.py", "memctl/analysis/families.py",
-        "memctl/analysis/stats51.py", "memctl/analysis/jacobian.py")
+        "scripts/exp55_prompts.py", "analysis/grading.py", "analysis/model_families.py",
+        "analysis/statistics.py", "analysis/prompt_gradients.py")
 
 
 def constants() -> dict:
@@ -673,7 +674,7 @@ def stage_freeze() -> dict:
     fz = {"spec": SPEC, "spec_sha256": sha_file(ROOT / SPEC), "battery": BATTERY, "battery_sha256": battery_shas(),
           "rows70_sha256": sha_file(rows70_path()), "rows70_meta_sha256": sha_file(OUT / "rows70.json"),
           "stage0_ids": [r["case_id"] for r in stage0_rows()], "constants": constants(),
-          "code_sha256": {f: sha_file(ROOT / f) for f in CODE}, "unknown_sets": unknown_sets(),
+          "code_sha256": repin.shas(CODE), "unknown_sets": unknown_sets(),
           "registry": {k: {"model_id": E1.REGISTRY[k]["cfg"].model_id, "revision": E1.REGISTRY[k]["revision"]}
                        for k in MODELS},
           "run_env": {"file": "scripts/fa_e18_run.env", "sha256": sha_file(ROOT / "scripts/fa_e18_run.env"),

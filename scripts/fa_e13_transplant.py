@@ -32,6 +32,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+import repin
 
 KEYS = {"I": "qwen3b", "B": "qwen3b_base"}            # fa_e1.REGISTRY keys (A7's pinned revisions)
 N_LAYERS, N_HEADS, N_KV, HEAD_DIM, HIDDEN = 36, 16, 2, 128, 2048
@@ -648,7 +649,7 @@ def device_compare(ours: dict, a7: dict, ref: dict | None = None, tol: float = T
         tt["note"] = "top token compared with the reference run (A7 stores no top token)"
     else:
         tt["note"] = "A7 stores no top token; not compared (no reference run given)"
-    mx = lambda v: max(v) if v else None  # noqa: E731
+    mx = lambda v: max(v) if v else None
     ok = (not miss and all(v <= tol for v in dI + hI + dB) and tt["n_same"] == tt["n_compared"])
     return {"pass": bool(ok), "tol": tol, "n_rows": len(rows), "missing": miss[:5], "n_missing": len(miss),
             "I_D_max_abs": mx(dI), "I_dla_L33h10_max_abs": mx(hI), "B_D_max_abs": mx(dB),
@@ -888,7 +889,7 @@ def _hi(x):
 
 def step0_label(top_share: float | None, G: dict, GA7: dict, R: dict) -> str:
     """Spec step 0, first match wins: 1 Not measurable, 2 No gap in either set-up, 3 Format, 4 Gap, 5 Unresolved."""
-    in_band = lambda x: _lo(x) is not None and _lo(x) >= -BAND and _hi(x) <= BAND  # noqa: E731
+    in_band = lambda x: _lo(x) is not None and _lo(x) >= -BAND and _hi(x) <= BAND
     if top_share is None or top_share < MEASURABLE:
         return "Not measurable"
     if _lo(GA7) is not None and _lo(GA7) <= 0 and in_band(G):
@@ -928,7 +929,7 @@ def partA_text(label: str | None, s_i2b: dict, s_b2i: dict) -> str | None:
     set (CI lower > 1.2) is followed by ", overshoot" (GATE fix 2)."""
     if label is None:
         return None
-    f = lambda s: (f"{_fmt(s.get('display'))} [{_fmt(s['display_ci95'][0])}, {_fmt(s['display_ci95'][1])}]"  # noqa: E731
+    f = lambda s: (f"{_fmt(s.get('display'))} [{_fmt(s['display_ci95'][0])}, {_fmt(s['display_ci95'][1])}]"
                    + (", overshoot" if s.get("overshoot") else ""))
     return f"{label} (share I→B {f(s_i2b)}, B→I {f(s_b2i)})"
 
@@ -1205,7 +1206,7 @@ CODE_FILES = ("scripts/fa_e13_transplant.py", "scripts/fa_e13_modal.py", "tests/
               "scripts/fa_e1.py", "scripts/fa_e1_cases.py", "scripts/fa_e2_heads.py", "scripts/fa_e9.py",
               "scripts/fa_e9_a5.py", "scripts/fa_e9_report.py", "scripts/fa_e9_mechrun.py", "scripts/fa_e9_prompts.py",
               "scripts/exp51_common.py", "scripts/exp51_engine.py", "scripts/exp53_cases.py", "scripts/fa_screen.py",
-              "memctl/analysis/grade51.py", "memctl/analysis/jacobian.py", "memctl/analysis/families.py",
+              "analysis/grading.py", "analysis/prompt_gradients.py", "analysis/model_families.py",
               "tests/conftest.py", "pyproject.toml")
 W_FILES = ("rows.json", "base.jsonl", "device.json", "report.json", "status.json", "bundle.json", "model_tests.out",
            "run.out", "env.txt", "gpu.txt")
@@ -1319,7 +1320,7 @@ def modal_pins(path: Path = MODAL_RUNNER) -> dict:
     tm = re.search(r'pip_install\("(torch==[^"]+)", index_url="([^"]+)"\)', src)
     gpu = re.search(r'gpu="([^"]+)"', src).group(1)
     return {"python": py, "torch": tm.group(1), "torch_index": tm.group(2), "pip": pip, "default_gpu": gpu,
-            "runner_sha256": sha_file(path)}
+            "runner_sha256": repin.sha(path)}
 
 
 def _manifest(d: Path, pattern: str = "*") -> dict:
@@ -1345,7 +1346,7 @@ def s63_arm_names() -> list[str]:
 def make_freeze() -> dict:
     """runs/fa_e13/freeze.json: everything seed 63 runs and reads under, fixed after W and before any seed-63 output."""
     import fa_e1 as E1
-    import memctl.analysis.families as F
+    import analysis.model_families as F
     rep = json.loads((W_DIR / "report.json").read_text())
     if not (rep["read"] and rep["settled"]):
         raise SystemExit("W report is not read / settled")
@@ -1361,7 +1362,7 @@ def make_freeze() -> dict:
     return {
         "experiment": "E13: Qwen 2.5 3B base <-> instruct transplant on identical text; freeze for seed 63",
         "spec": {"path": _rel(SPEC), "sha256": sha_file(SPEC)}, "plan": {"path": _rel(PLAN), "sha256": sha_file(PLAN)},
-        "code": {f: sha_file(ROOT / f) for f in CODE_FILES},
+        "code": repin.shas(CODE_FILES),
         "rows_W": {"path": "runs/fa_e13/W/rows.json", "sha256": sha_file(W_DIR / "rows.json"),
                    "counts": data["counts"], "excluded": data["excluded"],
                    "populations_n": {k: len(v) for k, v in data["populations"].items()},
@@ -1419,8 +1420,8 @@ def check_freeze(path: Path = FREEZE, committed: bool | None = None) -> tuple[di
         require_committed(path)
     fz = json.loads(path.read_text())
     bad = []
-    now = {f: sha_file(ROOT / f) for f in CODE_FILES}
-    bad += [f"code {f}" for f in CODE_FILES if fz["code"].get(f) != now[f]]
+    now = repin.shas(CODE_FILES)
+    bad += [f"code {f}" for f in now if fz["code"].get(f) != now[f]]
     for k, p in (("spec", SPEC), ("plan", PLAN)):
         bad += [k] if fz[k]["sha256"] != sha_file(p) else []
     bad += ["rows_W"] if fz["rows_W"]["sha256"] != sha_file(W_DIR / "rows.json") else []

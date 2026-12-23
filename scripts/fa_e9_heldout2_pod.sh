@@ -35,7 +35,7 @@ declare -A SHARDS=(
   [gemma1b]="model.safetensors:3d4ef8d71c14db7e448a09ebe891cfb6bf32c57a9b44499ae0d1c098e48516b6" )
 
 for f in scripts/fa_e1.py scripts/fa_screen.py scripts/exp51_engine.py scripts/exp51_common.py scripts/fa_a3.py scripts/exp55_prompts.py \
-         scripts/fa_e8a.py scripts/fa_e8b.py scripts/fa_e9.py scripts/fa_e9_prompts.py scripts/fa_e9_attr.py scripts/fa_e9_mech.py scripts/fa_e9_mechwrap.py scripts/fa_e3.py scripts/exp51_cases.py scripts/fa_e1_cases.py cache/fa_e8a/squad.json cache/fa_e8a/musique.json memctl/analysis/families.py memctl/analysis/grade51.py runs/exp55/rows_W.jsonl \
+         scripts/fa_e8a.py scripts/fa_e8b.py scripts/fa_e9.py scripts/fa_e9_prompts.py scripts/fa_e9_attr.py scripts/fa_e9_mech.py scripts/fa_e9_mechwrap.py scripts/fa_e3.py scripts/exp51_cases.py scripts/fa_e1_cases.py cache/fa_e8a/squad.json cache/fa_e8a/musique.json analysis/model_families.py analysis/grading.py runs/exp55/rows_W.jsonl \
          runs/exp54/cases54.jsonl runs/exp51/cases51_counts.json runs/exp54/freeze.json; do
   test -e "$f" || { log "missing $f"; exit 3; }; done
 (cd runs/fa_e1 && sha256sum -c --quiet pod_files.sha256) || { log "bundled pinned files: sha mismatch"; exit 3; }

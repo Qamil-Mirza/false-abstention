@@ -15,10 +15,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e5_judge as J  # noqa: E402
-import fa_e14_judge as FJ14  # noqa: E402
-import fa_e14_screen as S14  # noqa: E402
-import fa_e15_screen as S  # noqa: E402
+import fa_e5_judge as J
+import fa_e14_judge as FJ14
+import fa_e14_screen as S14
+import fa_e15_screen as S
 
 REQUESTS, MANIFEST, QUOTE, RECORDS = FJ14.REQUESTS, FJ14.MANIFEST, FJ14.QUOTE, FJ14.RECORDS
 SCHEMA_TAG = "fa_e15_judge/1"

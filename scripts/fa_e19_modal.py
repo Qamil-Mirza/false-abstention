@@ -41,7 +41,7 @@ IMAGE = (modal.Image.debian_slim(python_version="3.12")
 GROUPS = ("P1", "N1")
 KEY = "qwen3b"
 WDIR, WSUB, WMAN = "/v13", "instruct", "/v13/MANIFEST.json"
-WATCH = ("scripts", "tests", "memctl", "runs/fa_e19", "docs/superpowers/specs", "pyproject.toml")
+WATCH = ("scripts", "tests", "analysis", "runs/fa_e19", "docs/superpowers/specs", "pyproject.toml")
 MARGIN_S = 150
 ROW_DIRS = ("b0", "margin", "knock", "dla")       # never copied back from a SURVEY
 DATA = ["runs/fa_e1/rows71.jsonl"]
@@ -201,7 +201,7 @@ def main():
     for g, c in calls.items():
         try:
             res = c.get()
-        except Exception as x:  # noqa: BLE001
+        except Exception as x:
             print(f"{g}: job failed: {x!r}", flush=True)
             continue
         with tarfile.open(fileobj=io.BytesIO(res)) as t:

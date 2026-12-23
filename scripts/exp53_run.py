@@ -9,7 +9,7 @@ guarded pod stages. Spec: research/proposals/2026-11-05-exp53-head-controls.md r
     python scripts/exp53_run.py --stage report --root R
 
 Fixed choices of this build:
-- Edits are §51 edit-layer edits (memctl/analysis/edit51.py), applied as weight edits under the total effect (every
+- Edits are §51 edit-layer edits (analysis/weight_edits.py), applied as weight edits under the total effect (every
   position), generated with §51's batched engine (LAYOUT 64, rows sorted by case id, strict fp32) and graded with
   §51's grader; B0 labels (FA, C, UNA) from §51's population rule on the N B0 records.
 - Heads: Qwen2.5-3B o_proj input columns [16 heads x 128]; zeroing head (l, h) = cols h*128..h*128+127 of layer l's
@@ -49,12 +49,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import exp51_common as CM  # noqa: E402
-import exp51_engine as EN  # noqa: E402
-import exp51_stage4 as S4  # noqa: E402
-from memctl.analysis import edit51 as ED  # noqa: E402
-from memctl.analysis import mech51 as MK  # noqa: E402
-from memctl.analysis import stats51 as S  # noqa: E402
+import exp51_common as CM
+import exp51_engine as EN
+import exp51_stage4 as S4
+from analysis import weight_edits as ED
+from analysis import edit_effects as MK
+from analysis import statistics as S
+import repin
 
 OUT = ROOT / "runs/exp53"
 CASES = OUT / "cases53.jsonl"
@@ -258,7 +259,6 @@ def stage_signfix() -> dict:
 
 
 def stage_calibrate(e) -> dict:
-    import exp51_mech as MC  # noqa: F401
     built = CM.read_json(OUT / "edits_built.json")
     rows = rows_of("dev")
     recs = {r["case_id"]: CM.read_json(S4.b0_path(DEV_ROOT, SPLIT, r["case_id"])) for r in rows}
@@ -272,7 +272,7 @@ def stage_calibrate(e) -> dict:
     X = np.stack([oproj_input(e, recs[r["case_id"]], 35).astype(np.float64) for r in fa])
     rr = np.load(VECS)["randread_unit"]
     gate_t = X @ V
-    rms = lambda g: float(np.sqrt(np.mean(np.square(g))))  # noqa: E731
+    rms = lambda g: float(np.sqrt(np.mean(np.square(g))))
     rms_t = rms(gate_t)
     scales = []
     for i, r in enumerate(rr):
@@ -306,8 +306,8 @@ def stage_calibrate(e) -> dict:
 # ---------------------------------------------------------------------------------------------- stage: manifest
 
 CODE = ("scripts/exp53_cases.py", "scripts/exp53_run.py", "scripts/exp51_stage4.py", "scripts/exp51_engine.py",
-        "scripts/exp51_common.py", "scripts/exp51_mech.py", "memctl/analysis/edit51.py", "memctl/analysis/mech51.py",
-        "memctl/analysis/stats51.py")
+        "scripts/exp51_common.py", "scripts/exp51_mech.py", "analysis/weight_edits.py", "analysis/edit_effects.py",
+        "analysis/statistics.py")
 
 
 def arm_list(built: dict, calib: dict) -> list[dict]:
@@ -345,7 +345,7 @@ def stage_manifest() -> dict:
          "vectors_sha256": sha_file(VECS), "edit_files_sha256": {f: sha_file(EDITS / f) for f in edit_files},
          "arms": arm_list(built, calib), "multiplicity": MULTIPLICITY,
          "sample_rule": __doc__.split("- Sample")[1].split("- Claims")[0].strip(),
-         "code_sha256": {f: sha_file(ROOT / f) for f in CODE},
+         "code_sha256": repin.shas(CODE),
          "lme": CM.read_json(OUT / "lme_rows_meta.json"), "built_at_head": subprocess.run(
              ["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip()}
     CM.write_json(MANIFEST, m)
@@ -370,7 +370,7 @@ def require_manifest(root: Path) -> dict:
     if hashlib.sha256(blob).hexdigest() != mk.get("manifest_sha256"):
         raise PermissionError("committed manifest does not hash to the marker")
     m = json.loads(blob)
-    bad = [f for f, h in m["code_sha256"].items() if sha_file(ROOT / f) != h]
+    bad = [f for f, h in m["code_sha256"].items() if repin.sha(f) != h]
     bad += [f for f, h in m["edit_files_sha256"].items() if sha_file(EDITS / f) != h]
     if sha_file(CASES) != m["cases53_sha256"] or sha_file(VECS) != m["vectors_sha256"]:
         bad.append("cases53 / vectors")
@@ -542,7 +542,7 @@ def stage_pod(e, root: Path, deadline, limit_rows=None, nsplit="held", smoke=Fal
             raise SystemExit("--case-ids: some ids are not N-dev rows")
     if limit_rows:
         rows_n = rows_n[:limit_rows]
-    log = lambda s: print(f"[{time.strftime('%H:%M:%S')}] {s}", flush=True)  # noqa: E731
+    log = lambda s: print(f"[{time.strftime('%H:%M:%S')}] {s}", flush=True)
     t0 = time.time()
     S4.run_b0(e, rows_n, root, SPLIT, tc, deadline)
     log(f"B0 on {len(rows_n)} {nsplit} rows done at +{time.time() - t0:.0f} s")
@@ -602,7 +602,7 @@ def lme_summary(root: Path) -> dict | None:
     answer), in-view refusals of B0 released (and how many contain the gold), damage to B0-correct rows; on the 12
     _abs rows: answers given. Reproduction: the cached §23 output vs the fresh B0 (refusal flag; first token after
     'Answer:' by the Qwen tokenizer is approximated by the first answer word)."""
-    from memctl.analysis import answer_selection as AS
+    from analysis import reply_parsing as AS
     path = root / "lme.json"
     if not path.exists():
         return None
@@ -651,7 +651,7 @@ def stage_report(root: Path, nsplit: str = "held", smoke: bool = False) -> dict:
     meta_s = {r["case_id"]: r for r in allr}
     b0 = {r["case_id"]: CM.read_json(S4.b0_path(root, SPLIT, r["case_id"])) for r in allr}
     res = {"arms": {}, "sample": smp, "smoke": smoke}
-    bw = lambda d: S.bw_mean(d, list(d)) if d else None  # noqa: E731
+    bw = lambda d: S.bw_mean(d, list(d)) if d else None
 
     def rates_of(gr):
         rows = {c: g for c, g in gr.items() if g is not None and "cls" in g}
@@ -665,7 +665,7 @@ def stage_report(root: Path, nsplit: str = "held", smoke: bool = False) -> dict:
         if any(v is not None for v in gr.values()):
             res["arms"][arm["name"]] = rates_of(gr)
     A = res["arms"]
-    rnd = lambda pre, k: [v[k] for n, v in A.items() if n.startswith(pre) and v[k] is not None]  # noqa: E731
+    rnd = lambda pre, k: [v[k] for n, v in A.items() if n.startswith(pre) and v[k] is not None]
     bar = 1 / (1 + N_DRAWS["A_rand"])
     claims = {"multiplicity": m["multiplicity"], "bar": bar,
               "s_disjoint_note": "every N row is S-disjoint by construction (cases53 excluded E and S keys)"}

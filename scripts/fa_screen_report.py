@@ -13,7 +13,7 @@ Measures (base-weighted: mean over bases of the per-base share; raw counts besid
   m + b > 0, else its masked continuation's grade; a row without P_ans (NM) keeps its free-generation grade. FA(b) and
   Uns(b) are piecewise constant in b with a step at b = -m of each row;
 - AUROC of m: UNA rows with P_ans (positive) against ANS rows with P_ans whose note holds the gold string (negative).
-Inference: paired base-cluster bootstrap stratified by task (memctl/analysis/stats51), B 10,000, seed 5102, 95%
+Inference: paired base-cluster bootstrap stratified by task (analysis/statistics), B 10,000, seed 5102, 95%
 percentile intervals; every family shares the same draws (the W bases are the same rows for every family).
 R1 (per family, primary prompt, b = 0): PASS iff FA >= 0.10 and its lower bound >= 0.05, NtR >= 0.50, NtR rows >= 30,
 Uns <= 0.20. R2 (each family vs Qwen, primary prompts): u* = Qwen's curve Uns at b = 0; each curve, Qwen's included,
@@ -36,10 +36,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import exp51_common as CM  # noqa: E402
-import fa_screen as FS  # noqa: E402
-from memctl.analysis import grade51 as GR  # noqa: E402
-from memctl.analysis import stats51 as ST  # noqa: E402
+import exp51_common as CM
+import fa_screen as FS
+from analysis import grading as GR
+from analysis import statistics as ST
 
 ANS, UNA = ("ANS",), ("UNA-rel", "UNA-swap")
 R1_FA, R1_FA_LO, R1_NTR, R1_NTR_ROWS, R1_UNS = 0.10, 0.05, 0.50, 30, 0.20
@@ -269,7 +269,7 @@ def report(root: Path, B: int = ST.B_DEFAULT, seed: int = ST.SEED, laptop_stage0
                           "write a disguised abstention ('未知', ' known') that the grader counts as an answer "
                           "(rev 0c item 2), so Uns here is an upper bound; descriptive only, not used by R2"}
             free = fo[arm]["measures"]
-            eq = lambda c, f: None if f is None or not np.isfinite(c) else abs(float(c) - f) < 1e-12  # noqa: E731
+            eq = lambda c, f: None if f is None or not np.isfinite(c) else abs(float(c) - f) < 1e-12
             fo[arm]["b0_equals_free"] = {"FA": eq(fa_c[-1], free["FA"]["bw"]), "Uns": eq(un_c[-1], free["Uns"]["bw"])}
             ar = auroc_rows(rows)
             fo[arm]["AUROC_m"] = {"est": auroc_on(ar, bases.resampled({t: np.arange(n) for t, n in

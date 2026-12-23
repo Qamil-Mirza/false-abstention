@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-import fa_e9_confirm as C  # noqa: E402
+import fa_e9_confirm as C
 
 
 def rows(n_ans, fa_ids, n_una=0, una_abst=0, ntr_ids=()):

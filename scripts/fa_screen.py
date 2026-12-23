@@ -4,7 +4,7 @@
 Families (Instruct / it, fp32, greedy): Qwen 2.5 3B (anchor), Llama 3.2 3B, Gemma 3 4B, Phi-4-mini. Prompts P0 / P1
 (scripts/exp55_prompts.py, byte-identical to §55). Data: W (runs/exp55/rows_W.jsonl, 750 rows of runs/exp54/cases54.jsonl).
 Engine: the §51 HF engine (scripts/exp51_engine.py) with a family layer: each family's chat template and stop ids
-(memctl/analysis/families.py, §43 BOS rule: encode with add_special_tokens=False), fp32, tf32 off on CUDA.
+(analysis/model_families.py, §43 BOS rule: encode with add_special_tokens=False), fp32, tf32 off on CUDA.
 
     PY=.venv/bin/python; export PYTHONPATH=$PWD:$PWD/scripts
     $PY scripts/fa_screen.py freeze                         # tokenizers only: writes runs/fa_screen/freeze.json
@@ -36,10 +36,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import exp51_common as CM  # noqa: E402
-import exp55_prompts as P  # noqa: E402
-from memctl.analysis import families as F  # noqa: E402
-from memctl.analysis import grade51 as GR  # noqa: E402
+import exp51_common as CM
+import exp55_prompts as P
+from analysis import model_families as F
+from analysis import grading as GR
+import repin
 
 SPEC = "research/proposals/2026-11-12-fa-cross-family-screen.md rev 0a (09d2ac1); D-89"
 OUT = ROOT / "runs/fa_screen"
@@ -138,11 +139,11 @@ def load_tokenizer(key: str, snap: Path | None = None):
 
 
 def chat_ids(tok, key: str, prompt: str) -> list[int]:
-    """Qwen: the §51 engine's own wrap (memctl.analysis.jacobian.wrap_chat), so the anchor is §55's prompt ids. Others:
+    """Qwen: the §51 engine's own wrap (analysis.prompt_gradients.wrap_chat), so the anchor is §55's prompt ids. Others:
     the family's template with its pinned arguments, encoded without added special tokens, one BOS checked (§43)."""
     cfg = FAMILIES[key]["cfg"]
     if key == "qwen3b":
-        from memctl.analysis.jacobian import wrap_chat
+        from analysis.prompt_gradients import wrap_chat
         ids = list(tok(wrap_chat(tok, prompt), add_special_tokens=False).input_ids)
     else:
         ids = F.encode(tok, F.chat_text(tok, cfg, prompt))
@@ -153,7 +154,7 @@ def chat_ids(tok, key: str, prompt: str) -> list[int]:
 def unknown_set(tok) -> dict:
     """The family's "unknown" first-token set U, from the tokenizer alone: for each of U_STRINGS, its first id encoded
     on its own and its first id as a continuation after "Some note.\\nAnswer:" (§43's probe). Returns ids and pieces."""
-    enc = lambda s: list(tok(s, add_special_tokens=False).input_ids)  # noqa: E731
+    enc = lambda s: list(tok(s, add_special_tokens=False).input_ids)
     base = enc(U_PROBE)
     ids, how = set(), []
     for s in U_STRINGS:
@@ -413,7 +414,7 @@ def build_freeze() -> dict:
         "experiment": "False-abstention cross-family screen, stage 0 (laptop, $0) and stage 1 (pod)",
         "spec": SPEC,
         "frozen_before_any_model_output": True,
-        "prompts": {"builder": "scripts/exp55_prompts.py", "builder_sha256": sha_file(ROOT / "scripts/exp55_prompts.py"),
+        "prompts": {"builder": "scripts/exp55_prompts.py", "builder_sha256": repin.sha("scripts/exp55_prompts.py"),
                     "P0": {"task": P.TASK0, "note": P.NOTE0}, "P1": {"task": P.TASK1, "note": P.NOTE1},
                     "concat_sha256_W": {a: sha_bytes("".join(r["prompt"] for r in rows[a]).encode()) for a in ARMS},
                     "per_row": "rows_W.jsonl sha_P0 / sha_P1 asserted on every row",
@@ -427,7 +428,7 @@ def build_freeze() -> dict:
                  "sealed": "seeds 56 and 57 never generated; no held-out read"},
         "families": fam,
         "engine": {"code": "scripts/exp51_engine.py Engine51 via scripts/fa_screen.py family_engine",
-                   "exp51_engine_sha256": sha_file(ROOT / "scripts/exp51_engine.py"),
+                   "exp51_engine_sha256": repin.sha("scripts/exp51_engine.py"),
                    "fa_screen_sha256": "recorded per run (run_meta.json)", "transformers_at_freeze": tfv,
                    "dtype": "float32; CUDA with tf32 off (matmul and cudnn)", "decoding": "greedy",
                    "free_generation": f"mode total, max_new {MAXNEW}, §51 stop rules (EOS / stop ids, answer line)",
@@ -437,10 +438,10 @@ def build_freeze() -> dict:
                               "rule": "rows sorted by case id, consecutive chunks of the layout"},
                    "device_check": "pod Qwen P0 on the 20 stage-0 rows vs the laptop stage-0 records "
                                    "(text, gen_ids; reported)"},
-        "grader": {"W": "memctl/analysis/grade51.py classify via exp51_common.grade",
-                   "grade51_sha256": sha_file(ROOT / "memctl/analysis/grade51.py"),
-                   "exp51_common_sha256": sha_file(ROOT / "scripts/exp51_common.py"),
-                   "why50_sha256": sha_file(ROOT / "memctl/analysis/why50.py"),
+        "grader": {"W": "analysis/grading.py classify via exp51_common.grade",
+                   "grade51_sha256": repin.sha("analysis/grading.py"),
+                   "exp51_common_sha256": repin.sha("scripts/exp51_common.py"),
+                   "why50_sha256": repin.sha("analysis/abstention_causes.py"),
                    "t_cities": "runs/exp51/cases51_counts.json (sha "
                                f"{sha_file(ROOT / 'runs/exp51/cases51_counts.json')})",
                    "ntr_rule": {"source": "K21 noteaudit/auto2.py (§54 note audit, 42/43 agreement with hand labels)",
@@ -456,7 +457,7 @@ def build_freeze() -> dict:
             "curve": "FA(b) vs Uns(b): row outcome 'unknown' if m + b > 0, else the masked continuation's grade; "
                      "rows without P_ans keep their free-generation grade at every b",
             "AUROC": "of m, UNA rows (positive) vs ANS rows whose note holds the gold string (negative), threshold-free",
-            "inference": "paired base-cluster bootstrap stratified by task (memctl/analysis/stats51.bootstrap), "
+            "inference": "paired base-cluster bootstrap stratified by task (analysis/statistics.bootstrap), "
                          "B 10,000, seed 5102, 95% two-sided (as §55)"},
         "readings": {
             "format_gate": "per family: marker rate >= 0.75 under at least one prompt on the 20 stage-0 rows, else "
@@ -564,9 +565,8 @@ def main(argv=None):
     assert fp["revision"] == fz["families"][key]["revision"]
     U = fz["families"][key]["unknown_set"]["ids"]
     assert U == unknown_set(e.tok)["ids"], "unknown set differs from the freeze"
-    import exp51_engine as EN  # noqa: F401
     meta.update({"freeze_sha256": fz_sha, "layout": layout, "engine": fp, "load_s": round(e.load_s, 1),
-                 "fa_screen_sha256": sha_file(Path(__file__)), "device": a.device, "threads": a.threads})
+                 "fa_screen_sha256": repin.sha("scripts/fa_screen.py"), "device": a.device, "threads": a.threads})
     meta.setdefault("invocations", []).append(time.strftime("%Y-%m-%dT%H:%M:%S"))
     CM.write_json(meta_p, meta)
     for arm in arms:                                   # the device's tokenizer + template give the frozen chat ids
