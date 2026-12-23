@@ -1,6 +1,6 @@
 # Working on this thesis
 
-The live project is the false-abstention workshop paper (ICLR 2027 workshop; record from EXPERIMENTS.md §59, findings F26–F33). Self-doubt moved to its own repository (`~/Code/self-doubt`) on 2026-11-20; the number and reference checkers are `scripts/check_numbers.py` and `scripts/check_refs.py`.
+The live project is the false-abstention workshop paper (ICLR 2027 workshop; record from EXPERIMENTS.md §59, findings F26–F48). The number and reference checkers are `scripts/check_numbers.py` and `scripts/check_refs.py`.
 
 **Before proposing or building any experiment**, read the paper contract (`research/proposals/2026-11-16-fa-explanation-contract.md`) and state:
 1. which line of the contract it fills;

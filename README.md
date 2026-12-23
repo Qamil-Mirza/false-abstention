@@ -9,35 +9,65 @@ slice (SQuAD 2.0).
 
 ## Findings in brief
 
-Numbers are tagged to the summary they come from; `.venv/bin/python scripts/check_numbers.py README.md` checks them all.
+FA is the share of answerable questions the model answers with "unknown". Numbers are tagged to the summary they come
+from; `.venv/bin/python scripts/check_numbers.py README.md` checks them all.
 
-- **It is Qwen-specific.** On held-out cases Qwen 2.5 3B falsely abstains on 0.417 <!-- src: runs/fa_e5/report.json#/models/qwen3b/P1/FA/bw -->
-  of answerable questions with the "unknown" option offered; Qwen 2.5 7B, Qwen 3 1.7B and 8B, and the other families
-  stay near zero (Llama 3.2 3B 0.036 <!-- src: runs/fa_e5/report.json#/models/llama3b/P1/FA/bw -->).
-- **Two attention heads carry it.** Zeroing L28h2 and L33h10 at the answer position releases
-  0.967 <!-- src: results/fa_e2/report.json#/evaluation/rule1/zero/k2/found --> of note-then-refuse false abstentions,
-  against at most 0.112 <!-- src: results/fa_e2/report.json#/evaluation/rule1/zero/k2/random_max --> for 20 matched random head pairs.
-- **The trigger is the option text.** L33h10 puts 0.612 <!-- src: runs/fa_a24/pod/a2/a2.json#/knock/attention_shares/FA/L33h10/option -->
-  of its attention on the two sentences that offer "unknown"; blocking those keys releases
-  0.772 <!-- src: runs/fa_a24/pod/a2/a2.json#/knock/option_vs_random/option --> of the false abstentions, against
-  0 <!-- src: runs/fa_a24/pod/a2/a2.json#/knock/option_vs_random/random_max --> for matched random keys.
-- **It predates instruction tuning, but its form changes.** Qwen 2.5 3B base already falsely abstains on
-  0.223 <!-- src: runs/fa_e7/report.json#/models/qwen3b_base/P1/FA/bw --> (instruct
-  0.441 <!-- src: runs/fa_e7/report.json#/models/qwen3b/P1/FA/bw -->); writing the gold and then refusing is mainly an
-  instruct-model behaviour.
+**What happens**
+
+- **Under our prompt, Qwen 2.5 3B stands out.** On held-out cases its FA is
+  0.417 <!-- src: runs/fa_e5/report.json#/models/qwen3b/P1/FA/bw -->. Qwen 2.5 7B, Qwen 3 1.7B and 8B, and the other
+  families stay near zero (Llama 3.2 3B 0.036 <!-- src: runs/fa_e5/report.json#/models/llama3b/P1/FA/bw -->).
+- **Llama 3.2 3B does it in other settings.** With 30 dated filler lines in the memory its held-out FA is
+  0.191 <!-- src: runs/fa_e10/report.json#/fresh/measures/both/FA/bw -->, and every such refusal becomes the right answer
+  once the "unknown" option is removed. The two heads found in Llama release only
+  0.143 <!-- src: runs/fa_e12/S66/report.json#/evaluation/rules/1/zero/k2/found --> of its false abstentions, so it is not
+  the same mechanism.
 - **It carries to real text.** On a SQuAD 2.0 slice Qwen 2.5 3B falsely abstains on
   0.36 <!-- src: runs/fa_a3/report.json#/models/qwen3b/P1/FA/rate --> of answerable questions (descriptive; the other
   families also rarely abstain on unanswerable ones there, so caution is not matched).
 
-The full record is `research/STATE.md` (findings F26–F33 for this paper; F11–F24 are the earlier groundwork) and
-`EXPERIMENTS.md` (§59 onward).
+**What causes it in Qwen 2.5 3B**
+
+- **Two attention heads carry it.** Zeroing L28h2 and L33h10 at the answer position releases
+  0.967 <!-- src: results/fa_e2/report.json#/evaluation/rule1/zero/k2/found --> of note-then-refuse false abstentions,
+  against at most 0.112 <!-- src: results/fa_e2/report.json#/evaluation/rule1/zero/k2/random_max --> for 20 matched random
+  head pairs.
+- **They act by reading the "unknown" option.** On held-out rows, blocking the two heads from the option's tokens
+  releases 0.775 <!-- src: runs/fa_e19/report.json#/stage2/P1-unknown/knock/rule/option_release --> of the
+  note-then-refuse false abstentions; 20 random blocks of the same size release
+  0.000 <!-- src: runs/fa_e19/report.json#/stage2/P1-unknown/knock/rule/random_max -->. When the option word is a made-up
+  one ("Kel"), the same block releases only
+  0.028 <!-- src: runs/fa_e19/report.json#/stage2/P1-Kel/knock/rule/option_release -->.
+- **The prompt matters as a whole.** On held-out SQuAD 2.0 questions FA is
+  0.336 <!-- src: runs/fa_e9/report_confirm.json#/datasets/squad/P1/FA/est --> with our prompt and
+  0.012 <!-- src: runs/fa_e9/report_confirm.json#/datasets/squad/CN/FA/est --> with another paper's prompt. In development
+  tests no single instruction, or pair of them, reproduced the gap.
+- **A longer note helps.** Raising the note limit from 80 to 400 words cuts held-out FA from
+  0.369 <!-- src: runs/fa_e16/S67_fp32/report.json#/arms/R80/judge/FA/est --> to
+  0.160 <!-- src: runs/fa_e16/S67_fp32/report.json#/arms/N400/judge/FA/est -->.
+- **It predates instruction tuning, but its form changes.** Qwen 2.5 3B base already falsely abstains on
+  0.223 <!-- src: runs/fa_e7/report.json#/models/qwen3b_base/P1/FA/bw --> (instruct
+  0.441 <!-- src: runs/fa_e7/report.json#/models/qwen3b/P1/FA/bw -->); writing the gold and then refusing is mainly an
+  instruct-model behaviour.
+
+**What is not settled**
+
+- **Other prompts.** Under four prompts tuned on no model, Qwen refuses even more or about as often, but its notes
+  rarely state the answer cleanly first. The note-then-refuse pattern was seen under our prompt, not under those four.
+- **Why this model.** Nine other tunes of the same base model were tested; only two could be measured, too few to say.
+- **A fix.** The head ablation is an explanation, not a better fix: it was not shown to beat a simple bias against the
+  word "unknown".
+
+The full record is `research/STATE.md` (one row per finding) and `EXPERIMENTS.md` (§59 onward).
 
 ## Install
 
     python3 -m venv .venv && .venv/bin/pip install -e '.[dev]' -c constraints.txt
     .venv/bin/python -m pytest tests -m "not model"
+    .venv/bin/pip install matplotlib==3.11.2      # only for the figures
 
-Tests marked `model` load Qwen 2.5 3B Instruct in fp32 on the CPU (about 12 GB of RAM).
+Tests marked `model` load Qwen 2.5 3B Instruct in fp32 on the CPU (about 12 GB of RAM). Tests that need raw
+rows skip with a message naming the archive to unpack.
 
 ## Hardware and cost
 
@@ -51,76 +81,38 @@ Tests marked `model` load Qwen 2.5 3B Instruct in fp32 on the CPU (about 12 GB o
 | A1 item-level predictors | laptop | $0 |
 | A2 head DLA, attention and knockout; A4 clean-note swap | one A40 | about $0.27 |
 | A3 SQuAD 2.0 slice, Claude judge | one A40; Anthropic Batches | about $0.28 GPU + $2.19 judge |
+| E8 search outside Qwen (dev), Claude judge | A40 pods; Anthropic Batches | not itemised |
+| E9 prompt dissection (seed 62) and A5–A7 | A40 pods; Anthropic Batches | about $2.35 for the held-out and A5–A7 pods; dev pods and judge not itemised |
+| E10 Llama with filler lines (seed 64) | one A40 | about $0.55 |
+| E11 Llama with a shorter note instruction (seed 65) | one A40 | about $0.23 |
+| E12 Llama head search (seed 66) | one A40, two sessions | about $0.50 |
+| E13 base ↔ instruct weight swap (seed 63) | Modal L40S | about $4.14 |
+| E14 note length and reasoning models (dev), Claude judge | Modal L40S; Anthropic Batches | about $1.15 GPU + $4.97 judge |
+| E15 Llama note length (dev), Claude judge | Modal L40S; Anthropic Batches | about $0.23 GPU + $2.32 judge |
+| E16 Qwen note length (seed 67), Claude judge | Modal L40S; Anthropic Batches | about $1.02 GPU + $4.38 judge |
+| E17 logit-bias curve (seed 54) | Modal L40S | $0.70 |
+| E18 neutral prompts, four families (seed 70) | Modal L40S | $4.26 |
+| E19 option-word swap (seed 71) | Modal L40S | $2.20 |
+| E20 nine other tunes (seed 72) | Modal L40S | $5.12 |
 | §51 / §53 agent-proposed weight edits | A40 pods | see EXPERIMENTS.md §51 and §53 |
 
-Per-pod rows are in `selfdoubt/SPEND.md` at commit `01ac6534c` (frozen; GPU on RunPod A40 SECURE at $0.59/h).
+A40 pods were rented from RunPod at $0.59/h. Per-run costs for E7 and E11–E18 are in `runs/fa_*/spend_drafts.md`.
 
 ## Reproducing the numbers
 
-Every number below is printed, from its summary, by its command; none calls a model. Rebuilding a summary from
-per-row outputs uses each experiment's report script (`REPRODUCE.md`); the per-row outputs ship as checksummed
-tarballs (hosting decided at camera-ready). CSV versions of the summaries are under `results/tables/`
-(`python scripts/export_tables.py`), and `python scripts/verify_freezes.py` checks every freeze-pinned file.
+None of these commands calls a model or needs the raw rows:
 
-| ID | Finding | Number | Command | Reads |
-|---|---|---|---|---|
-| F26.1 | F26 | 0.417 | `python scripts/paper_numbers.py F26.1` | `results/fa_e1/report.json#/models/qwen3b/P1/measures/FA/bw` |
-| F26.2 | F26 | 0.687 | `python scripts/paper_numbers.py F26.2` | `results/fa_e1/report.json#/gap_shares/llama3b/share` |
-| F26.3 | F26 | 1.322 | `python scripts/paper_numbers.py F26.3` | `results/fa_e1/report.json#/gap_shares/gemma4b/share` |
-| F26.4 | F26 | 0.086 | `python scripts/paper_numbers.py F26.4` | `results/fa_e1/report.json#/gap_shares/phi4mini/share` |
-| F26.5 | F26 | 0.030 | `python scripts/paper_numbers.py F26.5` | `results/fa_e3/report.json#/models/llama3b/Pstrict/measures/FA/bw` |
-| F26.6 | F26 | 0.000 | `python scripts/paper_numbers.py F26.6` | `results/fa_e3/report.json#/models/phi4mini/Pstrict/measures/FA/bw` |
-| F26.7 | F26 | 0.578 | `python scripts/paper_numbers.py F26.7` | `results/fa_e3/report.json#/models/qwen3b/Pstrict/measures/FA/bw` |
-| F26.8 | F26 | 0.000 | `python scripts/paper_numbers.py F26.8` | `results/fa_e3/report.json#/models/qwen3b/Pstrict/measures/Uns/bw` |
-| F26.9 | F26 | 0.024 | `python scripts/paper_numbers.py F26.9` | `results/fa_e1/report.json#/models/qwen3b/P1fs/measures/FA/bw` |
-| F27.1 | F27 | 0.967 | `python scripts/paper_numbers.py F27.1` | `results/fa_e2/report.json#/evaluation/rule1/zero/k2/found` |
-| F27.2 | F27 | 0.112 | `python scripts/paper_numbers.py F27.2` | `results/fa_e2/report.json#/evaluation/rule1/zero/k2/random_max` |
-| F27.3 | F27 | 0.178 | `python scripts/paper_numbers.py F27.3` | `results/fa_e2/report.json#/evaluation/rule1/cmean/k2/found` |
-| F27.4 | F27 | 0.046 | `python scripts/paper_numbers.py F27.4` | `results/fa_e2/report.json#/evaluation/rule1/cmean/k2/random_max` |
-| F27.5 | F27 | 0.836 | `python scripts/paper_numbers.py F27.5` | `results/fa_e2/report.json#/arms/k2_found_zero/release_all_FA` |
-| F27.6 | F27 | −6.69 | `python scripts/paper_numbers.py F27.6` | `results/fa_e2/report.json#/arms/k2_found_zero/dm_C` |
-| F27.7 | F27 | −7.97 | `python scripts/paper_numbers.py F27.7` | `results/fa_e2/report.json#/arms/k2_found_zero/dm_FA_primary` |
-| F27.8 | F27 | 0.868 | `python scripts/paper_numbers.py F27.8` | `results/fa_e2/report.json#/b1/curve/B1_6/release_primary` |
-| F27.9 | F27 | 0.061 | `python scripts/paper_numbers.py F27.9` | `results/fa_e2/report.json#/b1/curve/B1_6/TA_release` |
-| F27.10 | F27 | 0.441 | `python scripts/paper_numbers.py F27.10` | `results/fa_e2/report.json#/evaluation/rule2/zero/R` |
-| F27.11 | F27 | 0.504 | `python scripts/paper_numbers.py F27.11` | `results/fa_e2/report.json#/evaluation/rule2/zero/R_ub` |
-| F27.12 | F27 | 0.064 | `python scripts/paper_numbers.py F27.12` | `results/fa_e2/report.json#/arms/k2_found_zero/TA_release` |
-| F27.13 | F27 | 0.947 | `python scripts/paper_numbers.py F27.13` | `results/fa_e2/report.json#/agent_pair_P_ans/pair/release_primary` |
-| F28.1 | F28 | 0.400 | `python scripts/paper_numbers.py F28.1` | `results/fa_e3/report.json#/models/qwen3b/P1/measures/FA/bw` |
-| F28.2 | F28 | 0.053 | `python scripts/paper_numbers.py F28.2` | `results/fa_e3/report.json#/models/qwen3b/P1/measures/Uns/bw` |
-| F28.3 | F28 | 0.907 | `python scripts/paper_numbers.py F28.3` | `results/fa_e3/report.json#/models/qwen3b/P1/measures/NtR/bw` |
-| F28.4 | F28 | 0.030 | `python scripts/paper_numbers.py F28.4` | `results/fa_e3/report.json#/models/llama3b/Pstrict/measures/FA/bw` |
-| F28.5 | F28 | −0.090 | `python scripts/paper_numbers.py F28.5` | `results/fa_e3/report.json#/contrasts/qwen3b|P0-P1/FA/est` |
-| F28.6 | F28 | −0.176 | `python scripts/paper_numbers.py F28.6` | `results/fa_e3/report.json#/contrasts/qwen3b|Pconf-P1/FA/est` |
-| F28.7 | F28 | −0.173 | `python scripts/paper_numbers.py F28.7` | `results/fa_e3/report.json#/contrasts/qwen3b|EVfront-EVblock/FA/est` |
-| F28.8 | F28 | 0.660 | `python scripts/paper_numbers.py F28.8` | `results/fa_e3/report.json#/models/qwen3b/P2/measures/Uns/bw` |
-| F29.1 | F29 | 0.417 | `python scripts/paper_numbers.py F29.1` | `runs/fa_e5/report.json#/models/qwen3b/P1/FA/bw` |
-| F29.2 | F29 | 0.013 | `python scripts/paper_numbers.py F29.2` | `runs/fa_e5/report.json#/models/qwen7b/P1/FA/bw` |
-| F29.3 | F29 | 0.010 | `python scripts/paper_numbers.py F29.3` | `runs/fa_e5/report.json#/models/qwen3_17b/P1/FA/bw` |
-| F29.4 | F29 | 0.000 | `python scripts/paper_numbers.py F29.4` | `runs/fa_e5/report.json#/models/qwen3_8b/P1/FA/bw` |
-| F29.5 | F29 | 0.036 | `python scripts/paper_numbers.py F29.5` | `runs/fa_e5/report.json#/models/llama3b/P1/FA/bw` |
-| F30.1 | F30 | 0.772 | `python scripts/paper_numbers.py F30.1` | `runs/fa_a24/pod/a2/a2.json#/knock/option_vs_random/option` |
-| F30.2 | F30 | 0 | `python scripts/paper_numbers.py F30.2` | `runs/fa_a24/pod/a2/a2.json#/knock/option_vs_random/random_max` |
-| F30.3 | F30 | 0.024 | `python scripts/paper_numbers.py F30.3` | `runs/fa_a24/pod/a2/a2.json#/knock/option_vs_random/option_TA_release` |
-| F30.4 | F30 | 0.612 | `python scripts/paper_numbers.py F30.4` | `runs/fa_a24/pod/a2/a2.json#/knock/attention_shares/FA/L33h10/option` |
-| F30.5 | F30 | 0.974 | `python scripts/paper_numbers.py F30.5` | `runs/fa_a24/pod/a2/a2.json#/knock/attention_shares/FA/L28h2/marker` |
-| F30.6 | F30 | 0.848 | `python scripts/paper_numbers.py F30.6` | `runs/fa_a24/pod/a4/a4.json#/FA_primary/clean/unknown_share` |
-| F30.7 | F30 | 0.217 | `python scripts/paper_numbers.py F30.7` | `runs/fa_a24/pod/a4/a4.json#/C/clean/unknown_share` |
-| F31.1 | F31 | 0.36 | `python scripts/paper_numbers.py F31.1` | `runs/fa_a3/report.json#/models/qwen3b/P1/FA/rate` |
-| F31.2 | F31 | 0.18 | `python scripts/paper_numbers.py F31.2` | `runs/fa_a3/report.json#/models/qwen3b/P1/Uns/rate` |
-| F33.1 | F33 | 0.223 | `python scripts/paper_numbers.py F33.1` | `runs/fa_e7/report.json#/models/qwen3b_base/P1/FA/bw` |
-| F33.2 | F33 | 0.627 | `python scripts/paper_numbers.py F33.2` | `runs/fa_e7/report.json#/models/qwen3b_base/P1/discrimination/bw` |
-| F33.3 | F33 | 0.097 | `python scripts/paper_numbers.py F33.3` | `runs/fa_e7/report.json#/models/qwen3b_base/P1/Uns/bw` |
-| F33.4 | F33 | 0.441 | `python scripts/paper_numbers.py F33.4` | `runs/fa_e7/report.json#/models/qwen3b/P1/FA/bw` |
-| F33.5 | F33 | 0.016 | `python scripts/paper_numbers.py F33.5` | `runs/fa_e7/report.json#/models/qwen7b/P1/FA/bw` |
-| F33.6 | F33 | 0.024 | `python scripts/paper_numbers.py F33.6` | `runs/fa_e7/report.json#/models/qwen7b_base/P1/FA/bw` |
-| F33.7 | F33 | 0.012 | `python scripts/paper_numbers.py F33.7` | `runs/fa_e7/report.json#/models/qwen3b_base/P2/FA/bw` |
-| F33.8 | F33 | 0.21 | `python scripts/paper_numbers.py F33.8` | `runs/fa_e7/report.json#/models/qwen3b_base/P1/NtR/bw` |
-| F33.9 | F33 | 0.96 | `python scripts/paper_numbers.py F33.9` | `runs/fa_e7/report.json#/models/qwen3b/P1/NtR/bw` |
+    .venv/bin/python scripts/paper_numbers.py           # every number: id, finding, value, source file
+    .venv/bin/python scripts/paper_numbers.py F27.1     # one number, read from its summary
+    .venv/bin/python scripts/export_tables.py           # results/tables/*.csv, one or more per experiment
+    .venv/bin/python scripts/paper_figures.py           # results/figures/*.pdf
+    .venv/bin/python scripts/verify_freezes.py          # every fingerprinted file still matches its freeze
+
+`REPRODUCE.md` has the command that rebuilds each summary from its raw rows, and what each figure reads.
 
 ## The judge
 
-Free-form replies (E5, E7, A3) are labelled by Claude Sonnet 5.5 (`claude-sonnet-5-5`) through the Message Batches
+Free-form replies (E5, E7–E9, E14–E16, A3) are labelled by Claude Sonnet 5.5 (`claude-sonnet-5-5`) through the Message Batches
 API with structured output: `scripts/fa_e5_judge.py` holds the prompt (`SYSTEM`), the schema and the frozen
 settings (adaptive thinking, effort low, max_tokens 128). The judge sees only the question and the reply, never the
 gold, the set or the model; labels are mapped in code. It was validated against hand labels on W dev rows (gates A–C,

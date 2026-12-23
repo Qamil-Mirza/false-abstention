@@ -3,7 +3,7 @@
 
     .venv/bin/python scripts/paper_numbers.py              # id, finding, number, summary#pointer
     .venv/bin/python scripts/paper_numbers.py F33.2        # one number
-    .venv/bin/python scripts/paper_numbers.py --markdown   # the README table
+    .venv/bin/python scripts/paper_numbers.py --markdown   # the same as a Markdown table
     .venv/bin/python scripts/paper_numbers.py --write      # refresh results/paper_numbers.json
 """
 from __future__ import annotations
