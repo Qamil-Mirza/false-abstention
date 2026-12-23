@@ -1,12 +1,4 @@
-"""Test guards that cannot live in the test files, because those files (and tests/conftest.py) are pinned by the
-experiments' freezes and must not change. Three things, and nothing else:
-
-1. NEEDS: skip a test whose raw data is not in this checkout, and say which archive holds it.
-2. STALE: skip three tests that assert a state from before their experiment ran. tests/test_fa_after_freeze.py checks
-   the same code against today's state.
-3. test_fa_e16_heldout.py checks after every test that the seed-67 rows do not exist. They are committed now, so the
-   check becomes: the rows are the committed ones, and seed 69 (the fallback, never used) still does not exist.
-"""
+"""Test guards kept here because the test files and tests/conftest.py are pinned by the experiments' freezes."""
 from __future__ import annotations
 
 import hashlib
@@ -18,7 +10,6 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent
 
-# input -> the archive in archive/fa-raw/ that holds it
 ARCHIVE = {
     "runs/exp49/cases49.jsonl": "exp49",
     "runs/exp50/cases50.jsonl": "exp50",
@@ -112,17 +103,19 @@ STALE = {
 
 
 def _needs(file: str, test: str) -> list[str]:
+    """Inputs a test reads that may not be in this checkout."""
     return [p for paths, tests in NEEDS.get(file, []) if test in tests.split() for p in paths]
 
 
 def _use_e8b_in_this_tree() -> None:
-    """fa_e10.py (pinned) reads E8b's replies from a sibling worktree, ../fa-e8. The archive unpacks them here."""
+    """Read E8b's replies from this tree when the ../fa-e8 worktree is absent."""
     e10 = sys.modules.get("fa_e10")
     if e10 is not None and not e10.SRC["both"].exists() and (ROOT / E8B_LLAMA).exists():
         e10.SRC["both"] = ROOT / E8B_LLAMA
 
 
 def pytest_collection_modifyitems(config, items):
+    """Skip stale tests and tests whose raw data is missing."""
     _use_e8b_in_this_tree()
     for item in items:
         file, test = Path(str(item.fspath)).name, getattr(item, "originalname", None) or item.name
@@ -137,6 +130,7 @@ def pytest_collection_modifyitems(config, items):
 
 
 def _seed67_unchanged() -> None:
+    """Check that the seed-67 rows are the committed ones and seed 69 was not built."""
     d = ROOT / "runs/fa_e1"
     want = json.loads((d / "rows67.sha256.json").read_text())["sha256"]
     assert hashlib.sha256((d / "rows67.jsonl").read_bytes()).hexdigest() == want, "a test changed the seed-67 rows"
@@ -144,8 +138,7 @@ def _seed67_unchanged() -> None:
 
 
 def _e16_fixture():
-    """test_fa_e16_heldout._no_seed67 with its last check brought up to date; the traps are the same. Built in a
-    function so that it is not an autouse fixture for the other test files."""
+    """Replace test_fa_e16_heldout._no_seed67, whose last check predates the seed-67 run."""
     @pytest.fixture(autouse=True)
     def _no_seed67(monkeypatch):
         import fa_e1_cases as EC
@@ -161,7 +154,8 @@ def _e16_fixture():
 
 @pytest.hookimpl(wrapper=True)
 def pytest_pycollect_makemodule(module_path, parent):
+    """Swap the outdated E16 fixture before its module is read."""
     mod = yield
     if module_path.name == "test_fa_e16_heldout.py":
-        mod.obj._no_seed67 = _e16_fixture()          # before pytest reads the module's fixtures
+        mod.obj._no_seed67 = _e16_fixture()
     return mod

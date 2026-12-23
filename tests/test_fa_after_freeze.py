@@ -1,4 +1,3 @@
-"""What three stale, pinned tests covered, checked against the state after their experiments ran (conftest.py, STALE)."""
 from __future__ import annotations
 
 import hashlib
@@ -14,12 +13,13 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
 
 def _sha(p) -> str:
+    """sha256 of a file."""
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
 @pytest.fixture
 def no_build(monkeypatch):
-    """No held-out split can be built or written, whatever the code under test does."""
+    """Block building or writing a held-out split."""
     import fa_e1_cases as EC
 
     def boom(*a, **k):
@@ -30,7 +30,7 @@ def no_build(monkeypatch):
 
 
 def test_e12_pod2_settings_name_the_committed_files():
-    """test_pod2_files, after the run: the pod settings carry the shas of the committed freeze and split record."""
+    """E12 pod settings match the committed freeze and split."""
     env = dict(l.split("=", 1) for l in (ROOT / "scripts/fa_e12_pod2_plan.env").read_text().splitlines()
                if "=" in l and not l.startswith("#"))
     assert env["OUT"] == env["OUTREL"] == "runs/fa_e12/S66" and env["POD_SCRIPT"] == "scripts/fa_e12_pod2.sh"
@@ -48,8 +48,7 @@ def test_e12_pod2_settings_name_the_committed_files():
 
 
 def test_e13_seed63_is_never_rebuilt(no_build, monkeypatch, tmp_path):
-    """test_s63_refuses_without_committed_freeze, after the run: without a freeze file seed 63 is refused, and with the
-    freeze in place it is still not built a second time."""
+    """Seed 63 needs a freeze and is built only once."""
     import fa_e13_transplant as T
     with pytest.raises(SystemExit):
         T.check_freeze(tmp_path / "none.json", committed=False)
@@ -59,8 +58,7 @@ def test_e13_seed63_is_never_rebuilt(no_build, monkeypatch, tmp_path):
 
 
 def test_e16_rebuild67_stops_on_any_difference(no_build, monkeypatch, tmp_path):
-    """test_rows67_rebuilt_equal, after the run: a missing rev-2 freeze refuses; equal rows and prompts pass; any
-    difference stops. W rows stand in for seed 67."""
+    """The seed-67 rebuild stops on any changed row or prompt."""
     import fa_e9 as E9
     import fa_e16_fp32 as F
     import fa_e16_heldout as H
