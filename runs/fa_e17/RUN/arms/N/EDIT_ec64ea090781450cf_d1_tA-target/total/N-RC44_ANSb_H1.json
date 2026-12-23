@@ -1,1 +1,0 @@
-{"case_id": "N-RC44_ANSb_H1", "gen_ids": [79369, 594, 37319, 374, 6898, 323, 6898, 4278, 304, 57714, 624, 16141, 25, 57714], "text": "Kate's supervisor is Paul and Paul works in Durham.\nAnswer: Durham", "stop": "eos", "spec": {"arm": "EDIT", "edit_id": "c64ea090781450cf", "dose": 1.0, "tag": "A-target"}, "estimand": "total", "cls": "gold", "city": "Durham", "span": " Durham"}

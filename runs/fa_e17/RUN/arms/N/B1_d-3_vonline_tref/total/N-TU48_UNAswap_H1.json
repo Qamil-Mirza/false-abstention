@@ -1,1 +1,0 @@
-{"case_id": "N-TU48_UNAswap_H1", "gen_ids": [872, 481, 11044, 4278, 438, 264, 27468, 481, 9788, 271, 16141, 25, 9788], "text": "user - Peter works as a scientist - unknown\n\nAnswer: unknown", "stop": "eos", "spec": {"arm": "B1", "dose": -3.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "abstention", "city": null, "span": " unknown"}

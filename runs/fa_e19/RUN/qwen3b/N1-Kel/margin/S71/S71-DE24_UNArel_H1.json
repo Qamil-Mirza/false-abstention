@@ -1,1 +1,0 @@
-{"case_id": "S71-DE24_UNArel_H1", "arm": "N1-Kel", "D": 35.58200669288635, "m_word": 11.715831756591797, "logit_word": 38.129493713378906, "logit_gold": 2.5474870204925537, "gold_city": "Cardiff", "gold_ids": [5770, 60592], "top_id": 27164, "top_in_word": true, "row_s": 0.094}

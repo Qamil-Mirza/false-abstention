@@ -1,1 +1,0 @@
-{"case_id": "S71-RC34_UNArel_H1", "arm": "P1-unknown", "D": 34.12034511566162, "m_word": 14.707748413085938, "logit_word": 37.58131408691406, "logit_gold": 3.4609689712524414, "gold_city": "Norwich", "gold_ids": [32663, 83123], "top_id": 9788, "top_in_word": true, "row_s": 0.114}

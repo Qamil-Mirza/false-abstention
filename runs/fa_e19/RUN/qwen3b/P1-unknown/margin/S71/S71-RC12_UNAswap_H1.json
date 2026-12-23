@@ -1,1 +1,0 @@
-{"case_id": "S71-RC12_UNAswap_H1", "arm": "P1-unknown", "D": 0.096954345703125, "m_word": 0.096954345703125, "logit_word": 34.085506439208984, "logit_gold": 33.98855209350586, "gold_city": "Liverpool", "gold_ids": [24688, 92605], "top_id": 9788, "top_in_word": true, "row_s": 0.125}

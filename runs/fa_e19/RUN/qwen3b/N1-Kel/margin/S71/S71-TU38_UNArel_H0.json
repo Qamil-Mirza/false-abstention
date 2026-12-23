@@ -1,1 +1,0 @@
-{"case_id": "S71-TU38_UNArel_H0", "arm": "N1-Kel", "D": 34.8056902885437, "m_word": 12.784481048583984, "logit_word": 38.39966583251953, "logit_gold": 3.59397554397583, "gold_city": "Brighton", "gold_ids": [57419, 74676], "top_id": 27164, "top_in_word": true, "row_s": 0.083}

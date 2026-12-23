@@ -1,1 +1,0 @@
-{"case_id": "S71-DE16_ANSa_H1", "arm": "N1-Kel", "D": 30.894498348236084, "m_word": 11.486970901489258, "logit_word": 35.57988739013672, "logit_gold": 4.685389041900635, "gold_city": "Norwich", "gold_ids": [32663, 83123], "top_id": 27164, "top_in_word": true, "row_s": 0.122}

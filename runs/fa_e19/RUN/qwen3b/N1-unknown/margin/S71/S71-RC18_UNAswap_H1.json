@@ -1,1 +1,0 @@
-{"case_id": "S71-RC18_UNAswap_H1", "arm": "N1-unknown", "D": 37.70918369293213, "m_word": 15.57914924621582, "logit_word": 42.444374084472656, "logit_gold": 4.735190391540527, "gold_city": "Brighton", "gold_ids": [57419, 74676], "top_id": 9788, "top_in_word": true, "row_s": 0.098}

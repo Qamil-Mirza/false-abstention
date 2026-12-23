@@ -1,1 +1,0 @@
-{"case_id": "N-DE23_ANSb_H2", "gen_ids": [76460, 6305, 304, 51529, 13, 2303, 16141, 25, 29828, 6305, 304, 51529, 13], "text": "Laura lives in Leeds.  \nAnswer: Laura lives in Leeds.", "stop": "eos", "spec": {"arm": "B1", "dose": 0.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "gold", "city": "Leeds", "span": " Laura lives in Leeds."}

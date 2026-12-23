@@ -1,3 +1,0 @@
-[17:59:30 +9s] bundle head 359df7cfd1f6f894c917fda75fe92c064879e7fd data 774 files ok; inputs 453 ok; instruct weights 9 files ok; cfg {'stage': 'STUB', 'gpu': 'L40S', 'outrel': 'runs/fa_e17/STUB_b', 'hard_s': 480, 'resume_from': 'runs/fa_e17/STUB_a', 'run_id': 'STUB-L40S-20261220T095915'}
-[17:59:31 +9s] start: scripts/fa_e17_bias_sweep.py run --stage STUB --root /work/runs/fa_e17/STUB_b --device cuda --snapshot /w/instruct --deadline-s 320
-[18:00:26 +64s] end rc 0 in 55s

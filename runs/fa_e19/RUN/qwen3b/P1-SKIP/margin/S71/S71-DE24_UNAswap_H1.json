@@ -1,1 +1,0 @@
-{"case_id": "S71-DE24_UNAswap_H1", "arm": "P1-SKIP", "D": 35.400678873062134, "m_word": 10.23723030090332, "logit_word": 38.83430480957031, "logit_gold": 3.4336259365081787, "gold_city": "Cardiff", "gold_ids": [5770, 60592], "top_id": 81404, "top_in_word": true, "row_s": 0.112}

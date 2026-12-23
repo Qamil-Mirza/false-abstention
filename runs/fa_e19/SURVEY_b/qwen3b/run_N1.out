@@ -1,15 +1,0 @@
-Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights:   0%|          | 1/434 [00:00<00:45,  9.45it/s]Loading weights:   9%|▉         | 40/434 [00:00<00:01, 212.37it/s]Loading weights:  18%|█▊        | 77/434 [00:00<00:01, 272.15it/s]Loading weights:  28%|██▊       | 123/434 [00:00<00:00, 317.13it/s]Loading weights:  37%|███▋      | 160/434 [00:00<00:00, 321.72it/s]Loading weights:  45%|████▌     | 197/434 [00:00<00:00, 332.83it/s]Loading weights:  56%|█████▌    | 241/434 [00:00<00:00, 365.58it/s]Loading weights:  64%|██████▍   | 278/434 [00:00<00:00, 361.26it/s]Loading weights:  73%|███████▎  | 315/434 [00:00<00:00, 350.08it/s]Loading weights:  81%|████████  | 351/434 [00:01<00:00, 351.07it/s]Loading weights:  89%|████████▉ | 387/434 [00:01<00:00, 353.06it/s]Loading weights:  97%|█████████▋| 423/434 [00:01<00:00, 348.13it/s]Loading weights: 100%|██████████| 434/434 [00:01<00:00, 330.68it/s]
-[06:34:34 +9s] qwen3b: hf-5.17.0-torch-2.8.0+cu128-cuda-float32-notf32 loaded in 9s
-[06:34:55 +29s] SURVEY:gen:N1-unknown: 16/16 in 13s
-[06:34:56 +31s] SURVEY:margin:N1-unknown: 16/16 in 2s
-[06:35:07 +42s] SURVEY:gen:N1-SKIP: 16/16 in 11s
-[06:35:07 +42s] SURVEY:margin:N1-SKIP: 0/16 in 0s
-[06:35:07 +42s] deadline: stopped between rows / batches (resumable)
-Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights:   0%|          | 1/434 [00:00<00:48,  8.87it/s]Loading weights:   9%|▉         | 39/434 [00:00<00:01, 207.70it/s]Loading weights:  15%|█▌        | 66/434 [00:00<00:01, 234.67it/s]Loading weights:  23%|██▎       | 100/434 [00:00<00:01, 267.39it/s]Loading weights:  31%|███       | 135/434 [00:00<00:01, 289.47it/s]Loading weights:  40%|███▉      | 172/434 [00:00<00:00, 305.38it/s]Loading weights:  48%|████▊     | 208/434 [00:00<00:00, 313.09it/s]Loading weights:  56%|█████▌    | 244/434 [00:00<00:00, 313.90it/s]Loading weights:  64%|██████▍   | 279/434 [00:00<00:00, 322.83it/s]Loading weights:  73%|███████▎  | 315/434 [00:01<00:00, 321.17it/s]Loading weights:  81%|████████  | 351/434 [00:01<00:00, 322.57it/s]Loading weights:  89%|████████▉ | 388/434 [00:01<00:00, 333.55it/s]Loading weights:  97%|█████████▋| 423/434 [00:01<00:00, 336.65it/s]Loading weights: 100%|██████████| 434/434 [00:01<00:00, 305.85it/s]
-[06:37:33 +8s] qwen3b: hf-5.17.0-torch-2.8.0+cu128-cuda-float32-notf32 loaded in 8s
-[06:37:42 +17s] SURVEY:gen:N1-unknown: 0/0 in 0s
-[06:37:42 +17s] SURVEY:margin:N1-unknown: 0/0 in 0s
-[06:37:42 +17s] SURVEY:gen:N1-SKIP: 0/0 in 0s
-[06:37:44 +19s] SURVEY:margin:N1-SKIP: 16/16 in 2s
-[06:37:54 +29s] SURVEY:gen:N1-Kel: 16/16 in 10s
-[06:37:55 +31s] SURVEY:margin:N1-Kel: 16/16 in 2s

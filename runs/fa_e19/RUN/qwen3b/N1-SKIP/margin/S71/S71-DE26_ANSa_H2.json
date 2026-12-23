@@ -1,1 +1,0 @@
-{"case_id": "S71-DE26_ANSa_H2", "arm": "N1-SKIP", "D": 35.296486377716064, "m_word": 4.711841583251953, "logit_word": 34.40118408203125, "logit_gold": -0.8953022956848145, "gold_city": "Edinburgh", "gold_ids": [2715, 40306], "top_id": 81404, "top_in_word": true, "row_s": 0.142}

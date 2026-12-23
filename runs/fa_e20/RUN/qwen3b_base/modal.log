@@ -1,3 +1,0 @@
-[07:35:19 +18s] bundle head 79fcc03e53de27c2efb5480b91d49b1962d6f6c3 data 1 ok; qwen3b_base weights 9 files ok at /v13/base; cfg {'stage': 'RUN', 'gpu': 'L40S', 'outrel': 'runs/fa_e20/RUN', 'run_name': 'RUN', 'freeze_sha256': '71e993219ea38f7fb21d2ec633653288b288d8d36fbb7fe12b60b541d2bbce62', 'model': 'qwen3b_base', 'hard_s': 1100}
-[07:35:20 +18s] start: scripts/fa_e20_tunes.py run --stage RUN --model qwen3b_base --root /work-v1iw47qj/runs/fa_e20/RUN --device cuda --weights /v13/base --deadline-s 931 --freeze-sha 71e993219ea38f7fb21d2ec633653288b288d8d36fbb7fe12b60b541d2bbce62
-[07:42:54 +472s] end rc 0 in 454s

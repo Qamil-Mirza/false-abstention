@@ -1,15 +1,0 @@
-Loading weights:   0%|          | 0/254 [00:00<?, ?it/s]Loading weights:   0%|          | 1/254 [00:00<00:44,  5.68it/s]Loading weights:  12%|█▏        | 31/254 [00:00<00:01, 134.14it/s]Loading weights:  23%|██▎       | 58/254 [00:00<00:01, 173.72it/s]Loading weights:  33%|███▎      | 84/254 [00:00<00:00, 200.94it/s]Loading weights:  42%|████▏     | 107/254 [00:00<00:00, 208.28it/s]Loading weights:  51%|█████     | 130/254 [00:00<00:00, 204.84it/s]Loading weights:  61%|██████▏   | 156/254 [00:00<00:00, 221.27it/s]Loading weights:  70%|███████   | 179/254 [00:00<00:00, 221.03it/s]Loading weights:  80%|███████▉  | 202/254 [00:01<00:00, 213.64it/s]Loading weights:  90%|████████▉ | 228/254 [00:01<00:00, 226.31it/s]Loading weights:  99%|█████████▉| 251/254 [00:01<00:00, 222.82it/s]Loading weights: 100%|██████████| 254/254 [00:01<00:00, 202.10it/s]
-[03:58:40 +9s] llama3b: hf-5.17.0-torch-2.8.0+cu128-cuda-float32-notf32 loaded in 9s
-[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
-[03:58:53 +21s] stage0 gen N1: 16/16 rows in 5s
-[03:58:56 +24s] stage0 gen N2: 16/16 rows in 3s
-[03:59:00 +28s] stage0 gen N3: 16/16 rows in 4s
-[03:59:05 +33s] stage0 gen N4: 16/16 rows in 5s
-[04:03:20 +288s] S70 gen N1: 686/686 rows in 255s
-[04:05:19 +407s] S70 gen N2: 686/686 rows in 119s
-[04:08:06 +574s] S70 gen N3: 686/686 rows in 167s
-[04:10:55 +743s] S70 gen N4: 686/686 rows in 169s
-[04:12:11 +819s] S70 step N1: 686/686 rows in 76s
-[04:13:27 +896s] S70 step N2: 686/686 rows in 76s
-[04:14:35 +964s] S70 step N3: 686/686 rows in 68s
-[04:15:43 +1031s] S70 step N4: 686/686 rows in 68s

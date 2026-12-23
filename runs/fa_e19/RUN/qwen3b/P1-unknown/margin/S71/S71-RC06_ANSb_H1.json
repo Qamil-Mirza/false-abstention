@@ -1,1 +1,0 @@
-{"case_id": "S71-RC06_ANSb_H1", "arm": "P1-unknown", "D": -4.939998626708984, "m_word": -4.939998626708984, "logit_word": 33.37620162963867, "logit_gold": 38.316200256347656, "gold_city": "Cardiff", "gold_ids": [5770, 60592], "top_id": 60592, "top_in_word": false, "row_s": 0.112}

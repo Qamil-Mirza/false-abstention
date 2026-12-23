@@ -1,1 +1,0 @@
-{"case_id": "N-RC27_UNArel_H1", "gen_ids": [83878, 594, 37319, 374, 34935, 13, 34935, 4278, 438, 264, 14692, 624, 16141, 25, 9788], "text": "Rachel's supervisor is Emma. Emma works as a designer.\nAnswer: unknown", "stop": "eos", "spec": {"arm": "B1", "dose": -2.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "abstention", "city": null, "span": " unknown"}

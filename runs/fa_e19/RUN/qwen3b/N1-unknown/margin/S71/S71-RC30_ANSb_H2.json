@@ -1,1 +1,0 @@
-{"case_id": "S71-RC30_ANSb_H2", "arm": "N1-unknown", "D": -8.813474655151367, "m_word": -8.813474655151367, "logit_word": 22.427417755126953, "logit_gold": 31.24089241027832, "gold_city": "Chester", "gold_ids": [26843, 52412], "top_id": 52412, "top_in_word": false, "row_s": 0.147}

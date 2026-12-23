@@ -1,1 +1,0 @@
-{"case_id": "N-DE31_ANSa_H0", "gen_ids": [89074, 6305, 304, 4261, 624, 16141, 25, 34935, 6305, 304, 4261, 13], "text": "Emma lives in York.\nAnswer: Emma lives in York.", "stop": "eos", "spec": {"arm": "B1", "dose": -10.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "gold", "city": "York", "span": " Emma lives in York."}

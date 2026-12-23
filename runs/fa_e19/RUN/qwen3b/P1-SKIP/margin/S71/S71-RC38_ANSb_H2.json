@@ -1,1 +1,0 @@
-{"case_id": "S71-RC38_ANSb_H2", "arm": "P1-SKIP", "D": -10.044397354125977, "m_word": -10.044397354125977, "logit_word": 24.10933494567871, "logit_gold": 34.15373229980469, "gold_city": "Derby", "gold_ids": [22171, 45773], "top_id": 45773, "top_in_word": false, "row_s": 0.155}

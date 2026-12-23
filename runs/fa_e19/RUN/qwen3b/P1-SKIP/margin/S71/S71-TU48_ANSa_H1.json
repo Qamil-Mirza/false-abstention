@@ -1,1 +1,0 @@
-{"case_id": "S71-TU48_ANSa_H1", "arm": "P1-SKIP", "D": 28.432177543640137, "m_word": 9.133169174194336, "logit_word": 36.9375114440918, "logit_gold": 8.50533390045166, "gold_city": "Edinburgh", "gold_ids": [2715, 40306], "top_id": 81404, "top_in_word": true, "row_s": 0.121}

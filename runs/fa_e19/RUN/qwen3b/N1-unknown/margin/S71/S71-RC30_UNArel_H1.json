@@ -1,1 +1,0 @@
-{"case_id": "S71-RC30_UNArel_H1", "arm": "N1-unknown", "D": 36.76610708236694, "m_word": 15.403144836425781, "logit_word": 38.946537017822266, "logit_gold": 2.1804299354553223, "gold_city": "Chester", "gold_ids": [26843, 52412], "top_id": 9788, "top_in_word": true, "row_s": 0.108}

@@ -1,3 +1,0 @@
-[06:56:48 +23s] bundle head 17b5abdd4bf82f3d0d44c3d5390ef96b94ee9db1 data 1 ok; t9 weights 11 files ok at /w20/t9; cfg {'stage': 'SURVEY', 'gpu': 'L40S', 'outrel': 'runs/fa_e20/SURVEY_resume', 'run_name': 'SURVEY_resume', 'resume_from': 'SURVEY', 'margin_s': 20, 'model': 't9', 'hard_s': 100}
-[06:56:48 +24s] start: scripts/fa_e20_tunes.py run --stage SURVEY --model t9 --root /work-_p1537av/runs/fa_e20/SURVEY_resume --device cuda --weights /w20/t9 --deadline-s 56
-[06:57:15 +50s] end rc 0 in 27s

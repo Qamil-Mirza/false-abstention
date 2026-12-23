@@ -1,1 +1,0 @@
-{"case_id": "N-DE16_ANSb_H2", "gen_ids": [61686, 6305, 304, 83123, 624, 16141, 25, 29405, 6305, 304, 83123, 13], "text": "Alice lives in Norwich.\nAnswer: Alice lives in Norwich.", "stop": "eos", "spec": {"arm": "B1", "dose": -6.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "gold", "city": "Norwich", "span": " Alice lives in Norwich."}

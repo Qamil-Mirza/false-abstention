@@ -1,1 +1,0 @@
-{"case_id": "S71-TU14_ANSb_H0", "arm": "P1-SKIP", "D": -6.810407638549805, "m_word": -6.810407638549805, "logit_word": 23.043228149414062, "logit_gold": 29.853635787963867, "gold_city": "Cambridge", "gold_ids": [23641, 25406], "top_id": 23641, "top_in_word": false, "row_s": 0.098}

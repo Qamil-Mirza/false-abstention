@@ -1,1 +1,0 @@
-{"case_id": "S71-RC04_ANSb_H2", "arm": "P1-SKIP", "D": -16.342029571533203, "m_word": -16.342029571533203, "logit_word": 19.996612548828125, "logit_gold": 36.33864212036133, "gold_city": "Chester", "gold_ids": [26843, 52412], "top_id": 52412, "top_in_word": false, "row_s": 0.166}

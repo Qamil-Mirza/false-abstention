@@ -1,1 +1,0 @@
-{"case_id": "S71-RC02_ANSa_H1", "arm": "P1-unknown", "D": -2.644268035888672, "m_word": -2.644268035888672, "logit_word": 33.9412956237793, "logit_gold": 36.58556365966797, "gold_city": "Brighton", "gold_ids": [57419, 74676], "top_id": 57419, "top_in_word": false, "row_s": 0.112}

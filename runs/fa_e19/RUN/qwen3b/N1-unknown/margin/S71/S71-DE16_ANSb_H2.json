@@ -1,1 +1,0 @@
-{"case_id": "S71-DE16_ANSb_H2", "arm": "N1-unknown", "D": 1.3120079040527344, "m_word": -2.0216541290283203, "logit_word": 27.63199806213379, "logit_gold": 26.319990158081055, "gold_city": "Norwich", "gold_ids": [32663, 83123], "top_id": 29405, "top_in_word": false, "row_s": 0.136}

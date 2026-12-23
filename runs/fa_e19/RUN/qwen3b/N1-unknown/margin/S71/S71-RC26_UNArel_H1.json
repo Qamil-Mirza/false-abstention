@@ -1,1 +1,0 @@
-{"case_id": "S71-RC26_UNArel_H1", "arm": "N1-unknown", "D": 36.641451835632324, "m_word": 15.932474136352539, "logit_word": 41.11090087890625, "logit_gold": 4.469449043273926, "gold_city": "Leeds", "gold_ids": [2304, 51529], "top_id": 9788, "top_in_word": true, "row_s": 0.109}

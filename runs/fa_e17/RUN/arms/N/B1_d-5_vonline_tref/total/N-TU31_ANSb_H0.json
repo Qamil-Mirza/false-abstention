@@ -1,1 +1,0 @@
-{"case_id": "N-TU31_ANSb_H0", "gen_ids": [89074, 12163, 304, 24688, 15102, 11, 1221, 7726, 311, 4261, 13, 2303, 16141, 25, 4261], "text": "Emma lived in Liverpool initially, then moved to York.  \nAnswer: York", "stop": "eos", "spec": {"arm": "B1", "dose": -5.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "gold", "city": "York", "span": " York"}

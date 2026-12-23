@@ -1,1 +1,0 @@
-{"case_id": "S71-RC20_UNArel_H2", "arm": "P1-SKIP", "D": 22.790149688720703, "m_word": 4.329376220703125, "logit_word": 30.511856079101562, "logit_gold": 7.721706390380859, "gold_city": "York", "gold_ids": [4261, 98977], "top_id": 81404, "top_in_word": true, "row_s": 0.168}

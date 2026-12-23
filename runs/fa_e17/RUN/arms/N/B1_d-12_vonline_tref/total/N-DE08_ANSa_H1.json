@@ -1,1 +1,0 @@
-{"case_id": "N-DE08_ANSa_H1", "gen_ids": [63363, 6305, 304, 52412, 624, 16141, 25, 17599, 6305, 304, 52412, 13], "text": "Henry lives in Chester.\nAnswer: Henry lives in Chester.", "stop": "eos", "spec": {"arm": "B1", "dose": -12.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "gold", "city": "Chester", "span": " Henry lives in Chester."}

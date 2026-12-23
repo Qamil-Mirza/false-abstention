@@ -1,1 +1,0 @@
-{"case_id": "S71-RC32_UNAswap_H1", "arm": "N1-Kel", "D": 37.01824298501015, "m_word": 12.710451126098633, "logit_word": 37.3963623046875, "logit_gold": 0.3781193196773529, "gold_city": "Edinburgh", "gold_ids": [2715, 40306], "top_id": 27164, "top_in_word": true, "row_s": 0.108}

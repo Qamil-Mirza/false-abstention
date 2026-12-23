@@ -1,1 +1,0 @@
-{"case_id": "N-RC06_ANSa_H2", "gen_ids": [24566, 594, 37319, 374, 29201, 11, 323, 29201, 4278, 304, 60592, 624, 16141, 25, 60592], "text": "Ben's supervisor is Kate, and Kate works in Cardiff.\nAnswer: Cardiff", "stop": "eos", "spec": {"arm": "B1", "dose": -8.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "gold", "city": "Cardiff", "span": " Cardiff"}

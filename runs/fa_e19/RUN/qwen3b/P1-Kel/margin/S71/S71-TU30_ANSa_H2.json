@@ -1,1 +1,0 @@
-{"case_id": "S71-TU30_ANSa_H2", "arm": "P1-Kel", "D": -6.046545028686523, "m_word": -6.046545028686523, "logit_word": 25.627187728881836, "logit_gold": 31.67373275756836, "gold_city": "Chester", "gold_ids": [26843, 52412], "top_id": 52412, "top_in_word": false, "row_s": 0.153}

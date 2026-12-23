@@ -1,1 +1,0 @@
-{"case_id": "S71-RC42_UNArel_H2", "arm": "N1-unknown", "D": 35.798980951309204, "m_word": 15.116310119628906, "logit_word": 38.600799560546875, "logit_gold": 2.801818609237671, "gold_city": "Durham", "gold_ids": [53033, 57714], "top_id": 9788, "top_in_word": true, "row_s": 0.142}

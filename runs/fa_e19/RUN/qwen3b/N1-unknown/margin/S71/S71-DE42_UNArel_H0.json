@@ -1,1 +1,0 @@
-{"case_id": "S71-DE42_UNArel_H0", "arm": "N1-unknown", "D": 33.98804950714111, "m_word": 12.916423797607422, "logit_word": 39.39609146118164, "logit_gold": 5.408041954040527, "gold_city": "York", "gold_ids": [4261, 98977], "top_id": 9788, "top_in_word": true, "row_s": 0.067}

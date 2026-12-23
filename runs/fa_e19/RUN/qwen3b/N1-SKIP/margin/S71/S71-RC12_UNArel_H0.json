@@ -1,1 +1,0 @@
-{"case_id": "S71-RC12_UNArel_H0", "arm": "N1-SKIP", "D": 37.339011907577515, "m_word": 6.154443740844727, "logit_word": 35.64215087890625, "logit_gold": -1.6968610286712646, "gold_city": "Liverpool", "gold_ids": [24688, 92605], "top_id": 81404, "top_in_word": true, "row_s": 0.082}

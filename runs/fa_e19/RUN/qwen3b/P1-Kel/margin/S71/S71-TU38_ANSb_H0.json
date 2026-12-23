@@ -1,1 +1,0 @@
-{"case_id": "S71-TU38_ANSb_H0", "arm": "P1-Kel", "D": -14.819099426269531, "m_word": -14.819099426269531, "logit_word": 19.54511260986328, "logit_gold": 34.36421203613281, "gold_city": "Brighton", "gold_ids": [57419, 74676], "top_id": 57419, "top_in_word": false, "row_s": 0.095}

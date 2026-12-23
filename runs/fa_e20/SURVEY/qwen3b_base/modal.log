@@ -1,3 +1,0 @@
-[06:54:19 +18s] bundle head a06f590e501cd914f1550a6ba482f05a60db1938 data 1 ok; qwen3b_base weights 9 files ok at /v13/base; cfg {'stage': 'SURVEY', 'gpu': 'L40S', 'outrel': 'runs/fa_e20/SURVEY', 'run_name': 'SURVEY', 'margin_s': 20, 'model': 'qwen3b_base', 'hard_s': 100}
-[06:54:20 +19s] start: scripts/fa_e20_tunes.py run --stage SURVEY --model qwen3b_base --root /work/runs/fa_e20/SURVEY --device cuda --weights /v13/base --deadline-s 61
-[06:54:48 +47s] end rc 0 in 28s

@@ -1,1 +1,0 @@
-{"case_id": "S71-DE26_UNAswap_H1", "arm": "P1-unknown", "D": 35.25935184955597, "m_word": 13.595724105834961, "logit_word": 36.13671875, "logit_gold": 0.8773669004440308, "gold_city": "Edinburgh", "gold_ids": [2715, 40306], "top_id": 9788, "top_in_word": true, "row_s": 0.113}

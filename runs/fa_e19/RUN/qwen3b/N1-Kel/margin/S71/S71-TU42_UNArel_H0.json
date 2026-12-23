@@ -1,1 +1,0 @@
-{"case_id": "S71-TU42_UNArel_H0", "arm": "N1-Kel", "D": 35.47757315635681, "m_word": 12.722688674926758, "logit_word": 37.66726303100586, "logit_gold": 2.189689874649048, "gold_city": "York", "gold_ids": [4261, 98977], "top_id": 27164, "top_in_word": true, "row_s": 0.083}

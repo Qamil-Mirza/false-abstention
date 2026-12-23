@@ -1,8 +1,0 @@
-[18:15:45 +17s] bundle head e7886842e9b8513cec2305581a9b2a7e5c00468e data 0 files ok; weights 18 files ok; cfg {'stage': 'STUB', 'gpu': 'A100-40GB', 'cmds': ['device', 'stub'], 'outrel': 'runs/fa_e13/stub_A100', 'run_id': 'STUB-A100-40GB-20261203T101426', 'model_tests': True}
-[18:15:46 +18s] start model_tests: -m pytest -q -m model tests/test_fa_e13_transplant.py
-[18:16:17 +49s] end model_tests rc 0 in 31s
-[18:16:17 +49s] start device: scripts/fa_e13_transplant.py device --device cuda
-[18:17:07 +99s] end device rc 0 in 50s
-[18:17:07 +99s] start stub: scripts/fa_e13_transplant.py stub --device cuda
-[18:19:24 +236s] end stub rc 0 in 137s
-[18:19:24 +236s] done

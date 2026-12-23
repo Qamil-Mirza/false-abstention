@@ -1,1 +1,0 @@
-{"case_id": "S71-TU08_UNArel_H1", "arm": "P1-SKIP", "D": 35.00981283187866, "m_word": 10.276777267456055, "logit_word": 37.05330276489258, "logit_gold": 2.043489933013916, "gold_city": "Chester", "gold_ids": [26843, 52412], "top_id": 81404, "top_in_word": true, "row_s": 0.111}

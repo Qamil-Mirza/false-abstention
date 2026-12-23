@@ -1,1 +1,0 @@
-{"stage": "STUB", "engine": {"engine": "hf-5.17.0-torch-2.8.0+cu128-cuda-float32-notf32", "snapshot": "/w/instruct", "revision": "instruct", "n_layers": 36, "hidden": 2048}, "load_s": 9.6, "complete": true, "memory": {"host_maxrss_mb": 11188.9, "gpu_max_allocated_mb": 20897.4, "gpu_max_reserved_mb": 22678.0, "gpu_name": "NVIDIA L40S"}, "total_s": 50.3}

@@ -1,1 +1,0 @@
-{"case_id": "S71-TU10_UNAswap_H1", "arm": "P1-SKIP", "D": 39.36704194545746, "m_word": 10.659652709960938, "logit_word": 38.95979690551758, "logit_gold": -0.40724503993988037, "gold_city": "Manchester", "gold_ids": [19361, 74243], "top_id": 81404, "top_in_word": true, "row_s": 0.114}

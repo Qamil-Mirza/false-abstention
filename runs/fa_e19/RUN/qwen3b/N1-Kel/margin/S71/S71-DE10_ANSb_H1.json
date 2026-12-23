@@ -1,1 +1,0 @@
-{"case_id": "S71-DE10_ANSb_H1", "arm": "N1-Kel", "D": 36.05780744552612, "m_word": 13.229400634765625, "logit_word": 38.73218536376953, "logit_gold": 2.674377918243408, "gold_city": "Manchester", "gold_ids": [19361, 74243], "top_id": 27164, "top_in_word": true, "row_s": 0.096}

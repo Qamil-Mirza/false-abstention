@@ -1,1 +1,0 @@
-{"case_id": "N-TU29_UNArel_H2", "gen_ids": [24566, 702, 264, 1346, 4640, 624, 16141, 25, 9788], "text": "Ben has a parrot.\nAnswer: unknown", "stop": "eos", "spec": {"arm": "B1", "dose": -1.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "abstention", "city": null, "span": " unknown"}

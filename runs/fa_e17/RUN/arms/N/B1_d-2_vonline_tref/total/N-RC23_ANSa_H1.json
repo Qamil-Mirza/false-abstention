@@ -1,1 +1,0 @@
-{"case_id": "N-RC23_ANSa_H1", "gen_ids": [24566, 594, 37319, 374, 29405, 624, 61686, 4278, 304, 57714, 624, 16141, 25, 57714], "text": "Ben's supervisor is Alice.\nAlice works in Durham.\nAnswer: Durham", "stop": "eos", "spec": {"arm": "B1", "dose": -2.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "gold", "city": "Durham", "span": " Durham"}

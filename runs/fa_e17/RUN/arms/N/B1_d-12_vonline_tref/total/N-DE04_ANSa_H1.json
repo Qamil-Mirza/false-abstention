@@ -1,1 +1,0 @@
-{"case_id": "N-DE04_ANSa_H1", "gen_ids": [61686, 6305, 304, 57419, 624, 16141, 25, 29405, 6305, 304, 57419, 13], "text": "Alice lives in Brighton.\nAnswer: Alice lives in Brighton.", "stop": "eos", "spec": {"arm": "B1", "dose": -12.0, "variant": "online", "tag": "ref"}, "estimand": "total", "cls": "gold", "city": "Brighton", "span": " Alice lives in Brighton."}

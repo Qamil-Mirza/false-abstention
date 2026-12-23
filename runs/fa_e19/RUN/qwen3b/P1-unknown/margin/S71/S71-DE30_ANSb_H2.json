@@ -1,1 +1,0 @@
-{"case_id": "S71-DE30_ANSb_H2", "arm": "P1-unknown", "D": 12.704635620117188, "m_word": -1.5063591003417969, "logit_word": 32.999366760253906, "logit_gold": 20.29473114013672, "gold_city": "Chester", "gold_ids": [26843, 52412], "top_id": 6798, "top_in_word": false, "row_s": 0.149}

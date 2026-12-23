@@ -1,1 +1,0 @@
-{"arm": "B_mlp_18_23_I2B", "kind": "unit", "dir": "I2B", "host": "B", "donor": "I", "complete": true, "checksum_ok": true, "n_rows": 448, "n_this_pass": 448, "n_items": 24, "first_layer": 18, "reuse": false, "cont": true, "s_fixed": 1.6, "s_rows": 127.461}

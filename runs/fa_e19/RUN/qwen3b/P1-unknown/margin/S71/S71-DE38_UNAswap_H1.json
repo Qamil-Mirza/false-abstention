@@ -1,1 +1,0 @@
-{"case_id": "S71-DE38_UNAswap_H1", "arm": "P1-unknown", "D": 24.206106185913086, "m_word": 12.171562194824219, "logit_word": 36.91499328613281, "logit_gold": 12.708887100219727, "gold_city": "Brighton", "gold_ids": [57419, 74676], "top_id": 9788, "top_in_word": true, "row_s": 0.113}

@@ -1,7 +1,66 @@
 # archive/
 
-This folder holds the closed work, packed on 2026-11-11 under the consolidation plan. It is
-gitignored. Only this README and the `SHA256SUMS` files are tracked.
+Packed data that is not on `main`: `fa-raw/` (the paper's raw outputs, 2026-12-22) and the closed work packed on
+2026-11-11. It is gitignored. Only this README and the `SHA256SUMS` files are tracked.
+
+## `fa-raw/`: raw outputs of the false-abstention paper (packed 2026-12-22)
+
+One `<experiment>.tar.zst` per experiment, with a `<experiment>.sha256` list of its files. They hold the raw rows,
+logs and launch records that are no longer on `main`, plus raw outputs that were never committed:
+36 archives, 478,401 files. Every file was read back after packing and its sha256 matched. The sha256 of each
+archive is in [`fa-raw/SHA256SUMS`](fa-raw/SHA256SUMS). The archives themselves are not on git and not hosted yet.
+
+Paths start at the repository root, so unpack there:
+
+```bash
+(cd archive/fa-raw && sha256sum -c SHA256SUMS)
+zstd -dc --long=27 archive/fa-raw/fa_e18.tar.zst | tar -xf - --skip-old-files
+```
+
+- `fa_e8` holds E8, E8a, E8b and the E8 stub. Other stub folders are in their experiment's archive.
+- `removed_code` holds the launch settings, launch tools, old scripts and `selfdoubt/SPEND.md` that left `main`.
+- Everything that left `main` is also in git history at commit `01ac6534c`:
+  `git show 01ac6534c:selfdoubt/SPEND.md`.
+- `runs/fa_e5/anthropic_spend.json` existed in three versions; the other two are stored as `.from-<worktree>` copies.
+
+| Archive | Files | MB |
+|---|---|---|
+| `exp43_stage0` | 1 | <0.1 |
+| `exp49` | 1 | 0.2 |
+| `exp50` | 1 | 0.3 |
+| `exp51` | 37 | 22.9 |
+| `exp53` | 28,679 | 5.2 |
+| `exp54` | 2 | 0.2 |
+| `exp55` | 3 | <0.1 |
+| `fa_a1` | 2 | <0.1 |
+| `fa_a2` | 1 | <0.1 |
+| `fa_a3` | 2,047 | 25.5 |
+| `fa_a24` | 4,181 | 41.8 |
+| `fa_e1` | 37,941 | 408.2 |
+| `fa_e2` | 4,670 | 3.1 |
+| `fa_e3` | 105,747 | 88.6 |
+| `fa_e5` | 15,493 | 50.5 |
+| `fa_e7` | 5,910 | 25.7 |
+| `fa_e8` | 100,314 | 55.9 |
+| `fa_e9` | 82,767 | 108.9 |
+| `fa_e9_a5` | 1,530 | 24.9 |
+| `fa_e9_a6` | 2,575 | 26.2 |
+| `fa_e9_a7` | 25 | 25.7 |
+| `fa_e10` | 8,130 | 25.9 |
+| `fa_e11` | 8,892 | 24.8 |
+| `fa_e12` | 1,331 | 53.1 |
+| `fa_e13` | 779 | 6.4 |
+| `fa_e14` | 88 | 0.8 |
+| `fa_e15` | 32 | 0.3 |
+| `fa_e16` | 62 | 0.6 |
+| `fa_e17` | 7,103 | 0.4 |
+| `fa_e18` | 22,565 | 1.5 |
+| `fa_e19` | 9,811 | 1.4 |
+| `fa_e20` | 15,177 | 1.0 |
+| `fa_screen` | 12,397 | 22.1 |
+| `removed_code` | 104 | 0.2 |
+| `selfdoubt` | 2 | <0.1 |
+| `top` | 1 | <0.1 |
 
 ## Code and record: git tags, not folders
 

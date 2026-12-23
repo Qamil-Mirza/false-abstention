@@ -1,1 +1,0 @@
-{"case_id": "S71-RC20_UNAswap_H1", "arm": "P1-Kel", "D": 9.331218719482422, "m_word": 9.331218719482422, "logit_word": 33.81150436401367, "logit_gold": 24.48028564453125, "gold_city": "York", "gold_ids": [4261, 98977], "top_id": 27164, "top_in_word": true, "row_s": 0.121}

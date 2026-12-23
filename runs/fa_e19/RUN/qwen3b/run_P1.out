@@ -1,12 +1,0 @@
-Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights:   0%|          | 1/434 [00:00<00:46,  9.32it/s]Loading weights:   9%|▉         | 40/434 [00:00<00:01, 218.68it/s]Loading weights:  17%|█▋        | 75/434 [00:00<00:01, 274.48it/s]Loading weights:  26%|██▌       | 111/434 [00:00<00:01, 294.26it/s]Loading weights:  34%|███▍      | 147/434 [00:00<00:00, 315.89it/s]Loading weights:  42%|████▏     | 184/434 [00:00<00:00, 328.00it/s]Loading weights:  51%|█████     | 221/434 [00:00<00:00, 330.63it/s]Loading weights:  61%|██████    | 263/434 [00:00<00:00, 355.32it/s]Loading weights:  69%|██████▉   | 299/434 [00:00<00:00, 355.96it/s]Loading weights:  78%|███████▊  | 339/434 [00:01<00:00, 356.33it/s]Loading weights:  87%|████████▋ | 376/434 [00:01<00:00, 350.95it/s]Loading weights:  95%|█████████▌| 413/434 [00:01<00:00, 344.77it/s]Loading weights: 100%|██████████| 434/434 [00:01<00:00, 330.99it/s]
-[07:35:24 +8s] qwen3b: hf-5.17.0-torch-2.8.0+cu128-cuda-float32-notf32 loaded in 8s
-[07:40:28 +311s] RUN:gen:P1-unknown: 696/696 in 304s
-[07:41:55 +399s] RUN:margin:P1-unknown: 696/696 in 88s
-[07:45:57 +641s] RUN:gen:P1-SKIP: 696/696 in 242s
-[07:47:11 +714s] RUN:margin:P1-SKIP: 696/696 in 74s
-[07:51:46 +990s] RUN:gen:P1-Kel: 696/696 in 276s
-[07:52:48 +1052s] RUN:margin:P1-Kel: 696/696 in 62s
-[07:55:38 +1221s] RUN:knock:P1-unknown: 678/678 in 169s
-[07:55:59 +1243s] RUN:dla:P1-unknown: 152/152 in 20s
-[07:56:09 +1253s] RUN:dla:P1-Kel: 76/76 in 10s
-[07:58:14 +1377s] RUN:knock:P1-Kel: 484/484 in 124s

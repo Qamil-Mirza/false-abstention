@@ -1,3 +1,0 @@
-[03:58:49 +14s] bundle head 16cc099cf16405a89e0e8331151a98a9b9048069 data 1 ok; gemma4b weights 13 files ok at /v18/gemma4b; cfg {'stage': 'RUN', 'gpu': 'L40S', 'outrel': 'runs/fa_e18/RUN', 'hard_s': 2700, 'run_name': 'RUN', 'freeze_sha256': 'b4809b5f5aaad1ca209a5e60e50fd85ce1fc8da41dd3e6367388040fa3ef51de', 'model': 'gemma4b'}
-[03:58:50 +15s] start: scripts/fa_e18_battery.py run --stage RUN --model gemma4b --root /work/runs/fa_e18/RUN --device cuda --weights /v18/gemma4b --deadline-s 2535 --freeze-sha b4809b5f5aaad1ca209a5e60e50fd85ce1fc8da41dd3e6367388040fa3ef51de
-[04:17:54 +1159s] end rc 0 in 1144s

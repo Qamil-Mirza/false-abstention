@@ -1,1 +1,0 @@
-{"case_id": "S71-RC40_UNAswap_H1", "arm": "P1-unknown", "D": 8.252523422241211, "m_word": 8.252523422241211, "logit_word": 34.47360610961914, "logit_gold": 26.22108268737793, "gold_city": "Chester", "gold_ids": [26843, 52412], "top_id": 9788, "top_in_word": true, "row_s": 0.124}

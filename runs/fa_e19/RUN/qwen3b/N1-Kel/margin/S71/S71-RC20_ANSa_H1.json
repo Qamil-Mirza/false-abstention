@@ -1,1 +1,0 @@
-{"case_id": "S71-RC20_ANSa_H1", "arm": "N1-Kel", "D": -13.044647216796875, "m_word": -13.044647216796875, "logit_word": 20.755573272705078, "logit_gold": 33.80022048950195, "gold_city": "York", "gold_ids": [4261, 98977], "top_id": 4261, "top_in_word": false, "row_s": 0.106}

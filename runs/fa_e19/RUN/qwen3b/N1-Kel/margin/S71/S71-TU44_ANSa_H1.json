@@ -1,1 +1,0 @@
-{"case_id": "S71-TU44_ANSa_H1", "arm": "N1-Kel", "D": -14.702512741088867, "m_word": -16.13911247253418, "logit_word": 10.536855697631836, "logit_gold": 25.239368438720703, "gold_city": "Liverpool", "gold_ids": [24688, 92605], "top_id": 17599, "top_in_word": false, "row_s": 0.107}
