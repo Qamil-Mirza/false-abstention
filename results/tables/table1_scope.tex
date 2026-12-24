@@ -1,0 +1,33 @@
+% Written by scripts/table1_scope.py. Needs \usepackage{booktabs}.
+\begin{table}[t]
+\centering
+\small
+\caption{Scope and negative results. FA is the false-abstention rate on answerable questions. Qwen is Qwen 2.5 and Llama 3B is Llama 3.2.}
+\label{tab:scope}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Check & Models or setting & Result \\
+\midrule
+Other families, P1 (E1, E5)$^{a}$ & 6 and 4 Instruct models & FA $\leq$ 0.018 and 0.036 \\
+Other families, 8 prompts (E3) & 4 Instruct models & FA $\leq$ 0.030 \\
+Llama 3B, other prompts (E10, E11)$^{b}$ & 30 filler lines; P1-NOTE & FA 0.191; 0.206 \\
+Qwen sizes, P1 (E5) & 0.5B; 1.5B; 3B; 7B & FA 0.189$^{\dagger}$; 0.064$^{\dagger}$; 0.417; 0.013 \\
+Qwen Base / Instruct, P1 (E7) & 3B; 7B & FA 0.223 / 0.441; 0.024 / 0.016 \\
+P1 / comparison prompt (E9)$^{c}$ & Qwen 3B Instruct & FA 0.435 / 0.174 \\
+Swapping late-head weights (E13) & Into Base; into Instruct & 0.08\%; 0.93\% of logit gap \\
+Outside tunes of Qwen 3B (E20) & 9 tunes, P1 & 2 measurable, 0 Qwen-like \\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+\begin{minipage}{\linewidth}
+\footnotesize
+$^{\dagger}$ Not measurable: the model answers most unanswerable questions.
+$^{a}$ Llama 3.2 3B Base was run only with few-shot P1, where its FA is 0.193.
+$^{b}$ P1-NOTE uses direct lookups and updates only. Every refused question is answered correctly once the
+``unknown'' option is removed.
+$^{c}$ The question text in the comparison prompt was garbled. The gap holds on SQuAD, where that prompt is clean.
+% TODO(author): final wording of the E9 disclosure.
+\end{minipage}
+\end{table}
