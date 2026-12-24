@@ -54,18 +54,22 @@ commit `01ac6534c`.
 **Agent-proposed weight edits (§51, §53; F18, F19).** The code (`scripts/exp51_*`, `scripts/exp53_*`), summaries and
 freezes are on `main`. Their tests and per-row data are at tag `false-abstention-era-final` and in the archives.
 
-**Figures.** `.venv/bin/python scripts/paper_figures.py` writes PNGs to `results/figures/`. It needs `matplotlib==3.11.2`.
+**Figures and Table 1.** `.venv/bin/python scripts/make_figures.py` writes a PDF and a 300-dpi PNG per figure to
+`results/figures/`, and `results/tables/table1_scope.tex`. It needs `matplotlib==3.11.2`. It stops if a plotted number
+differs from `results/paper_numbers.json` or `results/tables/`, or if two labels overlap. Captions with sources are in
+[results/figures/CAPTIONS.md](results/figures/CAPTIONS.md).
 
-| Figure | Reads | Data |
+| Output | Reads | Data |
 |---|---|---|
-| `fig_models` | `runs/fa_e5/report.json#/models/<model>/P1/{Uns,FA}` | E5, held-out seed 59 |
-| `fig_heads` | `results/fa_e2/report.json#/evaluation/rule1/zero/k2` | E2, held-out seed 57 |
-| `fig_when` | `runs/fa_a1/a1.json#/A1_1/rates/{task,hardness}` | A1, development rows |
-| `fig_base_instruct` | `runs/fa_e7/report.json#/models/{qwen3b,qwen3b_base}/P1/{FA,NtR}` | E7, held-out seed 60 |
-| `fig_caution` (a) | `results/fa_e1/report.json#/models/<model>/P1/curve_b_ge_0` | E1, held-out seed 56 |
-| `fig_caution` (b) | `results/fa_e3/report.json#/models/<model>/<prompt>/measures` | E3, held-out seed 58 |
+| `fig1_pareto_tugofwar` (a) | `runs/fa_e17/report.json` | E17, split N (seed 54), post hoc |
+| `fig1_pareto_tugofwar` (b) | `runs/fa_e9_a6/pod/a6.jsonl`, checked against `report.json` | A6, development rows |
+| `fig2_lexical_specificity` | `runs/fa_e19/report.json` | E19, held-out seed 71 |
+| `fig3_two_regimes` (a) | `results/note_labels.json` | E7 seed 60, E12 seed 66, E18 seed 70 |
+| `fig3_two_regimes` (b) | reports of E12, E17 and E18 | seeds 66, 54 and 70 |
+| `table1_scope.tex` | reports of E1, E3, E5, E7, E9, E10, E11, E13 and E20 | held-out rows |
 
-Error bars are bootstrap 95% intervals, except `fig_when` (Wilson 95%).
+`results/note_labels.json` corrects the note labels as in EXPERIMENTS.md §71. To rebuild it, unpack the E12 and E18
+archives and run `.venv/bin/python scripts/note_labels.py`.
 
 **Install and test:**
 ```bash

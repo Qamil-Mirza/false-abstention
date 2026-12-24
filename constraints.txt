@@ -1,6 +1,6 @@
 # False-abstention pins (2026-11-21): the laptop .venv (Python 3.13.9) that ran E2, A1, A4 reruns, the reports and the
 # tests. Pods installed transformers==5.17.0 over the image's CUDA torch (each pod's pip freeze is runs/*/env.txt).
-# matplotlib is only for scripts/paper_figures.py.
+# matplotlib is only for scripts/make_figures.py.
 anthropic==1.17.0
 huggingface_hub==1.33.0
 Jinja2==3.1.6
