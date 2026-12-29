@@ -65,7 +65,10 @@ P1-NOTE is the prompt that makes Llama 3.2 3B refuse, and it has direct lookups 
 ## Figure 6: `fig6_fix_transfer`
 
 Share of false abstentions released by zeroing each model's own head pair (Qwen L32h2 and L33h10, Llama L15h19
-and L12h16) and by a bias of −8 on "unknown". The best of 20 random pairs releases
+and L12h16) and by a bias of −8 on "unknown". Qwen's pair is zeroed at every position, Llama's only at the answer position.
+On a separate Qwen P1 run, the two ways release the same share of refusals whose note has the answer
+(0.947 <!-- src: results/fa_e2/report.json#/total_mode/agent_pair/release_primary --> and
+0.947 <!-- src: results/fa_e2/report.json#/agent_pair_P_ans/pair/release_primary -->). The best of 20 random pairs releases
 0.464 <!-- src: runs/fa_e17/report.json#/rand_pairs/pairs/4/Rel --> for Qwen and
 0.018 <!-- src: runs/fa_e12/S66/report.json#/evaluation/rules/1/zero/k2/random_max --> for Llama. On N1 the bias moves Qwen's FA rate
 from 0.585 <!-- src: runs/fa_e18/report.json#/curves/qwen3b|N1/FA/4 --> to 0.572 <!-- src: runs/fa_e18/report.json#/curves/qwen3b|N1/FA/0 -->, a
