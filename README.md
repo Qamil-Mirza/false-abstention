@@ -11,7 +11,7 @@ refuses, two attention heads carry the refusal: zeroing them releases
 0.112 <!-- src: results/fa_e2/report.json#/evaluation/rule1/zero/k2/random_max --> for 20 matched random pairs. This
 pattern is clear under our prompt but not under four neutral ones, and why this model does it is still open.
 
-<img src="results/figures/fig3_two_regimes.png" width="720" alt="Left: what the note says when each model refuses. Right: how many false abstentions a head ablation and a logit bias release.">
+<img src="results/figures/fig5_note_contents.png" width="480" alt="What the note says when each model refuses. Qwen Instruct under P1 almost always has the answer in its note.">
 
 ## Setup
 

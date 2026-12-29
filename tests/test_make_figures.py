@@ -11,7 +11,8 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
 pytest.importorskip("matplotlib")
 import check_numbers as C
-import fig3_two_regimes as F3
+import fig5_note_contents as F5
+import fig6_fix_transfer as F6
 import fig_data as D
 import fig_style as S
 import make_figures as M
@@ -37,7 +38,16 @@ def test_outputs(tmp_path):
     assert {p.name for p in files} == want == {p.name for p in tmp_path.iterdir()}
     for name in M.FIGURES:
         width, height = S.plt.imread(tmp_path / f"{name}.png").shape[1::-1]
-        assert width == S.WIDTH * 300 and 2.1 * 300 <= height <= 2.4 * 300
+        assert (width, height) == (S.WIDTH * 300, S.HEIGHT * 300)
+
+
+@pytest.mark.parametrize("name", M.FIGURES)
+def test_one_uncluttered_graph(name):
+    fig = M.FIGURES[name]()
+    (ax,) = fig.axes
+    assert ax.get_xlabel() and ax.get_ylabel() and len(fig.legends) == 1 and not ax.texts
+    assert not set(fig.get_suptitle()) & set(";—–")
+    S.plt.close(fig)
 
 
 def test_committed_table_is_current(tmp_path):
@@ -45,13 +55,13 @@ def test_committed_table_is_current(tmp_path):
 
 
 @pytest.mark.parametrize("draw, rel, path", [
-    ("fig1_pareto_tugofwar", "runs/fa_e17/report.json", ("curve", "points", 3, "Rel")),
-    ("fig1_pareto_tugofwar", "runs/fa_e9_a6/pod/report.json",
+    ("fig1_ablation_vs_bias", "runs/fa_e17/report.json", ("curve", "points", 3, "Rel")),
+    ("fig2_head_vs_rest", "runs/fa_e9_a6/pod/report.json",
      ("post_hoc", "2_gold_vs_abstain_side", "P1", "dla_L33h10_own")),
-    ("fig2_lexical_specificity", "runs/fa_e19/report.json", ("arms", "P1-SKIP", "FA", "ci95", 0)),
-    ("fig2_lexical_specificity", "runs/fa_e19/report.json", ("stage2", "P1-unknown", "dla", "L33h10_mean")),
-    ("fig3_two_regimes", "runs/fa_e18/report.json", ("curves", "qwen3b|N1", "FA", 0)),
-    ("fig3_two_regimes", "results/note_labels.json", ("cells", "qwen3b|N1", "saved", "strict")),
+    ("fig4_fallback_word", "runs/fa_e19/report.json", ("arms", "P1-SKIP", "FA", "ci95", 0)),
+    ("fig3_option_knockout", "runs/fa_e19/report.json", ("stage2", "P1-Kel", "knock", "rule", "random_max")),
+    ("fig6_fix_transfer", "runs/fa_e18/report.json", ("curves", "qwen3b|N1", "FA", 0)),
+    ("fig5_note_contents", "results/note_labels.json", ("cells", "qwen3b|N1", "saved", "strict")),
 ])
 def test_changed_report_stops_the_figure(report, draw, rel, path):
     node = report(rel)
@@ -74,7 +84,7 @@ def test_unlisted_number_is_refused():
     ([(0.45, 0.28, "label")], "on a line"),
 ])
 def test_layout_check(texts, problem):
-    fig, ax = S.figure()
+    fig, ax = S.figure("")
     ax.set(xlim=(0, 1), ylim=(0, 1))
     ax.plot([0, 1], [0.3, 0.3])
     for text in texts:
@@ -94,11 +104,11 @@ def test_corrected_label(saved, note, want):
 
 
 def test_note_labels_match_reports_and_section_71():
-    assert N.problems(D.load(F3.LABELS)) == []
+    assert N.problems(D.load(F5.LABELS)) == []
 
 
 def test_e7_labels_rebuild():
-    cells = D.load(F3.LABELS)["cells"]
+    cells = D.load(F5.LABELS)["cells"]
     for name, rows in N.e7_notes().items():
         assert N.tally(rows, N.E7_NOTES) == cells[name]
 
@@ -106,5 +116,5 @@ def test_e7_labels_rebuild():
 def test_captions():
     report = C.check(S.OUT / "CAPTIONS.md", ROOT)
     assert not report.errors and len(report.checked) > 40
-    r = F3.released()["Qwen, N1"]
+    r = F6.released()["Qwen\nN1"]
     assert f"cut of {r['bias']:.1%}" in " ".join((S.OUT / "CAPTIONS.md").read_text().split())

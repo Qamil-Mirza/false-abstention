@@ -1,4 +1,4 @@
-"""Shared look of the paper's figures, for a 5.5-inch text width."""
+"""Shared look of the paper's figures."""
 from __future__ import annotations
 
 from itertools import combinations
@@ -11,33 +11,53 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.collections import PathCollection
 from matplotlib.text import Text
+from matplotlib.ticker import PercentFormatter
 
 OUT = Path(__file__).resolve().parents[1] / "results/figures"
-WIDTH = 5.5
-VERMILION, BLUE, TEAL = "#D55E00", "#0072B2", "#009E73"
-GREY, MID, LIGHT, INK = "#7F7F7F", "#BDBDBD", "#E6E6E6", "#333333"
-NOTE = 7
+WIDTH, HEIGHT = 2.7, 2.4
+VERMILION, BLUE, TEAL, GREY, INK = "#D55E00", "#0072B2", "#009E73", "#B3B3B3", "#333333"
+PERCENT = PercentFormatter(1, decimals=0)
 
 plt.rcParams.update({
-    "font.family": "sans-serif", "font.sans-serif": ["DejaVu Sans"], "font.size": 7.5, "text.color": INK,
-    "axes.titlesize": 8.5, "axes.titleweight": "bold", "axes.titlelocation": "left", "axes.titlepad": 6,
-    "axes.labelsize": 8, "axes.labelcolor": INK, "axes.edgecolor": INK, "axes.linewidth": 0.7,
-    "axes.spines.top": False, "axes.spines.right": False, "axes.axisbelow": True,
-    "xtick.labelsize": 7, "ytick.labelsize": 7, "xtick.color": INK, "ytick.color": INK,
+    "font.family": "sans-serif", "font.sans-serif": ["Liberation Sans", "Arial", "Helvetica", "DejaVu Sans"],
+    "font.size": 7.5, "text.color": INK, "axes.labelsize": 8, "axes.labelcolor": INK, "axes.edgecolor": INK,
+    "axes.linewidth": 0.7, "axes.spines.top": False, "axes.spines.right": False, "axes.axisbelow": True,
+    "figure.titlesize": 8.5, "figure.titleweight": "bold",
+    "xtick.labelsize": 7.5, "ytick.labelsize": 7.5, "xtick.color": INK, "ytick.color": INK,
     "xtick.major.width": 0.7, "ytick.major.width": 0.7, "xtick.major.size": 2.5, "ytick.major.size": 2.5,
-    "grid.color": GREY, "grid.alpha": 0.25, "grid.linewidth": 0.5,
-    "legend.frameon": False, "legend.fontsize": 7, "pdf.fonttype": 42, "ps.fonttype": 42,
+    "grid.color": "#E6E6E6", "grid.linewidth": 0.6,
+    "legend.frameon": False, "legend.fontsize": 7.5, "pdf.fonttype": 42, "ps.fonttype": 42,
 })
 
 
-def figure(height: float = 2.3, **kw):
-    return plt.subplots(figsize=(WIDTH, height), constrained_layout={"w_pad": 0.05}, **kw)
+def figure(title: str):
+    """One graph, sized so that two sit side by side in a 5.5-inch text width."""
+    fig, ax = plt.subplots(figsize=(WIDTH, HEIGHT), constrained_layout={"w_pad": 0.04, "h_pad": 0.04})
+    fig.suptitle(title)
+    return fig, ax
 
 
-def note(ax, text: str, xy, offset=(0, 0), color=INK, ha="left", va="center", box=True, **kw):
-    """Direct label at a data point, shifted by `offset` points, with a white box to keep gridlines off the text."""
-    return ax.annotate(text, xy, offset, textcoords="offset points", fontsize=NOTE, color=color, ha=ha, va=va,
-                       bbox=dict(facecolor="white", edgecolor="none", pad=0.4) if box else None, **kw)
+def legend(fig, ax, ncol: int, order=None):
+    """The legend, below the graph."""
+    handles, labels = ax.get_legend_handles_labels()
+    order = order or range(len(labels))
+    fig.legend([handles[i] for i in order], [labels[i] for i in order], loc="outside lower center", ncol=ncol,
+               handlelength=1.1, handletextpad=0.4, columnspacing=1.2, borderaxespad=0.2)
+
+
+def grouped_bars(ax, groups: list[str], series: list[tuple]):
+    """Side-by-side bars for (label, colour, values[, (low, high) per value]); a value of None leaves a gap."""
+    width = 0.72 / len(series)
+    for i, (label, color, values, *ends) in enumerate(series):
+        xs = [g + (i - (len(series) - 1) / 2) * width for g in range(len(groups))]
+        err = [[v - lo for v, (lo, _) in zip(values, ends[0])], [hi - v for v, (_, hi) in zip(values, ends[0])]] \
+            if ends else None
+        ax.bar(xs, [v or 0 for v in values], width * 0.94, color=color, label=label, yerr=err,
+               error_kw=dict(ecolor=INK, elinewidth=0.8, capsize=2, capthick=0.8))
+    ax.set_xticks(range(len(groups)), groups)
+    ax.set_xlim(-0.5, len(groups) - 0.5)
+    ax.tick_params(axis="x", length=0)
+    ax.grid(axis="y")
 
 
 def drawn_points(ax) -> np.ndarray:

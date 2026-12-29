@@ -60,11 +60,3 @@ def interval(rel: str, node: str, est: str = "bw") -> tuple[float, float, float]
     if (float(row["ci_lo"]), float(row["ci_hi"])) != (lo, hi):
         raise Drift(f"{rel}#{node}/ci95 is {(lo, hi)}, {TABLES[rel].name} has {(row['ci_lo'], row['ci_hi'])}")
     return v, lo, hi
-
-
-def count(share: float, n: int) -> int:
-    """The k of a row share k/n."""
-    k = round(share * n)
-    if abs(k / n - share) > 1e-3:
-        raise Drift(f"{share} is not a whole number of {n} rows")
-    return k

@@ -61,11 +61,11 @@ differs from `results/paper_numbers.json` or `results/tables/`, or if two labels
 
 | Output | Reads | Data |
 |---|---|---|
-| `fig1_pareto_tugofwar` (a) | `runs/fa_e17/report.json` | E17, split N (seed 54), post hoc |
-| `fig1_pareto_tugofwar` (b) | `runs/fa_e9_a6/pod/a6.jsonl`, checked against `report.json` | A6, development rows |
-| `fig2_lexical_specificity` | `runs/fa_e19/report.json` | E19, held-out seed 71 |
-| `fig3_two_regimes` (a) | `results/note_labels.json` | E7 seed 60, E12 seed 66, E18 seed 70 |
-| `fig3_two_regimes` (b) | reports of E12, E17 and E18 | seeds 66, 54 and 70 |
+| `fig1_ablation_vs_bias` | `runs/fa_e17/report.json` | E17, split N (seed 54), post hoc |
+| `fig2_head_vs_rest` | `runs/fa_e9_a6/pod/a6.jsonl`, checked against `report.json` | A6, development rows |
+| `fig3_option_knockout`, `fig4_fallback_word` | `runs/fa_e19/report.json` | E19, held-out seed 71 |
+| `fig5_note_contents` | `results/note_labels.json` | E7 seed 60, E12 seed 66, E18 seed 70 |
+| `fig6_fix_transfer` | reports of E12, E17 and E18 | seeds 66, 54 and 70 |
 | `table1_scope.tex` | reports of E1, E3, E5, E7, E9, E10, E11, E13 and E20 | held-out rows |
 
 `results/note_labels.json` corrects the note labels as in EXPERIMENTS.md §71. To rebuild it, unpack the E12 and E18
