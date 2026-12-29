@@ -34,4 +34,4 @@ def draw():
 
 
 if __name__ == "__main__":
-    print(*S.save(draw(), "fig3_option_knockout"), sep="\n")
+    print(S.save(draw(), "fig3_option_knockout"))

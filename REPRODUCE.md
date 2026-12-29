@@ -54,7 +54,7 @@ commit `01ac6534c`.
 **Agent-proposed weight edits (§51, §53; F18, F19).** The code (`scripts/exp51_*`, `scripts/exp53_*`), summaries and
 freezes are on `main`. Their tests and per-row data are at tag `false-abstention-era-final` and in the archives.
 
-**Figures and Table 1.** `.venv/bin/python scripts/make_figures.py` writes a PDF and a 300-dpi PNG per figure to
+**Figures and Table 1.** `.venv/bin/python scripts/make_figures.py` writes a 300-dpi PNG per figure to
 `results/figures/`, and `results/tables/table1_scope.tex`. It needs `matplotlib==3.11.2`. It stops if a plotted number
 differs from `results/paper_numbers.json` or `results/tables/`, or if two labels overlap. Captions with sources are in
 [results/figures/CAPTIONS.md](results/figures/CAPTIONS.md).

@@ -46,4 +46,4 @@ def draw():
 
 
 if __name__ == "__main__":
-    print(*S.save(draw(), "fig2_head_vs_rest"), sep="\n")
+    print(S.save(draw(), "fig2_head_vs_rest"))

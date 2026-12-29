@@ -26,4 +26,4 @@ def draw():
 
 
 if __name__ == "__main__":
-    print(*S.save(draw(), "fig4_fallback_word"), sep="\n")
+    print(S.save(draw(), "fig4_fallback_word"))

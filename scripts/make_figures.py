@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Draw every paper figure (PDF and PNG) and write Table 1 from the saved reports.
+"""Draw every paper figure (PNG) and write Table 1 from the saved reports.
 
     .venv/bin/python scripts/make_figures.py [OUT_DIR]     # default: results/figures/ and results/tables/
 """
@@ -24,7 +24,7 @@ FIGURES = {m.__name__: m.draw for m in (
 
 def main(out: Path | None = None) -> list[Path]:
     """Write everything to its committed place, or all of it to `out`."""
-    figures = [p for name, draw in FIGURES.items() for p in fig_style.save(draw(), name, out or fig_style.OUT)]
+    figures = [fig_style.save(draw(), name, out or fig_style.OUT) for name, draw in FIGURES.items()]
     return figures + [table1_scope.write(out / table1_scope.OUT.name if out else table1_scope.OUT)]
 
 

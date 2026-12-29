@@ -39,4 +39,4 @@ def draw():
 
 
 if __name__ == "__main__":
-    print(*S.save(draw(), "fig1_ablation_vs_bias"), sep="\n")
+    print(S.save(draw(), "fig1_ablation_vs_bias"))

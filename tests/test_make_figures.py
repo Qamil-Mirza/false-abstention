@@ -34,7 +34,7 @@ def report(monkeypatch):
 
 def test_outputs(tmp_path):
     files = M.main(tmp_path)
-    want = {f"{name}.{ext}" for name in M.FIGURES for ext in ("pdf", "png")} | {"table1_scope.tex"}
+    want = {f"{name}.png" for name in M.FIGURES} | {"table1_scope.tex"}
     assert {p.name for p in files} == want == {p.name for p in tmp_path.iterdir()}
     for name in M.FIGURES:
         width, height = S.plt.imread(tmp_path / f"{name}.png").shape[1::-1]

@@ -37,4 +37,4 @@ def draw():
 
 
 if __name__ == "__main__":
-    print(*S.save(draw(), "fig6_fix_transfer"), sep="\n")
+    print(S.save(draw(), "fig6_fix_transfer"))

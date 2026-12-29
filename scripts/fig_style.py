@@ -26,7 +26,7 @@ plt.rcParams.update({
     "xtick.labelsize": 7.5, "ytick.labelsize": 7.5, "xtick.color": INK, "ytick.color": INK,
     "xtick.major.width": 0.7, "ytick.major.width": 0.7, "xtick.major.size": 2.5, "ytick.major.size": 2.5,
     "grid.color": "#E6E6E6", "grid.linewidth": 0.6,
-    "legend.frameon": False, "legend.fontsize": 7.5, "pdf.fonttype": 42, "ps.fonttype": 42,
+    "legend.frameon": False, "legend.fontsize": 7.5,
 })
 
 
@@ -84,13 +84,12 @@ def layout_problems(fig) -> list[str]:
     return out + [f"overlap: {s!r} and {r!r}" for (s, a), (r, b) in combinations(boxes, 2) if a.overlaps(b)]
 
 
-def save(fig, name: str, out: Path = OUT) -> list[Path]:
-    """Write <name>.pdf and a 300-dpi <name>.png at the exact figure size; refuse a figure with clashing text."""
+def save(fig, name: str, out: Path = OUT) -> Path:
+    """Write a 300-dpi <name>.png at the exact figure size; refuse a figure with clashing text."""
     if bad := layout_problems(fig):
         raise ValueError(f"{name}: " + "; ".join(bad))
     out.mkdir(parents=True, exist_ok=True)
-    paths = [out / f"{name}.pdf", out / f"{name}.png"]
-    fig.savefig(paths[0], metadata={"CreationDate": None})
-    fig.savefig(paths[1], dpi=300)
+    path = out / f"{name}.png"
+    fig.savefig(path, dpi=300)
     plt.close(fig)
-    return paths
+    return path

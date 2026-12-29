@@ -39,4 +39,4 @@ def draw():
 
 
 if __name__ == "__main__":
-    print(*S.save(draw(), "fig5_note_contents"), sep="\n")
+    print(S.save(draw(), "fig5_note_contents"))
